@@ -118,9 +118,11 @@ def test_released_versions_are_tags_and_latest_is_not_unfinished_work(node):
     assert node.git('branch', '--show-current', cwd=node.home) == 'main'
     code, out = node.update('0.1')
     assert code == 0 and node.note() == 'work-xyz' and 'newest version is 0.2' in out, out
-    assert node.update()[0] == 0 and node.note() == 'work-xyz'
+    code, out = node.update()
+    assert code == 0 and node.note() == 'work-xyz' and 'also 0.10' in out, out
     code, out = node.update('0.10')
     assert code == 0 and node.note() == 'work-def' and 'newest' not in out, out
+    assert 'also' not in out and f'It is in {node.home}.' in out
     assert [line[2:6].strip() for line in node.update('-list')[1].splitlines()[:3]] == [
         '0.1',
         '0.2',
