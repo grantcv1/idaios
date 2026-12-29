@@ -1,0 +1,26 @@
+LKOB (LOCK_OBJECT)                                          IdaiOS help
+
+Lock a file or a directory, for as long as this shell runs.
+
+  LKOB pathname ... [-R | -W | -R2W | -W2R]
+
+  -R         For reading: others may read too. This is the default.
+  -W         For writing: nobody else may lock it.
+  -R2W       Change a lock for reading into one for writing.
+  -W2R       The other way.
+
+If another process has locked the file, LKOB says which one, and doesn't
+wait. ULKOB takes the lock off; so does the end of the shell.
+
+A lock on Linux only keeps out programs that ask for one themselves, such
+as LKOB in another shell or Linux's flock. All others go on reading and
+writing the file. That makes it a sign for scripts, not a protection; for
+that, see EDACL.
+
+Examples
+  $ lkob report.txt -w
+  $ lkob report.txt -w2r
+
+Not here: -I, to read now and write later. Linux has no such lock.
+
+See also: ULKOB, LLKOB, EDACL

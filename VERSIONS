@@ -29,3 +29,4 @@
 0.29 A question typed at the $ prompt needs no ASK; without an API key ASK uses your own model (HELP ASK)
 0.30 The first public version
 0.31 The key card with Shift too: hold Ctrl or Shift by itself (HELP DM_KEYS)
+0.32 MONO, ENV, LLKOB, LKOB, ULKOB and SALVOL: black and white, variables for every shell, locks, disks (HELP LLKOB, SALVOL)

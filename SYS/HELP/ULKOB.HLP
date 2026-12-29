@@ -1,0 +1,40 @@
+ULKOB (UNLOCK_OBJECT)                                       IdaiOS help
+
+Unlock a file.
+
+  ULKOB pathname ... [-R | -W | -F] [-L]
+
+  -R         Only if it is locked for reading.
+  -W         Only if it is locked for writing.
+  -F         Also if another process has locked it. See below.
+  -L         List the names that were unlocked.
+
+Without -F, ULKOB takes off the locks that LKOB made in this shell. For
+any other it says which process has the lock.
+
+Linux lets nobody take a lock away from a running process: it goes when the
+process lets go, or ends. So -F has to end the process. It names it and
+asks first, each time, and no option stops it from asking. What the
+process hasn't saved is lost. It is asked to end, as SIGP -S does; if it
+doesn't, ULKOB says so and leaves it alone.
+
+ULKOB won't end the DM, or anything else that this shell runs under, nor
+another user's processes.
+
+After a program breaks down there is nothing to unlock, since Linux takes
+its locks off. Some programs leave a file behind to show that they are
+busy, such as .git/index.lock. That is an ordinary file and not a lock:
+make sure that the program has gone, and delete it with DLF.
+
+Examples
+  $ ulkob report.txt -l
+  "report.txt" unlocked.
+  $ ulkob mail.box -f
+
+Extensions to Aegis
+  -F ends the process, after asking. In Aegis it took the lock away and
+  let the process run on.
+
+Not here: -U, since files have no UIDs on Linux, and -I (HELP LKOB).
+
+See also: LLKOB, LKOB, SIGP

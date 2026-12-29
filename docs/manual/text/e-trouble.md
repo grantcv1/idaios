@@ -57,6 +57,7 @@ $ «dm»
 | What you see | What to do |
 |---|---|
 | `name not found` | Check capitals and small letters. Type `wd` to see where you are. |
+| A memory card or USB disk has damaged files | Unmount it, and check it with SALVOL. It asks before it repairs anything. i{SALVOL command} i{disk!checking} |
 | `*` doesn't match anything | Use `?*` in place of `*`. |
 | You saved something you didn't want | The file as it was is there too, with `.bak` after its name. |
 | You deleted something, or an old version is better | If you have backups: `rbak` and its name. Chapter 6 tells you about them. |

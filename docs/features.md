@@ -23,7 +23,7 @@ else than they did in Aegis.
   groups `(a b c)` and derived names (`=` and `@1`).
 * **About 70 commands**, including `LD`, `WD`, `ND`, `CATF`, `CPF`, `CPT`,
   `MVF`, `CHN`, `CRD`, `CRF`, `CRL`, `DLF`, `DLT`, `DLL`, `FPAT`, `CHPAT`,
-  `PST`, `SIGP`, `DATE`, `LVOLFS`, `ACL`, `HELP`, the variable and
+  `PST`, `SIGP`, `LLKOB`, `ULKOB`, `SALVOL`, `DATE`, `LVOLFS`, `ACL`, `HELP`, the variable and
   flag built-ins, and `LO` / `SHUT` / `XDMC` to talk to the DM. Command names
   ignore case. Anything else runs as a Linux program (extension); `/bin/sh`
   drops into a Linux shell in the same pad (extension).
@@ -309,6 +309,21 @@ signal, so that it goes to sleep. `scrto` is the Aegis command for that; `scrto 
 setting, and `scrto -none` leaves the display on. Our half hour, remembering the setting, and
 turning the display off while a browser has it are extensions. `HELP SAVER` and `HELP SCRTO` have
 the details.
+
+## Black and white, and variables for every shell
+
+`mono` on the DM line turns the whole screen black and white, and back again; it is in color when
+you log in. `env EDITOR vi` gives a variable to every shell opened afterwards, and in
+`~/user_data/startup_dm` to the first one as well. In Aegis, `ENV` could set variables only in a
+start-up file; on the DM line that is an extension.
+
+## Locks and disks
+
+`llkob` lists the files that are locked, and by which process (the process is an extension).
+`lkob` locks a file and `ulkob` unlocks it. Linux doesn't let anybody take a lock away from a
+running process, so `ulkob -f` offers to end the process instead, and asks first (an extension; Aegis
+took only the lock). `salvol` checks a disk that isn't mounted, writes nothing while it looks, and
+asks before it repairs. Checking first, and checking the image of a disk in a file, are extensions.
 
 ## Keys
 

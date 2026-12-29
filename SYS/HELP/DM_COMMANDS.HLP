@@ -186,6 +186,16 @@ Keys, files of commands and the rest
   MSG 'text'
       Show a message in the DM's output window. [ext] It goes after ten
       seconds; with STATUS -OFF it stays, as in Aegis.
+  ENV name ['value']
+      Show what the shell in this window was given for a variable, or set
+      it for the shells that are opened from now on, until you log off.
+      In ~/user_data/startup_dm it reaches the first shell too: env EDITOR vi
+      [ext] Setting it from the DM line; names keep their capitals and small
+      letters. What EXPORT changes in a shell, ENV doesn't see.
+  MONO [-ON | -OFF]
+      Black and white, or colors again; alone it changes from one to the
+      other. Colors come back when you log in. For black and white every
+      time, put mono -on in ~/user_data/startup_dm.
   RS
       Draw the screen again. Key: Ctrl+F.
   HELP [name]
@@ -211,7 +221,8 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, ASIDE, BORROW and
-  SHUT -POWEROFF. Messages that go by themselves.
+  SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line: in
+  Aegis it could only show a variable there, and set one in a start-up file.
 
 Not here from the 1987 DM: commands for font files, color maps, printing
 the screen and process priorities.

@@ -18,7 +18,7 @@ import subprocess
 import sys
 import termios
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 from ..aegis import names
 from ..aegis.shell import PAD_ENV
@@ -47,6 +47,7 @@ class ShellSession:
         token: str = '',
         pad: str = '',
         login: bool = False,
+        extra: Mapping[str, str] | None = None,
     ) -> None:
         self.on_output = on_output
         self.on_exit = on_exit
@@ -60,11 +61,13 @@ class ShellSession:
         for name in ('COLUMNS', 'LINES', 'MANWIDTH'):
             env.pop(name, None)
         env.update(PAD_ENV)
+        env.update(extra or {})  # what the DM's ENV has set
         env['IDAIOS_DM'] = token
         env['IDAIOS_PAD'] = pad  # what DSPST calls this shell
         from .. import DN_HOME
 
         env['PYTHONPATH'] = os.pathsep.join(filter(None, [str(DN_HOME), env.get('PYTHONPATH')]))
+        self.env = env
         self.is_shell = command is None
         # While CRP has this pad on another node, its shell says where it is
         # and whether its terminal echoes; this node's terminal can't tell.
