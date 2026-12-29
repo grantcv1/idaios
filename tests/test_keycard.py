@@ -5,7 +5,7 @@ import time
 import pygame
 import pytest
 
-from idaios.dm import keycard, keys
+from idaios.dm import keycard, keys, settings
 from idaios.dm.mailwin import MailWindow
 
 
@@ -108,7 +108,7 @@ def test_legends_follow_the_definitions(dm):
         'EXIT',
         'HOLD',
     ]
-    assert rows['Shift'][5:8] == ['', '', 'LAST CMD']
+    assert rows['Shift'][5:8] == ['KEY CARD', '', 'LAST CMD']
     dm.keys.define('R2', 'wp', keep=False)  # another key's work
     dm.keys.define('R3', '', keep=False)  # taken away
     dm.keys.define('F1', "es 'ld -a'; en", keep=False)
@@ -242,3 +242,113 @@ def test_the_line_of_the_held_key_stands_out(dm):
     foot = dm.cmd_rect.y - ch - 4  # the F1 to F12 line; above it plain, then Shift
     assert tuple(dm.screen.get_at((1, foot - ch - ch // 2)))[:3] == ink
     assert tuple(dm.screen.get_at((1, foot - ch // 2)))[:3] == paper
+
+
+def test_keycard_shows_it_to_stay_and_sends_it_away(dm):
+    dm.execute('keycard')
+    press(dm, pygame.K_a)
+    dm.handle(pygame.event.Event(pygame.TEXTINPUT, text='a'))
+    press(dm, pygame.K_a, up=True)
+    assert dm.card.shown and dm.shell_window.in_pad.line(0) == 'a'
+    dm.execute('keycard')
+    assert not dm.card.shown
+
+
+def test_shift_f6_keeps_the_card_that_shift_brought(dm):
+    hold_shift(dm)
+    dm.card.due -= keycard.SHIFT_DELAY
+    press(dm, pygame.K_F6, pygame.KMOD_LSHIFT)
+    press(dm, pygame.K_LSHIFT, up=True)
+    assert dm.card.shown
+    hold_shift(dm)
+    press(dm, pygame.K_F6, pygame.KMOD_LSHIFT)
+    assert not dm.card.shown
+
+
+@pytest.mark.parametrize('size', [(1280, 1024), (640, 360)])
+@pytest.mark.parametrize('pad', ['', 'on', 'k0'])
+def test_a_card_that_stays_never_hides_the_cursor(dm, size, pad):
+    dm.screen = pygame.Surface(size)
+    dm.out_size = size
+    dm.set_scale(1)
+    dm.card.pad = pad
+    dm.execute('keycard')
+    W = dm.screen.get_width()
+    for x in range(5, W - 5, 60):
+        for y in range(5, dm.cmd_rect.y - 5, 40):
+            dm.focus, dm.desk = 'desk', (x, y)
+            dm.draw()
+            assert not any(r.collidepoint(x, y) for r in dm.card.rects)
+            assert all(dm.screen.get_rect().contains(r) for r in dm.card.rects)
+
+
+def test_a_click_on_a_card_that_stays_only_sends_it_away(dm):
+    dm.execute('keycard')
+    dm.draw()
+    before = dm.focus, dm.desk
+    at = dm.card.rects[0].center
+    dm.pointer = list(at)
+    dm.handle(
+        pygame.event.Event(
+            pygame.MOUSEBUTTONDOWN, pos=(at[0] * dm.scale, at[1] * dm.scale), button=1
+        )
+    )
+    assert not dm.card.shown and (dm.focus, dm.desk) == before
+
+
+def test_only_the_keys_that_were_chosen_bring_it_up(dm):
+    dm.execute('keycard -hold alt -wait .3')
+    assert dm.dm_output == 'Key card when you hold Alt for 0.3 s.'
+    for key, mod in ((pygame.K_LCTRL, pygame.KMOD_LCTRL), (pygame.K_LSHIFT, pygame.KMOD_LSHIFT)):
+        press(dm, key, mod)
+        assert dm.card.due == float('inf')
+        press(dm, key, up=True)
+    press(dm, pygame.K_LALT, pygame.KMOD_LALT)
+    assert 0 < dm.card.until() <= 0.3
+    dm.card.due -= 0.3
+    assert dm.card.shown
+    press(dm, pygame.K_LALT, up=True)
+    assert not dm.card.shown
+    dm.execute('keycard -off')
+    hold_ctrl(dm)
+    assert dm.card.due == float('inf')
+    dm.execute('keycard -on -wait')
+    assert settings.key_card() == (('CTRL', 'SHIFT'), 0.0, '')
+
+
+def test_the_settings_are_kept_for_the_next_log_in(dm):
+    dm.execute('keycard -hold ctrl -wait 1.5 -pad k0')
+    assert keycard.KeyCard().holds == ('CTRL',)
+    assert (keycard.KeyCard().wait, keycard.KeyCard().pad) == (1.5, 'k0')
+    dm.execute('keycard -npad')
+    assert keycard.KeyCard().pad == ''
+
+
+@pytest.mark.parametrize(
+    'line', ['-hold', '-hold fn', '-wait 0', '-wait soon', '-pad q9', '-colour', 'ctrl', '-on 3']
+)
+def test_what_keycard_does_not_know_changes_nothing(dm, line):
+    dm.execute('keycard ' + line)
+    assert dm.dm_output.startswith('?') or 'say KEYCARD' in dm.dm_output or '-WAIT' in dm.dm_output
+    assert settings.key_card() == (('CTRL', 'SHIFT'), 0.0, '')
+
+
+def test_the_keypad_has_the_legends_of_its_keys(dm):
+    card = dm.card
+    assert card.pad_legends(dm, 'NP/') == ('SHELL', 'CMD')
+    assert card.pad_legends(dm, 'NP5') == ('', 'NEXTWNDW')
+    assert card.pad_legends(dm, 'NP1') == ('TOP LINE', 'PAGE UP')
+    hold_ctrl(dm)
+    assert card.pad_legends(dm, 'NP8') == ('LAST CMD', 'UP')
+    press(dm, pygame.K_LCTRL, up=True)
+    dm.keys.define('NP5', 'cp netmap', keep=False)
+    assert card.pad_legends(dm, 'NP5') == ('', 'cp netmap')
+    for name, *_ in keycard.K0_MAX:
+        assert card.pad_legends(dm, name)[1]  # every key on it does something
+        assert all(len(t) <= 9 for t in card.pad_legends(dm, name))
+
+
+def test_no_two_keys_of_a_keypad_overlap():
+    for grid in keycard.PADS.values():
+        cells = [(x + i, y + j) for _, _, x, y, w, h in grid for i in range(w) for j in range(h)]
+        assert len(cells) == len(set(cells))

@@ -102,6 +102,23 @@ SCALE and FONT x{} set the size of the text, and STATUS x{} the indicators, as C
 
 The DM command MONO turns the whole screen black and white, and back. That lasts until you log off. To have it every time, put `mono -on` in `~/user_data/startup_dm`. i{MONO command} i{black and white}
 
+## Setting Up the Key Card {.ext}
+
+The key card shows when you hold CTRL or SHIFT. x{} KEYCARD changes that, on the DM line or at the `$` prompt: i{KEYCARD command} i{key card!setting up}
+
+!table(keycardopts | Options of KEYCARD)
+
+| Command | What it does |
+|---|---|
+| `keycard` | Shows the card to stay, or sends it away. SHIFT/F6 does the same. |
+| `keycard -hold ctrl` | Only CTRL brings it up. You can name CTRL, SHIFT and ALT, or several of them. |
+| `keycard -off` | No key brings it up; `keycard` and SHIFT/F6 still do. `-on` goes back to CTRL and SHIFT. |
+| `keycard -wait 1` | Hold the key for one second first. `-wait` alone goes back to the usual time. |
+| `keycard -pad` | Shows the numeric keypad too. For a Keychron K0 Max, `-pad k0` has all of its keys. `-npad` leaves it out. |
+| `keycard -s` | Shows the settings |
+
+A card that stays moves out of the way when the cursor comes under it, and a click sends it away. The settings are remembered.
+
 ## Setting Variables for Every Shell
 
 EXPORT gives a variable to the programs that you start from one shell. The DM command ENV gives it to every shell that opens afterwards. In `~/user_data/startup_dm` it reaches the first one too: i{ENV command} i{variables!for every shell}
@@ -119,6 +136,7 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 * The clock.
 * ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.
+* KEYCARD, and SHIFT/F6 for it.
 * SCALE, FONT, STATUS and SAVER, and that SCRTO's setting is remembered.
 
 The `sh/login` file is not in the 1987 manuals. It came with SR10, in 1988.

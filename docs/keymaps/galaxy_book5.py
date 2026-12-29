@@ -4,7 +4,7 @@
 Writes galaxy-book5-pro-14.pdf (US Letter, landscape) and a .png beside itself.
 Key positions were measured on a straight-down photo of the NP940XHA-KG3US (US keyboard);
 the function-key row is drawn taller than it is, to hold the legends. The legends follow
-SYS/DM/STD_KEYS, HELP DM_KEYS and HELP DM_EDIT, IdaiOS version 0.31.
+SYS/DM/STD_KEYS, HELP DM_KEYS and HELP DM_EDIT, IdaiOS version 0.33.
 Needs Node with Playwright (Chromium).
 """
 
@@ -41,7 +41,7 @@ F = [
     ('PASTE', 'UNDO'),
     ('GROW', 'MOVE'),
     ('MARK', 'INS'),
-    ('LINE|DEL', ''),
+    ('LINE|DEL', 'key card *'),
     ('CHAR|DEL', ''),
     ('AGAIN', 'last cmd'),
     ('READ', 'at cursor'),
@@ -93,7 +93,15 @@ def key(a, b, row, cap, fill=PLAIN, h=None, dy=0):
 def legends(x, y, w, h, low, up='', size=9.6):
     parts = low.split('|')
     if up:
-        text(x + w / 2, y + h - 18, up, size - 1.2, 500, 'middle', '#333')
+        text(
+            x + w / 2,
+            y + h - 18 - (len(parts) - 1) * (size + 0.6),
+            up,
+            size - 1.2,
+            500,
+            'middle',
+            '#333',
+        )
     for i, p in enumerate(parts):
         text(x + w / 2, y + h - 6 - (len(parts) - 1 - i) * (size + 0.6), p, size, 700, 'middle')
 
@@ -308,7 +316,7 @@ def page():
     text(x, top + 162, 'The Copilot key can be a second Ctrl:', 9.6)
     text(x, top + 175, 'Windows Settings, Bluetooth & devices,', 9.6)
     text(x, top + 188, 'Keyboard, if your Windows offers it.', 9.6)
-    text(W - 31, H - 14, 'IdaiOS 0.31 · HELP DM_KEYS', 8.5, 500, 'end', '#777')
+    text(W - 31, H - 14, 'IdaiOS 0.33 · HELP DM_KEYS', 8.5, 500, 'end', '#777')
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'font-family="Inter, Arial, sans-serif" xml:space="preserve">{"".join(out)}</svg>'

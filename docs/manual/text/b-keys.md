@@ -17,7 +17,7 @@ f{fkeys} shows Apollo's DM keys as they are on the function keys. x{} i{keys!tab
 | F3 | k{PASTE} | `xp` | k{UNDO} | `undo` |
 | F4 | k{GROW} | `wge` | k{MOVE} | `wme` |
 | F5 | k{MARK} | `dr; echo` | k{INS} | `ei` |
-| F6 | k{LINE DEL} | `cms; tl; xd` | | |
+| F6 | k{LINE DEL} | `cms; tl; xd` | the key card x{} | `keycard` |
 | F7 | k{CHAR DEL} | `ed` | | |
 | F8 | k{AGAIN} | copies the rest of the line to the input pad | earlier line x{} | `recall` |
 | F9 | k{READ} | `cv` | read the name here | `cv -here` |
@@ -27,7 +27,7 @@ f{fkeys} shows Apollo's DM keys as they are on the function keys. x{} i{keys!tab
 
 Apollo's own F1 to F8 are CTRL/F1 to CTRL/F8. They are free for you, except in the mail window, where they pick its boxes.
 
-Hold down Ctrl or Shift by itself to see all of this on the screen, as a key card. x{} It shows your own definitions too. i{key card}
+Hold down Ctrl or Shift by itself to see all of this on the screen, as a key card. x{} It shows your own definitions too. SHIFT/F6 has it stay, and `keycard -pad` puts the numeric keypad on it. x{} i{key card}
 
 ## Keys for Moving
 

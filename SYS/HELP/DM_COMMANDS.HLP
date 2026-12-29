@@ -214,14 +214,18 @@ Keys, files of commands and the rest
       [ext] Wi-Fi, Bluetooth, battery and the time at the lower right.
   SAVER [n | OFF | -S]
       [ext] The screen saver, now or after n minutes.
+  KEYCARD [-HOLD keys | -ON | -OFF] [-WAIT [n]] [-PAD [K0] | -NPAD] [-S]
+      [ext] The key card. Alone: show it to stay, or send it away. The
+      options say which held keys bring it up, after how many seconds, and
+      whether the numeric keypad is on it. Key: Shift+F6.
   ASIDE [-F]
       [ext] Go to the machine's Linux desktop, or to Windows. Also DESKTOP.
   BORROW
       [ext] Lend the screen to a program. The shell's BORROW does this.
 
 Extensions to Aegis
-  TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, ASIDE, BORROW and
-  SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line: in
+  TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD, ASIDE, BORROW
+  and SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line: in
   Aegis it could only show a variable there, and set one in a start-up file.
 
 Not here from the 1987 DM: commands for font files, color maps, printing

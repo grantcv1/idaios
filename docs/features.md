@@ -340,6 +340,13 @@ Apollo applications came with paper cards for a holder on the keyboard, each wit
 application's name on a tab. This one changes by itself, and has the colors of the window it is for: in the mail window it is the card for
 mail, and a key that you changed with `KD` shows what it does now.
 
+`KEYCARD` (extension) says how it behaves: `-HOLD CTRL` leaves Shift out, `-OFF` leaves it to the
+command, and `-WAIT 1` has it come later. `KEYCARD` alone, or Shift+F6 (extension), shows the card
+to stay; it then keeps out of the cursor's way. `-PAD` adds the numeric keypad and `-PAD K0` the whole
+Keychron K0 Max. `HELP KEYCARD` has the rest.
+
+![The key card with the keypad](keycard-pad.png)
+
 ![The key card for the mail window](keycard.png)
 
 A numeric keypad standing on the left does the work of the Apollo's left-hand key block

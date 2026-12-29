@@ -8,7 +8,7 @@ What the keys do, and how to change them.
   F3     PASTE                       UNDO
   F4     GROW a window               MOVE a window
   F5     MARK                        INS: insert or overstrike
-  F6     LINE DEL
+  F6     LINE DEL                    KEYCARD: the key card, to stay
   F7     CHAR DEL
   F8     AGAIN: copy the rest of     bring back the line typed before,
          this line to the input      with its output; again for earlier
@@ -26,12 +26,13 @@ The key card
   Hold Ctrl or Shift down by itself and a card with these keys shows along
   the bottom of the screen: after half a second with Ctrl, a little later
   with Shift. The line for the key you hold stands out. Let go and it is
-  gone. The card
-  is for the window the cursor is in: it has that window's colors, its
-  name on the tab, and its keys. The mail window's has the mail boxes on
-  Ctrl+F1 to F8. The lowest line is the key alone, the lines above it are
-  with Shift and with Ctrl. A key that you changed with KD shows your own
-  commands.
+  gone. The card is for the window the cursor is in: it has that window's
+  colors, its name on the tab, and its keys. The mail window's has the mail
+  boxes on Ctrl+F1 to F8. The lowest line is the key alone, the lines above
+  it are with Shift and with Ctrl. A key that you changed with KD shows your
+  own commands.
+  KEYCARD sets which keys bring it up and how soon, and adds the numeric
+  keypad. Shift+F6 has the card stay until you press it again.
   All keys go on working with the card in view. Ctrl with another key, such
   as Ctrl+C, a capital letter, or Shift with the mouse doesn't bring it up,
   and typing with Shift puts it away. A program that has the whole screen
@@ -110,6 +111,7 @@ Extensions to Aegis
     Esc to the input line; Home, End, PgUp and PgDn
     the key card on the screen, while Ctrl or Shift is held. Apollo's were of
     paper, in a holder on the keyboard; the DM had none
+    Shift+F6 for the key card to stay; the Apollo had nothing on Shift there
     Ctrl+Tab and Shift+Ctrl+Tab; Shift+Tab (Ctrl+Tab was tab left)
     Ctrl+J, Ctrl+W (F6 deleted a word), Ctrl+Up and Ctrl+Down
     Ctrl+G (it was WG, grow a window) and Ctrl+S (it was WS, scroll mode)
@@ -123,4 +125,4 @@ Extensions to Aegis
   it was Aegis's way to use a line again. So was Shift+READ, which took the
   name from the cursor on; Shift+F9 takes all of it.
 
-See also: DM, DM_EDIT, DM_WINDOWS, KEYPAD
+See also: DM, DM_EDIT, DM_WINDOWS, KEYCARD, KEYPAD

@@ -111,7 +111,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.source: Window | None = None  # the shell an XDMC command came from
         # the key that is down, and since when
         self.key_down: tuple[int | None, float] = (None, 0.0)
-        self.card = KeyCard()  # what F1 to F12 do, while Ctrl or Shift is held
+        self.card = KeyCard()  # what the DM keys do, while Ctrl or Shift is held
         # came up by itself, to show the cursor, at the last key or click
         self.raised: Window | None = None
         self.just_raised: Window | None = None  # the same, while the next one is dealt with
@@ -392,6 +392,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         kept = settings.load()
         self.status.on = kept.get('status') != 'off'
         self.status.hours = 24 if kept.get('hours') == '24' else 12
+        self.card.load()
         own = os.path.expanduser('~/user_data/startup_dm')
         self.preset_env(own)
         self.start_shell(login=True)
@@ -729,6 +730,11 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
 
     def handle(self, ev: pygame.event.Event) -> None:
         if self.timeout.takes(ev):
+            return
+        if ev.type == pygame.MOUSEBUTTONDOWN and not self.own_pointer:
+            self.move_pointer(ev)
+        if self.card.takes(ev, self.pointer):
+            self.dirty = True
             return
         self.card.watch(
             ev,

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "idaios"
-version = "0.32.0"
+version = "0.33.0"
 description = "A Domain/OS-style environment (Display Manager, pads, Aegis shell) for Linux"
 readme = "README.md"
 license = "MIT"

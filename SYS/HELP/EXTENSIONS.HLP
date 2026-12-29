@@ -24,6 +24,7 @@ Commands that are all ours
   CLOCK        a clock in a small window
   EXTENSIONS   this page
   FONT         pick the font for all text
+  KEYCARD      the key card on the screen: when it shows, and the keypad on it
   KEYPAD       a numeric keypad as the Apollo's left-hand keys
   LOCAL        a language model on one of your own nodes, for ASK
   MCP          the tools IdaiOS offers to other programs
