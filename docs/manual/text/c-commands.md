@@ -33,6 +33,8 @@ This appendix lists the commands that you need most, by what they are for. `help
 |---|---|---|
 | CHPAT | CHANGE_PATTERN | Changes text that matches a pattern |
 | DLDUPL | DELETE_DUPLICATE_LINES | Deletes repeated lines |
+| ED | LINE_EDITOR | Edits a file by lines, for scripts |
+| EDSTR | EDIT_STREAM | Edits text on its way through |
 | EXFLD | EXTRACT_FIELDS | Takes fields out of lines |
 | FLEN | FILE_LENGTH | Counts lines, words and characters |
 | FMT | FORMAT_TEXT | Formats a document |
@@ -47,6 +49,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 |---|---|---|
 | BACKUP x{} | | Backs up your home every night |
 | CHHDIR | CHANGE_HOME_DIRECTORY | Moves your home, for every node |
+| CPSCR | COPY_SCREEN | Copies the screen to a file, as a picture |
 | CRP | CREATE_PROCESS | Opens a shell, or runs a command, on another node |
 | CTNODE | CATALOG_NODE | Adds a node |
 | LCNODE | LIST_CONNECTED_NODES | Lists the nodes that answer |
@@ -55,6 +58,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | NETMAP x{} | NETWORK_MAP | Draws a map of the network |
 | PRF | PRINT_FILE | Prints files, on a printer that any node can see |
 | RBAK | READ_BACKUP | Brings files back from a backup, or lists it |
+| SEND_ALARM | | Puts a line of text on somebody's screen |
 | UCTNODE | UNCATALOG_NODE | Takes a node out |
 | WBAK | WRITE_BACKUP | Backs up files and directories |
 
@@ -78,11 +82,12 @@ This appendix lists the commands that you need most, by what they are for. `help
 | SALVOL | SALVAGE_VOLUME | Checks a disk that is not in use, and repairs it |
 | SCRTO | SCREEN_TIMEOUT | Shows or sets when the screen goes dark |
 | SIGP | SIGNAL_PROCESS | Stops a process |
+| STCODE | STATUS_CODE | Says what an Apollo status code means |
 | TZ | TIMEZONE | Shows or sets the time zone |
 | ULKOB | UNLOCK_OBJECT | Unlocks a file |
 | VERSION x{} | | Shows the version of IdaiOS |
 | WIFI x{} | | Joins a Wi-Fi network |
-| WIN x{} | | Starts a Windows program |
+| WIN x{} | | Starts a Windows program, or copies files to Windows |
 | XDMC | EXECUTE_DM_COMMAND | Gives a command to the DM |
 
 !table(sumscript | Scripts)
@@ -131,6 +136,8 @@ i{commands!lists of}
 | `cmdf` *name* | Runs a file of DM commands |
 | `env` *name* [*value*] | Shows a variable, or sets it for the shells to come |
 | `mono` [`-on`] [`-off`] | Black and white, or colors |
+| `inv`, `bgc` [`-on`] [`-off`] | After `mono`: windows white on black; the desktop grey |
+| `cpscr` [*name*] x{} | Copies the screen to a file, as a picture |
 | `lo` | Logs off |
 | `shut` | Leaves IdaiOS |
 | `aside` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |

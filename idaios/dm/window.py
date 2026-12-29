@@ -12,6 +12,7 @@ import base64
 import os
 import re
 import secrets
+import textwrap
 import time
 
 import pygame
@@ -175,6 +176,33 @@ class EditWindow(Window):
 
     def icon_label(self) -> str:
         return 'HELP' if self.pad.title else 'READ' if self.pad.readonly else 'EDIT'
+
+
+class AlarmWindow(EditWindow):
+    """What SEND_ALARM has brought, the newest last.  It comes up by itself, and
+    never takes the cursor away from where you are typing."""
+
+    COLS, ROWS = 60, 6
+
+    def __init__(self) -> None:
+        super().__init__(Pad('edit', [''], readonly=True, title='Alarm'))
+
+    def icon_label(self) -> str:
+        return 'ALARM'
+
+    def add(self, head: str, text: str) -> None:
+        lines = self.pad.lines
+        if lines == ['']:
+            lines.clear()
+        lines += [
+            head,
+            *(
+                textwrap.wrap(text, self.COLS - 4, initial_indent='  ', subsequent_indent='  ')
+                or ['']
+            ),
+        ]
+        self.active.top = max(0, len(lines) - self.active.rows)
+        self.active.go(len(lines) - 1, 0)
 
 
 class ShellWindow(Window):

@@ -126,7 +126,7 @@ GPU, such as an NVIDIA Jetson. `--uninstall` takes the setting out again. `HELP 
 ## Updating
 
 `VERSION` shows which version you have. `idaios-update` pulls its latest fixes,
-`idaios-update latest` moves to the newest version, `idaios-update 0.30` to that one,
+`idaios-update latest` moves to the newest finished version, `idaios-update 0.30` to that one,
 and `idaios-update -list` lists them. Then `SHUT`, and type `dm`.
 
 To rename or move the IdaiOS folder, `SHUT` first, move it, and run `install/install.sh` from its new

@@ -9,11 +9,11 @@ The Display Manager also shows it on the DM line when it starts.
 To change versions, at a Linux prompt or in a shell pad:
 
   idaios-update           the latest fixes to the version you have
-  idaios-update latest    the newest version
-  idaios-update 0.30      that version
+  idaios-update latest    the newest finished version
+  idaios-update 0.30      that version, also one that is still to be tried out
   idaios-update -list     the versions there are
 
-It says which version it is now, such as 0.33.0. Then SHUT and type dm:
+It says which version it is now, such as 0.34.2. Then SHUT and type dm:
 the version on the screen doesn't change until you do.
 
 Extensions to Aegis

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import pygame
 import pygame.freetype
@@ -21,6 +21,7 @@ class Palette:
     msg_border: tuple
     cursor: tuple
     mark: tuple  # marked text, and the label of the icon the cursor is on
+    clock: tuple = ((0, 0, 0), (255, 255, 255))  # the clock's hands and its face
 
 
 COLOR = Palette(
@@ -56,6 +57,32 @@ MONO = Palette(
     cursor=(0, 0, 0),
     mark=(0, 0, 0),
 )
+BLACK, GREY, WHITE = (0, 0, 0), (0xA8, 0xA8, 0xA8), (255, 255, 255)
+
+
+def black_and_white(inv: bool = True, bgc: bool = False) -> Palette:
+    """The screen after MONO.  ``inv`` is black on white windows, as Aegis had
+    them unless told INV -OFF; ``bgc`` a grey desktop, not a black one."""
+    p = MONO
+    if not inv:
+        p = Palette(
+            desktop=BLACK,
+            windows=((WHITE, BLACK),),
+            pad=BLACK,
+            text=WHITE,
+            legend_text=BLACK,
+            cmd_pad=BLACK,
+            cmd_border=WHITE,
+            out_border=WHITE,
+            msg_border=WHITE,
+            cursor=WHITE,
+            mark=WHITE,
+            clock=(WHITE, BLACK),
+        )
+    elif bgc:  # white boxes on grey need a line around them
+        p = replace(p, cmd_border=BLACK, out_border=BLACK, msg_border=BLACK)
+    return replace(p, desktop=GREY) if bgc else p
+
 
 # The cursor's flash, in seconds, as measured on a film of an HP Apollo 425t
 # running SR10.4: shown for one second, gone for half of one.

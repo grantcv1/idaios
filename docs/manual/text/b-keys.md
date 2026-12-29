@@ -60,6 +60,7 @@ Hold down Ctrl or Shift by itself to see all of this on the screen, as a key car
 | CTRL/N | The same as k{ABORT} |
 | CTRL/M | Read-only on or off |
 | CTRL/F | Draws the screen again |
+| SHIFT/Print Screen, CTRL/Print Screen x{} | A picture of the screen, in `~/screens` |
 
 ## Keys for Editing
 

@@ -21,8 +21,8 @@ else than they did in Aegis.
 * **Aegis names**: `//node_7ffa/path`, `~`, `\` for the parent directory,
   `/SYS` for IdaiOS's own files, wildcards (`?` `%` `*` `[ ]` `...`), name
   groups `(a b c)` and derived names (`=` and `@1`).
-* **About 70 commands**, including `LD`, `WD`, `ND`, `CATF`, `CPF`, `CPT`,
-  `MVF`, `CHN`, `CRD`, `CRF`, `CRL`, `DLF`, `DLT`, `DLL`, `FPAT`, `CHPAT`,
+* **About 75 commands**, including `LD`, `WD`, `ND`, `CATF`, `CPF`, `CPT`,
+  `MVF`, `CHN`, `CRD`, `CRF`, `CRL`, `DLF`, `DLT`, `DLL`, `FPAT`, `CHPAT`, `ED`, `EDSTR`,
   `PST`, `SIGP`, `LLKOB`, `ULKOB`, `SALVOL`, `DATE`, `LVOLFS`, `ACL`, `HELP`, the variable and
   flag built-ins, and `LO` / `SHUT` / `XDMC` to talk to the DM. Command names
   ignore case. Anything else runs as a Linux program (extension); `/bin/sh`
@@ -214,7 +214,7 @@ lets you do two things without a password, show that console and go back.
 In WSL, the Ubuntu that Windows can run, IdaiOS takes the whole screen from an icon in the
 Windows Start menu. Type `slack`, `code`, `gitkraken`, `chrome` or any other name from the Start
 menu and the Windows program opens; Alt+Tab comes back. `WIN` lists them and starts one whose
-name you only half know, and `ASIDE` puts IdaiOS aside. `HELP WIN` has the details, and
+name you only half know, `WIN -COPY` hands files to Windows, and `ASIDE` puts IdaiOS aside. `HELP WIN` has the details, and
 [Installing](installing.md#windows) the steps.
 
 ## ASK: a language model at the $ prompt (extension)
@@ -310,10 +310,32 @@ setting, and `scrto -none` leaves the display on. Our half hour, remembering the
 turning the display off while a browser has it are extensions. `HELP SAVER` and `HELP SCRTO` have
 the details.
 
+## Pictures of the screen
+
+`cpscr` copies the screen to a file, as on the Apollo. Here it is a PNG picture (extension; Aegis
+wrote its own GMF and GPR files), upright and dot for dot the size of the screen. On the DM line, or
+on Shift+Print Screen or Ctrl+Print Screen (extensions), the command itself isn't in the picture.
+Without a name the picture goes to `~/screens` (extension), which is the same folder from every node.
+On a Windows PC, `win -copy` (extension) puts the newest one in the Pictures folder of Windows, ready
+to upload to a web page.
+
+## Alarms
+
+`send_alarm 'The build is done.' -me` puts a line of text in a small window on your screen,
+wherever you are logged in; `-node 9e00` sends it to whoever is at that node. It takes neither the
+cursor nor your place. SEND_ALARM is Aegis's. The DM showing alarms itself is an extension: in
+Aegis a separate program, the alarm server, did it.
+
+## Editing in scripts
+
+`edstr` changes text on its way through a pipe, and `ed` is the line editor, for scripts that change
+a file: both with Aegis patterns. `stcode 80001` says what an old Apollo status code meant, and
+`stcode -linux 13` (extension) does it for Linux's.
+
 ## Black and white, and variables for every shell
 
 `mono` on the DM line turns the whole screen black and white, and back again; it is in color when
-you log in. `env EDITOR vi` gives a variable to every shell opened afterwards, and in
+you log in. After it, `inv` turns the windows white on black and `bgc` the desktop grey. `env EDITOR vi` gives a variable to every shell opened afterwards, and in
 `~/user_data/startup_dm` to the first one as well. In Aegis, `ENV` could set variables only in a
 start-up file; on the DM line that is an extension.
 

@@ -2,7 +2,7 @@
 # Update IdaiOS, or switch to another version of it.
 #
 #   idaios-update           the latest fixes to the version you have
-#   idaios-update latest    the newest version
+#   idaios-update latest    the newest finished version
 #   idaios-update 0.30      that version
 #   idaios-update -list     the versions there are
 #
@@ -35,6 +35,19 @@ versions() {    # refs in, "0.2 origin/some-branch" per version out, oldest firs
         v="$(g show "$ref:idaios/__init__.py" 2>/dev/null | short)" || continue
         if [ -n "$v" ]; then echo "$v $ref"; fi
     done | awk '!seen[$1]++' | sort -V
+}
+
+newer() {       # is the first version newer than the second?
+    [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]
+}
+
+unfinished() {  # all versions, the newest finished one, the one here
+    local v ref
+    echo "$1" | while read -r v ref; do
+        if newer "$v" "${2%% *}" && newer "$v" "$3"; then
+            echo "There is also $v, still to be tried out: idaios-update $v switches to it."
+        fi
+    done
 }
 
 check_online() {
@@ -103,12 +116,14 @@ main() {
         "$DN_HOME/.venv/bin/pip" install -q --no-deps -e "$DN_HOME"
     fi
     echo "This is IdaiOS $(full).  In IdaiOS, SHUT and then type dm to restart."
+    echo "It is in $DN_HOME."
     if g merge-base --is-ancestor "$before" HEAD && ! g diff --quiet "$before" HEAD -- install ':!install/update.sh'; then
         echo "The installer has changed too: run $DN_HOME/install/install.sh once."
     fi
-    if [ "$(printf '%s\n' "$(here)" "${newest%% *}" | sort -V | tail -1)" != "$(here)" ]; then
+    if newer "${newest%% *}" "$(here)"; then
         echo "The newest version is ${newest%% *}: idaios-update latest switches to it."
     fi
+    unfinished "$all" "$newest" "$(here)"
     exit 0
 }
 main "$@"

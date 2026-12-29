@@ -51,9 +51,9 @@ def through(node_id: str, host: str, port: int) -> list[str]:
     return argv[:-1]  # -W takes no command
 
 
-def ask(node_id: str, argv: list[str], timeout: float = 10, data: str = ''):
+def ask(node_id: str, argv: list[str], timeout: float = 10, data: str = '', since: str = '0.5'):
     """Run one of IdaiOS's own ``aegis --net-...`` calls there, with ``data`` for it
-    to read; returns its answer."""
+    to read; returns its answer.  ``since`` is the version that first had the call."""
     try:
         r = subprocess.run(
             ssh(node_id, ['aegis', *argv]),
@@ -67,10 +67,10 @@ def ask(node_id: str, argv: list[str], timeout: float = 10, data: str = ''):
         raise NetError(f'//node_{node_id} does not answer') from None
     except OSError as exc:
         raise NetError(f'cannot run ssh: {exc.strerror}') from None
-    return answer(node_id, r.returncode, r.stdout, r.stderr)
+    return answer(node_id, r.returncode, r.stdout, r.stderr, since)
 
 
-def answer(node_id: str, code: int, out: str, err: str = ''):
+def answer(node_id: str, code: int, out: str, err: str = '', since: str = '0.5'):
     # Whatever a log-in script prints comes first; the answer is the last line.
     lines = out.strip().splitlines()
     if code == 0 and lines:
@@ -79,7 +79,7 @@ def answer(node_id: str, code: int, out: str, err: str = ''):
         except ValueError:
             pass  # no answer of ours: work out why below
     if code == 127 or 'unrecognized arguments' in err or (code == 0 and not lines):
-        raise NetError(f'//node_{node_id} needs IdaiOS 0.5 or later')
+        raise NetError(f'//node_{node_id} needs IdaiOS {since} or later')
     why = err.strip().splitlines()[-1] if err.strip() else ''
     if code == 255:
         refused = 'denied' in why or 'verification failed' in why
@@ -87,12 +87,12 @@ def answer(node_id: str, code: int, out: str, err: str = ''):
     raise NetError(f'//node_{node_id}: {why or f"status {code}"}')
 
 
-def ask_all(node_ids: list[str], argv: list[str], timeout: float = 10) -> dict:
-    """Ask several nodes at once: ``{id: answer or NetError}``."""
+def ask_all(node_ids: list[str], argv: list[str], timeout: float = 10, **more: str) -> dict:
+    """Ask several nodes at once: ``{id: answer or NetError}``.  ``more``: see :func:`ask`."""
 
     def one(nid: str):
         try:
-            return ask(nid, argv, timeout)
+            return ask(nid, argv, timeout, **more)
         except NetError as exc:
             return exc
 

@@ -1,0 +1,28 @@
+STCODE (STATUS_CODE)                                        IdaiOS help
+
+Say what a hexadecimal status code means.
+
+  STCODE hex_code
+  STCODE -LINUX number
+
+Every Aegis program ended with a status. Mostly you saw it in words, but a
+program that didn't look the words up showed the number, and STCODE told you
+what it was. The last four digits are the error, and those in front of them
+the part of the system it came from.
+
+  $ stcode 80001
+  disk not ready (OS/disk manager)
+  $ stcode e0007
+  name not found (OS/naming server)
+
+  -LINUX n   [ext] Linux's own errors, which have decimal numbers. Programs
+             written for Linux show these: errno 13, for instance.
+
+Nothing in IdaiOS makes Aegis codes. They are here for old listings, old
+programs and old memories. STCODE has words for some fifty, those that a user
+was likely to meet. For another it says which part of the system it is from.
+
+Extensions to Aegis
+  -LINUX. The words are ours, not Apollo's.
+
+See also: HELP

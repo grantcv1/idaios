@@ -1,0 +1,65 @@
+ED (LINE_EDITOR)                                            IdaiOS help
+
+Edit a file by lines, with typed commands.
+
+  ED [-N] [pathname]
+
+ED is from the days of terminals that printed on paper. It never shows the
+file unless you ask, and says little. The EDIT key is better for working by
+hand. ED is for scripts, which can feed it commands, and for a plain Linux
+terminal. (The DM has a command ED too, which deletes a character: HELP
+DM_COMMANDS.)
+
+  -N         Don't show how many lines were read or written.
+
+ED works on a copy of the file; only W changes the file itself. One line is
+the current line. At the start that is the last one.
+
+Which lines
+  17   .   $            line 17, the current line, the last line
+  /pat/   \pat\         the next line with pat, or the one before
+  .+3   $-2   /pat/+1   so many lines on or back
+  3,9                   lines 3 to 9
+  /a/;/b/               the same with b looked for from a on
+
+Commands. Those marked * are for the current line if you give none, W, G and X
+for all lines.
+
+  P *            Show the lines. A number alone shows that line, and Return
+                 alone the next one.
+  B[+|-|.][n]    Show n lines, 23 at first: from here on, up to here, or
+                 around here.
+  = *            Show the line's number.
+  A, I, C *      Text after the line, before it, or in place of it. Type the
+                 lines, then one with only a period.
+  D *            Delete.
+  S/pat/new/G *  Put new for the first pat in each line; G for all of them.
+  M line *       Move the lines after that one. K line copies them.
+  R [file]       Put a file in after the line. 0R puts it at the top.
+  W [file]       Write the lines to the file.
+  E file         Leave this file and edit another.
+  F [file]       Show the file's name, or give another for R and W.
+  G/pat/command  Do the command for every line with pat; X/pat/command for
+                 every line without. For more commands end a line with @ and
+                 go on in the next.
+  Q              Leave. If you haven't written the changes, ED says so once.
+  # text         A comment, for scripts.
+
+P after a command shows the line it ended on: dp, s/a/b/p. $1, $2 and so on
+in place of a file name keep lines for later. Patterns are those of HELP
+PATTERNS. ED answers ? if a command fails.
+
+Example: a script that changes two settings
+  # quiet: turn the messages off
+  ed -n ~/user_data/setup <<!
+  /%messages/s/on/off/
+  /%level/s/[0-9]/0/
+  w
+  q
+  !
+
+Extensions to Aegis
+  The reason after the ?. The status is false in a script if a command failed.
+  No limit to the size of a file.
+
+See also: EDSTR, CE, PATTERNS, SCRIPTS

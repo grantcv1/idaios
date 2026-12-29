@@ -1,0 +1,43 @@
+CPSCR (COPY_SCREEN)                                         IdaiOS help
+
+Copy the screen to a file, as a picture.
+
+  CPSCR [pathname] [-INV] [-R]
+
+The picture is a PNG file, so other programs can show it, PRF can print it
+and Facebook takes it. It is upright and dot for dot the size of the screen,
+also on the uConsole. If the name doesn't end in .png, CPSCR adds that.
+
+  pathname   [ext] Without it, the picture gets a name with the node and the
+             time in it, in ~/screens. CPSCR says which.
+  -INV       White for black and black for white, for paper. Only when the
+             screen is black and white (MONO).
+  -R         [ext] Replace a file that is there already. Without -R, CPSCR
+             leaves it alone and says so.
+
+Typed at the $ prompt, the command is in the picture too. To keep it out,
+give it on the DM line (press CMD, F1), or by its keys:
+
+  Command: cpscr ~/screens/desk
+
+  Shift+Print Screen, Ctrl+Print Screen    [ext] the same as CPSCR alone
+
+Hold the Ctrl key until the key card shows, then press Print Screen, and the
+card is in the picture. The uConsole has no Print Screen; use the DM line.
+
+Taking pictures to Windows
+  ~/screens is in your home, which is the same from every node. So a picture
+  of the uConsole's screen is there on every other node at once. Where IdaiOS
+  runs in Windows, WIN -COPY puts the newest one in the Pictures folder of
+  Windows and shows it there (HELP WIN).
+
+CPSCR can't take a picture of a program that has borrowed the whole screen,
+such as a browser.
+
+Extensions to Aegis
+  PNG files: Aegis wrote a GMF file, or a GPR bitmap of a color screen, for
+  its own programs. A picture without a name, the .png, -R, the keys, and
+  CPSCR on the DM line, where Aegis had CPO /COM/CPSCR. Aegis's -APPEND and
+  -GPR belong to its kinds of file and are not here.
+
+See also: MONO, PRF, WIN

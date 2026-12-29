@@ -170,6 +170,10 @@ def key_name(key: int, mod: int, scancode: int = 0) -> str | None:
     return None
 
 
+def is_print_screen(key: int) -> bool:
+    return _KEYS.get(key) == 'PRTSC'
+
+
 def canonical(name: str) -> str:
     """A key name as typed in KD.  Single printable characters keep their case."""
     if len(name) == 1:

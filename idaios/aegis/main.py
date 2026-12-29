@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
         '--net-leave',
         '--net-mail',
         '--net-print',
+        '--net-alarm',
         '--mail-wait',
         '--backup-tick',
         '--quiet',
@@ -60,6 +61,8 @@ def main(argv: list[str] | None = None) -> int:
         return _mail_arrives()
     if ns.net_print:
         return _print_here()
+    if ns.net_alarm:
+        return _alarm_arrives()
     if ns.crp or ns.net_join or ns.net_info or ns.net_leave:
         return _for_another_node(ns)
     if ns.command is not None:
@@ -136,6 +139,18 @@ def _print_here() -> int:
     try:
         print(json.dumps(queue.do(json.loads(sys.stdin.read()))))
     except (PrintError, ValueError, KeyError, TypeError) as exc:
+        sys.stderr.write(f'{exc}\n')
+        return 3
+    return 0
+
+
+def _alarm_arrives() -> int:
+    """Another node has an alarm for whoever is at this one's screen."""
+    from .. import alarm
+
+    try:
+        print(json.dumps(alarm.arrives(json.loads(sys.stdin.read()))))
+    except ValueError as exc:
         sys.stderr.write(f'{exc}\n')
         return 3
     return 0

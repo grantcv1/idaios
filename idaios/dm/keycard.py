@@ -201,7 +201,8 @@ class KeyCard:
         elif ev.type == pygame.KEYDOWN:
             # Ctrl+C, a capital and the like.  A card in view stays for Ctrl+F1 or
             # Shift+F1, and with Ctrl for any key; what is typed with Shift must be seen.
-            function = pygame.K_F1 <= ev.key <= pygame.K_F12
+            # Print Screen may want the card in its picture.
+            function = pygame.K_F1 <= ev.key <= pygame.K_F12 or keys.is_print_screen(ev.key)
             if not self.held_long or (not function and not self.held & pygame.KMOD_CTRL):
                 self.put_away()
         elif ev.type == pygame.KEYUP and ev.key in CTRL + SHIFT + ALT:

@@ -102,6 +102,8 @@ SCALE and FONT x{} set the size of the text, and STATUS x{} the indicators, as C
 
 The DM command MONO turns the whole screen black and white, and back. That lasts until you log off. To have it every time, put `mono -on` in `~/user_data/startup_dm`. i{MONO command} i{black and white}
 
+Two more DM commands go with it. INV shows the windows white on black, and BGC makes the desktop grey. Give either again to go back. i{INV command} i{BGC command}
+
 ## Setting Up the Key Card {.ext}
 
 The key card shows when you hold CTRL or SHIFT. x{} KEYCARD changes that, on the DM line or at the `$` prompt: i{KEYCARD command} i{key card!setting up}
@@ -134,6 +136,7 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 
 * `startup_dm` in `user_data`, run without being asked for. In 1987 the line that ran it was switched off until you changed the log-in script.
 * The clock.
+* The black desktop after MONO. In Aegis it was grey until you gave BGC -OFF.
 * ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.
 * KEYCARD, and SHIFT/F6 for it.

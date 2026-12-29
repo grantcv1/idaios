@@ -184,10 +184,11 @@ class Drawing:
         p, s, f = self.pal, self.screen, self.font
         cw, ch = f.w, f.h
         if isinstance(win, ClockWindow):
-            pygame.draw.rect(s, (255, 255, 255), win.rect)
+            hands, face = p.clock
+            pygame.draw.rect(s, face, win.rect)
             if win is self.cur and self.focus == 'pad':
-                pygame.draw.rect(s, (0, 0, 0), win.rect.inflate(-2, -2), 1)  # you are in it
-            draw_clock(s, win.rect, (0, 0, 0), win.seconds)
+                pygame.draw.rect(s, hands, win.rect.inflate(-2, -2), 1)  # you are in it
+            draw_clock(s, win.rect, hands, win.seconds)
             return
         border, paper = self.colors_of(win)
         legend = self.parts(win)[0]

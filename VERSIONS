@@ -31,3 +31,4 @@
 0.31 The key card with Shift too: hold Ctrl or Shift by itself (HELP DM_KEYS)
 0.32 MONO, ENV, LLKOB, LKOB, ULKOB and SALVOL: black and white, variables for every shell, locks, disks (HELP LLKOB, SALVOL)
 0.33 KEYCARD: which keys bring the key card up, or have it stay; the numeric keypad on it (HELP KEYCARD)
+0.34 CPSCR, INV, BGC, EDSTR, SEND_ALARM, ED and STCODE: a picture of the screen, line editors for scripts, alarms on other screens (HELP CPSCR)

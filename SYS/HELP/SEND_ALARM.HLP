@@ -1,0 +1,44 @@
+SEND_ALARM                                                  IdaiOS help
+
+Put a line of text on somebody's screen, on any node.
+
+  SEND_ALARM text ... {-USER name ... | -ME | -NODE node ... | -MYNODE |
+             -ALLNODE} [-L]
+
+The text comes up in a small window at the top left, with who sent it and
+when. The cursor stays where it is, and later alarms come in the same window.
+WC ALARM on the DM line closes it, or click on it and press EXIT. An alarm
+lights a dark screen.
+
+Say who is to get it, with one or more of these. What is in [ ] can be left
+out.
+
+  -U[SER] name ...   Whoever is logged in by that name, on any node.
+  -ME, -MYU[SER]     You.
+  -N[ODE] node ...   Whoever is at the screen of these nodes.
+  -MYN[ODE]          Whoever is at the screen of this node.
+  -ALLN[ODE]         Every node.
+
+  -L                 List the nodes and users that got it.
+
+An alarm is not kept. If nobody is logged in at the screen, or the node is
+off, SEND_ALARM says that it wasn't delivered, and the status is not true.
+For something that can wait, use MAIL.
+
+Examples
+  $ make all; send_alarm 'The build is done.' -me
+  $ send_alarm Lunch? -node 9e00
+  $ wbak ~ -dev //node_9e00/tmp/tape; send_alarm Backup finished -me -l
+
+The nodes have to know each other (HELP CTNODE) and have IdaiOS 0.34 or
+later. The DM of a node shows only alarms sent by the same user name as the
+one who is logged in there, because nodes open their doors user by user.
+
+Extensions to Aegis
+  The DM shows alarms itself. In Aegis you first started a program for it,
+  the alarm server, which also sounded a tone and warned of full disks.
+  Sender and time in the window; text longer than a line of 80 characters.
+  -USER and -ME reach every screen where that user is logged in; in Aegis
+  only one of them got it. The options for nodes without a disk are not here.
+
+See also: MAIL, LUSR, NETWORK

@@ -2,12 +2,14 @@
 
 An extension to Aegis.  Windows programs are found in the Start menu, through
 PowerShell, which takes a second or two, so the list is kept in a file.
-Nothing here changes anything in Windows.
+Nothing here changes anything in Windows, except that WIN -COPY puts files in the
+Pictures folder there.
 """
 
 from __future__ import annotations
 
 import base64
+import filecmp
 import json
 import os
 import re
@@ -193,6 +195,45 @@ def start(name: str, app_id: str, args: list[str], cwd: str) -> None:
     words = ' '.join(f'"{w}"' for w in (_for_windows(a, cwd) for a in args))
     powershell(f'Start-Process -FilePath {_quoted(exe)} -ArgumentList {_quoted(words)}')
     _keep_in_front(name)
+
+
+def copy_to_pictures(paths: list[str]) -> list[str]:
+    """Copy files into a folder of ours among the pictures in Windows, and show the
+    last one there.  Returns their names in Windows."""
+    said = powershell("[Environment]::GetFolderPath('MyPictures')").strip()
+    if not said:
+        raise WindowsError('Windows did not say where its Pictures folder is')
+    folder = Path(_run(['wslpath', '-u', said]).strip()) / 'IdaiOS'
+    done = []
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        for path in paths:
+            to = _free_name(folder, Path(path))
+            if not to.exists():
+                shutil.copyfile(path, to)
+            done.append(f'{said}\\IdaiOS\\{to.name}')
+    except OSError as exc:
+        raise WindowsError(f'"{exc.filename}" - {exc.strerror.lower()}') from None
+    subprocess.Popen(
+        [_program('explorer.exe', 'explorer.exe'), f'/select,{done[-1]}'],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        cwd=WINDOWS if WINDOWS.is_dir() else None,
+        start_new_session=True,
+    )
+    _keep_in_front('Pictures')
+    return done
+
+
+def _free_name(folder: Path, path: Path) -> Path:
+    """Where the file goes: over nothing else, and not a second time."""
+    n = 1
+    to = folder / path.name
+    while to.exists() and not filecmp.cmp(path, to, shallow=False):
+        n += 1
+        to = folder / f'{path.stem}_{n}{path.suffix}'
+    return to
 
 
 def seen_file() -> Path:
