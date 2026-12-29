@@ -37,7 +37,7 @@ as below.
 ## Try it in a window
 
 The quickest look, on the Linux desktop you have. IdaiOS stays in its own folder, and keeps
-your settings in `~/user_data`. You need Python 3.10 or later. For Windows, see
+your settings in `~/user_data`. You need Python 3.10 or later (3.11 for `ask`). For Windows, see
 [Installing](docs/installing.md#windows).
 On Ubuntu:
 
