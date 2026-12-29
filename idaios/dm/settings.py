@@ -1,7 +1,7 @@
 """IdaiOS screen settings that stick: ``~/user_data/dm/settings``.
 
 A plain text file of ``name = value`` lines, written when you use the DM's SCALE, FONT,
-STATUS or SAVER commands or the shell's SCRTO, and read when ``dm`` starts.  Command-line
+STATUS, SAVER or KEYCARD commands or the shell's SCRTO, and read when ``dm`` starts.  Command-line
 options and the IDAIOS_SCALE / IDAIOS_FONT environment variables win over it.
 """
 
@@ -48,6 +48,24 @@ def saver() -> int:
     return _minutes('saver', SAVER)
 
 
+def key_card() -> tuple[tuple[str, ...], float, str]:
+    """The keys that bring the key card up when they are held, the seconds that
+    takes (0: the usual time for each key), and which keypad has a card as well:
+    '' for none."""
+    raw = _read()
+    said = raw.get('keycard', 'ctrl shift').upper().split()
+    try:
+        wait = float(raw.get('keycardwait', '0'))
+    except ValueError:
+        wait = 0.0
+    pad = raw.get('keycardpad', '')
+    return (
+        tuple(k for k in ('CTRL', 'SHIFT', 'ALT') if k in said),
+        wait if 0 < wait <= 10 else 0.0,
+        pad if pad in ('on', 'k0') else '',
+    )
+
+
 def _minutes(name: str, usual: int) -> int:
     said = _read().get(name, '')
     if said == 'none':
@@ -74,7 +92,7 @@ def _write(cur: dict[str, str]) -> None:
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(
-            '# IdaiOS screen settings (SCALE, FONT, STATUS, SAVER and SCRTO write this)\n'
+            '# IdaiOS screen settings (SCALE, FONT, STATUS, SAVER, KEYCARD and SCRTO write this)\n'
             + ''.join(f'{k} = {v}\n' for k, v in sorted(cur.items()))
         )
     except OSError:

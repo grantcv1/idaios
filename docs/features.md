@@ -337,8 +337,15 @@ Ctrl+F8 here. Esc goes back to the input line from anywhere (extension). `SYS/HE
 the screen shows what F1 to F12 do, alone, with Shift and with Ctrl. The line for the key you hold
 stands out. Let go and it is gone. Typing capitals doesn't bring it up.
 Apollo applications came with paper cards for a holder on the keyboard, each with the
-application's name on a tab. This one changes by itself, and has the colors of the window it is for: in the mail window it is the card for
+application's name on a tab. This one has no tab, to save a line of the screen. It changes by itself, and has the colors of the window it is for: in the mail window it is the card for
 mail, and a key that you changed with `KD` shows what it does now.
+
+`KEYCARD` (extension) says how it behaves: `-HOLD CTRL` leaves Shift out, `-OFF` leaves it to the
+command, and `-WAIT 1` has it come later. `KEYCARD` alone, or Shift+F6 (extension), shows the card
+to stay; it then keeps out of the cursor's way. `-PAD` adds the numeric keypad and `-PAD K0` the whole
+Keychron K0 Max. `HELP KEYCARD` has the rest.
+
+![The key card with the keypad](keycard-pad.png)
 
 ![The key card for the mail window](keycard.png)
 

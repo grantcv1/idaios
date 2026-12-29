@@ -472,6 +472,7 @@ def cmd_cv(ctx: Ctx) -> int:
 
 @command('CLOCK', 'CLOCK', 'show a clock in a small window (a DM command)')
 @command('SAVER', 'SCREEN_SAVER', 'the screen saver, a moving line (a DM command)')
+@command('KEYCARD', 'KEY_CARD', 'what the DM keys do, on the screen (a DM command)')
 @command('STATUS', 'STATUS', 'the indicators at the lower right (a DM command)')
 @command('SCALE', 'SCALE', 'change the text size (a DM command)')
 @command('FONT', 'FONT', "change the screen's font (a DM command)")

@@ -25,6 +25,49 @@ from .script import Command, Point, ScriptError
 from .window import EditWindow, ShellWindow, View
 
 
+def _card_settings(words: list[str]) -> dict[str, str]:
+    """What KEYCARD's options ask for, as settings."""
+    wrong = DMError('say KEYCARD, or KEYCARD with -HOLD, -ON, -OFF, -WAIT, -PAD, -NPAD or -S')
+    out: dict[str, str] = {}
+    left = [w.upper() for w in words]
+    while left:
+        opt = left.pop(0)
+        vals = []
+        while left and not left[0].startswith('-'):
+            vals.append(left.pop(0))
+        if opt == '-HOLD' and vals and set(vals) <= {'CTRL', 'SHIFT', 'ALT'}:
+            out['keycard'] = ' '.join(vals).lower()
+        elif opt == '-WAIT' and len(vals) <= 1:
+            out['keycardwait'] = _seconds(vals[0]) if vals else '0'
+        elif opt == '-PAD' and vals in ([], ['K0']):
+            out['keycardpad'] = 'k0' if vals else 'on'
+        elif opt == '-NPAD' and not vals:
+            out['keycardpad'] = 'none'
+        elif opt in ('-ON', '-OFF') and not vals:
+            out['keycard'] = 'ctrl shift' if opt == '-ON' else 'none'
+        elif opt != '-S' or vals:
+            raise wrong
+    return out
+
+
+def _seconds(word: str) -> str:
+    try:
+        n = float(word)
+    except ValueError:
+        n = 0.0
+    if not 0.1 <= n <= 10:
+        raise DMError('-WAIT takes seconds, from .1 to 10')
+    return f'{n:g}'
+
+
+def _card_says(card) -> str:
+    keys = ' or '.join(k.capitalize() for k in card.holds)
+    wait = f' for {card.wait:g} s' if card.wait else ''
+    pad = {'on': ', with the keypad', 'k0': ', with the K0 Max keypad'}.get(card.pad, '')
+    how = f'when you hold {keys}{wait}' if keys else 'only by the KEYCARD command'
+    return f'Key card {how}{pad}.'
+
+
 class DMError(Exception):
     """A command failed; the text goes to the DM output area."""
 
@@ -1484,6 +1527,20 @@ class Commands:
         self.dm_output = (
             f'Screen saver after {n} minute{"s" * (n != 1)}.' if n else 'The screen saver is off.'
         )
+
+    def cmd_keycard(self, cmd: Command) -> None:
+        """KEYCARD [-HOLD keys] [-ON|-OFF] [-WAIT n] [-PAD [K0]|-NPAD] [-S]: how the
+        key card behaves.  Alone it shows the card to stay, or sends it away."""
+        self.dm_output = ''
+        if not cmd.words:
+            self.card.toggle()
+            return
+        kept = _card_settings(cmd.words)
+        if kept:
+            settings.save(**kept)
+            self.card.holds, self.card.wait, self.card.pad = settings.key_card()
+            self.card.put_away()
+        self.dm_output = _card_says(self.card)
 
     def cmd_mono(self, cmd: Command) -> None:
         """MONO [-ON|-OFF]: the whole screen in black and white, until you log off."""

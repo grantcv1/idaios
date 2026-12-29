@@ -35,6 +35,14 @@ def _child_setup() -> None:  # runs in the child between fork and exec
     fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 
 
+def _exists(pid: int) -> bool:
+    try:
+        os.getpgid(pid)
+    except ProcessLookupError:
+        return False
+    return True
+
+
 class ShellSession:
     def __init__(
         self,
@@ -206,7 +214,10 @@ class ShellSession:
                 with open(f'/proc/{entry}/syscall') as f:
                     call = f.read().split()
             except PermissionError:
-                secret = True  # another user's, such as sudo asking for a password
+                # Another user's, such as sudo asking for a password.  Ubuntu also
+                # says this of a program that has ended since we looked, and the
+                # next line would then come before the prompt it is meant for.
+                secret = secret or _exists(int(entry))
                 continue
             except OSError:
                 continue

@@ -1,0 +1,43 @@
+KEYCARD                                                 Aegis extension
+
+The key card: what the DM keys do, on the screen.
+
+  KEYCARD [-HOLD keys | -ON | -OFF] [-WAIT [n]] [-PAD [K0] | -NPAD] [-S]
+
+Hold Ctrl or Shift down by itself and the card shows along the bottom of the
+screen until you let go. HELP DM_KEYS says what is on it. KEYCARD alone shows
+the card to stay, and the next KEYCARD sends it away. Shift+F6 does the same.
+It is a DM command: on the DM line (press CMD, F1) or typed in a shell pad.
+
+  -HOLD keys   The keys that bring the card up while they are held: CTRL,
+               SHIFT, ALT, or more than one of them. ALT is the left Alt.
+  -ON          The same as -HOLD CTRL SHIFT, which is how it starts out.
+  -OFF         No key brings it up. KEYCARD and Shift+F6 still do.
+  -WAIT n      Hold the key for n seconds first, from .1 to 10. Without n:
+               half a second, and .8 with Shift.
+  -PAD         With a card for the numeric keypad above it, at the left.
+  -PAD K0      The keypad is a Keychron K0 Max, set up as HELP KEYPAD says:
+               with its top row and M1 to M4 too.
+  -NPAD        Without the keypad, which is how it starts out.
+  -S           Show the settings.
+
+A card that stays moves to the other end of the screen when the cursor comes
+under it. Click on it and it goes; that click does nothing else. It isn't
+there the next time you log in. To have it every time, put keycard in
+~/user_data/startup_dm.
+
+On a key of the keypad's card the upper line is with Shift, or with Ctrl
+while you hold Ctrl. An empty line is a key that does nothing, so it is free
+for a definition of yours (HELP DM_KEYS, "Changing a key").
+
+Examples
+  $ keycard -off                 only when I ask, with Shift+F6
+  $ keycard -hold ctrl -wait 1   not with Shift, and later
+  $ keycard -pad k0              the keypad too
+
+The settings are kept for next time, on this node.
+
+Extensions to Aegis
+  All of it. Apollo's key cards were of paper, in a holder on the keyboard.
+
+See also: DM_KEYS, KEYPAD, KD

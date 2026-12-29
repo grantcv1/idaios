@@ -19,7 +19,7 @@ KEYS = [
     ('F3', '3', 'UNDO', 'PASTE'),
     ('F4', '4', 'MOVE', 'GROW'),
     ('F5', '5', 'INS', 'MARK'),
-    ('F6', '6', '', 'LINE|DEL'),
+    ('F6', '6', 'KEY|CARD', 'LINE|DEL'),
     ('F7', '7', '', 'CHAR|DEL'),
     ('F8', '8', 'LAST|CMD', 'AGAIN'),
     ('F9', '9', 'AT|CURSOR', 'READ'),

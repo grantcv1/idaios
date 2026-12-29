@@ -36,7 +36,7 @@ Keychron K0 Max
      Tab          F15       EXIT              ABORT
      Backspace    F16       HOLD              HELP
      NumLock      F17       start of line
-     M1           F18       LINE DEL
+     M1           F18       LINE DEL          the key card, to stay
      M2           F19       POP
      M3           Pause     ICON              next icon
      M4           F24       AGAIN             the command before
@@ -58,6 +58,9 @@ Keychron K1 Max
 
 Other keypads and keyboards work the same way, as far as they have the keys.
 
+To see all this on the screen, type KEYCARD -PAD, or KEYCARD -PAD K0 for the
+K0 Max. The key card then has the keypad on it (HELP KEYCARD).
+
 Changing a key: KD takes the keypad's names, which are the Apollo's NP0 to
 NP9, NP+, NP-, NP. and NPE (Enter), and ours NP/ and NP*. F13 to F24, PRTSC
 and PAUSE are names too. S on the end is Shift and ^ in front Ctrl.
@@ -71,7 +74,7 @@ CMD with KD CMD and both F1 and / change.
 Extensions to Aegis
   All of it. The 1987 Apollo keyboards had the left-hand keys themselves, and
   Model II had a numeric keypad on the right that typed numbers. What the keys
-  do is the Apollo's, but for ICON, the next icon, and AGAIN's line before,
+  do is the Apollo's, but for the key card, ICON, the next icon, and AGAIN's line before,
   which no key did in the 1987 manuals.
 
-See also: DM_KEYS, DM_WINDOWS
+See also: DM_KEYS, KEYCARD, DM_WINDOWS

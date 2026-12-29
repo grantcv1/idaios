@@ -1,12 +1,15 @@
 """Passwords that a program asks for in a shell pad."""
 
 import builtins
+import io
 import os
 import sys
 
 import pygame
 import pytest
 from driver import F, make
+
+from idaios.dm.session import ShellSession
 
 # Asks as sudo does (line mode) or as sudo-rs does (not), for as long as it is told
 ASK = """import sys, termios
@@ -91,3 +94,28 @@ def test_a_program_of_another_user_gets_its_line(d, monkeypatch):
     assert d.dm.cur.session.wants_input(True)
     d.type('apollo\n')
     assert d.wait(lambda: 'right' in d.dm.transcript.lines, 5)
+
+
+def test_a_program_that_has_just_ended_is_not_a_password_prompt(monkeypatch):
+    """Ubuntu refuses to show what an ended program waits for, as if it were sudo."""
+    shell, ended = 5, 6
+    looked = []
+
+    def group(pid):
+        looked.append(pid)
+        if looked.count(ended) > 1:
+            raise ProcessLookupError(pid)
+        return 5
+
+    def opened(path):
+        if path == f'/proc/{ended}/syscall':
+            raise PermissionError(path)
+        return io.StringIO('61 0x6')  # the shell waits for the program to end
+
+    session = object.__new__(ShellSession)
+    session.is_shell, session.master, session.tty = False, 0, '/dev/pts/0'
+    monkeypatch.setattr(os, 'tcgetpgrp', lambda fd: 5)
+    monkeypatch.setattr(os, 'listdir', lambda path: [str(shell), str(ended)])
+    monkeypatch.setattr(os, 'getpgid', group)
+    monkeypatch.setattr(builtins, 'open', opened)
+    assert not session.wants_input(False)

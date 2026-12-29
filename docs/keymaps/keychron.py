@@ -3,7 +3,7 @@
 
 Writes keychron-k0-k1-max.pdf (US Letter, landscape) beside itself and ../keychron-map.png.
 Key positions come from Keychron's own QMK files (LAYOUT_tenkey_27, LAYOUT_ansi_87);
-the legends follow HELP KEYPAD and HELP DM_KEYS, IdaiOS version 0.31.
+the legends follow HELP KEYPAD and HELP DM_KEYS, IdaiOS version 0.33.
 Needs Node with Playwright (Chromium).
 """
 
@@ -38,10 +38,12 @@ def key(x0, y0, x, y, cap, low='', up='', fill=PLAIN, w=1.0, h=1.0, prog='', siz
     text(px + 3.5, py + 8.5, cap, 6.6, 500, fill='#555')
     if prog:
         text(px + pw - 3, py + 8.5, prog, 6.4, 700, 'end', '#a33a12')
+    if up and '|' in low:  # no room for three lines
+        low, size = low.replace('|', ' '), 6.5
     cx, ls = px + pw / 2, low.split('|')
     mid = py + ph / 2 + (h - 1) * 2
     if up:
-        text(cx, mid + 2.5, up, size - 1.2, 500, 'middle', '#333')
+        text(cx, mid + 2.5, up, max(size - 1.2, 6.4), 500, 'middle', '#333')
     for i, part in enumerate(ls):
         base = py + ph - 5 if h == 1 else mid + 13
         text(
@@ -72,7 +74,7 @@ def keypad(x0, y0):
     k(2.25, 0, 'Del', 'EDIT', 'SAVE', A, prog='F14')
     k(3.25, 0, 'Tab', 'EXIT', 'ABORT', A, prog='F15')
     k(4.25, 0, 'Bksp', 'HOLD', 'HELP', A, prog='F16')
-    k(0, 1.25, 'M1', 'LINE|DEL', '', A, prog='F18')
+    k(0, 1.25, 'M1', 'LINE|DEL', 'key card', A, prog='F18')
     k(0, 2.25, 'M2', 'POP', '', A, prog='F19')
     k(0, 3.25, 'M3', 'ICON', 'next icon', O, prog='Pause', size=8)
     k(0, 4.25, 'M4', 'AGAIN', 'last cmd', A, prog='F24', size=8)
@@ -107,7 +109,7 @@ F = [
     ('PASTE', 'UNDO'),
     ('GROW', 'MOVE'),
     ('MARK', 'INS'),
-    ('LINE|DEL', ''),
+    ('LINE|DEL', 'key card'),
     ('CHAR|DEL', ''),
     ('AGAIN', 'last cmd'),
     ('READ', 'at cursor'),
@@ -292,7 +294,7 @@ def page():
     mouse(862, top + 14)
     text(862, top + 184, 'Dragging to mark and', 9, fill='#555')
     text(862, top + 196, 'the wheel are extensions.', 9, fill='#555')
-    text(W - 40, H - 22, 'IdaiOS 0.31 · HELP KEYPAD · HELP DM_KEYS', 8.5, 500, 'end', '#777')
+    text(W - 40, H - 22, 'IdaiOS 0.33 · HELP KEYPAD · HELP DM_KEYS', 8.5, 500, 'end', '#777')
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'font-family="Inter, Arial, sans-serif" xml:space="preserve">{"".join(out)}</svg>'

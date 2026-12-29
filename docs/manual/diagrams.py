@@ -159,7 +159,7 @@ FROW = (
     ('F3', 'UNDO', 'PASTE'),
     ('F4', 'MOVE', 'GROW'),
     ('F5', 'INS', 'MARK'),
-    ('F6', '', 'LINE DEL'),
+    ('F6', 'key card', 'LINE DEL'),
     ('F7', '', 'CHAR DEL'),
     ('F8', 'earlier', 'AGAIN'),
     ('F9', 'this name', 'READ'),
