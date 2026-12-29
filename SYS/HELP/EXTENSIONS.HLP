@@ -35,6 +35,7 @@ Commands that are all ours
   VERSION      show the version; idaios-update moves to another
   WIFI         join a Wi-Fi network, picked from a list
   WIN          start a Windows program, where IdaiOS runs in Windows
+  WIRE         show which nodes are reached by cable
 
 The same name, but Aegis did something else
   CPT          -DU, and -R leaves the target's other files alone
@@ -62,7 +63,7 @@ Additions to Aegis commands
   EQS          -I
   EXPORT       name=value; names keep their case
   HELP         Linux manual pages, your own pages, TOPICS, -SEARCH
-  LCNODE       containers, silent nodes, nodes not added yet
+  LCNODE       containers, silent nodes, nodes not added yet; the cable in -ME
   LD           types binary and elf; -DTC; containers in LD //
   LLKOB        the process that holds each lock
   LO           at the $ prompt
@@ -86,7 +87,7 @@ The shell, the DM and the network
   DM_EDIT      TOW, RECALL
   DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves
   DM_WINDOWS   shells that close by themselves, GROW and MOVE keys
-  NETWORK      containers as nodes, codes, passwords, ssh
+  NETWORK      containers as nodes, codes, passwords, ssh, cable or Wi-Fi
   SHELL        Linux programs, /bin/sh, /SYS, ~name as a user's home,
                questions without ASK
 

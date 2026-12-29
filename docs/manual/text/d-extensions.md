@@ -24,6 +24,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | VERSION | Shows the version. The program `idaios-update` changes it. |
 | WIFI | Joins a Wi-Fi network, picked from a list |
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
+| WIRE | Shows which nodes are reached by cable |
 
 Two smaller DM commands are ours too: TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options.
 
@@ -101,6 +102,7 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 * Linux programs as commands, and `/bin/sh` in the same window.
 * `/SYS` for IdaiOS's own folder, and `~`*name* for a person's home.
 * Docker containers as nodes.
+* Going by cable where there is one and by Wi-Fi where there isn't, and addresses on the cable that follow from node IDs.
 * mDNS, ssh, sshfs and `/net` underneath the network, and CUPS underneath PRF.
 
 ## Not in the 1987 Manuals

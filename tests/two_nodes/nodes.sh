@@ -6,6 +6,8 @@
 #   nodes.sh up 7ffa 9e00      start them
 #   nodes.sh run 7ffa COMMAND  run a command there as the user grant
 #   nodes.sh cut|mend 9e00     unplug a node's network cable, and put it back
+#   nodes.sh cable 7ffa 9e00   join them by a switch without a router as well (HELP WIRE)
+#   nodes.sh out|in 9e00       pull that cable out of a node, and put it back
 #   nodes.sh down              stop them all
 set -euo pipefail
 ROOT=/tmp/idaios-nodes
@@ -55,6 +57,7 @@ for m in home:/home/grant etc:/etc/idaios ssh:/etc/ssh run:/run net:/net user:/u
     mkdir -p "\${m#*:}"; mount --bind "$d/\${m%%:*}" "\${m#*:}"
 done
 mount -t proc proc /proc
+mount -t sysfs sysfs /sys
 hostname box-$id
 printf "127.0.0.1 localhost\n127.0.1.1 box-$id\n" > "$d/hosts"; mount --bind "$d/hosts" /etc/hosts
 mkdir -p /run/sshd /run/dbus
@@ -84,10 +87,22 @@ run)
         LOGNAME=grant bash -c 'cd; exec "$@"' - "$@" ;;
 cut) ip link set "dn$2" down ;;
 mend) ip link set "dn$2" up ;;
+cable)
+    shift
+    ip link show dnswitch >/dev/null 2>&1 || { ip link add dnswitch type bridge forward_delay 0; ip link set dnswitch up; }
+    for id in "$@"; do
+        ip link add "dw$id" type veth peer name eth1 netns "$(cat "$ROOT/$id/pid")"
+        ip link set "dw$id" master dnswitch up
+        inside "$id" ip addr add "$(PYTHONPATH=$REPO "$PY" -c "from idaios.net import wire; print(wire.address('$id'))")/16" dev eth1
+        inside "$id" ip link set eth1 up
+    done ;;
+out) ip link set "dw$2" down ;;
+in) ip link set "dw$2" up ;;
 down)
     for p in "$ROOT"/*/pid; do [ -f "$p" ] && kill -9 "$(cat "$p")" 2>/dev/null || true; done
     sleep 0.5
     ip link del dnring 2>/dev/null || true
+    ip link del dnswitch 2>/dev/null || true
     umount "$ROOT"/*/docker.sock 2>/dev/null || true
     rm -rf --one-file-system "$ROOT" ;;
 *) sed -n '2,/^set -e/p' "$0" | sed 's/^# \{0,1\}//; /^set -e/d'; exit 2 ;;

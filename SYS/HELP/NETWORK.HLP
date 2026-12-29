@@ -24,6 +24,7 @@ Using it
   LD //                      the nodes, and Docker containers on them
   LCNODE                     which nodes answer, and new ones it can see
   NETMAP                     [ext] a map of the nodes and containers
+  WIRE                       [ext] which nodes are reached by cable
   CRP -ON 9e00               a shell on that node, in this pad
   CRP -ME //docker_5dc4      [ext] a shell in a container, wherever it runs
   WD //node_9e00/etc         work in a directory there
@@ -62,6 +63,9 @@ How it works
   anyone who can use your account on one node can use it on them all;
   UCTNODE takes a lost machine out.
 
+  [ext] A cable goes before Wi-Fi. Nodes on one switch need no router and
+  no setting up, and go back to Wi-Fi when the cable is pulled: HELP WIRE.
+
   When a node is switched off, names on it fail after some ten seconds, and
   work again when it is back. If it goes just while a file on it is being
   read, that can take half a minute, and Ctrl+Q has to wait too.
@@ -69,11 +73,11 @@ How it works
 Extensions to Aegis
   The idea of // and one set of names is Aegis's. These are ours: Docker
   containers as nodes, the map (NETMAP), network codes and passwords to add a
-  node, telling the other nodes, and mDNS, ssh and /net underneath.
+  node, telling the other nodes, choosing cable or Wi-Fi, and mDNS, ssh and /net underneath.
   /local_user and the links in /user are not in the 1987 manuals; they are a
   custom that an Apollo user remembers. In the manuals a home could be any
   directory on any node, as in //node/name. Here /local_user is Linux's
   /home by another name.
 
-See also: CTNODE, CHHDIR, LCNODE, NETMAP, CRP, UCTNODE, LUSR, MAIL, PRF,
-          BACKUP
+See also: CTNODE, CHHDIR, LCNODE, NETMAP, WIRE, CRP, UCTNODE, LUSR, MAIL,
+          PRF, BACKUP

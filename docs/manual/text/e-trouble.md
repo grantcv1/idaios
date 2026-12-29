@@ -85,6 +85,7 @@ $ «dm»
 | PRF sees no printer | Is it on and awake? Is it on the same network as the node, and not on a guest network? `prf -list_printers` shows what every node sees. |
 | PRF queued the file, but nothing comes out | `prf -read` shows what the printer says. The file waits until the printer is ready. |
 | PRF says that a node can't print yet | Run the installer on that node again, as Appendix A explains. |
+| WIRE says that a node on the switch is reached by Wi-Fi | Is the light at its socket on? Try another cable. If the light is on, run the installer on that node again. |
 | The nodes don't answer each other and one has a firewall | On that node, in Linux: `sudo ufw allow ssh` and `sudo ufw allow 5353/udp`. |
 
 ## With Wi-Fi and Bluetooth

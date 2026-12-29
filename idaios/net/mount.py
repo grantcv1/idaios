@@ -18,7 +18,7 @@ import os
 import subprocess
 import time
 
-from . import peers
+from . import peers, wire
 from .connect import alive
 from .peers import NET_MOUNTS, NetError
 
@@ -37,6 +37,8 @@ def _mounted(path: str) -> bool:
 def ensure(node_id: str) -> str:
     """Make sure a node's files are there.  Returns the Linux directory."""
     path = str(NET_MOUNTS / peers.alias(node_id))
+    if _mounted(path):
+        _change_over(node_id, path)
     if _mounted(path):
         when, why = _failed.get(node_id, (0.0, ''))
         if when and time.monotonic() - when < RETRY:
@@ -64,6 +66,17 @@ def ensure(node_id: str) -> str:
         raise
     _failed.pop(node_id, None)
     return path
+
+
+def _change_over(node_id: str, path: str) -> None:
+    """Take the files to the cable when there is one, and off it when it is gone."""
+    on_wire, wanted = wire.way(node_id, 'files')[0] == 'wire', wire.wanted(node_id, 'files')
+    if on_wire and not wanted:
+        wire.drop_files_connection(node_id)
+    elif wanted and not on_wire:
+        # Refused while a program has a file or its directory there; then the files
+        # stay on the old connection, which still works, until a later look.
+        _fusermount(path, '-u')
 
 
 def _answers(path: str) -> bool:
@@ -126,6 +139,7 @@ def _mount(node_id: str, path: str) -> None:
                 text=True,
                 timeout=20,
                 start_new_session=True,
+                env=os.environ | {wire.PURPOSE: 'files'},
             )
         except FileNotFoundError:
             raise NetError('sshfs is not installed: run install/install.sh again') from None
@@ -138,11 +152,11 @@ def _mount(node_id: str, path: str) -> None:
             raise NetError(f'cannot reach the files on //node_{node_id}: {why}')
 
 
-def _fusermount(path: str) -> None:
+def _fusermount(path: str, how: str = '-uz') -> None:
     for tool in ('fusermount3', 'fusermount'):
         try:
             subprocess.run(
-                [tool, '-uz', path], stdin=subprocess.DEVNULL, capture_output=True, timeout=5
+                [tool, how, path], stdin=subprocess.DEVNULL, capture_output=True, timeout=5
             )
             return
         except (OSError, subprocess.TimeoutExpired):

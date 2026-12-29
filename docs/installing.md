@@ -95,6 +95,8 @@ IdaiOS does not run on macOS, and no Mac has been tried. What may work:
   is at the keyboard**; use `--no-autologin` if that matters where the machine stands.
 * If the machine started to a desktop, it starts to the console from now on.
 * Turns on an ssh server and mDNS, unless you say `--no-network`.
+* Gives the node an address on any Ethernet cable that is plugged in, now or later, which works without a
+  router (extension; `HELP WIRE`). Cable settings with a fixed address that you made yourself are left alone.
 * Writes the node's ID to `/etc/idaios/node.conf`, and makes `/user`, `/local_user`
   and `/net`.
 * Adds a timer that looks every quarter of an hour whether a nightly backup is due. It does nothing
@@ -239,7 +241,9 @@ installer changes no Windows setting: WSL itself puts Ubuntu's programs in the S
 ### 3. The network
 
 From the PC you can reach the other nodes at once. WSL has a private network of its own at
-first, so give an address: `ctnode node_7ffa -at 192.168.1.20`.
+first, so give an address: `ctnode node_7ffa -at 192.168.1.20`. A cable in the PC, or in an adapter on
+its USB, should do without any setting in Windows, but we haven't tried it yet. `wire` shows if it is
+used (extension).
 
 For the others to reach the PC, Windows needs two settings.
 
