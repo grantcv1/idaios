@@ -282,7 +282,7 @@ model it recommends for that; the pad shows which model answered.
   and `TZ` the shell's time zone.
 * **Help for every DM command**: `help dm_commands` for all of them, `help xc` for one.
 
-Not built, of the Aegis commands that would make sense here: `SELECT`, `MACRO`, `PPRI`, `LLKOB`
+Not built, of the Aegis commands that would make sense here: `SELECT`, `MACRO`, `PPRI`
 and `ABTSEV`, among others.
 
 ## The indicators at the lower right (extension)
