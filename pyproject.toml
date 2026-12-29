@@ -20,6 +20,8 @@ display = ["pygame-ce>=2.4"]
 # ASK and the MCP server.  install.sh puts these in.
 ask = ["anthropic>=2.25,<3", "mcp>=2.4,<3"]
 test = ["pytest>=7"]
+# The coding standard; CONTRIBUTING.md has the commands.
+lint = ["ruff==0.16.9"]
 
 [project.urls]
 Homepage = "https://github.com/grantcv1/idaios"
@@ -35,3 +37,10 @@ include = ["idaios*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.format]
+quote-style = "single"

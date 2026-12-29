@@ -25,8 +25,8 @@ import pygame
 from . import settings
 from .saver import STEP, TrailingLine
 
-LIGHTS = Path("/sys/class/backlight")
-_LIT, _UNLIT = "0", "4"           # bl_power: FB_BLANK_UNBLANK, FB_BLANK_POWERDOWN
+LIGHTS = Path('/sys/class/backlight')
+_LIT, _UNLIT = '0', '4'  # bl_power: FB_BLANK_UNBLANK, FB_BLANK_POWERDOWN
 
 # From the kernel's drm.h and drm_mode.h
 _GET_PROPERTIES = 0xC02064B9
@@ -41,7 +41,7 @@ def lights(on: bool, root: Path | None = None) -> bool:
     """Switch the light behind the built-in panel.  False if there is none, or
     it isn't ours to switch."""
     done = False
-    for f in sorted((root or LIGHTS).glob("*/bl_power")):
+    for f in sorted((root or LIGHTS).glob('*/bl_power')):
         try:
             f.write_text(_LIT if on else _UNLIT)
             done = True
@@ -52,17 +52,20 @@ def lights(on: bool, root: Path | None = None) -> bool:
 
 def _dpms_property(fd: int, connector: int) -> int | None:
     """The number of the connector's DPMS property."""
-    ask = bytearray(struct.pack("=QQIIII", 0, 0, 0, connector, _CONNECTOR, 0))
+    ask = bytearray(struct.pack('=QQIIII', 0, 0, 0, connector, _CONNECTOR, 0))
     fcntl.ioctl(fd, _GET_PROPERTIES, ask)
-    n = struct.unpack("=QQIIII", ask)[2]
+    n = struct.unpack('=QQIIII', ask)[2]
     ids, values = (ctypes.c_uint32 * n)(), (ctypes.c_uint64 * n)()
-    ask = bytearray(struct.pack("=QQIIII", ctypes.addressof(ids), ctypes.addressof(values), n,
-                                connector, _CONNECTOR, 0))
+    ask = bytearray(
+        struct.pack(
+            '=QQIIII', ctypes.addressof(ids), ctypes.addressof(values), n, connector, _CONNECTOR, 0
+        )
+    )
     fcntl.ioctl(fd, _GET_PROPERTIES, ask)
     for prop in ids:
-        about = bytearray(struct.pack("=QQII32sII", 0, 0, prop, 0, b"", 0, 0))
+        about = bytearray(struct.pack('=QQII32sII', 0, 0, prop, 0, b'', 0, 0))
         fcntl.ioctl(fd, _GET_PROPERTY, about)
-        if struct.unpack("=QQII32sII", about)[4].rstrip(b"\0") == b"DPMS":
+        if struct.unpack('=QQII32sII', about)[4].rstrip(b'\0') == b'DPMS':
             return prop
     return None
 
@@ -71,14 +74,17 @@ def signal(output, on: bool) -> bool:
     """Stop or start the signal to a monitor.  False if that can't be done."""
     if output is None or output.panel or output.cid is None:
         return False
-    for name in os.listdir("/proc/self/fd"):
+    for name in os.listdir('/proc/self/fd'):
         try:
-            if os.readlink(f"/proc/self/fd/{name}") != f"/dev/dri/{output.card}":
+            if os.readlink(f'/proc/self/fd/{name}') != f'/dev/dri/{output.card}':
                 continue
             prop = _dpms_property(int(name), output.cid)
             if prop is not None:
-                fcntl.ioctl(int(name), _SET_PROPERTY,
-                            struct.pack("=QII", _DPMS_ON if on else _DPMS_OFF, prop, output.cid))
+                fcntl.ioctl(
+                    int(name),
+                    _SET_PROPERTY,
+                    struct.pack('=QII', _DPMS_ON if on else _DPMS_OFF, prop, output.cid),
+                )
                 return True
         except OSError:
             continue
@@ -86,21 +92,28 @@ def signal(output, on: bool) -> bool:
 
 
 # ------------------------------------------------------------------ the DM's side
-SETTLE = 0.5       # seconds after SAVER is typed, for the hand to leave the keyboard
-_INPUT = (pygame.KEYDOWN, pygame.KEYUP, pygame.TEXTINPUT, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
-          pygame.MOUSEWHEEL, pygame.MOUSEMOTION)
+SETTLE = 0.5  # seconds after SAVER is typed, for the hand to leave the keyboard
+_INPUT = (
+    pygame.KEYDOWN,
+    pygame.KEYUP,
+    pygame.TEXTINPUT,
+    pygame.MOUSEBUTTONDOWN,
+    pygame.MOUSEBUTTONUP,
+    pygame.MOUSEWHEEL,
+    pygame.MOUSEMOTION,
+)
 
 
 class ScreenTimeout:
     def __init__(self, dm) -> None:
         self.dm = dm
-        self.dark = False                     # the display is off
-        self.line: TrailingLine | None = None      # the screen saver, while it runs
-        self.since = self.drawn = time.monotonic()      # the last input, or change to the windows
-        self.asked = 0.0                      # when SAVER was typed
+        self.dark = False  # the display is off
+        self.line: TrailingLine | None = None  # the screen saver, while it runs
+        self.since = self.drawn = time.monotonic()  # the last input, or change to the windows
+        self.asked = 0.0  # when SAVER was typed
         self.look()
-        self.no_signal = False                # we stopped the monitor's signal
-        self.woke_by: int | None = None       # the key that did, until another is pressed
+        self.no_signal = False  # we stopped the monitor's signal
+        self.woke_by: int | None = None  # the key that did, until another is pressed
         self.windows: list[tuple] = []
 
     def look(self) -> None:
@@ -128,15 +141,21 @@ class ScreenTimeout:
         if ev.type not in _INPUT or (ev.type == pygame.MOUSEMOTION and not any(ev.rel)):
             return False
         if self.hides:
-            if ev.type in (pygame.KEYUP, pygame.MOUSEBUTTONUP) or time.monotonic() - self.asked < SETTLE:
-                return ev.type not in (pygame.KEYUP, pygame.MOUSEBUTTONUP)      # still from typing SAVER
+            if (
+                ev.type in (pygame.KEYUP, pygame.MOUSEBUTTONUP)
+                or time.monotonic() - self.asked < SETTLE
+            ):
+                # still from typing SAVER
+                return ev.type not in (pygame.KEYUP, pygame.MOUSEBUTTONUP)
             self.stir()
             self.woke_by = ev.key if ev.type == pygame.KEYDOWN else None
             return True
         self.stir()
         if self.woke_by is not None:
-            if ev.type == pygame.TEXTINPUT or (ev.type == pygame.KEYDOWN and ev.key == self.woke_by):
-                return True                   # what that key types, and its repeats
+            if ev.type == pygame.TEXTINPUT or (
+                ev.type == pygame.KEYDOWN and ev.key == self.woke_by
+            ):
+                return True  # what that key types, and its repeats
             if ev.type in (pygame.KEYDOWN, pygame.KEYUP):
                 self.woke_by = None
         return False
@@ -144,10 +163,12 @@ class ScreenTimeout:
     def tick(self) -> None:
         """Is it time?  In a window the desktop looks after its own screen."""
         dm, now = self.dm, time.monotonic()
-        before, self.windows = self.windows, [
-            (id(w), w.icon, w.hidden, tuple(dm.box(w))) for w in dm.stack]
+        before, self.windows = (
+            self.windows,
+            [(id(w), w.icon, w.hidden, tuple(dm.box(w))) for w in dm.stack],
+        )
         if [w for w in before if w in self.windows] != self.windows:
-            self.stir()                       # one was made, popped, moved or grown; not: closed
+            self.stir()  # one was made, popped, moved or grown; not: closed
         if now - self.looked >= 1:
             self.look()
         if dm.reopen is None or dm.away:
@@ -177,11 +198,11 @@ class ScreenTimeout:
     def sleep(self) -> None:
         self.dark, self.line = True, None
         surface = pygame.display.get_surface()
-        for _ in range(2):                    # both of the display's buffers
+        for _ in range(2):  # both of the display's buffers
             surface.fill((0, 0, 0))
             pygame.display.flip()
         lights(False)
-        time.sleep(0.05)                      # let the last picture reach the screen
+        time.sleep(0.05)  # let the last picture reach the screen
         self.no_signal = signal(self.output, False)
 
     def wake(self) -> None:

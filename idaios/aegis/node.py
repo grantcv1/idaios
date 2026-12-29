@@ -28,46 +28,46 @@ from pathlib import Path
 
 from .. import wsl
 
-CONF_DIR = Path(os.environ.get("IDAIOS_ETC") or "/etc/idaios")
+CONF_DIR = Path(os.environ.get('IDAIOS_ETC') or '/etc/idaios')
 
-_HEX = re.compile(r"^[0-9a-fA-F]{1,8}$")
+_HEX = re.compile(r'^[0-9a-fA-F]{1,8}$')
 
 
 @dataclass(frozen=True)
 class Node:
-    id: str          # lower-case hex, no leading zeros beyond one digit
-    host: str        # Linux host name
-    model: str = ""
+    id: str  # lower-case hex, no leading zeros beyond one digit
+    host: str  # Linux host name
+    model: str = ''
 
     @property
     def name(self) -> str:
-        return f"node_{self.id}"
+        return f'node_{self.id}'
 
     @property
     def path(self) -> str:
-        return f"//node_{self.id}"
+        return f'//node_{self.id}'
 
 
 def normalise_id(text: str) -> str | None:
-    t = text.strip().lower().removeprefix("0.")      # 0. is the local network
-    if t.startswith("node_") or t.startswith("node-"):
+    t = text.strip().lower().removeprefix('0.')  # 0. is the local network
+    if t.startswith('node_') or t.startswith('node-'):
         t = t[5:]
     if not _HEX.match(t):
         return None
-    t = t.lstrip("0") or "0"
+    t = t.lstrip('0') or '0'
     return t
 
 
 def _read_conf() -> dict[str, str]:
     conf: dict[str, str] = {}
     try:
-        text = (CONF_DIR / "node.conf").read_text()
+        text = (CONF_DIR / 'node.conf').read_text()
     except OSError:
         return conf
     for line in text.splitlines():
-        line = line.split("#", 1)[0].strip()
-        if "=" in line:
-            k, v = line.split("=", 1)
+        line = line.split('#', 1)[0].strip()
+        if '=' in line:
+            k, v = line.split('=', 1)
             conf[k.strip().lower()] = v.strip()
     return conf
 
@@ -75,27 +75,27 @@ def _read_conf() -> dict[str, str]:
 def _machine() -> str:
     """What the hardware calls itself, on boards that say (Pi, Jetson)."""
     try:
-        return Path("/proc/device-tree/model").read_text(errors="replace").strip("\0 \n")
+        return Path('/proc/device-tree/model').read_text(errors='replace').strip('\0 \n')
     except OSError:
-        return "Windows PC" if wsl.here() else ""
+        return 'Windows PC' if wsl.here() else ''
 
 
 def local_node() -> Node:
-    host = socket.gethostname().split(".")[0]
-    env = os.environ.get("IDAIOS_NODE_ID")
+    host = socket.gethostname().split('.')[0]
+    env = os.environ.get('IDAIOS_NODE_ID')
     if env and normalise_id(env):
         return Node(normalise_id(env), host, _machine())  # type: ignore[arg-type]
     conf = _read_conf()
-    if conf.get("id") and normalise_id(conf["id"]):
-        return Node(normalise_id(conf["id"]), host, conf.get("model") or _machine())  # type: ignore[arg-type]
-    m = re.match(r"^node-([0-9a-fA-F]{1,8})$", host)
+    if conf.get('id') and normalise_id(conf['id']):
+        return Node(normalise_id(conf['id']), host, conf.get('model') or _machine())  # type: ignore[arg-type]
+    m = re.match(r'^node-([0-9a-fA-F]{1,8})$', host)
     if m:
         return Node(normalise_id(m.group(1)), host)  # type: ignore[arg-type]
     try:
-        seed = Path("/etc/machine-id").read_text().strip()
+        seed = Path('/etc/machine-id').read_text().strip()
     except OSError:
         seed = host
-    return Node(hashlib.sha1(seed.encode()).hexdigest()[:4].lstrip("0") or "0", host)
+    return Node(hashlib.sha1(seed.encode()).hexdigest()[:4].lstrip('0') or '0', host)
 
 
 def catalogue() -> list[Node]:
@@ -103,23 +103,27 @@ def catalogue() -> list[Node]:
     me = local_node()
     nodes = [me]
     try:
-        text = (CONF_DIR / "nodes").read_text()
+        text = (CONF_DIR / 'nodes').read_text()
     except OSError:
-        text = ""
+        text = ''
     for line in text.splitlines():
-        line = line.split("#", 1)[0].strip()
+        line = line.split('#', 1)[0].strip()
         if not line:
             continue
         parts = line.split()
         nid = normalise_id(parts[0])
         if not nid or nid == me.id:
             continue
-        host = parts[1] if len(parts) > 1 else f"node-{nid}"
-        nodes.append(Node(nid, host, " ".join(parts[2:])))
+        host = parts[1] if len(parts) > 1 else f'node-{nid}'
+        nodes.append(Node(nid, host, ' '.join(parts[2:])))
     from ..net import peers
 
     listed = {n.id for n in nodes}
-    nodes += [Node(nid, r["host"], r["model"]) for nid, r in peers.load()["nodes"].items() if nid not in listed]
+    nodes += [
+        Node(nid, r['host'], r['model'])
+        for nid, r in peers.load()['nodes'].items()
+        if nid not in listed
+    ]
     return [me, *sorted(nodes[1:], key=lambda n: int(n.id, 16))]
 
 

@@ -38,18 +38,24 @@ def server(tools: Tools):
     from pydantic import BaseModel, Field
 
     class Yes(BaseModel):
-        go_ahead: bool = Field(description="Let it happen")
+        go_ahead: bool = Field(description='Let it happen')
 
-    mcp = MCPServer("idaios", title="IdaiOS", version=__version__, instructions=INSTRUCTIONS, log_level="WARNING")
+    mcp = MCPServer(
+        'idaios',
+        title='IdaiOS',
+        version=__version__,
+        instructions=INSTRUCTIONS,
+        log_level='WARNING',
+    )
 
     def look(name: str, args: dict) -> Question | None:
         problem = tools.problem(name, args)
         if problem:
-            raise Failed(f"{problem}.")
+            raise Failed(f'{problem}.')
         try:
             return tools.question(name, args)
         except ToolError as exc:
-            raise Failed(f"{exc}.") from None
+            raise Failed(f'{exc}.') from None
 
     async def consent(ctx: Context, name: str, args: dict):
         q = await anyio.to_thread.run_sync(look, name, args)
@@ -57,90 +63,110 @@ def server(tools: Tools):
             return Yes(go_ahead=True)
         able = ctx.client_capabilities and ctx.client_capabilities.elicitation
         if not able:
-            raise Failed("This needs a person's yes, and the program you run in can't ask for one. "
-                         "Tell them what you wanted to do, so that they can do it themselves.")
-        return Elicit(f"Allow this on IdaiOS: {q.title}" + (f" ({q.why})" if q.why else "") + f"?\n\n{q.detail}", Yes)
+            raise Failed(
+                "This needs a person's yes, and the program you run in can't ask for one. "
+                'Tell them what you wanted to do, so that they can do it themselves.'
+            )
+        return Elicit(
+            f'Allow this on IdaiOS: {q.title}'
+            + (f' ({q.why})' if q.why else '')
+            + f'?\n\n{q.detail}',
+            Yes,
+        )
 
     async def call(name: str, args: dict, answer) -> str:
         if not (isinstance(answer, AcceptedElicitation) and answer.data.go_ahead):
-            raise Failed("The person said no to this.")
+            raise Failed('The person said no to this.')
         try:
             return await anyio.to_thread.run_sync(tools.run, name, args)
         except ToolError as exc:
-            raise Failed(f"{exc}.") from None
+            raise Failed(f'{exc}.') from None
 
     def given(**args) -> dict:
         return {k: v for k, v in args.items() if v is not None}
 
     def tool(name: str):
         t = TOOLS[name]
-        return mcp.tool(name=name, description=t.description, structured_output=False,
-                        annotations=ToolAnnotations(readOnlyHint=t.looks, destructiveHint=not t.looks,
-                                                    openWorldHint=False))
+        return mcp.tool(
+            name=name,
+            description=t.description,
+            structured_output=False,
+            annotations=ToolAnnotations(
+                readOnlyHint=t.looks, destructiveHint=not t.looks, openWorldHint=False
+            ),
+        )
 
     def arg(name: str, param: str):
-        return Field(description=TOOLS[name].params[param]["description"])
+        return Field(description=TOOLS[name].params[param]['description'])
 
     async def may_run(ctx: Context, command: str, node: str | None = None) -> Yes | Elicit[Yes]:
-        return await consent(ctx, "run_command", given(command=command, node=node))
+        return await consent(ctx, 'run_command', given(command=command, node=node))
 
     async def may_read(ctx: Context, name: str, first_line: int = 1) -> Yes | Elicit[Yes]:
-        return await consent(ctx, "read_pad", given(name=name, first_line=first_line))
+        return await consent(ctx, 'read_pad', given(name=name, first_line=first_line))
 
     async def may_write(ctx: Context, name: str, text: str) -> Yes | Elicit[Yes]:
-        return await consent(ctx, "write_pad", given(name=name, text=text))
+        return await consent(ctx, 'write_pad', given(name=name, text=text))
 
     yes = AcceptedElicitation(data=Yes(go_ahead=True))
 
-    @tool("run_command")
-    async def run_command(command: Annotated[str, arg("run_command", "command")],
-                          answer: Annotated[ElicitationResult[Yes], Resolve(may_run)],
-                          node: Annotated[str | None, arg("run_command", "node")] = None) -> str:
-        return await call("run_command", given(command=command, node=node), answer)
+    @tool('run_command')
+    async def run_command(
+        command: Annotated[str, arg('run_command', 'command')],
+        answer: Annotated[ElicitationResult[Yes], Resolve(may_run)],
+        node: Annotated[str | None, arg('run_command', 'node')] = None,
+    ) -> str:
+        return await call('run_command', given(command=command, node=node), answer)
 
-    @tool("read_pad")
-    async def read_pad(name: Annotated[str, arg("read_pad", "name")],
-                       answer: Annotated[ElicitationResult[Yes], Resolve(may_read)],
-                       first_line: Annotated[int, arg("read_pad", "first_line")] = 1) -> str:
-        return await call("read_pad", given(name=name, first_line=first_line), answer)
+    @tool('read_pad')
+    async def read_pad(
+        name: Annotated[str, arg('read_pad', 'name')],
+        answer: Annotated[ElicitationResult[Yes], Resolve(may_read)],
+        first_line: Annotated[int, arg('read_pad', 'first_line')] = 1,
+    ) -> str:
+        return await call('read_pad', given(name=name, first_line=first_line), answer)
 
-    @tool("write_pad")
-    async def write_pad(name: Annotated[str, arg("write_pad", "name")],
-                        text: Annotated[str, arg("write_pad", "text")],
-                        answer: Annotated[ElicitationResult[Yes], Resolve(may_write)]) -> str:
-        return await call("write_pad", given(name=name, text=text), answer)
+    @tool('write_pad')
+    async def write_pad(
+        name: Annotated[str, arg('write_pad', 'name')],
+        text: Annotated[str, arg('write_pad', 'text')],
+        answer: Annotated[ElicitationResult[Yes], Resolve(may_write)],
+    ) -> str:
+        return await call('write_pad', given(name=name, text=text), answer)
 
-    @tool("help")
-    async def help(topic: Annotated[str, arg("help", "topic")]) -> str:
-        return await call("help", {"topic": topic}, yes)
+    @tool('help')
+    async def help(topic: Annotated[str, arg('help', 'topic')]) -> str:
+        return await call('help', {'topic': topic}, yes)
 
-    @tool("search_help")
-    async def search_help(words: Annotated[str, arg("search_help", "words")]) -> str:
-        return await call("search_help", {"words": words}, yes)
+    @tool('search_help')
+    async def search_help(words: Annotated[str, arg('search_help', 'words')]) -> str:
+        return await call('search_help', {'words': words}, yes)
 
-    @tool("list_nodes")
+    @tool('list_nodes')
     async def list_nodes() -> str:
-        return await call("list_nodes", {}, yes)
+        return await call('list_nodes', {}, yes)
 
     return mcp
 
 
 def main() -> int:
     if sys.argv[1:]:
-        print("idaios-mcp: an MCP server on standard input and output.  HELP MCP in IdaiOS says how to use it.")
-        return 0 if sys.argv[1:] in (["-h"], ["--help"]) else 2
-    os.chdir(os.path.expanduser("~"))
+        print(
+            'idaios-mcp: an MCP server on standard input and output.  HELP MCP in IdaiOS says how to use it.'
+        )
+        return 0 if sys.argv[1:] in (['-h'], ['--help']) else 2
+    os.chdir(os.path.expanduser('~'))
     from ..aegis.shell import Shell
 
-    Shell()                                     # the commands register themselves
+    Shell()  # the commands register themselves
     try:
         mcp = server(Tools(os.getcwd()))
     except ImportError as exc:
-        sys.stderr.write(f"idaios-mcp: {exc}.  Run install/install.sh in the IdaiOS folder once.\n")
+        sys.stderr.write(f'idaios-mcp: {exc}.  Run install/install.sh in the IdaiOS folder once.\n')
         return 1
-    mcp.run("stdio")
+    mcp.run('stdio')
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

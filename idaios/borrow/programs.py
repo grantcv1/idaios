@@ -8,30 +8,46 @@ import shlex
 from pathlib import Path
 
 #: Named in entries only to start something else.
-_CARRIERS = {"sh", "bash", "dash", "python3", "python", "perl", "env", "sudo", "pkexec", "flatpak",
-             "snap", "systemctl", "xdg-open", "gio", "gapplication", "dbus-send"}
-_TEXT_ONLY = {"--version", "--help", "-h", "-V", "-version", "-help"}
+_CARRIERS = {
+    'sh',
+    'bash',
+    'dash',
+    'python3',
+    'python',
+    'perl',
+    'env',
+    'sudo',
+    'pkexec',
+    'flatpak',
+    'snap',
+    'systemctl',
+    'xdg-open',
+    'gio',
+    'gapplication',
+    'dbus-send',
+}
+_TEXT_ONLY = {'--version', '--help', '-h', '-V', '-version', '-help'}
 
 
 def _folders() -> list[Path]:
-    data = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
-    home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-    dirs = [home, *data.split(":"), "/usr/local/share", "/usr/share", "/var/lib/snapd/desktop"]
-    return [Path(d) / "applications" for d in dict.fromkeys(dirs) if d]
+    data = os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share'
+    home = os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share')
+    dirs = [home, *data.split(':'), '/usr/local/share', '/usr/share', '/var/lib/snapd/desktop']
+    return [Path(d) / 'applications' for d in dict.fromkeys(dirs) if d]
 
 
 def _entry(path: Path) -> dict[str, str]:
     out: dict[str, str] = {}
     try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
     except OSError:
         return out
     inside = False
     for line in lines:
-        if line.startswith("["):
-            inside = line.strip() == "[Desktop Entry]"
-        elif inside and "=" in line and not line.startswith("#"):
-            k, v = line.split("=", 1)
+        if line.startswith('['):
+            inside = line.strip() == '[Desktop Entry]'
+        elif inside and '=' in line and not line.startswith('#'):
+            k, v = line.split('=', 1)
             out.setdefault(k.strip(), v.strip())
     return out
 
@@ -41,31 +57,35 @@ def _runs(command: str) -> str:
     try:
         words = shlex.split(command)
     except ValueError:
-        return ""
-    if words and os.path.basename(words[0]) == "env":
+        return ''
+    if words and os.path.basename(words[0]) == 'env':
         words = words[1:]
-        while words and ("=" in words[0] or words[0].startswith("-")):
+        while words and ('=' in words[0] or words[0].startswith('-')):
             words = words[1:]
     if not words:
-        return ""
+        return ''
     # "tool subcommand" says nothing about what plain "tool" does
-    if len(words) > 1 and not words[1].startswith(("-", "%", "/")):
-        return ""
+    if len(words) > 1 and not words[1].startswith(('-', '%', '/')):
+        return ''
     name = os.path.basename(words[0])
-    return "" if name in _CARRIERS else name
+    return '' if name in _CARRIERS else name
 
 
 def title(name: str) -> str | None:
     """The program's prompt name if it is a desktop program, else None."""
     for folder in _folders():
         try:
-            files = sorted(folder.glob("*.desktop"))
+            files = sorted(folder.glob('*.desktop'))
         except OSError:
             continue
         for f in files:
             e = _entry(f)
-            if (e.get("Type", "Application") == "Application" and e.get("Terminal", "").lower() != "true"
-                    and e.get("NoDisplay", "").lower() != "true" and _runs(e.get("Exec", "")) == name):
+            if (
+                e.get('Type', 'Application') == 'Application'
+                and e.get('Terminal', '').lower() != 'true'
+                and e.get('NoDisplay', '').lower() != 'true'
+                and _runs(e.get('Exec', '')) == name
+            ):
                 return prompt_name(name)
     return None
 

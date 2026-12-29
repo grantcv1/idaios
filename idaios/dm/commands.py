@@ -31,13 +31,13 @@ class DMError(Exception):
 class Ask(Exception):
     """A command needs an answer on the DM line before it can go on."""
 
-    def __init__(self, prompt: str, then: Callable[[str], None], label: str = "") -> None:
+    def __init__(self, prompt: str, then: Callable[[str], None], label: str = '') -> None:
         self.prompt, self.then, self.label = prompt, then, label
 
 
-def confirmed(prompt: str, yes: Callable[[], None], no: str, label: str = "confirm") -> Ask:
+def confirmed(prompt: str, yes: Callable[[], None], no: str, label: str = 'confirm') -> Ask:
     def then(answer: str) -> None:
-        if not answer.strip().lower().startswith("y"):
+        if not answer.strip().lower().startswith('y'):
             raise DMError(no)
         yes()
 
@@ -45,29 +45,29 @@ def confirmed(prompt: str, yes: Callable[[], None], no: str, label: str = "confi
 
 
 # Characters that can be part of a pathname under the cursor.
-_NAME_CHARS = re.compile(r"[\w/.~+\-=,@%\\]")
+_NAME_CHARS = re.compile(r'[\w/.~+\-=,@%\\]')
 
 
 #: Installed by install.sh on a machine that has a desktop.
-DESKTOP_SWITCH = "/usr/local/bin/idaios-switch"
+DESKTOP_SWITCH = '/usr/local/bin/idaios-switch'
 
 
 #: The Aegis shell as a program to run.
-AEGIS = [sys.executable, "-m", "idaios.aegis.main"]
+AEGIS = [sys.executable, '-m', 'idaios.aegis.main']
 
 #: The shell's own commands that make sense in a window of their own (CP CRP -ON node).
-IN_A_WINDOW = {"CRP", "DSPST", "NETMAP"}
+IN_A_WINDOW = {'CRP', 'DSPST', 'NETMAP'}
 
 #: The mail window's program (MAIL -MENU).
-MENU = [*AEGIS, "-c", "mail -menu -here"]
+MENU = [*AEGIS, '-c', 'mail -menu -here']
 
 #: Commands whose (x,y) point is a place on the screen, not in a pad.
-SCREEN_POINT = {"CLOCK", "CP", "CE", "CV", "CC", "WDF", "WG", "WM"}
+SCREEN_POINT = {'CLOCK', 'CP', 'CE', 'CV', 'CC', 'WDF', 'WG', 'WM'}
 
 
 def split_wdf(name: str) -> tuple[str, str] | None:
     """WDF3 is WDF 3; the manuals write it both ways."""
-    return ("WDF", name[3]) if re.fullmatch("WDF[1-5]", name) else None
+    return ('WDF', name[3]) if re.fullmatch('WDF[1-5]', name) else None
 
 
 class Commands:
@@ -100,10 +100,12 @@ class Commands:
 
     def complain(self, exc: Exception) -> None:
         if isinstance(exc, OSError) and not isinstance(exc, names.NameError_):
-            msg = f"{exc.strerror or exc}" + (f': "{names.to_aegis(exc.filename)}"' if exc.filename else "")
+            msg = f'{exc.strerror or exc}' + (
+                f': "{names.to_aegis(exc.filename)}"' if exc.filename else ''
+            )
         else:
             msg = str(exc)
-        self.dm_output = msg if msg.endswith(".") else f"?(dm) {msg}"
+        self.dm_output = msg if msg.endswith('.') else f'?(dm) {msg}'
 
     def ask_or_do(self, cmd: Command) -> None:
         """Do a command, once every & in it has its answer."""
@@ -116,7 +118,7 @@ class Commands:
         may have blanks in it; a program (CP) gets it word by word."""
         answer = answer.strip()
         if not answer:
-            raise DMError("Nothing done.")
+            raise DMError('Nothing done.')
         (_, arg, word), *rest = cmd.asks
         words = answer.split()
         cmd.args.insert(arg, answer)
@@ -131,23 +133,26 @@ class Commands:
         if wdf:
             cmd.name, number = wdf
             cmd.args.insert(0, number)
-        if cmd.point is not None and cmd.point.kind == "screen" and self.at_screen_point(cmd):
+        if cmd.point is not None and cmd.point.kind == 'screen' and self.at_screen_point(cmd):
             return
-        if cmd.name == "":
-            if (isinstance(self.v.win, MailWindow) and self.v is self.v.win.inp
-                    and cmd.point.kind in ("fwd", "back")):
-                self.go_view(self.v.win.text)      # from the prompt, a search is in the message
+        if cmd.name == '':
+            if (
+                isinstance(self.v.win, MailWindow)
+                and self.v is self.v.win.inp
+                and cmd.point.kind in ('fwd', 'back')
+            ):
+                self.go_view(self.v.win.text)  # from the prompt, a search is in the message
             self.v.go(*self.locate(cmd.point))
-            self.v.show_cursor(context=cmd.point.kind in ("fwd", "back"))
+            self.v.show_cursor(context=cmd.point.kind in ('fwd', 'back'))
             return
-        fn = getattr(self, "cmd_" + (cmd.name.lower() if cmd.name != "=" else "position"), None)
+        fn = getattr(self, 'cmd_' + (cmd.name.lower() if cmd.name != '=' else 'position'), None)
         if fn is None:
             raise DMError(f'"{cmd.name}" - not a DM command')
         back = None
         if cmd.point is not None:
             v = self.v
             place = self.locate(cmd.point)
-            if cmd.name in ("DR", "XC", "S", "SO", "CASE", "BL"):
+            if cmd.name in ('DR', 'XC', 'S', 'SO', 'CASE', 'BL'):
                 back = (v, Mark(v.pad, v.line, v.col))
                 v.pad.followers.append(back[1])
             v.go(*place)
@@ -169,8 +174,8 @@ class Commands:
             cmd.xy, cmd.point = xy, None
             return False
         hit = self.view_at(*xy)
-        if cmd.name == "DR":
-            if hit is None or self.focus != "pad" or hit[0] is not self.cur.active:
+        if cmd.name == 'DR':
+            if hit is None or self.focus != 'pad' or hit[0] is not self.cur.active:
                 self.screen_mark(xy)
             else:
                 view, line, col = hit
@@ -178,12 +183,12 @@ class Commands:
                 view.pad.followers.append(m)
                 self.marks.append(m)
             return True
-        if cmd.name == "":
+        if cmd.name == '':
             win = self.window_at(*xy)
             if win is not None and win.icon:
                 self.show(win)
             elif hit is None or hit[0] is self.dm_view:
-                raise DMError("there is no window at that point")
+                raise DMError('there is no window at that point')
             else:
                 self.go_view(hit[0])
                 hit[0].go(*hit[1:])
@@ -194,56 +199,56 @@ class Commands:
     @property
     def v(self) -> View:
         """The view the cursor is in."""
-        if self.focus == "dm":
+        if self.focus == 'dm':
             return self.dm_view
         if self.cur is None:
-            raise DMError("There is no window.  SHELL, READ or EDIT opens one.")
-        if self.focus == "desk":
-            raise DMError("The cursor is on the desktop.  Esc goes back to a window.")
+            raise DMError('There is no window.  SHELL, READ or EDIT opens one.')
+        if self.focus == 'desk':
+            raise DMError('The cursor is on the desktop.  Esc goes back to a window.')
         if self.cur.icon:
-            raise DMError("The cursor is on an icon.  Return opens it.")
+            raise DMError('The cursor is on an icon.  Return opens it.')
         return self.cur.active
 
     @property
     def scroller(self) -> View:
         """The view that scroll commands move: from an input line, the transcript."""
         if self.cur is None:
-            raise DMError("There is no window.")
+            raise DMError('There is no window.')
         if self.cur.icon:
-            raise DMError("The cursor is on an icon.  Return opens it.")
+            raise DMError('The cursor is on an icon.  Return opens it.')
         return self.cur.main
 
     def locate(self, p: Point) -> tuple[int, int]:
         v = self.v
-        if p.kind == "line":
+        if p.kind == 'line':
             if p.a < 1:
-                raise DMError("line numbers start at 1")
+                raise DMError('line numbers start at 1')
             return p.a - 1, 0
-        if p.kind == "last":
+        if p.kind == 'last':
             return v.pad.count - 1, 0
-        if p.kind == "rel":
+        if p.kind == 'rel':
             return v.line + p.a, v.col
-        if p.kind == "pos":
+        if p.kind == 'pos':
             return (v.line if p.a is None else p.a - 1), (0 if p.b is None else p.b - 1)
-        if p.kind == "screen":
+        if p.kind == 'screen':
             x, y = self.cursor_pixel(v)
             x, y = (x if p.a is None else p.a), (y if p.b is None else p.b)
             hit = self.view_at(x, y)
             if hit is None or hit[0] is not v:
-                raise DMError("that point is outside this pad")
+                raise DMError('that point is outside this pad')
             return hit[1], hit[2]
-        return self.find(p.pattern, p.kind == "fwd")
+        return self.find(p.pattern, p.kind == 'fwd')
 
     def find(self, pattern: str, forward: bool) -> tuple[int, int]:
         v = self.v
         if pattern:
             self.last_search = pattern
         elif self.last_search is None:
-            raise DMError("nothing to search for yet")
+            raise DMError('nothing to search for yet')
         source = self.last_search
         pat = regex.compile(source, ignore_case=not self.search_case)
         pad = v.pad
-        if "@n" in source:
+        if '@n' in source:
             hit = self._find_across(pat, pad, v, forward)
         elif forward:
             hit = None
@@ -267,13 +272,13 @@ class Commands:
                 if hit:
                     break
         if hit is None:
-            raise DMError(f"No match for {source}.")
+            raise DMError(f'No match for {source}.')
         return hit
 
     @staticmethod
     def _find_across(pat, pad: Pad, v: View, forward: bool) -> tuple[int, int] | None:
         """A pattern with a newline in it: search the pad as one text."""
-        text = "\n".join(pad.lines)
+        text = '\n'.join(pad.lines)
         line, col = pad.clip(v.line, v.col)
         here = sum(len(s) + 1 for s in pad.lines[:line]) + col
         found = None
@@ -287,8 +292,8 @@ class Commands:
                 found = m.start()
         if found is None:
             return None
-        line = text.count("\n", 0, found)
-        return line, found - (text.rfind("\n", 0, found) + 1)
+        line = text.count('\n', 0, found)
+        return line, found - (text.rfind('\n', 0, found) + 1)
 
     def region(self, use_mark: bool = True) -> tuple[int, int, int, int]:
         """The marked range, or from the cursor through the end of the line.
@@ -298,7 +303,7 @@ class Commands:
         if use_mark and self.marks:
             m = self.marks[-1]
             if m.pad is not pad:
-                raise DMError("the mark is in another pad.  Ctrl+X cancels it")
+                raise DMError('the mark is in another pad.  Ctrl+X cancels it')
             a, b = sorted([pad.clip(m.line, m.col), pad.clip(v.line, v.col)])
             return (*a, *b)
         line, col = pad.clip(v.line, v.col)
@@ -310,10 +315,10 @@ class Commands:
         """(first line, left column, last line, right column) of a -R region."""
         v = self.v
         if not self.marks:
-            raise DMError("-R needs a marked region")
+            raise DMError('-R needs a marked region')
         m = self.marks[-1]
         if m.pad is not v.pad:
-            raise DMError("the mark is in another pad.  Ctrl+X cancels it")
+            raise DMError('the mark is in another pad.  Ctrl+X cancels it')
         l1, l2 = sorted((m.line, v.line))
         c1, c2 = sorted((m.col, v.col))
         return l1, c1, l2, c2
@@ -340,24 +345,26 @@ class Commands:
     # -------------------------------------------------------------- changing
     def writable(self) -> View:
         v = self.v
-        if v.pad.kind == "transcript":
+        if v.pad.kind == 'transcript':
             raise DMError("A transcript can't be changed.  Esc goes back to the input line.")
-        if v.pad.kind == "message":
-            raise DMError("Mail that has come can't be changed.  Esc goes back to the Mail> prompt.")
+        if v.pad.kind == 'message':
+            raise DMError(
+                "Mail that has come can't be changed.  Esc goes back to the Mail> prompt."
+            )
         if v.pad.readonly:
-            raise DMError("Read-only pad.  Ctrl+M (RO) lets you change it.")
+            raise DMError('Read-only pad.  Ctrl+M (RO) lets you change it.')
         return v
 
     def change(self, l1: int, c1: int, l2: int, c2: int, new: str) -> tuple[int, int]:
         v = self.writable()
         if v is self.dm_view:
-            new = new.rstrip("\n").replace("\n", " ")      # the DM line is one line
+            new = new.rstrip('\n').replace('\n', ' ')  # the DM line is one line
         return v.pad.replace(l1, c1, l2, c2, new, self.group, (v.line, v.col))
 
     def insert_text(self, text: str) -> None:
         """Characters from the keyboard, or ES."""
         v = self.writable()
-        if "\n" in text:
+        if '\n' in text:
             self.paste_text(text)
             return
         v.go(*v.pad.type(v.line, v.col, text, self.group))
@@ -365,7 +372,7 @@ class Commands:
 
     def paste_text(self, text: str) -> None:
         v = self.writable()
-        gap = " " * max(0, v.col - len(v.pad.line(v.line)))
+        gap = ' ' * max(0, v.col - len(v.pad.line(v.line)))
         line, col = v.pad.clip(v.line, v.col)
         v.go(*self.change(line, col, line, col, gap + text))
         self.typed(v)
@@ -373,19 +380,19 @@ class Commands:
     def typed(self, v: View) -> None:
         """After typing in a shell's input pad, show the end of its transcript."""
         if isinstance(v.win, ShellWindow) and v.hist_pos >= len(v.history):
-            v.win.out.follow = True            # a line from RECALL keeps its output in view
+            v.win.out.follow = True  # a line from RECALL keeps its output in view
         v.show_cursor()
 
     def cmd_es(self, cmd: Command) -> None:
-        self.insert_text(" ".join(cmd.args))
+        self.insert_text(' '.join(cmd.args))
 
     def cmd_er(self, cmd: Command) -> None:
         try:
             code = int(cmd.args[0], 16)
         except (IndexError, ValueError):
-            raise DMError("ER needs a character code in hex, such as ER 09") from None
+            raise DMError('ER needs a character code in hex, such as ER 09') from None
         if not 0 <= code <= 255:
-            raise DMError("ER takes one byte, 00 to FF")
+            raise DMError('ER takes one byte, 00 to FF')
         v = self.v
         if isinstance(v.win, ShellWindow):
             if v.win.session:
@@ -394,7 +401,7 @@ class Commands:
             self.insert_text(chr(code))
 
     def cmd_en(self, cmd: Command) -> None:
-        if self.focus == "pad" and self.cur is not None and self.cur.icon:
+        if self.focus == 'pad' and self.cur is not None and self.cur.icon:
             self.open_window(self.cur)
             return
         v = self.v
@@ -406,26 +413,26 @@ class Commands:
         if isinstance(v.win, ShellWindow) and v is v.win.inp:
             win = v.win
             if win.session is None:
-                raise DMError("No shell here.  SHELL (Shift+F1) starts a new one.")
+                raise DMError('No shell here.  SHELL (Shift+F1) starts a new one.')
             self.forget_drag()
             if not win.hold:
                 v.line, v.col = v.pad.count - 1, len(v.pad.line(v.pad.count - 1))
             line, col = v.pad.clip(v.line, v.col)
-            v.go(*self.change(line, col, line, col, "\n"))
+            v.go(*self.change(line, col, line, col, '\n'))
             win.out.follow = True
             win.out.left = v.left = 0
             win.new_output = True
             if isinstance(win, MailWindow):
                 win.complete()
             win.send_waiting()
-            self.dm_output = "Held: lines wait here until you press HOLD again." if win.hold else ""
+            self.dm_output = 'Held: lines wait here until you press HOLD again.' if win.hold else ''
             return
         self.writable()
         line, col = v.pad.clip(v.line, v.col)
         if v.pad.insert or v.line == v.pad.count - 1:
             if not v.pad.insert:
                 col = len(v.pad.line(line))
-            v.go(*self.change(line, col, line, col, "\n"))
+            v.go(*self.change(line, col, line, col, '\n'))
         else:
             v.go(v.line + 1, 0)
         v.left = 0
@@ -435,9 +442,9 @@ class Commands:
         line, col = v.line, v.col
         s = v.pad.line(line)
         if col < len(s):
-            self.change(line, col, line, col + 1, "")
-        elif line + 1 < v.pad.count:      # at the end of a line: join the next one on
-            self.change(line, len(s), line + 1, 0, " " * (col - len(s)))
+            self.change(line, col, line, col + 1, '')
+        elif line + 1 < v.pad.count:  # at the end of a line: join the next one on
+            self.change(line, len(s), line + 1, 0, ' ' * (col - len(s)))
         v.go(line, col)
 
     def cmd_ee(self, cmd: Command) -> None:
@@ -447,25 +454,30 @@ class Commands:
         if col > len(s):
             v.go(line, col - 1)
         elif col > 0:
-            blank = "" if v.pad.insert or col == len(s) else " "
+            blank = '' if v.pad.insert or col == len(s) else ' '
             self.change(line, col - 1, line, col, blank)
             v.go(line, col - 1)
         elif line > 0:
-            v.go(*self.change(line - 1, len(v.pad.line(line - 1)), line, 0, ""))
+            v.go(*self.change(line - 1, len(v.pad.line(line - 1)), line, 0, ''))
 
     def cmd_undo(self, cmd: Command) -> None:
         v = self.writable()
         where = v.pad.undo()
         if where is None:
-            raise DMError("Nothing to undo.")
+            raise DMError('Nothing to undo.')
         v.go(*where)
 
     def cmd_case(self, cmd: Command) -> None:
         l1, c1, l2, c2 = self.region()
         self.writable()
         text = self.v.pad.text(l1, c1, l2, c2)
-        new = (text.upper() if "-U" in cmd.options else text.lower() if "-L" in cmd.options
-               else text.swapcase())
+        new = (
+            text.upper()
+            if '-U' in cmd.options
+            else text.lower()
+            if '-L' in cmd.options
+            else text.swapcase()
+        )
         self.change(l1, c1, l2, c2, new)
         self.used_mark()
 
@@ -476,7 +488,7 @@ class Commands:
     def cmd_echo(self, cmd: Command) -> None:
         if self.marks:
             self.echo = self.marks[-1]
-            self.echo_rect = "-R" in cmd.options
+            self.echo_rect = '-R' in cmd.options
 
     def cmd_cms(self, cmd: Command) -> None:
         while self.marks:
@@ -485,17 +497,17 @@ class Commands:
     def cmd_abrt(self, cmd: Command) -> None:
         if self.marks:
             self.pop_mark()
-            self.dm_output = "Mark cancelled."
+            self.dm_output = 'Mark cancelled.'
         self.echo = None
         self.desk = None
-        if self.focus == "desk":
-            self.focus = "pad" if self.cur else "dm"
+        if self.focus == 'desk':
+            self.focus = 'pad' if self.cur else 'dm'
 
     cmd_sq = cmd_abrt
 
     def cmd_rm(self, cmd: Command) -> None:
         if self.old_mark is None:
-            raise DMError("no mark to put back")
+            raise DMError('no mark to put back')
         m = self.old_mark
         self.old_mark = None
         if m not in m.pad.followers:
@@ -504,13 +516,13 @@ class Commands:
 
     def cmd_gm(self, cmd: Command) -> None:
         if not self.marks:
-            raise DMError("nothing is marked")
+            raise DMError('nothing is marked')
         here = self.v
         m = self.pop_mark()
         if m.pad is not here.pad:
             view = next((v for w in self.windows for v in w.panes if v.pad is m.pad), None)
             if view is None:
-                raise DMError("the marked pad is closed")
+                raise DMError('the marked pad is closed')
         else:
             view = here
         place = (m.line, m.col)
@@ -522,33 +534,35 @@ class Commands:
     # -------------------------------------------------------------- cut and paste
     def _store(self, cmd: Command, text: str) -> None:
         if isinstance(self.v.win, ShellWindow) and self.v is self.v.win.inp and self.v.win.secret:
-            return                             # LINE DEL and CUT delete a password, but don't keep it
-        if "-F" in cmd.options:
+            return  # LINE DEL and CUT delete a password, but don't keep it
+        if '-F' in cmd.options:
             if not cmd.args:
-                raise DMError("-F needs a pathname")
-            editpad.write_text(self.path(cmd.args[0]), text if text.endswith("\n") or not text else text + "\n")
+                raise DMError('-F needs a pathname')
+            editpad.write_text(
+                self.path(cmd.args[0]), text if text.endswith('\n') or not text else text + '\n'
+            )
         else:
-            self.buffers[cmd.args[0].lower() if cmd.args else ""] = text
+            self.buffers[cmd.args[0].lower() if cmd.args else ''] = text
 
     def _copy(self, cmd: Command, cut: bool) -> None:
         v = self.v
         pad = v.pad
         if cut:
             self.writable()
-        if "-R" in cmd.options:
+        if '-R' in cmd.options:
             l1, c1, l2, c2 = self.rectangle()
             rows = [pad.line(i)[c1:c2].ljust(c2 - c1) for i in range(l1, l2 + 1)]
-            self._store(cmd, "\n".join(rows))
+            self._store(cmd, '\n'.join(rows))
             if cut:
                 old = [pad.line(i) for i in range(l1, l2 + 1)]
-                self.change(l1, 0, l2, len(old[-1]), "\n".join(s[:c1] + s[c2:] for s in old))
+                self.change(l1, 0, l2, len(old[-1]), '\n'.join(s[:c1] + s[c2:] for s in old))
                 v.go(l1, c1)
         else:
             l1, c1, l2, c2 = self.region()
             text = pad.text(l1, c1, l2, c2)
             self._store(cmd, text)
             if cut:
-                self.change(l1, c1, l2, c2, "")
+                self.change(l1, c1, l2, c2, '')
                 v.go(l1, c1)
         self.used_mark()
 
@@ -560,24 +574,31 @@ class Commands:
 
     def cmd_xp(self, cmd: Command) -> None:
         v = self.writable()
-        if "-F" in cmd.options:
+        if '-F' in cmd.options:
             if not cmd.args:
-                raise DMError("-F needs a pathname")
+                raise DMError('-F needs a pathname')
             text = editpad.read_text(self.path(cmd.args[0]))
         else:
-            name = cmd.args[0].lower() if cmd.args else ""
+            name = cmd.args[0].lower() if cmd.args else ''
             if name not in self.buffers:
-                raise DMError(f'paste buffer "{name}" is empty' if name else "the paste buffer is empty")
+                raise DMError(
+                    f'paste buffer "{name}" is empty' if name else 'the paste buffer is empty'
+                )
             text = self.buffers[name]
-        if "-R" in cmd.options and v is not self.dm_view:
-            rows = text.split("\n")
+        if '-R' in cmd.options and v is not self.dm_view:
+            rows = text.split('\n')
             pad, col = v.pad, v.col
             last = min(v.line + len(rows), pad.count) - 1
-            old = pad.lines[v.line:last + 1] + [""] * (v.line + len(rows) - 1 - last)
+            old = pad.lines[v.line : last + 1] + [''] * (v.line + len(rows) - 1 - last)
             new = [s[:col].ljust(col) + r + s[col:] for s, r in zip(old, rows)]
             line = v.line
-            self.change(line, 0, last, len(pad.line(last)), "\n".join(s.rstrip() if not o.strip() else s
-                                                                      for s, o in zip(new, old)))
+            self.change(
+                line,
+                0,
+                last,
+                len(pad.line(last)),
+                '\n'.join(s.rstrip() if not o.strip() else s for s, o in zip(new, old)),
+            )
             v.go(line, col)
         else:
             self.paste_text(text)
@@ -585,59 +606,65 @@ class Commands:
     # -------------------------------------------------------------- search and substitute
     def cmd_sc(self, cmd: Command) -> None:
         self.search_case = self.switch(cmd, self.search_case)
-        self.dm_output = "Searches match upper and lower case exactly." if self.search_case else "Searches ignore case."
+        self.dm_output = (
+            'Searches match upper and lower case exactly.'
+            if self.search_case
+            else 'Searches ignore case.'
+        )
 
     def cmd_s(self, cmd: Command, once: bool = False) -> None:
         """Substitutions always respect case; the cursor does not move."""
         if cmd.new is None:
             if self.last_sub is None:
-                raise DMError("no substitution to repeat")
+                raise DMError('no substitution to repeat')
             old, new = self.last_sub
         else:
             new = cmd.new
             old = cmd.old if cmd.old is not None else (self.last_sub or (None,))[0]
-            if old == "":
+            if old == '':
                 old = self.last_search
             if old is None:
-                raise DMError("no pattern to substitute for yet")
+                raise DMError('no pattern to substitute for yet')
         pat = regex.compile(old)
         self.last_sub = (old, new)
         l1, c1, l2, c2 = self.region(use_mark=cmd.new is not None)
         self.writable()
         pad = self.v.pad
         regex.check_replacement(new, pat)
-        lines = pad.lines[l1:l2 + 1]
-        across = "@n" in old
+        lines = pad.lines[l1 : l2 + 1]
+        across = '@n' in old
         if across:
-            pieces = [("\n".join(lines), c1, sum(len(s) + 1 for s in lines[:-1]) + c2)]
+            pieces = [('\n'.join(lines), c1, sum(len(s) + 1 for s in lines[:-1]) + c2)]
         else:
-            pieces = [(s, c1 if i == 0 else 0, c2 if i == len(lines) - 1 else len(s))
-                      for i, s in enumerate(lines)]
-        anchored = old.endswith("$") and not re.search(r"(?<!@)(?:@@)*@\$$", old)
+            pieces = [
+                (s, c1 if i == 0 else 0, c2 if i == len(lines) - 1 else len(s))
+                for i, s in enumerate(lines)
+            ]
+        anchored = old.endswith('$') and not re.search(r'(?<!@)(?:@@)*@\$$', old)
         out, count = [], 0
         for k, (s, a, b) in enumerate(pieces):
             if l2 > l1 and not across and k == len(pieces) - 1 and b == 0:
-                out.append(s)                  # the range stops before this line
+                out.append(s)  # the range stops before this line
                 continue
             done, pos = [], 0
             for m in pat.regex.finditer(s, a, b):
-                if anchored and m.end() == b < len(s) and s[b] != "\n":
-                    continue                   # the end of the range is not the end of the line
-                done += [s[pos:m.start()], regex.expand_replacement(new, m)]
+                if anchored and m.end() == b < len(s) and s[b] != '\n':
+                    continue  # the end of the range is not the end of the line
+                done += [s[pos : m.start()], regex.expand_replacement(new, m)]
                 pos = m.end()
                 count += 1
                 if once and not across:
                     break
-            out.append("".join(done) + s[pos:])
+            out.append(''.join(done) + s[pos:])
         if not count:
             self.used_mark()
-            raise DMError(f"No match for {old}.")
+            raise DMError(f'No match for {old}.')
         v = self.v
         here = (v.line, v.col)
-        self.change(l1, 0, l2, len(lines[-1]), "\n".join(out))
+        self.change(l1, 0, l2, len(lines[-1]), '\n'.join(out))
         v.go(*here)
         self.used_mark()
-        self.dm_output = f"{count} substitution{'s' if count != 1 else ''}."
+        self.dm_output = f'{count} substitution{"s" if count != 1 else ""}.'
 
     def cmd_so(self, cmd: Command) -> None:
         self.cmd_s(cmd, once=True)
@@ -645,11 +672,11 @@ class Commands:
     def cmd_bl(self, cmd: Command) -> None:
         """BL [-I|-C] [left] [right]: check or complete a pair of delimiters."""
         a = cmd.args
-        left = a[0] if a else "("
-        right = a[1] if len(a) > 1 else {"(": ")", "[": "]", "{": "}", "<": ">"}.get(left, left)
+        left = a[0] if a else '('
+        right = a[1] if len(a) > 1 else {'(': ')', '[': ']', '{': '}', '<': '>'}.get(left, left)
         v = self.v
         pad = v.pad
-        if "-C" in cmd.options:
+        if '-C' in cmd.options:
             text = pad.text(*self.region())
             depth = extra = 0
             for ch in text:
@@ -658,15 +685,18 @@ class Commands:
                 elif ch == right:
                     depth, extra = (depth - 1, extra) if depth else (depth, extra + 1)
             self.used_mark()
-            self.dm_output = ("Balanced." if not depth and not extra else
-                              f'Not balanced: {depth} "{left}" and {extra} "{right}" without a partner.')
+            self.dm_output = (
+                'Balanced.'
+                if not depth and not extra
+                else f'Not balanced: {depth} "{left}" and {extra} "{right}" without a partner.'
+            )
             return
         line, col = pad.clip(v.line, v.col)
-        under = pad.line(line)[col:col + 1]
+        under = pad.line(line)[col : col + 1]
         if under in (left, right) and under:
             hit = self._partner(pad, line, col, left, right, under == left)
             if hit:
-                self.dm_output = f"Balances line {hit[0] + 1}, column {hit[1] + 1}."
+                self.dm_output = f'Balances line {hit[0] + 1}, column {hit[1] + 1}.'
                 self.flash = (pad, *hit)
                 v.go(line, col + 1)
                 return
@@ -677,11 +707,13 @@ class Commands:
         if hit is None:
             raise DMError(f'no open "{left}" before here')
         self.insert_text(right)
-        self.dm_output = f"Closes line {hit[0] + 1}, column {hit[1] + 1}."
+        self.dm_output = f'Closes line {hit[0] + 1}, column {hit[1] + 1}.'
         self.flash = (pad, *hit)
 
     @staticmethod
-    def _partner(pad: Pad, line: int, col: int, left: str, right: str, forward: bool) -> tuple[int, int] | None:
+    def _partner(
+        pad: Pad, line: int, col: int, left: str, right: str, forward: bool
+    ) -> tuple[int, int] | None:
         depth = 1
         step = 1 if forward else -1
         deeper, shallower = (left, right) if forward else (right, left)
@@ -706,7 +738,7 @@ class Commands:
         if v is self.dm_view:
             self.leave_dm_line()
         elif v.line == 0 and isinstance(v.win, ShellWindow) and v is v.win.inp:
-            out = v.win.out                    # off the top of the input pad, into the transcript
+            out = v.win.out  # off the top of the input pad, into the transcript
             if out.pad.lines:
                 top = out.first_line()
                 x = v.cursor_x()
@@ -729,7 +761,7 @@ class Commands:
 
     def cmd_ar(self, cmd: Command) -> None:
         v = self.v
-        if v.pad.kind == "input" and v.col >= len(v.pad.line(v.line)):
+        if v.pad.kind == 'input' and v.col >= len(v.pad.line(v.line)):
             return
         v.go(v.line, v.col + 1)
 
@@ -750,14 +782,18 @@ class Commands:
         last, every = self.tabs[-1], self.tab_repeat
         while True:
             col += step
-            if col <= 0 or col in self.tabs or (col > last and (not every or (col - last) % every == 0)):
+            if (
+                col <= 0
+                or col in self.tabs
+                or (col > last and (not every or (col - last) % every == 0))
+            ):
                 return max(0, col)
 
     def cmd_th(self, cmd: Command) -> None:
         v = self.v
         v.go(v.line, self._tab(v.col, 1))
-        if v.pad.kind == "input" and v.col > len(v.pad.line(v.line)) and not v.pad.readonly:
-            self.insert_text("")               # the line has to reach the cursor to be sent
+        if v.pad.kind == 'input' and v.col > len(v.pad.line(v.line)) and not v.pad.readonly:
+            self.insert_text('')  # the line has to reach the cursor to be sent
 
     def cmd_thl(self, cmd: Command) -> None:
         self.v.go(self.v.line, self._tab(self.v.col, -1))
@@ -766,19 +802,21 @@ class Commands:
         try:
             stops = [int(a) - 1 for a in cmd.args]
         except ValueError:
-            raise DMError("tab stops are column numbers") from None
+            raise DMError('tab stops are column numbers') from None
         if any(b <= a for a, b in zip([-1] + stops, stops)):
-            raise DMError("tab stops start at 1 and go up")
+            raise DMError('tab stops start at 1 and go up')
         if not stops:
             self.tabs, self.tab_repeat = [0], 1
         else:
             self.tabs = stops
-            self.tab_repeat = (stops[-1] - (stops[-2] if len(stops) > 1 else 0)) if "-R" in cmd.options else 0
+            self.tab_repeat = (
+                (stops[-1] - (stops[-2] if len(stops) > 1 else 0)) if '-R' in cmd.options else 0
+            )
 
     def cmd_position(self, cmd: Command) -> None:
         v = self.v
         x, y = self.cursor_pixel(v)
-        self.dm_output = f"Line {v.line + 1}, column {v.col + 1}, x {x}, y {y}."
+        self.dm_output = f'Line {v.line + 1}, column {v.col + 1}, x {x}, y {y}.'
 
     def cmd_ti(self, cmd: Command) -> None:
         """To the input pad of this window, else of the next window with one."""
@@ -793,25 +831,27 @@ class Commands:
                 if not w.active.pad.readonly:
                     self.go_view(w.active)
                     return
-            if self.focus == "desk":
+            if self.focus == 'desk':
                 self.show(self.cur)
 
     def cmd_tow(self, cmd: Command) -> None:
         """IdaiOS's own: from the input pad to where the cursor was in the transcript."""
         if not isinstance(self.cur, ShellWindow) or self.cur.icon:
-            raise DMError("this window has no transcript")
+            raise DMError('this window has no transcript')
         self.go_view(self.cur.out)
 
     def cmd_tdm(self, cmd: Command) -> None:
-        if self.focus == "dm":
+        if self.focus == 'dm':
             self.leave_dm_line()
         else:
-            self.focus = "dm"
+            self.focus = 'dm'
 
     # -------------------------------------------------------------- scrolling
     def _scroll(self, n: int, v: View | None = None) -> None:
         v = v or self.scroller
-        v.scroll(n, move_cursor=self.focus == "pad" and self.cur is not None and v is self.cur.active)
+        v.scroll(
+            n, move_cursor=self.focus == 'pad' and self.cur is not None and v is self.cur.active
+        )
 
     def _number(self, cmd: Command, default: float) -> float:
         try:
@@ -840,31 +880,33 @@ class Commands:
         v = self.scroller
         self._scroll(v.last_top - v.first_line())
         if v is not self.cur.active:
-            v.follow = v.pad.kind == "transcript"
+            v.follow = v.pad.kind == 'transcript'
 
     # -------------------------------------------------------------- modes
     def switch(self, cmd: Command, now: bool) -> bool:
-        return True if "-ON" in cmd.options else False if "-OFF" in cmd.options else not now
+        return True if '-ON' in cmd.options else False if '-OFF' in cmd.options else not now
 
     def cmd_ei(self, cmd: Command) -> None:
         self.v.pad.insert = self.switch(cmd, self.v.pad.insert)
 
     def cmd_ro(self, cmd: Command) -> None:
         pad = self.v.pad
-        if pad.kind != "edit":
-            raise DMError("RO is for edit pads")
+        if pad.kind != 'edit':
+            raise DMError('RO is for edit pads')
         if not pad.path:
-            raise DMError("This pad is not a file.  PN gives it a name, and then you can change it.")
+            raise DMError(
+                'This pad is not a file.  PN gives it a name, and then you can change it.'
+            )
         on = self.switch(cmd, pad.readonly)
         if on and pad.modified:
-            raise DMError("Save the changes first (PW), then make it read-only.")
+            raise DMError('Save the changes first (PW), then make it read-only.')
         pad.readonly = on
         if not on and pad.path and os.path.exists(pad.path) and not os.access(pad.path, os.W_OK):
             self.dm_output = "You can't write to this file; PN gives the pad another name."
 
     def shell(self) -> ShellWindow:
         if not isinstance(self.cur, ShellWindow):
-            raise DMError("this is not a shell window")
+            raise DMError('this is not a shell window')
         return self.cur
 
     def cmd_wh(self, cmd: Command) -> None:
@@ -882,8 +924,8 @@ class Commands:
 
     def cmd_eef(self, cmd: Command) -> None:
         win = self.shell()
-        if self.key_held:                      # one end of file for each press: the next
-            return                             # would go to whatever is there after this one
+        if self.key_held:  # one end of file for each press: the next
+            return  # would go to whatever is there after this one
         if win.session is None or isinstance(win, MailWindow):
             # Nothing reads this any more, or it may be waiting for another node
             # and can't: the window closes either way.
@@ -894,14 +936,20 @@ class Commands:
     # -------------------------------------------------------------- windows and files
     def path(self, name: str) -> str:
         """A pathname typed to the DM, relative to the shell's working directory."""
-        home = os.path.expanduser("~")
-        if name.startswith("~"):
+        home = os.path.expanduser('~')
+        if name.startswith('~'):
             try:
                 home = names.account_home()
             except OSError:
-                pass                           # its node is off: the home here, as in a shell
-        shell = next((w for w in [self.source, self.cur, self.last, *reversed(self.windows)]
-                      if isinstance(w, ShellWindow) and w.session), None)
+                pass  # its node is off: the home here, as in a shell
+        shell = next(
+            (
+                w
+                for w in [self.source, self.cur, self.last, *reversed(self.windows)]
+                if isinstance(w, ShellWindow) and w.session
+            ),
+            None,
+        )
         cwd = shell.session.cwd() if shell else None
         p = names.to_linux(name, cwd or home, home)
         if p == names.NET_ROOT:
@@ -909,29 +957,33 @@ class Commands:
         return p
 
     def _open(self, cmd: Command, readonly: bool) -> None:
-        if "-HERE" in cmd.options:
+        if '-HERE' in cmd.options:
             name = self.name_under_cursor()
         elif cmd.args:
-            name = " ".join(cmd.args)
+            name = ' '.join(cmd.args)
         else:
-            raise DMError(f"{cmd.name} needs a pathname")
+            raise DMError(f'{cmd.name} needs a pathname')
         path = self.path(name)
         for w in self.windows:
-            if isinstance(w, EditWindow) and w.pad.path and os.path.realpath(w.pad.path) == os.path.realpath(path):
+            if (
+                isinstance(w, EditWindow)
+                and w.pad.path
+                and os.path.realpath(w.pad.path) == os.path.realpath(path)
+            ):
                 self.open_window(w)
                 if not readonly and w.pad.readonly:
                     w.pad.readonly = False
-                self.dm_output = "This file was already open."
+                self.dm_output = 'This file was already open.'
                 return
         try:
             pad = Pad.open(path, readonly)
         except PadError as exc:
             raise DMError(f'"{name}" - {exc}') from None
-        note = "New file." if pad.new_file else ""
+        note = 'New file.' if pad.new_file else ''
         if not readonly and not pad.new_file and not os.access(path, os.W_OK):
             pad.readonly = True
             note = "You can't write to this file, so it is open read-only."
-        self.add_window(EditWindow(pad), None if "-HERE" in cmd.options else self.region_for(cmd))
+        self.add_window(EditWindow(pad), None if '-HERE' in cmd.options else self.region_for(cmd))
         self.dm_output = note
 
     def cmd_ce(self, cmd: Command) -> None:
@@ -950,12 +1002,12 @@ class Commands:
             a -= 1
         name = s[a:b]
         if not name:
-            raise DMError("There is no name under the cursor.")
+            raise DMError('There is no name under the cursor.')
         return name
 
     def cmd_cc(self, cmd: Command) -> None:
         if not isinstance(self.cur, EditWindow):
-            raise DMError("CC copies a window on a file")
+            raise DMError('CC copies a window on a file')
         old = self.cur.active
         new = EditWindow(old.pad)
         self.add_window(new, self.region_for(cmd))
@@ -964,27 +1016,28 @@ class Commands:
     def cmd_cp(self, cmd: Command) -> None:
         """[region] CP [program] [-N name] [arguments]: a program in a window of
         its own.  With no program, or /COM/SH, that is the Aegis shell."""
-        words, name, i = [], "", 0
+        words, name, i = [], '', 0
         while i < len(cmd.words):
-            if cmd.words[i].upper() == "-N" and i + 1 < len(cmd.words):
+            if cmd.words[i].upper() == '-N' and i + 1 < len(cmd.words):
                 name = cmd.words[i + 1]
                 i += 1
             else:
                 words.append(cmd.words[i])
             i += 1
-        if not words or words[0].lower() in ("/com/sh", "sh", "aegis"):
+        if not words or words[0].lower() in ('/com/sh', 'sh', 'aegis'):
             command = [*AEGIS, *words[1:]] if words[1:] else None
-        elif [w.lower() for w in words] == ["mail", "-menu"]:
+        elif [w.lower() for w in words] == ['mail', '-menu']:
             old = next((w for w in self.windows if isinstance(w, MailWindow) and w.session), None)
-            if old is not None:                    # one mailbox, one window
+            if old is not None:  # one mailbox, one window
                 self.open_window(old)
                 self.go_view(old.inp)
                 return
             command = MENU
-        elif words[0].upper() in IN_A_WINDOW:      # a window on another node, or one with a picture in it
-            command = [*AEGIS, "-c", " ".join(words)]
+        elif words[0].upper() in IN_A_WINDOW:
+            # a window on another node, or one with a picture in it
+            command = [*AEGIS, '-c', ' '.join(words)]
         else:
-            path = self.path(words[0]) if re.search(r"[/\\~]", words[0]) else shutil.which(words[0])
+            path = self.path(words[0]) if re.search(r'[/\\~]', words[0]) else shutil.which(words[0])
             if not path or not os.path.exists(path):
                 raise DMError(f'"{words[0]}" - name not found')
             if os.path.isdir(path) or not os.access(path, os.X_OK):
@@ -1005,72 +1058,92 @@ class Commands:
         def write() -> None:
             note = pad.save()
             if pad.mail:
-                self.dm_output = "Draft kept.  MAIL -DRAFT opens it."
+                self.dm_output = 'Draft kept.  MAIL -DRAFT opens it.'
                 return
             n = pad.count
-            self.dm_output = (f"{n} line{'s' if n != 1 else ''} written to "
-                              f"{os.path.basename(pad.path)}.  {note}").rstrip()
+            self.dm_output = (
+                f'{n} line{"s" if n != 1 else ""} written to {os.path.basename(pad.path)}.  {note}'
+            ).rstrip()
 
         if pad.changed_on_disk():
-            what = "File changed since you opened it." if pad.stamp else "That name exists already."
+            what = 'File changed since you opened it.' if pad.stamp else 'That name exists already.'
             if not pad.stamp or os.path.exists(pad.path):
-                raise confirmed(f"{what}  Write over it? (y/n) ", write, "Not written.")
+                raise confirmed(f'{what}  Write over it? (y/n) ', write, 'Not written.')
         write()
 
     def cmd_pn(self, cmd: Command) -> None:
         if not cmd.args:
-            raise DMError("PN needs a pathname")
-        path = self.path(" ".join(cmd.args))
+            raise DMError('PN needs a pathname')
+        path = self.path(' '.join(cmd.args))
         if os.path.isdir(path):
             raise DMError(f'"{cmd.args[0]}" - is a directory')
         win = self.cur
         if isinstance(win, ShellWindow):
+
             def write() -> None:
-                editpad.write_text(path, "".join(s + "\n" for s in win.transcript.lines))
+                editpad.write_text(path, ''.join(s + '\n' for s in win.transcript.lines))
                 win.out_pad.path = path
-                self.dm_output = f"Transcript kept in {names.to_aegis(path)}."
+                self.dm_output = f'Transcript kept in {names.to_aegis(path)}.'
 
             if os.path.exists(path) and path != win.out_pad.path:
-                raise confirmed("That name exists already.  Write over it? (y/n) ", write, "Not written.")
+                raise confirmed(
+                    'That name exists already.  Write over it? (y/n) ', write, 'Not written.'
+                )
             write()
         elif isinstance(win, EditWindow):
             pad = win.pad
-            pad.path, pad.stamp, pad.new_file, pad.backed_up, pad.title = path, None, True, False, ""
+            pad.path, pad.stamp, pad.new_file, pad.backed_up, pad.title = (
+                path,
+                None,
+                True,
+                False,
+                '',
+            )
             pad.readonly = pad.mail = False
-            pad.saved_version = -1              # it needs writing under its new name
-            self.dm_output = "Renamed.  SAVE writes it."
+            pad.saved_version = -1  # it needs writing under its new name
+            self.dm_output = 'Renamed.  SAVE writes it.'
 
     def cmd_wc(self, cmd: Command) -> None:
         win = self.named(cmd)
-        if "-A" in cmd.options or "-S" in cmd.options:
+        if '-A' in cmd.options or '-S' in cmd.options:
             if not isinstance(win, ShellWindow):
-                raise DMError("WC -A and WC -S are for shell windows")
-            win.autoclose = "-A" in cmd.options
-            self.dm_output = ("This window closes when its shell ends." if win.autoclose
-                              else "This window stays when its shell ends.")
+                raise DMError('WC -A and WC -S are for shell windows')
+            win.autoclose = '-A' in cmd.options
+            self.dm_output = (
+                'This window closes when its shell ends.'
+                if win.autoclose
+                else 'This window stays when its shell ends.'
+            )
             return
-        force = "-F" in cmd.options
+        force = '-F' in cmd.options
         if isinstance(win, ShellWindow):
             if isinstance(win, MailWindow) and win.session and not force:
-                win.enter("quit")
+                win.enter('quit')
                 return
             if win.session and not force:
-                raise DMError("The shell is still running.  Ctrl+Z ends it, or use WC -F.")
-        elif not any(w is not win and isinstance(w, EditWindow) and w.pad is win.pad for w in self.windows):
+                raise DMError('The shell is still running.  Ctrl+Z ends it, or use WC -F.')
+        elif not any(
+            w is not win and isinstance(w, EditWindow) and w.pad is win.pad for w in self.windows
+        ):
             if win.pad.mail and not force:
-                self.leave_mail(win, "-Q" in cmd.options and win.pad.saved_by != self.group)
+                self.leave_mail(win, '-Q' in cmd.options and win.pad.saved_by != self.group)
                 return
-            if "-Q" in cmd.options:
+            if '-Q' in cmd.options:
                 if win.pad.modified:
-                    raise confirmed("File modified.  OK to quit? (y/n) ", lambda: self.remove_window(win),
-                                    "Still open.")
+                    raise confirmed(
+                        'File modified.  OK to quit? (y/n) ',
+                        lambda: self.remove_window(win),
+                        'Still open.',
+                    )
             elif win.pad.modified:
                 pad = win.pad
                 try:
                     self.save(pad)
                 except Ask as ask:
                     then = ask.then
-                    raise Ask(ask.prompt, lambda a: (then(a), self.remove_window(win)), ask.label) from None
+                    raise Ask(
+                        ask.prompt, lambda a: (then(a), self.remove_window(win)), ask.label
+                    ) from None
         self.remove_window(win)
 
     # -------------------------------------------------------------- mail
@@ -1079,32 +1152,36 @@ class Commands:
         file (-FILE name)."""
         from ..aegis.commands.help import is_handover
 
-        if "-FILE" not in cmd.options or not cmd.args:
-            raise DMError("MAIL is a shell command.  Type it at the $ prompt")
+        if '-FILE' not in cmd.options or not cmd.args:
+            raise DMError('MAIL is a shell command.  Type it at the $ prompt')
         if not is_handover(cmd.args[0]):
             raise DMError("MAIL -FILE is for the shell's MAIL command")
-        with open(cmd.args[0], encoding="utf-8") as f:
+        with open(cmd.args[0], encoding='utf-8') as f:
             what = json.load(f)
         os.unlink(cmd.args[0])
         line = col = 0
-        if "draft" in what:
-            path = self.path(what["draft"])
+        if 'draft' in what:
+            path = self.path(what['draft'])
             for w in self.windows:
                 if isinstance(w, EditWindow) and w.pad.path == path:
                     self.open_window(w)
                     return
             pad = Pad.open(path, readonly=False)
         else:
-            folder, n = self.path(what["folder"]), 1
+            folder, n = self.path(what['folder']), 1
             taken = {w.pad.path for w in self.windows if isinstance(w, EditWindow)}
-            while (path := os.path.join(folder, f"draft{n if n > 1 else ''}")) in taken or os.path.lexists(path):
+            while (
+                path := os.path.join(folder, f'draft{n if n > 1 else ""}')
+            ) in taken or os.path.lexists(path):
                 n += 1
-            quoted = what["quoted"]
-            text = post.draft(what["to"], what["subject"], "\n" * 2 + quoted if quoted else "")
-            pad = Pad("edit", text.rstrip("\n").split("\n") if quoted else text.split("\n"), path=path)
-            line, col = (3, 0) if what["subject"] else (1, len("Subject:  "))
-        pad.ready = bool(what.get("ready"))        # it can go as it is
-        pad.mail = pad.backed_up = True            # a draft needs no .bak
+            quoted = what['quoted']
+            text = post.draft(what['to'], what['subject'], '\n' * 2 + quoted if quoted else '')
+            pad = Pad(
+                'edit', text.rstrip('\n').split('\n') if quoted else text.split('\n'), path=path
+            )
+            line, col = (3, 0) if what['subject'] else (1, len('Subject:  '))
+        pad.ready = bool(what.get('ready'))  # it can go as it is
+        pad.mail = pad.backed_up = True  # a draft needs no .bak
         win = EditWindow(pad)
         self.add_window(win)
         win.active.go(line, col)
@@ -1116,15 +1193,17 @@ class Commands:
         kept = os.path.exists(pad.path)
         if abort:
             if pad.modified:
-                raise confirmed("Not sent.  OK to quit? (y/n) ", lambda: self.remove_window(win), "Still open.")
+                raise confirmed(
+                    'Not sent.  OK to quit? (y/n) ', lambda: self.remove_window(win), 'Still open.'
+                )
             self.remove_window(win)
-            self.dm_output = "Not sent.  MAIL -DRAFT opens the draft." if kept else "Not sent."
+            self.dm_output = 'Not sent.  MAIL -DRAFT opens the draft.' if kept else 'Not sent.'
             return
-        if not kept and not pad.modified and not pad.ready:          # nothing was written
+        if not kept and not pad.modified and not pad.ready:  # nothing was written
             self.remove_window(win)
-            self.dm_output = "Nothing sent."
+            self.dm_output = 'Nothing sent.'
             return
-        self.message_in(pad)                       # say what is wrong with it before asking
+        self.message_in(pad)  # say what is wrong with it before asking
 
         def send() -> None:
             try:
@@ -1134,18 +1213,18 @@ class Commands:
             try:
                 os.unlink(pad.path)
             except OSError:
-                pass                               # never saved, or its node has gone
+                pass  # never saved, or its node has gone
             self.remove_window(win)
-            self.dm_output = "Sending ..."
+            self.dm_output = 'Sending ...'
             self.mail.deliver(item)
 
-        self.dm_output = ""
-        raise confirmed("Send this? (y/n) ", send, "Not sent.  The message is still open.")
+        self.dm_output = ''
+        raise confirmed('Send this? (y/n) ', send, 'Not sent.  The message is still open.')
 
     @staticmethod
     def message_in(pad: Pad) -> tuple[str, str, str]:
         try:
-            return post.read_draft("\n".join(pad.lines))
+            return post.read_draft('\n'.join(pad.lines))
         except MailError as exc:
             raise DMError(str(exc)) from None
 
@@ -1156,18 +1235,18 @@ class Commands:
         name = canonical(cmd.args[0])
         if len(cmd.args) == 1:
             body = self.keys.get(name)
-            self.dm_output = f"{name}: {body}" if body else f"{name} has no definition."
+            self.dm_output = f'{name}: {body}' if body else f'{name} has no definition.'
         else:
             self.keys.define(name, cmd.args[1], keep=self.script_depth == 0)
 
     def cmd_cmdf(self, cmd: Command) -> None:
         if not cmd.args:
-            raise DMError("CMDF needs a pathname")
-        self.run_script(self.path(" ".join(cmd.args)))
+            raise DMError('CMDF needs a pathname')
+        self.run_script(self.path(' '.join(cmd.args)))
 
     def run_script(self, path: str) -> None:
         if self.script_depth >= 10:
-            raise DMError("command files are nested too deep")
+            raise DMError('command files are nested too deep')
         text = script.strip_comments(editpad.read_text(path))
         self.script_depth += 1
         try:
@@ -1176,7 +1255,7 @@ class Commands:
             self.script_depth -= 1
 
     def cmd_msg(self, cmd: Command) -> None:
-        self.dm_output = " ".join(cmd.args)
+        self.dm_output = ' '.join(cmd.args)
 
     def cmd_rs(self, cmd: Command) -> None:
         self.dirty = True
@@ -1185,19 +1264,19 @@ class Commands:
         """IdaiOS's own: step through the lines entered here before (-B: later
         ones), each with its output in the transcript; -O: the last command's
         output, to edit into commands."""
-        win = self.cur if self.focus == "pad" and isinstance(self.cur, ShellWindow) else None
+        win = self.cur if self.focus == 'pad' and isinstance(self.cur, ShellWindow) else None
         if win:
             self.go_view(win.inp)
         v = self.v
-        if v.pad.kind != "input":
-            raise DMError("RECALL works on an input line")
-        if "-O" in cmd.options:
+        if v.pad.kind != 'input':
+            raise DMError('RECALL works on an input line')
+        if '-O' in cmd.options:
             self.recall_output(win)
             return
         n = len(v.history)
-        pos = v.hist_pos + (1 if "-B" in cmd.options else -1)
+        pos = v.hist_pos + (1 if '-B' in cmd.options else -1)
         if not 0 <= pos <= n:
-            self.dm_output = "That is the first line typed here." if n and pos < 0 else ""
+            self.dm_output = 'That is the first line typed here.' if n and pos < 0 else ''
             return
         last = v.pad.count - 1
         if v.hist_pos >= n and not (win.hiding() if win else self.mask_dm):
@@ -1205,86 +1284,94 @@ class Commands:
         v.hist_pos = pos
         text = v.history[pos] if pos < n else v.half_typed
         v.go(*self.change(last, 0, last, len(v.pad.line(last)), text))
-        self.dm_output = ""
+        self.dm_output = ''
         if win and pos == n:
             win.out.follow = True
         elif win and not win.show_line(pos):
-            self.dm_output = "Its output is gone from the transcript."
+            self.dm_output = 'Its output is gone from the transcript.'
 
     def recall_output(self, win: ShellWindow | None) -> None:
         """The last command's output into the input pad, on hold.  It goes above
         a line that is only half typed, which stays unfinished."""
         if win is None or isinstance(win, MailWindow) or win.session is None:
-            raise DMError("there is no shell here")
+            raise DMError('there is no shell here')
         if win.hiding():
-            raise DMError("a password is being asked for")
+            raise DMError('a password is being asked for')
         lines = win.last_output()
         if lines is None:
-            raise DMError("No command has run here yet.")
+            raise DMError('No command has run here yet.')
         if not lines:
-            raise DMError("The last command wrote nothing.")
+            raise DMError('The last command wrote nothing.')
         if not win.hold:
             win.set_hold(True)
         last = win.in_pad.count - 1
-        self.change(last, 0, last, 0, "\n".join(lines) + "\n")
+        self.change(last, 0, last, 0, '\n'.join(lines) + '\n')
         win.inp.go(last, 0)
         win.out.follow = True
-        self.dm_output = "On hold.  HOLD runs the lines."
+        self.dm_output = 'On hold.  HOLD runs the lines.'
 
     # -------------------------------------------------------------- the session
     def _may_leave(self, name: str, cmd: Command, what: str) -> None:
-        if "-F" in cmd.options:
+        if '-F' in cmd.options:
             return
         if any(isinstance(w, ShellWindow) and w.session and w.session.busy() for w in self.windows):
-            raise DMError(f"a program is still running in a shell.  {name} -F {what} anyway")
+            raise DMError(f'a program is still running in a shell.  {name} -F {what} anyway')
         names_ = self.unsaved()
         if names_:
-            more = f" and {len(names_) - 1} more" if len(names_) > 1 else ""
-            raise DMError(f"{os.path.basename(names_[0].path or '')}{more} not saved.  {name} -F loses the changes")
+            more = f' and {len(names_) - 1} more' if len(names_) > 1 else ''
+            raise DMError(
+                f'{os.path.basename(names_[0].path or "")}{more} not saved.  {name} -F loses the changes'
+            )
 
     def cmd_lo(self, cmd: Command) -> None:
-        self._may_leave("LO", cmd, "logs off")
+        self._may_leave('LO', cmd, 'logs off')
         self.end_session()
-        self.dm_output = "Logged off."
+        self.dm_output = 'Logged off.'
         self.begin_login()
 
     cmd_logout = cmd_lo
 
     def cmd_shut(self, cmd: Command) -> None:
-        self._may_leave("SHUT", cmd, "leaves")
-        if "-POWEROFF" in cmd.options:
-            raise confirmed("Power off this node? (y/n) ", lambda: setattr(self, "exit_action", "poweroff"),
-                            "Not powered off.", "poweroff")
-        self.exit_action = "shut"
+        self._may_leave('SHUT', cmd, 'leaves')
+        if '-POWEROFF' in cmd.options:
+            raise confirmed(
+                'Power off this node? (y/n) ',
+                lambda: setattr(self, 'exit_action', 'poweroff'),
+                'Not powered off.',
+                'poweroff',
+            )
+        self.exit_action = 'shut'
 
     def cmd_aside(self, cmd: Command) -> None:
         """IdaiOS's own: close IdaiOS and bring up the machine's Linux desktop.
         On a Windows PC, put it aside; it goes on running."""
         if wsl.here():
-            self.going_aside = True            # as soon as the key is up: see step_aside
+            self.going_aside = True  # as soon as the key is up: see step_aside
             self.step_aside()
             return
-        if os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):
-            raise DMError("IdaiOS is already in a window on the desktop")
+        if os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'):
+            raise DMError('IdaiOS is already in a window on the desktop')
         if not os.access(DESKTOP_SWITCH, os.X_OK):
             raise DMError("switching to a desktop isn't set up here.  See HELP ASIDE")
-        self._may_leave("ASIDE", cmd, "leaves")
-        self.exit_action = "desktop"
+        self._may_leave('ASIDE', cmd, 'leaves')
+        self.exit_action = 'desktop'
 
-    cmd_desktop = cmd_aside    # its first name
+    cmd_desktop = cmd_aside  # its first name
 
     def cmd_borrow(self, cmd: Command) -> None:
         """Lend the display to the program that is waiting for it (the shell's
         BORROW sends this; there is nothing to lend it to otherwise)."""
-        problem = ""
+        problem = ''
         if self.reopen is None:
-            problem = "IdaiOS is in a window here"
+            problem = 'IdaiOS is in a window here'
         elif not borrow.installed():
             problem = "the borrowed screen isn't set up.  See HELP BORROW"
         elif not borrow.request().exists():
             problem = "type BORROW and a program's name in a shell"
         if problem:
-            borrow.refusal().write_text(problem[0].upper() + problem[1:] + ("" if problem.endswith(".") else "."))
+            borrow.refusal().write_text(
+                problem[0].upper() + problem[1:] + ('' if problem.endswith('.') else '.')
+            )
             raise DMError(problem)
         self.lending = True
 
@@ -1294,98 +1381,115 @@ class Commands:
 
         from .pictures import ClockWindow
 
-        if cmd.args or any(o != "-S" for o in cmd.options):
-            raise DMError("CLOCK takes only -S, for a hand that shows the seconds")
+        if cmd.args or any(o != '-S' for o in cmd.options):
+            raise DMError('CLOCK takes only -S, for a hand that shows the seconds')
         here = self.cur
         region = self.region_for(cmd)
         win = next((w for w in self.windows if isinstance(w, ClockWindow)), None)
         if win is None:
-            win = ClockWindow("-S" in cmd.options)
-            if region is None:                 # to the right, a little below the middle
+            win = ClockWindow('-S' in cmd.options)
+            if region is None:  # to the right, a little below the middle
                 w, a = max(80, self.win.w * 13 // 100), self.win
-                down = 76 if a.h * 24 // 100 >= w else 54      # below the windows, if it fits there
+                down = 76 if a.h * 24 // 100 >= w else 54  # below the windows, if it fits there
                 region = pygame.Rect(a.right - w - self.margin, a.y + a.h * down // 100, w, w)
             self.add_window(win, region)
         else:
-            win.seconds = "-S" in cmd.options
+            win.seconds = '-S' in cmd.options
             self.open_window(win)
             if region is not None:
                 self.set_rect(win, region)
         if here in self.windows and here is not win:
-            self.show(here)                    # go on typing where you were
-        self.dm_output = "WC CLOCK takes the clock away."
+            self.show(here)  # go on typing where you were
+        self.dm_output = 'WC CLOCK takes the clock away.'
 
     def cmd_status(self, cmd: Command) -> None:
         """STATUS [-ON|-OFF] [-12|-24]: the indicators at the lower right.
         Alone it gives their numbers."""
-        opts = {a.upper() for a in cmd.args} | set(cmd.options)       # -12 looks like a number, not an option
-        if opts - {"-ON", "-OFF", "-12", "-24"} or {"-ON", "-OFF"} <= opts or {"-12", "-24"} <= opts:
-            raise DMError("say STATUS, or STATUS with -ON or -OFF, -12 or -24")
+        # -12 looks like a number, not an option
+        opts = {a.upper() for a in cmd.args} | set(cmd.options)
+        if (
+            opts - {'-ON', '-OFF', '-12', '-24'}
+            or {'-ON', '-OFF'} <= opts
+            or {'-12', '-24'} <= opts
+        ):
+            raise DMError('say STATUS, or STATUS with -ON or -OFF, -12 or -24')
         if not opts:
-            self.dm_output = self.status.text() if self.status.on else "STATUS -ON shows the indicators."
+            self.dm_output = (
+                self.status.text() if self.status.on else 'STATUS -ON shows the indicators.'
+            )
             return
-        if opts & {"-ON", "-OFF"}:
-            self.status.on = "-ON" in opts
-            settings.save(status="on" if self.status.on else "off")
-        if opts & {"-12", "-24"}:
-            self.status.hours = 24 if "-24" in opts else 12
+        if opts & {'-ON', '-OFF'}:
+            self.status.on = '-ON' in opts
+            settings.save(status='on' if self.status.on else 'off')
+        if opts & {'-12', '-24'}:
+            self.status.hours = 24 if '-24' in opts else 12
             settings.save(hours=str(self.status.hours))
-        self.dm_output = ""
+        self.dm_output = ''
 
     def cmd_saver(self, cmd: Command) -> None:
         """SAVER [n | OFF | -S]: the moving line, now; or when it starts."""
         words = [w.upper() for w in cmd.args + cmd.options]
-        val = words[0] if words else ""
-        if len(words) > 1 or not (val in ("", "OFF", "-OFF", "-S") or val.isdecimal() and 0 < int(val) < 100000):
-            raise DMError("say SAVER, SAVER n (minutes), SAVER OFF or SAVER -S")
-        self.dm_output = ""
+        val = words[0] if words else ''
+        if len(words) > 1 or not (
+            val in ('', 'OFF', '-OFF', '-S') or val.isdecimal() and 0 < int(val) < 100000
+        ):
+            raise DMError('say SAVER, SAVER n (minutes), SAVER OFF or SAVER -S')
+        self.dm_output = ''
         if not val:
             self.timeout.start_saver()
             return
-        if val != "-S":
-            settings.save(saver=str(int(val)) if val.isdecimal() else "none")
+        if val != '-S':
+            settings.save(saver=str(int(val)) if val.isdecimal() else 'none')
         n = settings.saver()
-        self.dm_output = f"Screen saver after {n} minute{'s' * (n != 1)}." if n else "The screen saver is off."
+        self.dm_output = (
+            f'Screen saver after {n} minute{"s" * (n != 1)}.' if n else 'The screen saver is off.'
+        )
 
     def cmd_scale(self, cmd: Command) -> None:
         """SCALE [1|2|3|4|+|-|AUTO]: change the text size now and remember it
         for next time.  It always says where the size stands and how to change
         it, so that a SCALE that changes nothing doesn't look broken."""
         # Messages are short: a small screen at its largest size has room for 29 characters.
-        val = (cmd.args + cmd.options + [""])[0].lower()
+        val = (cmd.args + cmd.options + [''])[0].lower()
         most, before = self.max_scale(), self.scale
-        if val in ("+", "-"):
-            want = before + (1 if val == "+" else -1)
-        elif val in ("1", "2", "3", "4"):
+        if val in ('+', '-'):
+            want = before + (1 if val == '+' else -1)
+        elif val in ('1', '2', '3', '4'):
             want = int(val)
-        elif val in ("", "auto"):
+        elif val in ('', 'auto'):
             want = before
         else:
-            raise DMError("say SCALE 1 to 4, +, - or AUTO")
+            raise DMError('say SCALE 1 to 4, +, - or AUTO')
         if val:
-            self.set_scale("auto" if val == "auto" else want)
-            settings.save(self.screen_name, scale="auto" if val == "auto" else str(self.scale))
+            self.set_scale('auto' if val == 'auto' else want)
+            settings.save(self.screen_name, scale='auto' if val == 'auto' else str(self.scale))
         if most == 1:
-            self.dm_output = "Only size 1 fits this screen."
+            self.dm_output = 'Only size 1 fits this screen.'
         elif want > most:
-            self.dm_output = f"Size {most} is the largest here."
+            self.dm_output = f'Size {most} is the largest here.'
         elif want < 1:
-            self.dm_output = "Size 1 is the smallest."
+            self.dm_output = 'Size 1 is the smallest.'
         elif self.scale != before:
-            self.dm_output = f"Text size {self.scale} of {most} now."
+            self.dm_output = f'Text size {self.scale} of {most} now.'
         else:
-            how = "- is smaller" if before == most else "+ is bigger" if before == 1 else "+ bigger, - smaller"
-            self.dm_output = f"Size {before} of {most} (SCALE {how})."
+            how = (
+                '- is smaller'
+                if before == most
+                else '+ is bigger'
+                if before == 1
+                else '+ bigger, - smaller'
+            )
+            self.dm_output = f'Size {before} of {most} (SCALE {how}).'
 
     def cmd_font(self, cmd: Command) -> None:
         """FONT [7x13|6x10|AUTO]: change the font now and remember it."""
-        val = cmd.args[0].lower() if cmd.args else ""
+        val = cmd.args[0].lower() if cmd.args else ''
         if val:
-            if val not in ("7x13", "6x10", "auto"):
-                raise DMError("say FONT 7x13, 6x10 or AUTO")
+            if val not in ('7x13', '6x10', 'auto'):
+                raise DMError('say FONT 7x13, 6x10 or AUTO')
             self.set_scale(self.scale, font_name=val)
             settings.save(self.screen_name, font=val)
-        self.dm_output = f"Font {self.font_name}, {self.cols} columns x {self.rows} lines{' (kept)' if val else ''}."
+        self.dm_output = f'Font {self.font_name}, {self.cols} columns x {self.rows} lines{" (kept)" if val else ""}.'
 
 
-__all__ = ["Commands", "DMError", "Ask"]
+__all__ = ['Commands', 'DMError', 'Ask']

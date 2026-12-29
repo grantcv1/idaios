@@ -28,7 +28,7 @@ class Asked:
     """What the person said.  ``context`` is for the model only."""
 
     text: str
-    context: str = ""
+    context: str = ''
 
 
 @dataclass
@@ -36,14 +36,14 @@ class Said:
     """What a model said, and the tools it asks for."""
 
     text: str
-    by: str                            # the model's own ID, such as claude-opus-5-6
+    by: str  # the model's own ID, such as claude-opus-5-6
     calls: list[Call] = field(default_factory=list)
     #: ``done``, ``calls`` (it waits for tools), ``cut`` (it ran out of room) or ``refused``.
-    stop: str = "done"
+    stop: str = 'done'
     tokens_in: int = 0
     tokens_out: int = 0
-    cost: float | None = None          # about how many dollars; None if we don't know the price
-    seconds: float = 0                 # spent writing, when the model says so
+    cost: float | None = None  # about how many dollars; None if we don't know the price
+    seconds: float = 0  # spent writing, when the model says so
     #: The answer in its maker's own form, for that maker's models alone.
     raw: object = None
 
@@ -70,16 +70,16 @@ class Show(Protocol):
 
     def text(self, piece: str) -> None: ...
 
-    def thinking(self, what: str = "thinking") -> None: ...
+    def thinking(self, what: str = 'thinking') -> None: ...
 
 
 class Model:
     #: What the prompt and the transcript call it: "Claude".
-    name = ""
+    name = ''
     #: Which one exactly.
-    id = ""
+    id = ''
     #: Where the person's words go.
-    where = ""
+    where = ''
     #: A small model does better with less to choose from: ASK looks up the help
     #: pages for it beforehand, and it can only look at things (see chat.py).
     small = False
@@ -95,16 +95,16 @@ class Model:
 #: The names -MODEL takes, and the models they stand for.  There is also
 #: ``local``, and ``local/NAME`` for one of several: see :mod:`.local`.
 MODELS = {
-    "claude": "claude-opus-5-6",
-    "opus": "claude-opus-5-6",
-    "sonnet": "claude-sonnet-5-6",
-    "haiku": "claude-haiku-5-5",
+    'claude': 'claude-opus-5-6',
+    'opus': 'claude-opus-5-6',
+    'sonnet': 'claude-sonnet-5-6',
+    'haiku': 'claude-haiku-5-5',
 }
 
 
 def usual() -> str:
     """The model picked with ASK -DEFAULT, or Claude if there is a key for it, or ''."""
-    return load_settings().get("model") or ("claude" if api_key() else "")
+    return load_settings().get('model') or ('claude' if api_key() else '')
 
 
 def usual_model() -> Model:
@@ -113,24 +113,31 @@ def usual_model() -> Model:
     if name:
         return find(name)
     try:
-        return find("local")
+        return find('local')
     except AskError as exc:
-        why = str(exc).removesuffix("HELP LOCAL has the steps").removeprefix("found no model.\n").rstrip(" .\n")
-        raise AskError(f"there is no API key for Claude, and no model of your own to ask instead.\n{why}.\n"
-                       "To use Claude: ASK -KEY takes a key, and HELP ASK says where to get one.\n"
-                       "To have a model of your own: HELP LOCAL has the steps") from None
+        why = (
+            str(exc)
+            .removesuffix('HELP LOCAL has the steps')
+            .removeprefix('found no model.\n')
+            .rstrip(' .\n')
+        )
+        raise AskError(
+            f'there is no API key for Claude, and no model of your own to ask instead.\n{why}.\n'
+            'To use Claude: ASK -KEY takes a key, and HELP ASK says where to get one.\n'
+            'To have a model of your own: HELP LOCAL has the steps'
+        ) from None
 
 
 def find(name: str) -> Model:
     """The model for a name such as ``claude``, ``haiku`` or ``claude-opus-5-6``."""
     want = name.strip().lower()
     full = MODELS.get(want, want)
-    if full.startswith("claude-"):
+    if full.startswith('claude-'):
         from .claude import Claude
 
         return Claude(full)
-    if want == "local" or want.startswith("local/"):
+    if want == 'local' or want.startswith('local/'):
         from .local import Local
 
-        return Local(want[len("local/"):])
+        return Local(want[len('local/') :])
     raise AskError(f'"{name}" - not a model ASK knows.  It knows {", ".join(MODELS)}, local')

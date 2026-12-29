@@ -17,11 +17,20 @@ from .pattern import _inputs
 from .text import lines_of
 
 #: Loosest first.
-LEVELS = [["|", "&", "^"], ["!"], ["==", "!=", ">=", "<=", ">", "<"], ["+", "-"], ["*", "/", "%"], ["**"],
-          ["<<", ">>"]]
-_TOKEN = re.compile(r"\s*(\d+#[0-9A-Za-z.]+|\d[0-9A-Za-z]*(?:\.[0-9A-Za-z]*)?|\.\d+|[A-Za-z][A-Za-z0-9]*"
-                    r"|\*\*|<<|>>|==|!=|>=|<=|[-+*/%<>!|&^()=])")
-_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
+LEVELS = [
+    ['|', '&', '^'],
+    ['!'],
+    ['==', '!=', '>=', '<=', '>', '<'],
+    ['+', '-'],
+    ['*', '/', '%'],
+    ['**'],
+    ['<<', '>>'],
+]
+_TOKEN = re.compile(
+    r'\s*(\d+#[0-9A-Za-z.]+|\d[0-9A-Za-z]*(?:\.[0-9A-Za-z]*)?|\.\d+|[A-Za-z][A-Za-z0-9]*'
+    r'|\*\*|<<|>>|==|!=|>=|<=|[-+*/%<>!|&^()=])'
+)
+_DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 
 class CalcError(Exception):
@@ -29,7 +38,7 @@ class CalcError(Exception):
 
 
 def number(text: str, base: int) -> float:
-    whole, _, part = text.lower().partition(".")
+    whole, _, part = text.lower().partition('.')
     value = 0.0
     for c in whole:
         value = value * base + _digit(c, base, text)
@@ -47,18 +56,18 @@ def _digit(c: str, base: int, text: str) -> int:
 
 def show(value: float, base: int) -> str:
     if math.isinf(value) or math.isnan(value):
-        raise CalcError("the result is too big")
+        raise CalcError('the result is too big')
     if base == 10:
-        return str(int(value)) if value == int(value) and abs(value) < 1e15 else f"{value:.12g}"
-    sign, value = ("-" if value < 0 else ""), abs(value)
+        return str(int(value)) if value == int(value) and abs(value) < 1e15 else f'{value:.12g}'
+    sign, value = ('-' if value < 0 else ''), abs(value)
     n, part = int(value), value - int(value)
-    out = ""
+    out = ''
     while n:
         n, d = divmod(n, base)
         out = _DIGITS[d] + out
-    out = out or "0"
+    out = out or '0'
     if part:
-        out += "."
+        out += '.'
         for _ in range(12):
             part *= base
             out += _DIGITS[int(part)]
@@ -87,13 +96,13 @@ class Calculator:
             i = m.end()
         if not self.toks:
             return None
-        if len(self.toks) > 1 and self.toks[1] == "=" and self.toks[0][0].isalpha():
+        if len(self.toks) > 1 and self.toks[1] == '=' and self.toks[0][0].isalpha():
             name = self.toks[0]
             del self.toks[:2]
             value = self.whole()
-            if name.lower() in ("ibase", "obase"):
+            if name.lower() in ('ibase', 'obase'):
                 if value != int(value) or not 2 <= value <= 36:
-                    raise CalcError("a base is a whole number from 2 to 36")
+                    raise CalcError('a base is a whole number from 2 to 36')
                 setattr(self, name.lower(), int(value))
             else:
                 self.vars[name] = value
@@ -110,8 +119,8 @@ class Calculator:
         if n == len(LEVELS):
             return self.atom()
         ops = LEVELS[n]
-        if ops == ["!"]:
-            if self.toks[:1] == ["!"]:
+        if ops == ['!']:
+            if self.toks[:1] == ['!']:
                 self.toks.pop(0)
                 self._deeper()
                 value = self.level(n)
@@ -127,78 +136,95 @@ class Calculator:
     def _deeper(self) -> None:
         self.depth += 1
         if self.depth > 50:
-            raise CalcError("that is nested too deeply")
+            raise CalcError('that is nested too deeply')
 
     def atom(self) -> float:
         if not self.toks:
-            raise CalcError("the expression stops short")
+            raise CalcError('the expression stops short')
         t = self.toks.pop(0)
-        if t in "+-":
+        if t in '+-':
             self._deeper()
             value = self.atom()
             self.depth -= 1
-            return -value if t == "-" else value
-        if t == "(":
+            return -value if t == '-' else value
+        if t == '(':
             self._deeper()
             value = self.level(0)
             self.depth -= 1
-            if not self.toks or self.toks.pop(0) != ")":
+            if not self.toks or self.toks.pop(0) != ')':
                 raise CalcError('a ")" is missing')
             return value
-        if "#" in t:
-            base, _, digits = t.partition("#")
+        if '#' in t:
+            base, _, digits = t.partition('#')
             if not 2 <= int(base) <= 36:
-                raise CalcError("a base is a whole number from 2 to 36")
+                raise CalcError('a base is a whole number from 2 to 36')
             return number(digits, int(base))
-        if t[0].isdigit() or t[0] == ".":
+        if t[0].isdigit() or t[0] == '.':
             return number(t, self.ibase)
-        if t.lower() in ("ibase", "obase"):
+        if t.lower() in ('ibase', 'obase'):
             return float(getattr(self, t.lower()))
         if t[0].isalpha():
             if t not in self.vars:
-                raise CalcError(f'"{t}" has no value' + (
-                    f".  A number that starts with a letter needs a 0 in front: 0{t}" if self.ibase > 10 else ""))
+                raise CalcError(
+                    f'"{t}" has no value'
+                    + (
+                        f'.  A number that starts with a letter needs a 0 in front: 0{t}'
+                        if self.ibase > 10
+                        else ''
+                    )
+                )
             return self.vars[t]
         raise CalcError(f'"{t}" - not expected there')
 
     def apply(self, op: str, a: float, b: float) -> float:
-        if op in ("/", "%") and not b:
-            raise CalcError("dividing by zero")
-        if op in ("<<", ">>", "&", "|", "^"):
+        if op in ('/', '%') and not b:
+            raise CalcError('dividing by zero')
+        if op in ('<<', '>>', '&', '|', '^'):
             x, y = int(a) & 0xFFFFFFFF, int(b) & 0xFFFFFFFF
-            if op in ("<<", ">>"):
-                n = x << min(y, 32) if op == "<<" else x >> min(y, 32)
+            if op in ('<<', '>>'):
+                n = x << min(y, 32) if op == '<<' else x >> min(y, 32)
             else:
-                n = x & y if op == "&" else x | y if op == "|" else x ^ y
+                n = x & y if op == '&' else x | y if op == '|' else x ^ y
             n &= 0xFFFFFFFF
             return float(n - (1 << 32) if n >> 31 else n)
         try:
-            value = {"**": lambda: a ** b, "*": lambda: a * b, "/": lambda: a / b, "%": lambda: math.fmod(a, b),
-                     "+": lambda: a + b, "-": lambda: a - b, "==": lambda: a == b, "!=": lambda: a != b,
-                     ">": lambda: a > b, ">=": lambda: a >= b, "<": lambda: a < b, "<=": lambda: a <= b}[op]()
+            value = {
+                '**': lambda: a**b,
+                '*': lambda: a * b,
+                '/': lambda: a / b,
+                '%': lambda: math.fmod(a, b),
+                '+': lambda: a + b,
+                '-': lambda: a - b,
+                '==': lambda: a == b,
+                '!=': lambda: a != b,
+                '>': lambda: a > b,
+                '>=': lambda: a >= b,
+                '<': lambda: a < b,
+                '<=': lambda: a <= b,
+            }[op]()
         except ZeroDivisionError:
-            raise CalcError("dividing by zero") from None
+            raise CalcError('dividing by zero') from None
         except OverflowError:
-            raise CalcError("the result is too big") from None
+            raise CalcError('the result is too big') from None
         if isinstance(value, complex):
-            raise CalcError("that root is not a real number")
+            raise CalcError('that root is not a real number')
         return float(value)
 
 
-@command("DCALC", "DESK_CALCULATOR", "work out arithmetic, in any number base")
+@command('DCALC', 'DESK_CALCULATOR', 'work out arithmetic, in any number base')
 def cmd_dcalc(ctx: Ctx) -> int:
-    p = parse(ctx, {"-H": "flag"}, "DCALC [-H] [pathname ...]")
-    calc = Calculator(16 if p.has("H") else 10)
+    p = parse(ctx, {'-H': 'flag'}, 'DCALC [-H] [pathname ...]')
+    calc = Calculator(16 if p.has('H') else 10)
     st = OK
     for _, f in _inputs(ctx, p.rest):
         for line in lines_of(f):
             try:
                 said = calc.line(line)
             except (CalcError, OverflowError, ValueError) as exc:
-                ctx.err(f"{exc}")
+                ctx.err(f'{exc}')
                 st = ERROR
                 continue
             if said is not None:
-                ctx.stdout.write(said + "\n")
+                ctx.stdout.write(said + '\n')
                 ctx.stdout.flush()
     return st

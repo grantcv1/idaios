@@ -25,12 +25,12 @@ from .peers import NET_MOUNTS, NetError
 _failed: dict[str, tuple[float, str]] = {}
 _answered: dict[str, float] = {}
 RETRY = 5.0
-QUIET = 8.0                     # seconds a node may take to say something about its disk
-GOOD = 3.0                      # and for how long its answer is good
+QUIET = 8.0  # seconds a node may take to say something about its disk
+GOOD = 3.0  # and for how long its answer is good
 
 
 def _mounted(path: str) -> bool:
-    with open("/proc/self/mountinfo") as f:
+    with open('/proc/self/mountinfo') as f:
         return any(line.split()[4] == path for line in f)
 
 
@@ -38,23 +38,23 @@ def ensure(node_id: str) -> str:
     """Make sure a node's files are there.  Returns the Linux directory."""
     path = str(NET_MOUNTS / peers.alias(node_id))
     if _mounted(path):
-        when, why = _failed.get(node_id, (0.0, ""))
+        when, why = _failed.get(node_id, (0.0, ''))
         if when and time.monotonic() - when < RETRY:
             raise NetError(why)
         if not alive(node_id):
-            _failed[node_id] = (time.monotonic(), f"//node_{node_id} does not answer")
+            _failed[node_id] = (time.monotonic(), f'//node_{node_id} does not answer')
             raise NetError(_failed[node_id][1])
         if not _answers(path):
-            _failed[node_id] = (time.monotonic(), f"//node_{node_id} does not answer")
+            _failed[node_id] = (time.monotonic(), f'//node_{node_id} does not answer')
             raise NetError(_failed[node_id][1])
         try:
             os.stat(path)
             return path
         except OSError as exc:
             if exc.errno not in (errno.ENOTCONN, errno.ECONNABORTED):
-                raise NetError(f"//node_{node_id} does not answer") from None
-            _fusermount(path)                      # sshfs itself died
-    when, why = _failed.get(node_id, (0.0, ""))
+                raise NetError(f'//node_{node_id} does not answer') from None
+            _fusermount(path)  # sshfs itself died
+    when, why = _failed.get(node_id, (0.0, ''))
     if time.monotonic() - when < RETRY and when:
         raise NetError(why)
     try:
@@ -72,52 +72,78 @@ def _answers(path: str) -> bool:
     if time.monotonic() - _answered.get(path, -99) < GOOD:
         return True
     try:
-        p = subprocess.Popen(["stat", "-f", path], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL, cwd="/", start_new_session=True)
+        p = subprocess.Popen(
+            ['stat', '-f', path],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            cwd='/',
+            start_new_session=True,
+        )
     except OSError:
-        return True                                # can't look: find out by using them
+        return True  # can't look: find out by using them
     try:
-        p.wait(QUIET)                              # an error is an answer too
+        p.wait(QUIET)  # an error is an answer too
     except subprocess.TimeoutExpired:
-        p.kill()                                   # it goes when sshfs gives up
+        p.kill()  # it goes when sshfs gives up
         return False
     _answered[path] = time.monotonic()
     return True
 
 
 def _mount(node_id: str, path: str) -> None:
-    if node_id not in peers.load()["nodes"]:
-        raise NetError(f"//node_{node_id} doesn't know this node yet: CTNODE node_{node_id} introduces them")
+    if node_id not in peers.load()['nodes']:
+        raise NetError(
+            f"//node_{node_id} doesn't know this node yet: CTNODE node_{node_id} introduces them"
+        )
     try:
         os.makedirs(path, exist_ok=True)
     except OSError:
-        raise NetError(f"cannot make {path}: run install/install.sh again") from None
-    with open(peers.ssh_dir() / "mount.lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)           # two shells may want it at once
+        raise NetError(f'cannot make {path}: run install/install.sh again') from None
+    with open(peers.ssh_dir() / 'mount.lock', 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # two shells may want it at once
         if _mounted(path):
             return
-        cmd = ["sshfs", "-F", peers.config(), f"{peers.alias(node_id)}:/", path,
-               "-o", "reconnect,idmap=user,transform_symlinks,BatchMode=yes",
-               "-o", "ControlMaster=no,ControlPath=none,ServerAliveCountMax=2", "-o", f"fsname={peers.alias(node_id)}"]
+        cmd = [
+            'sshfs',
+            '-F',
+            peers.config(),
+            f'{peers.alias(node_id)}:/',
+            path,
+            '-o',
+            'reconnect,idmap=user,transform_symlinks,BatchMode=yes',
+            '-o',
+            'ControlMaster=no,ControlPath=none,ServerAliveCountMax=2',
+            '-o',
+            f'fsname={peers.alias(node_id)}',
+        ]
         try:
             # A session of its own, so that quitting a command can't take it down.
-            r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                               timeout=20, start_new_session=True)
+            r = subprocess.run(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=20,
+                start_new_session=True,
+            )
         except FileNotFoundError:
-            raise NetError("sshfs is not installed: run install/install.sh again") from None
+            raise NetError('sshfs is not installed: run install/install.sh again') from None
         except subprocess.TimeoutExpired:
-            raise NetError(f"//node_{node_id} does not answer") from None
+            raise NetError(f'//node_{node_id} does not answer') from None
         if r.returncode:
-            why = (r.stderr.strip().splitlines() or [""])[-1]
-            if "does not answer" in r.stderr or "reset by peer" in why:
-                raise NetError(f"//node_{node_id} does not answer")
-            raise NetError(f"cannot reach the files on //node_{node_id}: {why}")
+            why = (r.stderr.strip().splitlines() or [''])[-1]
+            if 'does not answer' in r.stderr or 'reset by peer' in why:
+                raise NetError(f'//node_{node_id} does not answer')
+            raise NetError(f'cannot reach the files on //node_{node_id}: {why}')
 
 
 def _fusermount(path: str) -> None:
-    for tool in ("fusermount3", "fusermount"):
+    for tool in ('fusermount3', 'fusermount'):
         try:
-            subprocess.run([tool, "-uz", path], stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+            subprocess.run(
+                [tool, '-uz', path], stdin=subprocess.DEVNULL, capture_output=True, timeout=5
+            )
             return
         except (OSError, subprocess.TimeoutExpired):
             continue

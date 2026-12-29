@@ -16,10 +16,11 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-__version__ = "0.31.0"
+# The double quotes stay: idaios-update on every installed node looks for them.
+__version__ = "0.31.0"  # fmt: skip
 
 #: The install folder (the cloned repository).  Shown inside IdaiOS as /SYS.
-DN_HOME = Path(os.environ.get("IDAIOS_HOME", Path(__file__).resolve().parent.parent))
+DN_HOME = Path(os.environ.get('IDAIOS_HOME', Path(__file__).resolve().parent.parent))
 
 #: Where /SYS points.
-SYS_DIR = DN_HOME / "SYS"
+SYS_DIR = DN_HOME / 'SYS'

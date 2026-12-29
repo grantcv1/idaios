@@ -24,13 +24,25 @@ from typing import Callable, TextIO
 from .. import DN_HOME
 from . import names, wild
 from .expr import ExprError, evaluate, to_text
-from .parser import For, If, Incomplete, ParseError, Pipeline, Seg, Simple, While, Word, parse, raw_escape
+from .parser import (
+    For,
+    If,
+    Incomplete,
+    ParseError,
+    Pipeline,
+    Seg,
+    Simple,
+    While,
+    Word,
+    parse,
+    raw_escape,
+)
 from .question import is_question
 from .regex import AegisRegexError
 
 #: Starts another Aegis shell.  PYTHONPATH, because in a home directory that
 #: holds the checkout as "idaios" Python would take that folder for the package.
-AEGIS = ["env", f"PYTHONPATH={DN_HOME}", sys.executable, "-m", "idaios.aegis.main"]
+AEGIS = ['env', f'PYTHONPATH={DN_HOME}', sys.executable, '-m', 'idaios.aegis.main']
 
 # Status values.  0 is OK and TRUE; IF and WHILE treat anything else as false.
 OK = 0
@@ -44,17 +56,17 @@ def dm_note(token: str, kind: str, text: str) -> str:
     text in a file can't pass for one), the kind of note, and what it says.
     ``dm`` runs a DM command (XDMC), ``help`` shows a page, ``where`` and
     ``echo`` are a shell on another node telling of its directory and terminal."""
-    return f"\x1b]idaios;{token};{kind};{text}\x07"
+    return f'\x1b]idaios;{token};{kind};{text}\x07'
 
 
 #: What programs in a pad are told about it.
 PAD_ENV = {
-    "TERM": "dumb",
-    "PAGER": "cat",
-    "GIT_PAGER": "cat",
+    'TERM': 'dumb',
+    'PAGER': 'cat',
+    'GIT_PAGER': 'cat',
     # man prints straight into the pad: no pager, no colour codes.
-    "MANPAGER": "cat",
-    "GROFF_NO_SGR": "1",
+    'MANPAGER': 'cat',
+    'GROFF_NO_SGR': '1',
 }
 
 
@@ -100,12 +112,18 @@ class Arg(str):
     wild: bool
     group: int | None
 
-    def __new__(cls, text: str, raw: str | None = None, group: int | None = None) -> "Arg":
+    def __new__(cls, text: str, raw: str | None = None, group: int | None = None) -> 'Arg':
         self = super().__new__(cls, text)
         self.group = group
-        self.raw = raw if raw is not None else "".join("@" + c if c in "?%*[]{}=@~\\" else c for c in text)
+        self.raw = (
+            raw if raw is not None else ''.join('@' + c if c in '?%*[]{}=@~\\' else c for c in text)
+        )
         # A leading "*" means "read names from this file", not a wildcard.
-        self.wild = not text.startswith("-") and not self.raw.startswith("*") and wild.has_wildcards(self.raw)
+        self.wild = (
+            not text.startswith('-')
+            and not self.raw.startswith('*')
+            and wild.has_wildcards(self.raw)
+        )
         return self
 
 
@@ -117,17 +135,17 @@ class Arg(str):
 class CommandInfo:
     name: str
     long: str
-    func: Callable[["Ctx"], int]
-    summary: str = ""
+    func: Callable[['Ctx'], int]
+    summary: str = ''
 
 
 COMMANDS: dict[str, CommandInfo] = {}
 
 
-def command(name: str, long: str = "", summary: str = ""):
+def command(name: str, long: str = '', summary: str = ''):
     """Register a Python-implemented Aegis command (names ignore case)."""
 
-    def deco(func: Callable[["Ctx"], int]) -> Callable[["Ctx"], int]:
+    def deco(func: Callable[['Ctx'], int]) -> Callable[['Ctx'], int]:
         info = CommandInfo(name.upper(), (long or name).upper(), func, summary)
         COMMANDS[info.name] = info
         if info.long != info.name:
@@ -147,7 +165,7 @@ def lookup_command(name: str) -> CommandInfo | None:
 
 @dataclass
 class Ctx:
-    shell: "Shell"
+    shell: 'Shell'
     name: str
     args: list[Arg]
     stdin: TextIO
@@ -155,7 +173,7 @@ class Ctx:
     stderr: TextIO
 
     def err(self, msg: str) -> None:
-        self.stderr.write(f"?({self.name.lower()}) {msg}\n")
+        self.stderr.write(f'?({self.name.lower()}) {msg}\n')
         self.stderr.flush()
 
     def path(self, name: str, new_link: bool = False) -> str:
@@ -172,7 +190,7 @@ class Ctx:
                 raise ShellError(f'"{arg}" - no match')
             return matches
         tags = wild.literal_tags(arg.raw)
-        name = wild.unescape(arg.raw) if "@" in arg.raw else str(arg)
+        name = wild.unescape(arg.raw) if '@' in arg.raw else str(arg)
         return [wild.Match(name, self.path(name), tags)]
 
     def query(self, prompt: str) -> str:
@@ -182,7 +200,7 @@ class Ctx:
     def names_from(self, arg: Arg) -> list[Arg]:
         """``*file`` reads names from a file, ``*`` alone from standard input."""
         src = str(arg)[1:]
-        text = self.stdin.read() if src == "" else open(self.path(src)).read()
+        text = self.stdin.read() if src == '' else open(self.path(src)).read()
         return [Arg(line.strip()) for line in text.splitlines() if line.strip()]
 
 
@@ -200,8 +218,24 @@ class Shell:
     ) -> None:
         # Import the command modules so they register themselves.
         from .commands import (  # noqa: F401
-            ask, backup, builtins, calc, compare, files, format, help, mail, netmap, network, pattern, prf, process,
-            stats, text, wireless)
+            ask,
+            backup,
+            builtins,
+            calc,
+            compare,
+            files,
+            format,
+            help,
+            mail,
+            netmap,
+            network,
+            pattern,
+            prf,
+            process,
+            stats,
+            text,
+            wireless,
+        )
 
         self.stdin = stdin or sys.stdin
         self.stdout = stdout or sys.stdout
@@ -210,20 +244,22 @@ class Shell:
         self.vars: dict[str, object] = {}
         self.var_types: dict[str, str] = {}
         self.exported: set[str] = set()
-        self.params = params or ["sh"]
+        self.params = params or ['sh']
         self.cwd = os.getcwd()
-        self.nd = os.environ.get("HOME", self.cwd)
-        self.csr = [".", "~/com", "/SYS/COM"] + [d for d in os.environ.get("PATH", "/usr/bin:/bin").split(":") if d]
-        self.flags = {"E": False, "V": False, "X": False, "B": False}
-        self.ready = False                 # RDYM: tell the time used after each command
+        self.nd = os.environ.get('HOME', self.cwd)
+        self.csr = ['.', '~/com', '/SYS/COM'] + [
+            d for d in os.environ.get('PATH', '/usr/bin:/bin').split(':') if d
+        ]
+        self.flags = {'E': False, 'V': False, 'X': False, 'B': False}
+        self.ready = False  # RDYM: tell the time used after each command
         self.ready_mark = _times()
         self.ignore_case = False
-        self.prompt1 = "$ "
-        self.prompt2 = "$_ "
+        self.prompt1 = '$ '
+        self.prompt2 = '$_ '
         self.interactive = interactive
-        self.dm_token = os.environ.get("IDAIOS_DM", "")
+        self.dm_token = os.environ.get('IDAIOS_DM', '')
         self.under_dm = bool(self.dm_token)
-        self.remote: RemoteTerminal | None = None      # set in a shell that CRP made
+        self.remote: RemoteTerminal | None = None  # set in a shell that CRP made
         self.status = OK
         self.query_default: str | None = None
         self.depth = 0  # loop nesting
@@ -235,10 +271,10 @@ class Shell:
         try:
             stmts = parse(text)
         except Incomplete as exc:
-            self.report("sh", f"incomplete command: {exc.why}")
+            self.report('sh', f'incomplete command: {exc.why}')
             return ERROR
         except ParseError as exc:
-            self.report("sh", str(exc))
+            self.report('sh', str(exc))
             return ERROR
         return self.run_list(stmts)
 
@@ -256,11 +292,11 @@ class Shell:
         cpu, real = _times()
         was_cpu, was_real = self.ready_mark
         self.ready_mark = cpu, real
-        self.stdout.write(f"cpu time: {cpu - was_cpu:.3f}. real time: {real - was_real:.3f}.\n")
+        self.stdout.write(f'cpu time: {cpu - was_cpu:.3f}. real time: {real - was_real:.3f}.\n')
         self.stdout.flush()
 
     def report(self, who: str, msg: str) -> None:
-        self.stderr.write(f"?({who.lower()}) {msg}\n")
+        self.stderr.write(f'?({who.lower()}) {msg}\n')
         self.stderr.flush()
 
     # ------------------------------------------------------------- execution
@@ -297,9 +333,9 @@ class Shell:
             elif isinstance(s, For):
                 st = self.run_for(s)
             else:  # pragma: no cover
-                raise ShellError(f"cannot run {s!r}")
+                raise ShellError(f'cannot run {s!r}')
         except (ShellError, names.NameError_, AegisRegexError, ExprError) as exc:
-            self.report("sh", str(exc).strip())
+            self.report('sh', str(exc).strip())
             st = ERROR
         self.status = st
         return st
@@ -309,44 +345,44 @@ class Shell:
         for w in s.spec:
             words.extend(self.expand_word(w, evaluated=True))
         if len(words) < 3:
-            raise ShellError("FOR needs: FOR name := start TO end [BY step]  or  FOR name IN words")
+            raise ShellError('FOR needs: FOR name := start TO end [BY step]  or  FOR name IN words')
         var = words[0]
-        if words[1] == ":=":
+        if words[1] == ':=':
             # FOR v := a TO b [BY c]
             up = [w.upper() for w in words]
-            if "TO" not in up:
-                raise ShellError("FOR ... := needs TO")
-            t = up.index("TO")
-            by = up.index("BY") if "BY" in up else len(words)
+            if 'TO' not in up:
+                raise ShellError('FOR ... := needs TO')
+            t = up.index('TO')
+            by = up.index('BY') if 'BY' in up else len(words)
             look = self.get_var
-            start = evaluate(" ".join(words[2:t]), look)
-            end = evaluate(" ".join(words[t + 1:by]), look)
-            step = evaluate(" ".join(words[by + 1:]), look) if by < len(words) else 1
+            start = evaluate(' '.join(words[2:t]), look)
+            end = evaluate(' '.join(words[t + 1 : by]), look)
+            step = evaluate(' '.join(words[by + 1 :]), look) if by < len(words) else 1
             try:
                 start, end, step = int(start), int(end), int(step)  # type: ignore[arg-type]
             except (TypeError, ValueError):
-                raise ShellError("FOR limits must be numbers") from None
+                raise ShellError('FOR limits must be numbers') from None
             if step == 0:
-                raise ShellError("FOR step cannot be 0")
+                raise ShellError('FOR step cannot be 0')
             values: list[object] = list(range(start, end + (1 if step > 0 else -1), step))
-        elif words[1].upper() == "IN":
+        elif words[1].upper() == 'IN':
             rest = words[2:]
-            mode = "WORD"
-            if len(rest) >= 2 and rest[-2].upper() == "BY":
+            mode = 'WORD'
+            if len(rest) >= 2 and rest[-2].upper() == 'BY':
                 mode = rest[-1].upper()
                 rest = rest[:-2]
             values = []
             for item in rest:
-                if mode == "WORD":
+                if mode == 'WORD':
                     values.extend(item.split())
-                elif mode == "LINE":
+                elif mode == 'LINE':
                     values.extend(item.splitlines())
-                elif mode == "CHAR":
+                elif mode == 'CHAR':
                     values.extend(list(item))
                 else:
-                    raise ShellError(f"FOR ... BY {mode}: use WORD, LINE or CHAR")
+                    raise ShellError(f'FOR ... BY {mode}: use WORD, LINE or CHAR')
         else:
-            raise ShellError("FOR needs := or IN after the variable name")
+            raise ShellError('FOR needs := or IN after the variable name')
         st = OK
         self.depth += 1
         try:
@@ -367,9 +403,9 @@ class Shell:
     def get_var(self, name: str) -> object:
         if name.isdigit():
             k = int(name)
-            return self.params[k] if k < len(self.params) else ""
-        if name == "*":
-            return " ".join(self.params[1:])
+            return self.params[k] if k < len(self.params) else ''
+        if name == '*':
+            return ' '.join(self.params[1:])
         key = name.upper()
         if key in self.vars:
             return self.vars[key]
@@ -379,17 +415,17 @@ class Shell:
 
     def set_var(self, name: str, value: object, vtype: str | None = None) -> None:
         key = name.upper()
-        vtype = (vtype or self.var_types.get(key) or "").upper()
-        if vtype == "INTEGER":
+        vtype = (vtype or self.var_types.get(key) or '').upper()
+        if vtype == 'INTEGER':
             try:
                 value = int(value)  # type: ignore[arg-type]
             except (TypeError, ValueError):
                 raise ShellError(f'"{value}" is not an integer') from None
-        elif vtype == "BOOLEAN":
+        elif vtype == 'BOOLEAN':
             s = to_text(value).upper()
-            if s not in ("TRUE", "FALSE"):
+            if s not in ('TRUE', 'FALSE'):
                 raise ShellError(f'"{value}" is not TRUE or FALSE')
-            value = s == "TRUE"
+            value = s == 'TRUE'
         if vtype:
             self.var_types[key] = vtype
         self.vars[key] = value
@@ -414,28 +450,33 @@ class Shell:
         text: list[str] = []
         raw: list[str] = []
         for seg in w.segs:
-            if seg.kind == "lit":
+            if seg.kind == 'lit':
                 text.append(seg.text)
                 raw.append(seg.raw)
                 continue
-            named = seg.kind == "cmd" or seg.kind == "var" and seg.text != "*" and not seg.text.isdigit()
-            if named and not (evaluated or self.flags["E"]):
+            named = (
+                seg.kind == 'cmd'
+                or seg.kind == 'var'
+                and seg.text != '*'
+                and not seg.text.isdigit()
+            )
+            if named and not (evaluated or self.flags['E']):
                 text.append(seg.raw)
                 raw.append(raw_escape(seg.raw))
                 continue
-            if seg.kind == "var":
+            if seg.kind == 'var':
                 v = to_text(self.get_var(seg.text))
-            elif seg.kind == "expr":
+            elif seg.kind == 'expr':
                 v = to_text(evaluate(seg.text, self.get_var))
             else:  # active function
-                v = self.capture(seg.text).rstrip("\n").replace("\n", " ")
+                v = self.capture(seg.text).rstrip('\n').replace('\n', ' ')
             text.append(v)
             raw.append(Arg(v).raw)
-        return [Arg("".join(text), "".join(raw))]
+        return [Arg(''.join(text), ''.join(raw))]
 
     def capture(self, text: str) -> str:
         """Run ``text`` and return what it wrote to standard output."""
-        with tempfile.TemporaryFile("w+", encoding="utf-8") as tmp:
+        with tempfile.TemporaryFile('w+', encoding='utf-8') as tmp:
             saved = self.stdout, self.ready
             self.stdout, self.ready = tmp, False
             try:
@@ -454,11 +495,11 @@ class Shell:
         # A lone ((expr)) is a test.
         if len(p.cmds) == 1 and len(p.cmds[0].words) == 1 and not p.cmds[0].redirs:
             w = p.cmds[0].words[0]
-            if w.group is None and len(w.segs) == 1 and w.segs[0].kind == "expr":
+            if w.group is None and len(w.segs) == 1 and w.segs[0].kind == 'expr':
                 v = evaluate(w.segs[0].text, self.get_var)
                 if isinstance(v, bool):
                     return OK if v else FALSE
-                return OK if to_text(v) not in ("0", "", "FALSE") else FALSE
+                return OK if to_text(v) not in ('0', '', 'FALSE') else FALSE
         stages = []
         for simple in p.cmds:
             argv = self.expand_words(simple)
@@ -472,9 +513,15 @@ class Shell:
         argv: list[Arg] = []
         value = False
         for i, w in enumerate(simple.words):
-            if i < 2 and w.group is None and w.segs and w.segs[0].kind == "lit" and not w.segs[0].quoted:
+            if (
+                i < 2
+                and w.group is None
+                and w.segs
+                and w.segs[0].kind == 'lit'
+                and not w.segs[0].quoted
+            ):
                 head = w.segs[0].text
-                value = value or (":=" in head if i == 0 else head.startswith(":="))
+                value = value or (':=' in head if i == 0 else head.startswith(':='))
             argv.extend(self.expand_word(w, value))
         return argv
 
@@ -483,15 +530,19 @@ class Shell:
         for simple in p.cmds:
             text_cmds.append(self.expand_words(simple))
         # Background jobs run as a child Aegis shell so builtins work there too.
-        line = " | ".join(" ".join(_quote(a) for a in argv) for argv in text_cmds)
-        if self.flags["E"]:
-            line = "eon; " + line
-        out = None if self.flags["B"] else subprocess.DEVNULL
+        line = ' | '.join(' '.join(_quote(a) for a in argv) for argv in text_cmds)
+        if self.flags['E']:
+            line = 'eon; ' + line
+        out = None if self.flags['B'] else subprocess.DEVNULL
         proc = subprocess.Popen(
-            [*AEGIS, "-c", line],
-            cwd=self.cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True,
+            [*AEGIS, '-c', line],
+            cwd=self.cwd,
+            stdin=subprocess.DEVNULL,
+            stdout=out,
+            stderr=out,
+            start_new_session=True,
         )
-        self.stdout.write(f"[{proc.pid}]\n")
+        self.stdout.write(f'[{proc.pid}]\n')
         self.stdout.flush()
         return OK
 
@@ -506,10 +557,26 @@ class Shell:
                 r, w = os.pipe()
             else:
                 r, w = None, None
-            stdin: TextIO = os.fdopen(prev_r, "r", encoding="utf-8", errors="replace") if prev_r is not None else self.stdin
-            stdout: TextIO = os.fdopen(w, "w", encoding="utf-8", errors="replace") if w is not None else self.stdout
+            stdin: TextIO = (
+                os.fdopen(prev_r, 'r', encoding='utf-8', errors='replace')
+                if prev_r is not None
+                else self.stdin
+            )
+            stdout: TextIO = (
+                os.fdopen(w, 'w', encoding='utf-8', errors='replace')
+                if w is not None
+                else self.stdout
+            )
 
-            def target(i=i, simple=simple, argv=argv, stdin=stdin, stdout=stdout, own_in=prev_r is not None, own_out=w is not None):
+            def target(
+                i=i,
+                simple=simple,
+                argv=argv,
+                stdin=stdin,
+                stdout=stdout,
+                own_in=prev_r is not None,
+                own_out=w is not None,
+            ):
                 try:
                     statuses[i] = self.run_simple(simple, argv, stdin, stdout)
                 except BrokenPipeError:
@@ -542,10 +609,10 @@ class Shell:
         restore_tty = None
         try:
             for op, w in simple.redirs:
-                if op in ("<<", "<<?"):
+                if op in ('<<', '<<?'):
                     data = io.StringIO(w.segs[0].text)
                     opened.append(data)
-                    if op == "<<":
+                    if op == '<<':
                         stdin = data
                     else:
                         saved_tty, self.tty_in = self.tty_in, data
@@ -553,32 +620,32 @@ class Shell:
                     continue
                 target = self.expand_word(w)
                 if len(target) != 1:
-                    raise ShellError(f"{op} needs exactly one file name")
+                    raise ShellError(f'{op} needs exactly one file name')
                 path = names.to_linux(str(target[0]), self.cwd, self.nd)
-                if op in ("<", "<?"):
-                    f = open(path, "r", encoding="utf-8", errors="replace")
+                if op in ('<', '<?'):
+                    f = open(path, 'r', encoding='utf-8', errors='replace')
                     opened.append(f)
-                    if op == "<":
+                    if op == '<':
                         stdin = f
                     # "<?" (error input) only matters for queries; accept and ignore.
                 else:
-                    mode = "a" if op.startswith(">>") else "w"
-                    f = open(path, mode, encoding="utf-8")
+                    mode = 'a' if op.startswith('>>') else 'w'
+                    f = open(path, mode, encoding='utf-8')
                     opened.append(f)
-                    if op.endswith("?"):
+                    if op.endswith('?'):
                         stderr = f
                     else:
                         stdout = f
             if not argv:
                 return OK
-            if self.flags["X"]:
-                self.stderr.write("+ " + " ".join(argv) + "\n")
+            if self.flags['X']:
+                self.stderr.write('+ ' + ' '.join(argv) + '\n')
                 self.stderr.flush()
             # name := value
-            if len(argv) >= 2 and argv[1] == ":=":
+            if len(argv) >= 2 and argv[1] == ':=':
                 return self.assign(argv[0], argv[2:], simple)
-            if ":=" in argv[0] and not argv[0].startswith(":="):
-                left, _, right = argv[0].partition(":=")
+            if ':=' in argv[0] and not argv[0].startswith(':='):
+                left, _, right = argv[0].partition(':=')
                 return self.assign(Arg(left), ([Arg(right)] if right else []) + argv[1:], simple)
             info = lookup_command(argv[0])
             if info is not None:
@@ -593,7 +660,7 @@ class Shell:
                 except (LoopExit, LoopNext, ReturnSignal, ShellQuit):
                     raise
                 except KeyboardInterrupt:
-                    ctx.err("quit")
+                    ctx.err('quit')
                     st = ERROR
                 except BrokenPipeError:
                     raise
@@ -607,10 +674,10 @@ class Shell:
                 return st
             return self.run_program(argv, stdin, stdout, stderr)
         except (ShellError, names.NameError_, AegisRegexError, ExprError) as exc:
-            self.report("sh", str(exc).strip())
+            self.report('sh', str(exc).strip())
             return ERROR
         except OSError as exc:
-            self.report("sh", _os_message(exc))
+            self.report('sh', _os_message(exc))
             return ERROR
         finally:
             if restore_tty is not None:
@@ -623,16 +690,16 @@ class Shell:
         if len(value_args) == 1:
             value: object = str(value_args[0])
             w = simple.words[-1]
-            if w.group is None and len(w.segs) == 1 and w.segs[0].kind == "expr":
+            if w.group is None and len(w.segs) == 1 and w.segs[0].kind == 'expr':
                 value = evaluate(w.segs[0].text, self.get_var)
         else:
-            value = " ".join(value_args)
+            value = ' '.join(value_args)
         self.set_var(str(name), value)
         return OK
 
     def find_program(self, name: str) -> tuple[str, bool] | None:
         """Search the command search rules.  Returns (path, is_script)."""
-        if "/" in name or name.startswith("~") or name.startswith("\\"):
+        if '/' in name or name.startswith('~') or name.startswith('\\'):
             cands = [names.to_linux(name, self.cwd, self.nd)]
         else:
             cands = []
@@ -686,7 +753,7 @@ class Shell:
     def windows_program(self, name: str) -> tuple[str, str] | None:
         from .. import wsl
 
-        if not self.under_dm or self.remote or "/" in name or not wsl.here():
+        if not self.under_dm or self.remote or '/' in name or not wsl.here():
             return None
         return wsl.find(name)
 
@@ -694,7 +761,12 @@ class Shell:
         """Is this a desktop program, typed in a pad on IdaiOS's own screen?"""
         from ..borrow import programs
 
-        if not self.under_dm or self.remote or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):
+        if (
+            not self.under_dm
+            or self.remote
+            or os.environ.get('DISPLAY')
+            or os.environ.get('WAYLAND_DISPLAY')
+        ):
             return False
         try:
             if not (stdin.isatty() and stdout.isatty()):
@@ -704,7 +776,7 @@ class Shell:
         return not programs.only_prints(args) and programs.title(os.path.basename(path)) is not None
 
     def borrow_screen(self, path: str, args: list[str]) -> int:
-        python = ["env", f"PYTHONPATH={DN_HOME}", sys.executable, "-m", "idaios.borrow.client"]
+        python = ['env', f'PYTHONPATH={DN_HOME}', sys.executable, '-m', 'idaios.borrow.client']
         return self.run_linux([*python, path, *args], self.stdin, self.stdout, self.stderr)
 
     def run_linux(self, argv: list[str], stdin: TextIO, stdout: TextIO, stderr: TextIO) -> int:
@@ -715,7 +787,7 @@ class Shell:
                 pass
         fin, fout, ferr = _fd_or_pipe(stdin), _fd_or_pipe(stdout), _fd_or_pipe(stderr)
         env = os.environ.copy()
-        env["PWD"] = self.cwd
+        env['PWD'] = self.cwd
         try:
             proc = subprocess.Popen(
                 argv,
@@ -732,9 +804,13 @@ class Shell:
         if fin is None:
             pumps.append(threading.Thread(target=_pump_in, args=(stdin, proc.stdin), daemon=True))
         if fout is None:
-            pumps.append(threading.Thread(target=_pump_out, args=(proc.stdout, stdout), daemon=True))
+            pumps.append(
+                threading.Thread(target=_pump_out, args=(proc.stdout, stdout), daemon=True)
+            )
         if ferr is None:
-            pumps.append(threading.Thread(target=_pump_out, args=(proc.stderr, stderr), daemon=True))
+            pumps.append(
+                threading.Thread(target=_pump_out, args=(proc.stderr, stderr), daemon=True)
+            )
         for t in pumps:
             t.start()
         old = signal.getsignal(signal.SIGINT)
@@ -764,22 +840,24 @@ class Shell:
         for a in args:
             if a.wild:
                 try:
-                    ms = wild.expand(a.raw, lambda n: names.to_linux(n, self.cwd, self.nd), self.ignore_case)
+                    ms = wild.expand(
+                        a.raw, lambda n: names.to_linux(n, self.cwd, self.nd), self.ignore_case
+                    )
                 except (AegisRegexError, OSError):
                     ms = []
                 if ms:
                     out.extend(m.shown for m in ms)
                     continue
             s = str(a)
-            if s.startswith("//") or s.startswith("~") or s == "/SYS" or s.startswith("/SYS/"):
+            if s.startswith('//') or s.startswith('~') or s == '/SYS' or s.startswith('/SYS/'):
                 try:
                     s = names.to_linux(s, self.cwd, self.nd)
                 except OSError:
                     pass
             elif names.is_user_name(s):
                 path = names.to_linux(s, self.cwd, self.nd)
-                if not names.is_user_name(path):            # in /home; otherwise the name is right as typed
-                    s = path + ("/" if s.endswith("/") else "")
+                if not names.is_user_name(path):  # in /home; otherwise the name is right as typed
+                    s = path + ('/' if s.endswith('/') else '')
             out.append(s)
         return out
 
@@ -790,16 +868,20 @@ class Shell:
             home = names.account_home()
             os.chdir(home)
         except OSError as exc:
-            why = str(exc) if isinstance(exc, names.NameError_) else (exc.strerror or "").lower()
-            self.report(who, f"{why}.  Starting in {names.to_aegis(self.cwd)}")
+            why = str(exc) if isinstance(exc, names.NameError_) else (exc.strerror or '').lower()
+            self.report(who, f'{why}.  Starting in {names.to_aegis(self.cwd)}')
             return
         self.cwd = self.nd = home
 
-    def run_script(self, path: str, args: list[str], stdin=None, stdout=None, stderr=None, flags: str = "") -> int:
+    def run_script(
+        self, path: str, args: list[str], stdin=None, stdout=None, stderr=None, flags: str = ''
+    ) -> int:
         """Run an Aegis script in a new shell level (its own variables), with
         the shell ``flags`` given turned on."""
-        text = open(path, encoding="utf-8", errors="replace").read()
-        sub = Shell(stdin or self.stdin, stdout or self.stdout, stderr or self.stderr, [path] + list(args))
+        text = open(path, encoding='utf-8', errors='replace').read()
+        sub = Shell(
+            stdin or self.stdin, stdout or self.stdout, stderr or self.stderr, [path] + list(args)
+        )
         sub.cwd = self.cwd
         sub.nd = self.nd
         sub.csr = list(self.csr)
@@ -808,7 +890,7 @@ class Shell:
         sub.remote = self.remote
         # A script starts with this level's EON and RDYM.  Its own EON or EOFF
         # ends with it; a ready message it turned on stays on.
-        sub.flags["E"], sub.ready = self.flags["E"], self.ready
+        sub.flags['E'], sub.ready = self.flags['E'], self.ready
         for f in flags:
             sub.flags[f] = True
         saved = os.getcwd()
@@ -824,7 +906,7 @@ class Shell:
         except ReturnSignal as r:
             return r.status
         except (LoopExit, LoopNext):
-            self.report("sh", "EXIT or NEXT outside a loop")
+            self.report('sh', 'EXIT or NEXT outside a loop')
             return ERROR
         except ShellQuit as q:
             return q.status
@@ -833,21 +915,23 @@ class Shell:
 
     def query(self, prompt: str) -> str:
         while True:
-            self.stderr.write(prompt + " ")
+            self.stderr.write(prompt + ' ')
             self.stderr.flush()
             line = self.tty_in.readline()
             if not line:
-                return "q"
+                return 'q'
             ans = line.strip().lower()
-            if ans == "" and self.query_default:
+            if ans == '' and self.query_default:
                 ans = self.query_default
-            if ans.startswith("d "):
+            if ans.startswith('d '):
                 d = ans[2:].strip()
-                self.query_default = {"yes": "y", "no": "n", "none": None}.get(d, self.query_default)
+                self.query_default = {'yes': 'y', 'no': 'n', 'none': None}.get(
+                    d, self.query_default
+                )
                 continue
-            if ans[:1] in ("y", "n", "q", "g"):
+            if ans[:1] in ('y', 'n', 'q', 'g'):
                 return ans[:1]
-            self.stderr.write("Answer y (yes), n (no), q (quit) or g (yes to all the rest).\n")
+            self.stderr.write('Answer y (yes), n (no), q (quit) or g (yes to all the rest).\n')
 
     # ------------------------------------------------------------- interactive
 
@@ -855,7 +939,7 @@ class Shell:
         """Ask the DM to run a DM command.  Returns False when not under a DM."""
         if not self.under_dm:
             return False
-        self.dm_note("dm", cmd)
+        self.dm_note('dm', cmd)
         return True
 
     def dm_note(self, kind: str, text: str) -> None:
@@ -870,10 +954,10 @@ class Shell:
         """Read one line of input, showing ``prompt`` when interactive."""
         if self.use_readline:
             try:
-                return input(prompt) + "\n"
+                return input(prompt) + '\n'
             except EOFError:
-                self.stdout.write("\n")
-                return ""
+                self.stdout.write('\n')
+                return ''
         if self.under_dm and self.interactive:
             self.settle_terminal()
         if self.interactive:
@@ -896,29 +980,29 @@ class Shell:
                 termios.tcsetattr(self.stdin.fileno(), termios.TCSADRAIN, self._terminal)
         except (termios.error, OSError, ValueError):
             pass
-        self.dm_note("prompt", "")
+        self.dm_note('prompt', '')
         if self.remote:
-            self.dm_note("where", names.for_other_nodes(self.cwd))
+            self.dm_note('where', names.for_other_nodes(self.cwd))
             self.remote.tell()
 
     def repl(self) -> int:
         """Read commands from standard input until end of file."""
-        buf = ""
+        buf = ''
         while True:
             prompt = self.prompt2 if buf else self.prompt1
             try:
                 line = self.read_line(prompt)
             except KeyboardInterrupt:
-                self.stdout.write("\n")
-                buf = ""
+                self.stdout.write('\n')
+                buf = ''
                 continue
             if not line:
                 if self.remote:
-                    self.stdout.write("\n")
+                    self.stdout.write('\n')
                     self.stdout.flush()
                 return self.status
-            if self.flags["V"]:
-                self.stderr.write(line if line.endswith("\n") else line + "\n")
+            if self.flags['V']:
+                self.stderr.write(line if line.endswith('\n') else line + '\n')
             self.plain_question = self.interactive and not buf and is_question(line, self)
             buf += line
             try:
@@ -926,21 +1010,21 @@ class Shell:
             except Incomplete:
                 continue
             except ParseError as exc:
-                self.report("sh", str(exc))
-                buf = ""
+                self.report('sh', str(exc))
+                buf = ''
                 continue
-            buf = ""
+            buf = ''
             try:
                 self.run_list(stmts)
             except KeyboardInterrupt:
-                self.stdout.write("\n")
-                self.report("sh", "quit")
+                self.stdout.write('\n')
+                self.report('sh', 'quit')
             except ReturnSignal as r:
                 self.status = r.status
                 if not self.interactive:
                     return r.status
             except (LoopExit, LoopNext):
-                self.report("sh", "EXIT or NEXT outside a loop")
+                self.report('sh', 'EXIT or NEXT outside a loop')
             except ShellQuit as q:
                 return q.status
 
@@ -952,7 +1036,7 @@ class RemoteTerminal:
 
     def __init__(self, token: str) -> None:
         self.token = token
-        self.paused = False            # another CRP is running, and speaks for itself
+        self.paused = False  # another CRP is running, and speaks for itself
         self.echo = True
         if token:
             threading.Thread(target=self._watch, daemon=True).start()
@@ -967,7 +1051,7 @@ class RemoteTerminal:
 
     def tell(self) -> None:
         self.echo = self._now()
-        os.write(1, dm_note(self.token, "echo", "on" if self.echo else "off").encode())
+        os.write(1, dm_note(self.token, 'echo', 'on' if self.echo else 'off').encode())
 
     def _watch(self) -> None:
         while True:
@@ -991,22 +1075,24 @@ def _times() -> tuple[float, float]:
 
 def _asking(question: str) -> Pipeline:
     """The command ASK 'question', whatever quotes and other marks are in it."""
-    return Pipeline([Simple([Word([Seg("lit", t, True, raw_escape(t))]) for t in ("ask", question)])])
+    return Pipeline(
+        [Simple([Word([Seg('lit', t, True, raw_escape(t))]) for t in ('ask', question)])]
+    )
 
 
 def _quote(a: str) -> str:
-    if a and all(c.isalnum() or c in "-_./=+,:" for c in a):
+    if a and all(c.isalnum() or c in '-_./=+,:' for c in a):
         return a
     return "'" + a.replace("'", "'@''") + "'"
 
 
 def _is_text(path: str) -> bool:
     try:
-        with open(path, "rb") as f:
+        with open(path, 'rb') as f:
             head = f.read(512)
     except OSError:
         return False
-    return b"\0" not in head
+    return b'\0' not in head
 
 
 def _fd_or_pipe(f) -> int | None:
@@ -1032,8 +1118,8 @@ def _pump_in(src: TextIO, dst) -> None:
 
 def _pump_out(src, dst: TextIO) -> None:
     try:
-        for chunk in iter(lambda: src.read1(4096), b""):
-            dst.write(chunk.decode("utf-8", "replace"))
+        for chunk in iter(lambda: src.read1(4096), b''):
+            dst.write(chunk.decode('utf-8', 'replace'))
             dst.flush()
     except (OSError, ValueError):
         pass

@@ -30,8 +30,8 @@ from ..net import mount, peers
 from ..net.peers import HOME_ROOT, NET_MOUNTS, USER_ROOT, NetError, alias
 from .node import find_node, local_node
 
-NET_ROOT = "//"
-LOCAL_ROOT = Path(os.environ.get("IDAIOS_LOCAL_ROOT", "/local_user"))
+NET_ROOT = '//'
+LOCAL_ROOT = Path(os.environ.get('IDAIOS_LOCAL_ROOT', '/local_user'))
 
 
 class NameError_(OSError):
@@ -39,20 +39,20 @@ class NameError_(OSError):
 
 
 def is_network_root(name: str) -> bool:
-    return name.rstrip("/") == "" and name.startswith("//")
+    return name.rstrip('/') == '' and name.startswith('//')
 
 
 def _reach(path: str, name: str) -> str:
     """If a path leads to another node, make sure that node's files are there."""
     where = path
-    if path.startswith(f"{USER_ROOT}/"):               # /user/grant may be a link to the home node
-        link = "/".join(path.split("/")[:len(USER_ROOT.parts) + 1])
+    if path.startswith(f'{USER_ROOT}/'):  # /user/grant may be a link to the home node
+        link = '/'.join(path.split('/')[: len(USER_ROOT.parts) + 1])
         try:
             where = os.readlink(link)
         except OSError:
             pass
-    if where.startswith(f"{NET_MOUNTS}/"):
-        node = find_node(where[len(str(NET_MOUNTS)) + 1:].partition("/")[0])
+    if where.startswith(f'{NET_MOUNTS}/'):
+        node = find_node(where[len(str(NET_MOUNTS)) + 1 :].partition('/')[0])
         if node is not None and node.id != local_node().id:
             try:
                 mount.ensure(node.id)
@@ -62,7 +62,7 @@ def _reach(path: str, name: str) -> str:
 
 
 def _in(name: str, root: Path) -> bool:
-    return name == str(root) or name.startswith(f"{root}/")
+    return name == str(root) or name.startswith(f'{root}/')
 
 
 def is_user_name(name: str) -> bool:
@@ -72,65 +72,68 @@ def is_user_name(name: str) -> bool:
 
 def _split(path: str) -> tuple[str, str]:
     """``/net/node-9e00/etc`` is ``("/net/node-9e00", "/etc")``; a path here is ``("", path)``."""
-    if not path.startswith(f"{NET_MOUNTS}/"):
-        return "", path
-    host, _, tail = path[len(str(NET_MOUNTS)) + 1:].partition("/")
-    return f"{NET_MOUNTS}/{host}", "/" + tail
+    if not path.startswith(f'{NET_MOUNTS}/'):
+        return '', path
+    host, _, tail = path[len(str(NET_MOUNTS)) + 1 :].partition('/')
+    return f'{NET_MOUNTS}/{host}', '/' + tail
 
 
 def _local_user(path: str) -> str:
     """``/local_user`` is Linux's ``/home``, on any node."""
     top, local = _split(path)
-    return f"{top}{HOME_ROOT}{local[len(str(LOCAL_ROOT)):]}" if _in(local, LOCAL_ROOT) else path
+    return f'{top}{HOME_ROOT}{local[len(str(LOCAL_ROOT)) :]}' if _in(local, LOCAL_ROOT) else path
 
 
 def local_name(path: str) -> str:
     """The other way: a path on its own node, with ``/home`` shown as ``/local_user``."""
-    return f"{LOCAL_ROOT}{path[len(str(HOME_ROOT)):]}" if _in(path, HOME_ROOT) else path
+    return f'{LOCAL_ROOT}{path[len(str(HOME_ROOT)) :]}' if _in(path, HOME_ROOT) else path
 
 
 def _account(path: str) -> tuple[str, str] | None:
     """``("/user/grant", "/notes")`` for a file in grant's home, on whichever node
     that is: where ``/user/grant`` on this node leads.  None for other places."""
     me = local_node().id
-    for user, home in peers.load()["homes"].items():
+    for user, home in peers.load()['homes'].items():
         target = peers.home_path(home, me)
         if _in(path, Path(target)):
             try:
-                if os.readlink(f"{USER_ROOT}/{user}").rstrip("/") == target:
-                    return f"{USER_ROOT}/{user}", path[len(target):]
+                if os.readlink(f'{USER_ROOT}/{user}').rstrip('/') == target:
+                    return f'{USER_ROOT}/{user}', path[len(target) :]
             except OSError:
                 pass
     if _in(path, HOME_ROOT):
-        rest = path[len(str(HOME_ROOT)):]
-        first = "/".join(rest.split("/")[:2])
+        rest = path[len(str(HOME_ROOT)) :]
+        first = '/'.join(rest.split('/')[:2])
         # a link the installer made, or no link and so found in /home anyway
-        if first and (_links_home(first) or _user(f"{USER_ROOT}{first}") == f"{HOME_ROOT}{first}"):
-            return f"{USER_ROOT}{first}", rest[len(first):]
+        if first and (_links_home(first) or _user(f'{USER_ROOT}{first}') == f'{HOME_ROOT}{first}'):
+            return f'{USER_ROOT}{first}', rest[len(first) :]
     return None
 
 
 def through_user(path: str) -> str | None:
     """The path by way of the link in ``/user``, if it is in a home that has one."""
     account = _account(path)
-    return "".join(account) if account and os.path.islink(account[0]) else None
+    return ''.join(account) if account and os.path.islink(account[0]) else None
 
 
 def is_home(path: str) -> bool:
     """Is this somebody's whole home, or its name in ``/user``?  Not to be deleted."""
-    homes, me = peers.load()["homes"], local_node().id
-    return path in {os.path.expanduser("~"), *(f"{USER_ROOT}/{user}" for user in (getpass.getuser(), *homes)),
-                    *(peers.home_path(home, me) for home in homes.values())}
+    homes, me = peers.load()['homes'], local_node().id
+    return path in {
+        os.path.expanduser('~'),
+        *(f'{USER_ROOT}/{user}' for user in (getpass.getuser(), *homes)),
+        *(peers.home_path(home, me) for home in homes.values()),
+    }
 
 
 def account_home() -> str:
     """The home of whoever runs this, wherever their account lives.  Raises
     NameError_ if that node doesn't answer."""
-    local = os.path.expanduser("~")
-    home = peers.load()["homes"].get(getpass.getuser())
-    if home is None or home["id"] == local_node().id:
-        return home["path"] if home and os.path.isdir(home["path"]) else local
-    link = f"{USER_ROOT}/{getpass.getuser()}"
+    local = os.path.expanduser('~')
+    home = peers.load()['homes'].get(getpass.getuser())
+    if home is None or home['id'] == local_node().id:
+        return home['path'] if home and os.path.isdir(home['path']) else local
+    link = f'{USER_ROOT}/{getpass.getuser()}'
     if not os.path.islink(link):
         return local
     path = follow(_reach(link, link))
@@ -143,7 +146,7 @@ def _links_home(who: str) -> bool:
     """Is /user/grant (``who`` is "/grant") a link to /home/grant on this node,
     as on the node where grant's account lives?"""
     try:
-        return os.readlink(f"{USER_ROOT}{who}").rstrip("/") == f"{HOME_ROOT}{who}"
+        return os.readlink(f'{USER_ROOT}{who}').rstrip('/') == f'{HOME_ROOT}{who}'
     except OSError:
         return False
 
@@ -155,13 +158,13 @@ def _user(path: str) -> str:
     top, local = _split(path)
     if not _in(local, USER_ROOT):
         return path
-    rest = local[len(str(USER_ROOT)):]                  # "", or "/grant/..."
-    first = "/".join(rest.split("/")[:2])
+    rest = local[len(str(USER_ROOT)) :]  # "", or "/grant/..."
+    first = '/'.join(rest.split('/')[:2])
     if not top and rest != first and _links_home(first):
-        return f"{HOME_ROOT}{rest}"                     # one path for a file, however it was named
-    if os.path.lexists(f"{top}{USER_ROOT}{first}") or not os.path.isdir(f"{top}{HOME_ROOT}{first}"):
+        return f'{HOME_ROOT}{rest}'  # one path for a file, however it was named
+    if os.path.lexists(f'{top}{USER_ROOT}{first}') or not os.path.isdir(f'{top}{HOME_ROOT}{first}'):
         return path
-    return f"{top}{HOME_ROOT}{rest}"
+    return f'{top}{HOME_ROOT}{rest}'
 
 
 def follow(path: str) -> str:
@@ -169,27 +172,27 @@ def follow(path: str) -> str:
     on a third node, or on this one.  That node's files are at a place of their
     own here, and aren't there at all if the node in between hasn't used them.
     Returns where the link leads, or the path as it was."""
-    for _ in range(4):                                  # from node to node, but not in circles
+    for _ in range(4):  # from node to node, but not in circles
         top, local = _split(path)
-        who, _, rest = local[len(str(USER_ROOT)) + 1:].partition("/")
+        who, _, rest = local[len(str(USER_ROOT)) + 1 :].partition('/')
         if not _in(local, USER_ROOT) or not who:
             break
-        link = f"{top}{USER_ROOT}/{who}"
+        link = f'{top}{USER_ROOT}/{who}'
         try:
             target = os.path.normpath(os.path.join(os.path.dirname(link), os.readlink(link)))
         except OSError:
             break
-        far = f"{top}{NET_MOUNTS}/"
-        if target.startswith(far):                      # from there to another node
-            host, _, tail = target[len(far):].partition("/")
+        far = f'{top}{NET_MOUNTS}/'
+        if target.startswith(far):  # from there to another node
+            host, _, tail = target[len(far) :].partition('/')
             node = find_node(host)
             if node is None:
                 break
-            path = os.path.join("/", tail, rest).rstrip("/")
+            path = os.path.join('/', tail, rest).rstrip('/')
             if node.id != local_node().id:
-                path = _reach(f"{NET_MOUNTS}/{alias(node.id)}{path}", f"{node.path}{path}")
-        elif target.startswith(f"{top}{HOME_ROOT}/"):   # its account lives there
-            path = os.path.join(target, rest).rstrip("/")
+                path = _reach(f'{NET_MOUNTS}/{alias(node.id)}{path}', f'{node.path}{path}')
+        elif target.startswith(f'{top}{HOME_ROOT}/'):  # its account lives there
+            path = os.path.join(target, rest).rstrip('/')
         else:
             break
         path = _user(path)
@@ -208,47 +211,50 @@ def to_linux(name: str, cwd: str, naming_dir: str, new_link: bool = False) -> st
 
 
 def _translate(name: str, cwd: str, naming_dir: str) -> str:
-    if name == "":
+    if name == '':
         return cwd
-    if name.startswith("//"):
+    if name.startswith('//'):
         rest = name[2:]
-        if rest.strip("/") == "":
+        if rest.strip('/') == '':
             return NET_ROOT
-        node_name, _, tail = rest.partition("/")
-        if node_name.lower().startswith("docker_"):
-            raise NameError_(f'"{name}" - a container has no pathnames here; CRP //{node_name} opens a shell in it')
+        node_name, _, tail = rest.partition('/')
+        if node_name.lower().startswith('docker_'):
+            raise NameError_(
+                f'"{name}" - a container has no pathnames here; CRP //{node_name} opens a shell in it'
+            )
         node = find_node(node_name)
         if node is None:
             raise NameError_(f'"{name}" - node not found in the node catalogue')
         if node.id == local_node().id:
-            return os.path.normpath("/" + tail)
+            return os.path.normpath('/' + tail)
         # normpath on the tail alone: // names never climb out of their node
-        return str(NET_MOUNTS / alias(node.id)) + os.path.normpath("/" + tail).rstrip("/")
-    if name.startswith("~"):
-        head, sep, tail = name[1:].partition("/")
-        if head == "":
+        return str(NET_MOUNTS / alias(node.id)) + os.path.normpath('/' + tail).rstrip('/')
+    if name.startswith('~'):
+        head, sep, tail = name[1:].partition('/')
+        if head == '':
             base = naming_dir
-        elif head in peers.load()["homes"] and os.path.islink(f"{USER_ROOT}/{head}"):
-            base = f"{USER_ROOT}/{head}"
+        elif head in peers.load()['homes'] and os.path.islink(f'{USER_ROOT}/{head}'):
+            base = f'{USER_ROOT}/{head}'
         else:
             try:
                 base = pwd.getpwnam(head).pw_dir
             except KeyError:
                 raise NameError_(f'"{name}" - no such user "{head}"') from None
         return os.path.normpath(os.path.join(base, tail)) if tail else base
-    if name.startswith("\\"):
+    if name.startswith('\\'):
         base = cwd
         i = 0
-        while i < len(name) and name[i] == "\\":
+        while i < len(name) and name[i] == '\\':
             account = _account(base)
-            if account and not account[1]:                     # up from /user/grant is /user
+            if account and not account[1]:  # up from /user/grant is /user
                 base = str(USER_ROOT) if USER_ROOT.is_dir() else str(HOME_ROOT)
-            elif os.path.dirname(base) != str(NET_MOUNTS):       # the top of another node is as far as it goes
-                base = os.path.dirname(base) or "/"
+            elif os.path.dirname(base) != str(NET_MOUNTS):
+                # the top of another node is as far as it goes
+                base = os.path.dirname(base) or '/'
             i += 1
-        tail = name[i:].lstrip("/")
+        tail = name[i:].lstrip('/')
         return os.path.normpath(os.path.join(base, tail)) if tail else base
-    if name == "/SYS" or name.startswith("/SYS/"):
+    if name == '/SYS' or name.startswith('/SYS/'):
         return os.path.normpath(str(SYS_DIR) + name[4:])
     return os.path.normpath(os.path.join(cwd, name))
 
@@ -262,30 +268,30 @@ def to_aegis(path: str) -> str:
     install's SYS folder are /SYS/...
     """
     account = _account(path)
-    return "".join(account) if account else place(path)
+    return ''.join(account) if account else place(path)
 
 
 def place(path: str) -> str:
     """The same, but a home on another node goes by where its files are: what a
     link in ``/user`` leads to."""
     if path == NET_ROOT:
-        return "//"
+        return '//'
     sysd = str(SYS_DIR)
-    if path == sysd or path.startswith(sysd + "/"):
-        return "/SYS" + path[len(sysd):]
+    if path == sysd or path.startswith(sysd + '/'):
+        return '/SYS' + path[len(sysd) :]
     mounts = str(NET_MOUNTS)
-    if path.startswith(mounts + "/"):
-        host, _, tail = path[len(mounts) + 1:].partition("/")
+    if path.startswith(mounts + '/'):
+        host, _, tail = path[len(mounts) + 1 :].partition('/')
         node = find_node(host)
         if node is not None:
-            return (node.path + local_name("/" + tail)).rstrip("/")
+            return (node.path + local_name('/' + tail)).rstrip('/')
     return local_name(path)
 
 
 def leads_to(link: str) -> str:
     """What the link says, as LD -LT shows it."""
     to = os.readlink(link)
-    if to.startswith("/"):
+    if to.startswith('/'):
         return place(to)
     # On another node's disk, sshfs has made "/user/grant/x" "../../user/grant/x".
     top, there = _split(os.path.normpath(os.path.join(os.path.dirname(link), to)))
@@ -297,6 +303,6 @@ def for_other_nodes(path: str) -> str:
     what one node tells another, such as a shell that tells the DM where it is;
     people are shown :func:`to_aegis`."""
     name = to_aegis(path)
-    if name.startswith("//") or name == "/SYS" or name.startswith("/SYS/"):
+    if name.startswith('//') or name == '/SYS' or name.startswith('/SYS/'):
         return name
-    return local_node().path + (name if name != "/" else "")
+    return local_node().path + (name if name != '/' else '')

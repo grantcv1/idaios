@@ -17,10 +17,10 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-DRM = Path("/sys/class/drm")
+DRM = Path('/sys/class/drm')
 
 # Connector types that are a machine's own screen rather than a monitor.
-PANEL_KINDS = ("DSI", "eDP", "LVDS", "DPI")
+PANEL_KINDS = ('DSI', 'eDP', 'LVDS', 'DPI')
 
 
 #: Pixels to the inch from which text is too small to read 1:1.
@@ -29,12 +29,12 @@ DENSE = 120
 
 @dataclass(frozen=True)
 class Output:
-    card: str               # "card1"
-    name: str               # "HDMI-A-1", "DSI-1"
+    card: str  # "card1"
+    name: str  # "HDMI-A-1", "DSI-1"
     connected: bool
-    size: tuple[int, int] | None   # preferred mode, e.g. (1920, 1080)
-    cid: int | None         # DRM connector id: SDL's display order
-    cm: tuple[int, int] | None = None    # the picture's width and height, if the monitor says
+    size: tuple[int, int] | None  # preferred mode, e.g. (1920, 1080)
+    cid: int | None  # DRM connector id: SDL's display order
+    cm: tuple[int, int] | None = None  # the picture's width and height, if the monitor says
 
     @property
     def panel(self) -> bool:
@@ -47,7 +47,7 @@ class Output:
 
     @property
     def kind(self) -> str:
-        return "panel" if self.panel else "external"
+        return 'panel' if self.panel else 'external'
 
 
 def _edid_cm(path: Path) -> tuple[int, int] | None:
@@ -56,7 +56,7 @@ def _edid_cm(path: Path) -> tuple[int, int] | None:
         data = path.read_bytes()
     except OSError:
         return None
-    if len(data) < 128 or data[:8] != b"\x00\xff\xff\xff\xff\xff\xff\x00":
+    if len(data) < 128 or data[:8] != b'\x00\xff\xff\xff\xff\xff\xff\x00':
         return None
     w, h = data[21], data[22]
     # 0 is "not known", and some put the shape there (16 x 9) instead of a size
@@ -70,24 +70,32 @@ def outputs(root: Path = DRM) -> list[Output]:
     except OSError:
         return []
     for d in entries:
-        m = re.fullmatch(r"(card\d+)-(.+)", d.name)
-        if not m or not (d / "status").exists():
+        m = re.fullmatch(r'(card\d+)-(.+)', d.name)
+        if not m or not (d / 'status').exists():
             continue
 
         def read(f: str) -> str:
             try:
                 return (d / f).read_text().strip()
             except OSError:
-                return ""
+                return ''
 
         size = None
-        first = read("modes").splitlines()[:1]
-        mm = re.match(r"(\d+)x(\d+)", first[0]) if first else None
+        first = read('modes').splitlines()[:1]
+        mm = re.match(r'(\d+)x(\d+)', first[0]) if first else None
         if mm:
             size = (int(mm.group(1)), int(mm.group(2)))
-        cid = read("connector_id")
-        found.append(Output(m.group(1), m.group(2), read("status") == "connected", size,
-                            int(cid) if cid.isdigit() else None, _edid_cm(d / "edid")))
+        cid = read('connector_id')
+        found.append(
+            Output(
+                m.group(1),
+                m.group(2),
+                read('status') == 'connected',
+                size,
+                int(cid) if cid.isdigit() else None,
+                _edid_cm(d / 'edid'),
+            )
+        )
     return found
 
 
@@ -118,30 +126,41 @@ def sdl_order(outs: list[Output], sizes: list[tuple[int, int]]) -> list[Output |
     return order
 
 
-def choose(setting: str, sizes: list[tuple[int, int]], outs: list[Output] | None = None
-           ) -> tuple[int, Output | None, str]:
+def choose(
+    setting: str, sizes: list[tuple[int, int]], outs: list[Output] | None = None
+) -> tuple[int, Output | None, str]:
     """Return (SDL display index, its output if known, a note for errors)."""
     n = max(1, len(sizes))
     order = sdl_order(outputs() if outs is None else outs, sizes)
-    setting = (setting or "auto").lower()
+    setting = (setting or 'auto').lower()
     if setting.isdigit():
         i = int(setting)
         if i < n:
-            return i, order[i] if i < len(order) else None, ""
-        return 0, order[0] if order else None, f"there is no display {i}; using 0"
-    want = {"hdmi": "external", "monitor": "external", "external": "external",
-            "panel": "panel", "builtin": "panel", "internal": "panel"}.get(setting)
-    if setting != "auto" and want is None:
-        return 0, order[0] if order else None, f'"{setting}" is not a display; say auto, panel, external or a number'
-    if want is None:   # auto: a monitor if one is plugged in
-        want = "external"
+            return i, order[i] if i < len(order) else None, ''
+        return 0, order[0] if order else None, f'there is no display {i}; using 0'
+    want = {
+        'hdmi': 'external',
+        'monitor': 'external',
+        'external': 'external',
+        'panel': 'panel',
+        'builtin': 'panel',
+        'internal': 'panel',
+    }.get(setting)
+    if setting != 'auto' and want is None:
+        return (
+            0,
+            order[0] if order else None,
+            f'"{setting}" is not a display; say auto, panel, external or a number',
+        )
+    if want is None:  # auto: a monitor if one is plugged in
+        want = 'external'
         fallback = True
     else:
         fallback = False
     for i, o in enumerate(order):
         if o is not None and o.kind == want:
-            return i, o, ""
-    note = "" if fallback else f"no {want} display is connected"
+            return i, o, ''
+    note = '' if fallback else f'no {want} display is connected'
     return 0, order[0] if order else None, note
 
 
@@ -150,12 +169,16 @@ LARGEST = (1920, 1200)
 
 
 def parse_mode(setting: str) -> tuple[int, int] | None:
-    m = re.fullmatch(r"(\d{3,4})x(\d{3,4})", (setting or "").strip().lower())
+    m = re.fullmatch(r'(\d{3,4})x(\d{3,4})', (setting or '').strip().lower())
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-def best_mode(out: Output | None, current: tuple[int, int], modes: list[tuple[int, int]],
-              setting: str = "auto") -> tuple[int, int] | None:
+def best_mode(
+    out: Output | None,
+    current: tuple[int, int],
+    modes: list[tuple[int, int]],
+    setting: str = 'auto',
+) -> tuple[int, int] | None:
     """The size to switch a monitor to, or None to leave it as it is.
 
     SDL starts from whatever the Linux console is showing.  A monitor plugged
@@ -166,7 +189,7 @@ def best_mode(out: Output | None, current: tuple[int, int], modes: list[tuple[in
     asked = parse_mode(setting)
     if asked:
         return asked if asked in modes and asked != current else None
-    if setting.strip().lower() == "current" or out is None or out.panel or out.size is None:
+    if setting.strip().lower() == 'current' or out is None or out.panel or out.size is None:
         return None
     w, h = out.size
     if w > LARGEST[0] or h > LARGEST[1]:
@@ -181,4 +204,4 @@ def best_mode(out: Output | None, current: tuple[int, int], modes: list[tuple[in
 
 
 def env_setting() -> str:
-    return os.environ.get("IDAIOS_DISPLAY", "auto")
+    return os.environ.get('IDAIOS_DISPLAY', 'auto')

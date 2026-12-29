@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from .. import __version__
 from .shell import Arg, Ctx, Done, ShellError
 
-__all__ = ["Done", "Parsed", "parse", "split_at_marker", "QUERY"]
+__all__ = ['Done', 'Parsed', 'parse', 'split_at_marker', 'QUERY']
 
 
 @dataclass
@@ -41,14 +41,14 @@ class Parsed:
         except ValueError:
             raise ShellError(f'"{v}" is not a number (option {name})') from None
 
-    def query_mode(self, default: str = "QW") -> str:
-        for q in ("NQ", "QA", "QW"):
+    def query_mode(self, default: str = 'QW') -> str:
+        for q in ('NQ', 'QA', 'QW'):
             if q in self.flags:
                 return q
         return default
 
 
-QUERY = {"-QW": "flag", "-QA": "flag", "-NQ": "flag"}
+QUERY = {'-QW': 'flag', '-QA': 'flag', '-NQ': 'flag'}
 
 
 def parse(ctx: Ctx, spec: dict[str, str], usage: str, stop_at: str | None = None) -> Parsed:
@@ -68,11 +68,11 @@ def parse(ctx: Ctx, spec: dict[str, str], usage: str, stop_at: str | None = None
     while i < len(args):
         a = args[i]
         up = a.upper()
-        if up in ("-HELP", "-USAGE", "-VERSION"):
-            if up == "-USAGE":
-                ctx.stdout.write(f"Usage: {usage}\n")
-            elif up == "-VERSION":
-                ctx.stdout.write(f"{ctx.name} (IdaiOS {__version__})\n")
+        if up in ('-HELP', '-USAGE', '-VERSION'):
+            if up == '-USAGE':
+                ctx.stdout.write(f'Usage: {usage}\n')
+            elif up == '-VERSION':
+                ctx.stdout.write(f'{ctx.name} (IdaiOS {__version__})\n')
             else:
                 from .commands.help import show_help
 
@@ -80,7 +80,7 @@ def parse(ctx: Ctx, spec: dict[str, str], usage: str, stop_at: str | None = None
             raise Done
         if stop_at and up == stop_at.upper() and not after_marker:
             p.flags.add(up[1:])
-            p.rest.append(Arg("\0" + up))
+            p.rest.append(Arg('\0' + up))
             after_marker = True
             i += 1
             continue
@@ -89,20 +89,20 @@ def parse(ctx: Ctx, spec: dict[str, str], usage: str, stop_at: str | None = None
             p.rest.append(a)
             i += 1
             continue
-        if a.startswith("-") and len(a) > 1 and not a[1:].lstrip("-").isdigit():
+        if a.startswith('-') and len(a) > 1 and not a[1:].lstrip('-').isdigit():
             kind = spec_u.get(up)
             if kind is None:
                 # attached number, e.g. -M5
                 for k, v in spec_u.items():
-                    if v == "num" and up.startswith(k) and up[len(k):].isdigit():
-                        p.values[k[1:]] = up[len(k):]
+                    if v == 'num' and up.startswith(k) and up[len(k) :].isdigit():
+                        p.values[k[1:]] = up[len(k) :]
                         p.flags.add(k[1:])
                         break
                 else:
                     raise ShellError(f'"{a}" - unknown option.  Usage: {usage}')
                 i += 1
                 continue
-            if kind == "flag":
+            if kind == 'flag':
                 p.flags.add(up[1:])
             else:
                 if i + 1 >= len(args):
@@ -120,6 +120,6 @@ def parse(ctx: Ctx, spec: dict[str, str], usage: str, stop_at: str | None = None
 def split_at_marker(rest: list[Arg]) -> tuple[list[Arg], list[Arg] | None]:
     """Split ``rest`` at the stop_at marker.  Returns (before, after or None)."""
     for i, a in enumerate(rest):
-        if a.startswith("\0"):
-            return rest[:i], rest[i + 1:]
+        if a.startswith('\0'):
+            return rest[:i], rest[i + 1 :]
     return rest, None

@@ -13,32 +13,32 @@ from __future__ import annotations
 import re
 
 #: A note from the shell: this pad's token, a kind, and text (see aegis.shell.dm_note).
-DM_OSC = re.compile(r"\x1b\]idaios;([^;\x07\x1b]*);([a-z]+);([^\x07\x1b]*)(?:\x07|\x1b\\)")
-_NOTE_START = "\x1b]idaios;"
+DM_OSC = re.compile(r'\x1b\]idaios;([^;\x07\x1b]*);([a-z]+);([^\x07\x1b]*)(?:\x07|\x1b\\)')
+_NOTE_START = '\x1b]idaios;'
 _NOTE_MAX = 4_000_000
-_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
-_OSC = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
-_OTHER_ESC = re.compile(r"\x1b[()][A-Za-z0-9]|\x1b[=>78DEHMNOZc]")
+_CSI = re.compile(r'\x1b\[[0-?]*[ -/]*[@-~]')
+_OSC = re.compile(r'\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)')
+_OTHER_ESC = re.compile(r'\x1b[()][A-Za-z0-9]|\x1b[=>78DEHMNOZc]')
 
 
 class Transcript:
-    def __init__(self, max_lines: int = 20000, token: str = "") -> None:
-        self.token = token               # notes without it are only text from a file
+    def __init__(self, max_lines: int = 20000, token: str = '') -> None:
+        self.token = token  # notes without it are only text from a file
         self.lines: list[str] = []
-        self.partial: list[str] = []   # the line still being written (the prompt, usually)
+        self.partial: list[str] = []  # the line still being written (the prompt, usually)
         self.col = 0
         self.max_lines = max_lines
-        self._pending = ""               # an escape sequence cut off at a chunk boundary
+        self._pending = ''  # an escape sequence cut off at a chunk boundary
         self.dm_commands: list[str] = []
-        self.notes: list[tuple[str, str]] = []   # the other kinds of note
+        self.notes: list[tuple[str, str]] = []  # the other kinds of note
         self.bell = False
-        self.total = 0                   # lines ever finished
-        self.trimmed = 0                 # lines dropped from the top
+        self.total = 0  # lines ever finished
+        self.trimmed = 0  # lines dropped from the top
 
     # ------------------------------------------------------------------
     @property
     def partial_text(self) -> str:
-        return "".join(self.partial)
+        return ''.join(self.partial)
 
     def _trim(self) -> None:
         extra = len(self.lines) - self.max_lines
@@ -49,45 +49,47 @@ class Transcript:
     # ------------------------------------------------------------------
     def feed(self, text: str) -> None:
         text = self._pending + text
-        self._pending = ""
+        self._pending = ''
         # Keep an unfinished escape sequence for the next chunk.
-        esc = text.rfind("\x1b")
+        esc = text.rfind('\x1b')
         room = _NOTE_MAX if text.startswith(_NOTE_START, esc) else 64
         if esc >= 0 and esc > len(text) - room:
             tail = text[esc:]
-            if not (DM_OSC.match(tail) or _CSI.match(tail) or _OSC.match(tail) or _OTHER_ESC.match(tail)):
-                if len(tail) < room and not any(c in tail for c in "\n"):
+            if not (
+                DM_OSC.match(tail) or _CSI.match(tail) or _OSC.match(tail) or _OTHER_ESC.match(tail)
+            ):
+                if len(tail) < room and not any(c in tail for c in '\n'):
                     self._pending = tail
                     text = text[:esc]
         for m in DM_OSC.finditer(text):
             token, kind, what = m.groups()
             if token != self.token:
                 continue
-            if kind == "dm":
+            if kind == 'dm':
                 self.dm_commands.append(what)
             else:
                 self.notes.append((kind, what))
-        text = DM_OSC.sub("", text)
-        text = _OSC.sub("", text)
-        text = _CSI.sub("", text)
-        text = _OTHER_ESC.sub("", text)
+        text = DM_OSC.sub('', text)
+        text = _OSC.sub('', text)
+        text = _CSI.sub('', text)
+        text = _OTHER_ESC.sub('', text)
         for ch in text:
-            if ch == "\n":
-                self.lines.append("".join(self.partial).rstrip())
+            if ch == '\n':
+                self.lines.append(''.join(self.partial).rstrip())
                 self.total += 1
                 self.partial.clear()
                 self.col = 0
-            elif ch == "\r":
+            elif ch == '\r':
                 self.col = 0
-            elif ch == "\b":
+            elif ch == '\b':
                 self.col = max(0, self.col - 1)
-            elif ch == "\t":
+            elif ch == '\t':
                 n = 8 - (self.col % 8)
                 for _ in range(n):
-                    self._put(" ")
-            elif ch == "\x07":
+                    self._put(' ')
+            elif ch == '\x07':
                 self.bell = True
-            elif ch < " " or ch == "\x7f":
+            elif ch < ' ' or ch == '\x7f':
                 continue
             else:
                 self._put(ch)
@@ -98,6 +100,6 @@ class Transcript:
             self.partial[self.col] = ch
         else:
             while len(self.partial) < self.col:
-                self.partial.append(" ")
+                self.partial.append(' ')
             self.partial.append(ch)
         self.col += 1

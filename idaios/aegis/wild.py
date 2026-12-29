@@ -25,15 +25,15 @@ from dataclasses import dataclass, field
 from ..net.peers import NET_MOUNTS
 from .regex import AegisRegexError, _parse_class
 
-WILD_CHARS = set("?%*[{")
+WILD_CHARS = set('?%*[{')
 
 
 @dataclass
 class Match:
     """One name a wildcard matched."""
 
-    shown: str                 # the name as it should be shown (relative if typed relative)
-    path: str                  # absolute Linux path
+    shown: str  # the name as it should be shown (relative if typed relative)
+    path: str  # absolute Linux path
     tags: list[str] = field(default_factory=list)
 
 
@@ -42,13 +42,13 @@ def has_wildcards(raw: str) -> bool:
     i = 0
     while i < len(raw):
         c = raw[i]
-        if c == "@":
+        if c == '@':
             i += 2
             continue
         if c in WILD_CHARS:
             return True
         i += 1
-    return any(part == "..." for part in raw.split("/"))
+    return any(part == '...' for part in raw.split('/'))
 
 
 def _component_regex(comp: str) -> str:
@@ -59,42 +59,42 @@ def _component_regex(comp: str) -> str:
     i = 0
     while i < len(comp):
         c = comp[i]
-        if c == "?":
+        if c == '?':
             last = len(out)
-            out.append(r"[^/\n]")
+            out.append(r'[^/\n]')
             i += 1
-        elif c == "%":
+        elif c == '%':
             last = None
-            out.append(r"[^./\n]*")
+            out.append(r'[^./\n]*')
             i += 1
-        elif c == "*":
+        elif c == '*':
             if last is None:
                 last = len(out)
-                out.append(re.escape("*"))
+                out.append(re.escape('*'))
             else:
                 if last < len(out) - 1:
-                    piece = "".join(out[last:])
+                    piece = ''.join(out[last:])
                     del out[last:]
                     out.append(piece)
-                out.append("*")
+                out.append('*')
                 last = None
             i += 1
-        elif c == "[":
+        elif c == '[':
             cls, i = _parse_class(comp, i + 1)
             last = len(out)
             out.append(cls)
-        elif c == "{":
+        elif c == '{':
             opens.append(len(out))
-            out.append("(")
+            out.append('(')
             last = None
             i += 1
-        elif c == "}":
+        elif c == '}':
             if not opens:
-                raise AegisRegexError("} without a matching {")
+                raise AegisRegexError('} without a matching {')
             last = opens.pop()
-            out.append(")")
+            out.append(')')
             i += 1
-        elif c == "@" and i + 1 < len(comp):
+        elif c == '@' and i + 1 < len(comp):
             last = len(out)
             out.append(re.escape(comp[i + 1]))
             i += 2
@@ -103,8 +103,8 @@ def _component_regex(comp: str) -> str:
             out.append(re.escape(c))
             i += 1
     if opens:
-        raise AegisRegexError("{ without a matching }")
-    return "".join(out)
+        raise AegisRegexError('{ without a matching }')
+    return ''.join(out)
 
 
 def unescape(raw: str) -> str:
@@ -112,15 +112,15 @@ def unescape(raw: str) -> str:
     out = []
     i = 0
     while i < len(raw):
-        if raw[i] == "@" and i + 1 < len(raw):
+        if raw[i] == '@' and i + 1 < len(raw):
             out.append(raw[i + 1])
             i += 2
-        elif raw[i] in "{}":
+        elif raw[i] in '{}':
             i += 1
         else:
             out.append(raw[i])
             i += 1
-    return "".join(out)
+    return ''.join(out)
 
 
 def expand(raw: str, translate, ignore_case: bool = False) -> list[Match]:
@@ -129,33 +129,33 @@ def expand(raw: str, translate, ignore_case: bool = False) -> list[Match]:
     ``translate(name)`` turns the fixed leading part into an absolute Linux
     path (the name translator).  Returns matches sorted by name.
     """
-    parts = raw.split("/")
+    parts = raw.split('/')
     # Find the first component that holds a wildcard.
-    first = next(i for i, p in enumerate(parts) if p == "..." or has_wildcards(p))
+    first = next(i for i, p in enumerate(parts) if p == '...' or has_wildcards(p))
     prefix_parts = parts[:first]
-    prefix_shown = "/".join(prefix_parts)
+    prefix_shown = '/'.join(prefix_parts)
     if first == 0:
-        base = translate("")
-        shown_base = ""
+        base = translate('')
+        shown_base = ''
     else:
-        if prefix_shown == "":  # pattern started with "/"
-            prefix_shown = "/"
-        elif prefix_shown == "/" * len(prefix_shown):
-            prefix_shown = "/"
+        if prefix_shown == '':  # pattern started with "/"
+            prefix_shown = '/'
+        elif prefix_shown == '/' * len(prefix_shown):
+            prefix_shown = '/'
         base = translate(prefix_shown)
-        shown_base = prefix_shown if prefix_shown.endswith("/") else prefix_shown + "/"
+        shown_base = prefix_shown if prefix_shown.endswith('/') else prefix_shown + '/'
     rest = parts[first:]
-    if first == 2 and raw.startswith("//"):          # //node_?*/etc: the network root's names
+    if first == 2 and raw.startswith('//'):  # //node_?*/etc: the network root's names
         return _expand_nodes(rest, translate, ignore_case)
     flags = re.IGNORECASE if ignore_case else 0
     results: list[Match] = []
 
     def walk(dirpath: str, shown: str, comps: list[str], tags: list[str]) -> None:
         if not comps:
-            results.append(Match(shown.rstrip("/") or "/", dirpath, tags))
+            results.append(Match(shown.rstrip('/') or '/', dirpath, tags))
             return
         comp, more = comps[0], comps[1:]
-        if comp == "...":
+        if comp == '...':
             walk(dirpath, shown, more, tags)
             try:
                 entries = sorted(os.scandir(dirpath), key=lambda e: e.name)
@@ -163,8 +163,12 @@ def expand(raw: str, translate, ignore_case: bool = False) -> list[Match]:
                 return
             for e in entries:
                 # ... stays on this node: /net is where the others' files are
-                if e.is_dir(follow_symlinks=False) and not e.name.startswith(".") and e.path != str(NET_MOUNTS):
-                    walk(e.path, shown + e.name + "/", comps, tags)
+                if (
+                    e.is_dir(follow_symlinks=False)
+                    and not e.name.startswith('.')
+                    and e.path != str(NET_MOUNTS)
+                ):
+                    walk(e.path, shown + e.name + '/', comps, tags)
             return
         if not has_wildcards(comp):
             name = unescape(comp)
@@ -173,23 +177,28 @@ def expand(raw: str, translate, ignore_case: bool = False) -> list[Match]:
                 return
             if not more and not os.path.lexists(p):
                 return
-            walk(p, shown + name + ("/" if more else ""), more, tags)
+            walk(p, shown + name + ('/' if more else ''), more, tags)
             return
         rx = re.compile(_component_regex(comp), flags)
-        want_dot = unescape(comp).startswith(".")
+        want_dot = unescape(comp).startswith('.')
         try:
             entries = sorted(os.scandir(dirpath), key=lambda e: e.name)
         except OSError:
             return
         for e in entries:
-            if e.name.startswith(".") and not want_dot:
+            if e.name.startswith('.') and not want_dot:
                 continue
             m = rx.fullmatch(e.name)
             if not m:
                 continue
             if more and not e.is_dir():
                 continue
-            walk(e.path, shown + e.name + ("/" if more else ""), more, tags + list(g or "" for g in m.groups()))
+            walk(
+                e.path,
+                shown + e.name + ('/' if more else ''),
+                more,
+                tags + list(g or '' for g in m.groups()),
+            )
 
     walk(base, shown_base, rest, [])
     # De-duplicate (``...`` can reach a name twice) while keeping order.
@@ -205,20 +214,23 @@ def expand(raw: str, translate, ignore_case: bool = False) -> list[Match]:
 def _expand_nodes(comps: list[str], translate, ignore_case: bool) -> list[Match]:
     from .node import catalogue
 
-    if comps[0] == "...":
-        raise AegisRegexError("//... would walk every node; name one, or use //node_?*")
+    if comps[0] == '...':
+        raise AegisRegexError('//... would walk every node; name one, or use //node_?*')
     rx = re.compile(_component_regex(comps[0]), re.IGNORECASE if ignore_case else 0)
     out: list[Match] = []
     for node in catalogue():
         m = rx.fullmatch(node.name)
         if not m:
             continue
-        tags = [g or "" for g in m.groups()]
-        tail = "/".join(comps[1:])
+        tags = [g or '' for g in m.groups()]
+        tail = '/'.join(comps[1:])
         if tail and has_wildcards(tail):
-            out += [Match(x.shown, x.path, tags + x.tags) for x in expand(f"{node.path}/{tail}", translate, ignore_case)]
+            out += [
+                Match(x.shown, x.path, tags + x.tags)
+                for x in expand(f'{node.path}/{tail}', translate, ignore_case)
+            ]
         else:
-            name = f"{node.path}/{unescape(tail)}" if tail else node.path
+            name = f'{node.path}/{unescape(tail)}' if tail else node.path
             path = translate(name)
             if os.path.lexists(path):
                 out.append(Match(name, path, tags))
@@ -227,20 +239,20 @@ def _expand_nodes(comps: list[str], translate, ignore_case: bool) -> list[Match]
 
 def derive(template_raw: str, source_shown: str, tags: list[str]) -> str:
     """Build a derived name from ``template_raw`` (escapes still in place)."""
-    leaf = os.path.basename(source_shown.rstrip("/")) or source_shown
+    leaf = os.path.basename(source_shown.rstrip('/')) or source_shown
     out: list[str] = []
     i = 0
     while i < len(template_raw):
         c = template_raw[i]
-        if c == "=":
+        if c == '=':
             out.append(leaf)
             i += 1
-        elif c == "@" and i + 1 < len(template_raw):
+        elif c == '@' and i + 1 < len(template_raw):
             e = template_raw[i + 1]
-            if e.isdigit() and e != "0":
+            if e.isdigit() and e != '0':
                 k = int(e)
                 if k > len(tags):
-                    raise AegisRegexError(f"@{k} refers to a tag the first name does not have")
+                    raise AegisRegexError(f'@{k} refers to a tag the first name does not have')
                 out.append(tags[k - 1])
             else:
                 out.append(e)
@@ -248,17 +260,17 @@ def derive(template_raw: str, source_shown: str, tags: list[str]) -> str:
         else:
             out.append(c)
             i += 1
-    return "".join(out)
+    return ''.join(out)
 
 
 def is_derived(template_raw: str) -> bool:
     i = 0
     while i < len(template_raw):
         c = template_raw[i]
-        if c == "=":
+        if c == '=':
             return True
-        if c == "@" and i + 1 < len(template_raw):
-            if template_raw[i + 1].isdigit() and template_raw[i + 1] != "0":
+        if c == '@' and i + 1 < len(template_raw):
+            if template_raw[i + 1].isdigit() and template_raw[i + 1] != '0':
                 return True
             i += 2
             continue
@@ -274,15 +286,15 @@ def literal_tags(raw: str) -> list[str]:
     plain = []
     while i < len(raw):
         c = raw[i]
-        if c == "@" and i + 1 < len(raw):
+        if c == '@' and i + 1 < len(raw):
             plain.append(raw[i + 1])
             i += 2
             continue
-        if c == "{":
+        if c == '{':
             depth_start.append(len(plain))
-        elif c == "}" and depth_start:
+        elif c == '}' and depth_start:
             s = depth_start.pop()
-            tags.append("".join(plain[s:]))
+            tags.append(''.join(plain[s:]))
         else:
             plain.append(c)
         i += 1
