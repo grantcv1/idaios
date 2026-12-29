@@ -216,11 +216,6 @@ class KeyCard:
         win = dm.cur
         return win if dm.focus == 'pad' and win is not None and win.on_screen else None
 
-    def application(self, dm) -> str:
-        """The name on the tab."""
-        win = self.window(dm)
-        return win.icon_label() if win else 'DM'
-
     def lit(self) -> str | None:
         """The name of the line for the key that is held; None with both of them."""
         ctrl, shift = self.held & pygame.KMOD_CTRL, self.held & pygame.KMOD_SHIFT
@@ -275,7 +270,7 @@ class KeyCard:
             return
         rows = self.rows(dm)
         card, pad = self.place(dm, rows)
-        self.draw_sheet(dm, card, self.application(dm))
+        self.draw_sheet(dm, card)
         self.draw_row(dm, card, rows)
         self.rects = [card]
         if pad:
@@ -307,10 +302,9 @@ class KeyCard:
         """((top, right), (card, keypad)) for every place, the usual one first."""
         W, ch = dm.screen.get_width(), dm.font.h
         h = (len(rows) + 1) * (ch + 1) + 4
-        tab = ch + 4  # sticks out above the card
         grid = PADS.get(self.pad)
         for top in (0, 1):
-            y = tab if top else dm.cmd_rect.y - h
+            y = 0 if top else dm.cmd_rect.y - h
             card = pygame.Rect(0, y, W, h)
             if grid is None:
                 yield (top, 0), (card, None)
@@ -322,26 +316,17 @@ class KeyCard:
             )
             for right in (0, 1):
                 x = W - size[0] if right else 0
-                y = card.bottom + 2 if top else card.y - size[1] - (tab if right else 2)
+                y = card.bottom + 2 if top else card.y - size[1] - 2
                 yield (top, right), (card, pygame.Rect(x, y, *size))
 
-    def draw_sheet(self, dm, card: pygame.Rect, name: str = '') -> None:
-        """An empty card, with the name on a tab."""
-        p, s = dm.pal, dm.screen
+    def draw_sheet(self, dm, card: pygame.Rect) -> None:
+        """An empty card, in a dark line to stand out from any window.  Apollo's had
+        the application's name on a tab.  Here that would cost a line of the screen,
+        and the window's legend has the name already."""
         ink, paper = self.colors(dm)
-        tab = f' {name} '
-        ear = pygame.Rect(0, card.y - dm.font.h - 3, len(tab) * dm.font.w + 2, dm.font.h + 4)
-        ear.right = card.right  # clear of the prompt
-        sheets = (ear, card) if name else (card,)
-        for r in sheets:  # a dark line, to stand out from any window
-            pygame.draw.rect(s, p.desktop, r.inflate(2, 2))
-        if name:
-            pygame.draw.rect(s, ink, ear)
-            if ink == p.desktop:
-                pygame.draw.rect(s, p.legend_text, ear, 1)
-            dm.bold.draw(s, ear.x + 1, ear.y + 2, tab, p.legend_text)
-        pygame.draw.rect(s, paper, card)
-        pygame.draw.rect(s, ink, card, 1)
+        pygame.draw.rect(dm.screen, dm.pal.desktop, card.inflate(2, 2))
+        pygame.draw.rect(dm.screen, paper, card)
+        pygame.draw.rect(dm.screen, ink, card, 1)
 
     def draw_row(self, dm, card: pygame.Rect, rows) -> None:
         """F1 to F12."""
