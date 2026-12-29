@@ -55,6 +55,16 @@ The mail window (all of it an extension)
              do cleanup.do     do the commands in a file, one to a line, or
                                in a piece you cut out of a transcript
 
+  Type only as much of a command as tells it from the others: REP 12 or
+  L -N will do. The transcript shows it in full, with the letters that are
+  needed in capitals: REPly 12, List -New.
+  Ctrl+Shift          writes out what you have typed so far, to see what it
+                      is before you press Return. Nothing is done yet. If it
+                      can be more than one command, the DM says which.
+
+    REAd  Next  REPly  Write  FOrward  DElete  Undelete  FInd  List  DO
+    Help  Quit            and the switches List -All, List -New, Quit -Keep
+
   If the node your home is on doesn't answer, the window says so. You can
   write mail there all the same, and the list comes when the node is back.
 
@@ -108,7 +118,8 @@ Extensions to Aegis
   The mail window is ours too. The 1988 index says that Apollo's mail had
   menus as well as commands, but we haven't seen them. Ours is laid out
   like the debugger in the 1988 brochure, and typed commands that a menu
-  only writes for you, and DO, are as in the programs of Mentor Graphics.
+  only writes for you, DO, short commands that the transcript writes out,
+  and Ctrl+Shift are as in the programs of Mentor Graphics.
   Linux programs called mail are at their full name, such as
   /usr/bin/mail.
 

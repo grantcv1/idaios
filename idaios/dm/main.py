@@ -187,6 +187,16 @@ def _stop(signum, frame) -> None:
     raise SystemExit(128 + signum)
 
 
+def _go_on(signum, frame) -> None:
+    """Ctrl+Z in that terminal.  Paused, the DM would leave a dead picture on the
+    whole screen, which takes the mouse and the keys and answers neither."""
+    os.write(
+        2,
+        b'\ndm: IdaiOS is still running; Ctrl+Z does not pause it.\n'
+        b'    To leave, type SHUT in it, or press Ctrl+C here.\n',
+    )
+
+
 def _size(text: str) -> tuple[int, int]:
     try:
         w, h = (int(v) for v in text.lower().split('x'))
@@ -264,6 +274,8 @@ def main(argv: list[str] | None = None) -> int:
     ns = _arguments(argv)
     for sig in STOPS:
         signal.signal(sig, _stop)
+    # a handler, not SIG_IGN: that would be passed on to every program in the shells
+    signal.signal(signal.SIGTSTP, _go_on)
 
     if wsl.here() and not sys.stderr.isatty():
         _keep_messages()

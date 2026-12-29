@@ -24,8 +24,10 @@ That needs a machine with a desktop installed. install/install.sh sets
 up the switch; run it again if ASIDE says it isn't set up.
 
 On a Windows PC, ASIDE hides IdaiOS and shows Windows. Everything goes
-on running, and IdaiOS's icon on the taskbar brings it back. HELP WIN is
-about starting Windows programs.
+on running, and IdaiOS's icon on the taskbar brings it back. If you started
+IdaiOS by typing dm in a terminal, Ctrl+C there ends it, and keeps unsaved
+pads in ~/user_data/dm/recover. Ctrl+Z there does nothing to it. HELP WIN
+is about starting Windows programs.
 
 For one program, such as a browser, without leaving IdaiOS: HELP BORROW.
 

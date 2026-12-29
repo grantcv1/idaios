@@ -877,6 +877,17 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.dm_output = ''
         return True
 
+    def write_out(self, ev: pygame.event.Event) -> None:
+        """Ctrl and Shift together: the mail window writes out what is typed."""
+        win = self.cur
+        both = (ev.key in CTRL or ev.mod & pygame.KMOD_CTRL) and (
+            ev.key in SHIFT or ev.mod & pygame.KMOD_SHIFT
+        )
+        if both and isinstance(win, MailWindow) and self.focus == 'pad' and win.on_screen:
+            self.forget_drag()
+            self.dm_output = win.write_out()
+            self.dirty = True
+
     def on_text(self, text: str) -> None:
         if self.swallow_text:
             self.swallow_text = False
@@ -917,6 +928,8 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
             ev.mod & pygame.KMOD_CTRL and not ev.mod & (pygame.KMOD_RALT | pygame.KMOD_MODE)
         )
         self.swallow_text = ctrl
+        if ev.key in CTRL + SHIFT:
+            self.write_out(ev)
         if name is None:
             return
         self.icon_press = None

@@ -74,7 +74,7 @@ Restart the computer. It starts Linux, and then IdaiOS comes up with `Please log
 | Turn the node off | `Command: shut -poweroff` |
 | Go to the Linux desktop | `Command: aside` |
 
-If IdaiOS is ever stopped without being asked, say by CTRL/C in the terminal you started it from, the pads you hadn't saved are kept in `~/user_data/dm/recover`. i{recovering unsaved pads}
+If IdaiOS is ever stopped without being asked, say by CTRL/C in the terminal you started it from, the pads you hadn't saved are kept in `~/user_data/dm/recover`. i{recovering unsaved pads} CTRL/Z there doesn't pause it, since that would leave a dead picture on the screen.
 
 ## Updating
 

@@ -12,7 +12,8 @@ from driver import CTRL, SHIFT, F, Mouse
 from letters import put
 
 from idaios.dm.mailwin import BOXES, MailWindow
-from idaios.mail import box
+from idaios.mail import box, words
+from idaios.mail.menu import Menu
 from idaios.net import peers
 
 
@@ -48,14 +49,14 @@ def test_arrows_choose_and_return_reads(d, folder):
     d.key(pygame.K_DOWN)
     assert w.selected == 2
     d.type('\n')
-    said(d, 'Mail> read 2')
+    said(d, 'Mail> REAd 2')
     assert d.wait(lambda: 'stabilizers first' in w.text_pad.lines)
     assert w.text_pad.lines[3] == 'Subject:  Parts list for the keypad' and w.new == 1
     d.key(pygame.K_UP)
     d.key(pygame.K_UP)
     d.key(pygame.K_UP)
     d.type('\n')
-    said(d, 'Mail> read 4')
+    said(d, 'Mail> REAd 4')
     assert (
         d.wait(lambda: w.new == 0) and not (folder / '.new/4').exists() and '*' not in w.rows[0][1]
     )
@@ -64,18 +65,18 @@ def test_arrows_choose_and_return_reads(d, folder):
 def test_soft_keys_become_typed_commands(d, folder):
     w = opened(d)
     d.key(F[1], CTRL)
-    said(d, 'Mail> next')
+    said(d, 'Mail> Next')
     assert 'It took 41 minutes.' in w.text_pad.lines
     d.key(F[1], CTRL)
     said(d, 'No more new mail.')
     d.key(pygame.K_DOWN)
     d.key(F[5], CTRL)
-    said(d, 'Mail> delete 3')
+    said(d, 'Mail> DElete 3')
     assert (
         d.wait(lambda: w.rows[1][1].startswith('D')) and w.selected == 2 and (folder / '3').exists()
     )
     d.type('undelete 3\n')
-    said(d, 'Mail> undelete 3')
+    said(d, 'Mail> Undelete 3')
     assert d.wait(lambda: not w.rows[1][1].startswith('D'))
     d.key(F[6], CTRL)
     assert w.in_pad.lines == ['find ']
@@ -83,7 +84,7 @@ def test_soft_keys_become_typed_commands(d, folder):
     said(d, '1 message with KEYPAD.  LIST shows them all again.')
     assert d.wait(lambda: [n for n, _ in w.rows] == [2])
     d.key(F[7], CTRL)
-    said(d, 'Mail> list -all')
+    said(d, 'Mail> List -All')
     assert d.wait(lambda: len(w.rows) == 4)
     d.key(F[7], CTRL)
     said(d, 'No new mail.')
@@ -95,9 +96,9 @@ def test_a_command_with_no_number_is_about_the_selected_message(d, folder):
     w = opened(d)
     d.key(pygame.K_DOWN)
     d.type('delete\n')
-    said(d, 'Mail> delete 3')
+    said(d, 'Mail> DElete 3')
     d.type('delete 1 2\n')
-    said(d, 'Mail> delete 1 2')
+    said(d, 'Mail> DElete 1 2')
     d.type('quit\n')
     assert d.wait(lambda: w not in d.dm.windows)
     assert box.Box(folder).numbers() == {4} and not isinstance(d.dm.cur, MailWindow)
@@ -106,21 +107,83 @@ def test_a_command_with_no_number_is_about_the_selected_message(d, folder):
 def test_exit_quits_and_abort_deletes_nothing(d, folder):
     w = opened(d)
     d.type('delete 1\n')
-    said(d, 'Mail> delete 1')
+    said(d, 'Mail> DElete 1')
     d.key(F[11], SHIFT)
     assert d.wait(lambda: w not in d.dm.windows) and (folder / '1').exists()
     w = opened(d)
     d.type('delete 1\n')
-    said(d, 'Mail> delete 1')
+    said(d, 'Mail> DElete 1')
     d.key(F[11])
     assert d.wait(lambda: w not in d.dm.windows) and not (folder / '1').exists()
+
+
+def test_a_command_needs_only_as_many_letters_as_tell_it_from_the_others(d):
+    w = opened(d)
+    d.type('rea 2\n')
+    said(d, 'Mail> REAd 2')
+    assert d.wait(lambda: 'stabilizers first' in w.text_pad.lines)
+    d.type('DEL\n')
+    said(d, 'Mail> DElete 2')
+    d.type('f ribbon\n')
+    said(d, 'Mail> f ribbon')
+    said(d, '?(mail) "f" can be FOrward or FInd')
+    d.type('li -n\n')
+    said(d, 'Mail> List -New')
+    d.type('q -k\n')
+    assert d.wait(lambda: w not in d.dm.windows)
+
+
+def test_a_file_of_short_commands_is_shown_in_full(d, tmp_path):
+    w = opened(d)
+    (tmp_path / 'short.do').write_text('de 1\nu 1\n')
+    d.type('do short.do\n')
+    said(d, 'Mail> DO short.do')
+    said(d, 'Mail> DElete 1')
+    said(d, 'Mail> Undelete 1')
+    assert not any(line.startswith('D') for _, line in w.rows)
+
+
+def test_ctrl_shift_writes_out_what_is_typed(d):
+    w = opened(d)
+    d.type('qu -k')
+    d.key(pygame.K_LCTRL, CTRL)
+    assert w.in_pad.lines == ['qu -k']
+    d.key(pygame.K_LSHIFT, CTRL | SHIFT)
+    assert w.in_pad.lines == ['Quit -Keep'] and w.inp.col == 10 and w in d.dm.windows
+    d.key(pygame.K_F6)  # LINE DEL
+    d.type('fo 2 gr')
+    d.key(pygame.K_LEFT, times=3)
+    d.key(pygame.K_LSHIFT, SHIFT)
+    d.key(pygame.K_LCTRL, CTRL | SHIFT)
+    assert w.in_pad.lines == ['FOrward 2 gr'] and w.inp.col == 9
+
+
+def test_ctrl_shift_says_what_an_unclear_command_can_be(d):
+    w = opened(d)
+    d.type('d 3')
+    d.key(pygame.K_LSHIFT, CTRL | SHIFT)
+    assert w.in_pad.lines == ['d 3'] and d.dm.dm_output == '"d" can be DElete or DO'
+
+
+def test_ctrl_shift_does_nothing_in_a_shell(d):
+    d.type('ld -a')
+    d.key(pygame.K_LSHIFT, CTRL | SHIFT)
+    assert d.dm.cur.in_pad.lines == ['ld -a']
+
+
+def test_every_command_can_be_told_from_the_others():
+    assert [words.spelled(w, words.COMMANDS) for w in words.COMMANDS] == [
+        'REAd', 'Next', 'REPly', 'Write', 'FOrward', 'DElete',
+        'Undelete', 'FInd', 'List', 'DO', 'Help', 'Quit',
+    ]  # fmt: skip
+    assert all(hasattr(Menu, f'do_{w}') for w in words.COMMANDS)
 
 
 def test_a_pick_leaves_what_is_half_typed(d):
     w = opened(d)
     d.type('find ri')
     d.key(F[1], CTRL)
-    said(d, 'Mail> next')
+    said(d, 'Mail> Next')
     assert w.in_pad.lines == ['find ri'] and w.inp.col == 7
     d.type('bbon\n')
     said(d, '1 message with ribbon.  LIST shows them all again.')
@@ -152,7 +215,7 @@ def test_do_runs_a_piece_of_a_transcript(d, folder, tmp_path):
     (tmp_path / 'cleanup.do').write_text('4 messages, 1 new.\nMail> delete 1\nMail> delete 3\n')
     (tmp_path / 'plain.do').write_text('# no prompts\nundelete 1\nread 99\ndelete 2\n')
     d.type('do cleanup.do\n')
-    said(d, 'Mail> delete 3')
+    said(d, 'Mail> DElete 3')
     d.type('do ~/plain.do\n')
     said(d, '?(mail) ~/plain.do stopped there')
     assert '?(mail) there is no message 99' in w.transcript.lines
@@ -171,7 +234,7 @@ def test_what_goes_wrong_is_said(d):
     d.type('write nobody\n')
     said(d, '?(mail) "nobody" - no such user.  Mail goes to grant')
     d.type('do nosuch.do\n')
-    w = said(d, 'Mail> do nosuch.do')
+    w = said(d, 'Mail> DO nosuch.do')
     assert any('No such file' in s for s in w.transcript.lines)
     d.key(pygame.K_q, CTRL)
     assert d.wait(lambda: w.inp.prompt == 'Mail> ') and w.session
@@ -180,7 +243,7 @@ def test_what_goes_wrong_is_said(d):
 def test_the_message_can_be_searched_copied_and_not_changed(d):
     w = opened(d)
     d.type('read 2\n')
-    said(d, 'Mail> read 2')
+    said(d, 'Mail> REAd 2')
     d.cmd('/stabil/')
     assert w.active is w.text and w.text_pad.line(w.text.line) == 'stabilizers first'
     d.cmd('dr; tr; echo')
@@ -201,11 +264,11 @@ def test_the_mouse(d, tmp_path):
     area = d.dm.parts(w)[1]
     row = lambda i: (area.x + 60, area.y + w.list_y + i * w.ch + 3)
     m.click(row(2))
-    assert w.selected == 2 and 'Mail> read 2' not in w.transcript.lines
+    assert w.selected == 2 and 'Mail> REAd 2' not in w.transcript.lines
     m.click(row(2))
-    said(d, 'Mail> read 2')
+    said(d, 'Mail> REAd 2')
     m.click(w.box_rects(area)[BOXES.index('delete')].center)
-    said(d, 'Mail> delete 2')
+    said(d, 'Mail> DElete 2')
     with open('/tmp/parts.txt', 'w') as f:
         f.write('40 stabilizers\n')
     try:
@@ -235,7 +298,7 @@ def colors(s, r):
 def test_the_list_is_in_the_edges_colour_and_the_text_is_black(d):
     w = opened(d)
     d.type('read 2\n')
-    said(d, 'Mail> read 2')
+    said(d, 'Mail> REAd 2')
     dm = d.dm
     dm.dm_output = ''
     dm.draw()
