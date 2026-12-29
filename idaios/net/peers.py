@@ -139,7 +139,9 @@ def clean(rec: object) -> dict | None:
 
 
 def merge(records: list, gone: dict | None = None, me: str = '', homes: object = None) -> list[str]:
-    """Take in other nodes' records, and where they say accounts live.  Returns the IDs that are new here."""
+    """Take in other nodes' records, and where they say accounts live.
+
+    Returns the IDs that are new here."""
     new = []
     with changing() as data:
         for nid, when in (gone or {}).items():

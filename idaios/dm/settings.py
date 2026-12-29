@@ -1,8 +1,8 @@
 """IdaiOS screen settings that stick: ``~/user_data/dm/settings``.
 
-A plain text file of ``name = value`` lines, written when you use the DM's
-SCALE, FONT, STATUS or SAVER commands or the shell's SCRTO, and read when ``dm`` starts.  Command-line options
-and the IDAIOS_SCALE / IDAIOS_FONT environment variables win over it.
+A plain text file of ``name = value`` lines, written when you use the DM's SCALE, FONT,
+STATUS or SAVER commands or the shell's SCRTO, and read when ``dm`` starts.  Command-line
+options and the IDAIOS_SCALE / IDAIOS_FONT environment variables win over it.
 """
 
 from __future__ import annotations

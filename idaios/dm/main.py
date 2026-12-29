@@ -187,7 +187,15 @@ def _stop(signum, frame) -> None:
     raise SystemExit(128 + signum)
 
 
-def main(argv: list[str] | None = None) -> int:
+def _size(text: str) -> tuple[int, int]:
+    try:
+        w, h = (int(v) for v in text.lower().split('x'))
+    except ValueError:
+        raise argparse.ArgumentTypeError('must look like 1280x1024') from None
+    return w, h
+
+
+def _arguments(argv: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(prog='dm', description='IdaiOS Display Manager')
     ap.add_argument(
         '--window', action='store_true', help='open a window even on a console, or in WSL'
@@ -196,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
         '--fullscreen', action='store_true', help='take the whole screen even in a desktop session'
     )
     ap.add_argument(
-        '--size', default=None, help='window size, e.g. 1280x1024 (default) or 1024x800'
+        '--size', type=_size, default=None, help='window size, e.g. 1280x1024 (default) or 1024x800'
     )
     ap.add_argument(
         '--font',
@@ -239,7 +247,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument('--screenshot', help=argparse.SUPPRESS)
     ap.add_argument('--screenshot-after', type=float, default=2.0, help=argparse.SUPPRESS)
-    ns = ap.parse_args(argv)
+    return ap.parse_args(argv)
+
+
+def _font_and_scale(ns: argparse.Namespace, saved: dict) -> tuple[str, str]:
+    """What the command line asks for, else the environment, else what was saved."""
+    font = ns.font or os.environ.get('IDAIOS_FONT') or saved.get('font')
+    scale = ns.scale or os.environ.get('IDAIOS_SCALE') or saved.get('scale')
+    return (
+        font if font in ('7x13', '6x10') else 'auto',
+        scale if scale in ('1', '2', '3', '4') else 'auto',
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    ns = _arguments(argv)
     for sig in STOPS:
         signal.signal(sig, _stop)
 
@@ -284,14 +306,6 @@ def main(argv: list[str] | None = None) -> int:
             )
         return 1
 
-    if ns.size:
-        try:
-            w, h = (int(v) for v in ns.size.lower().split('x'))
-        except ValueError:
-            sys.stderr.write('dm: --size must look like 1280x1024\n')
-            return 2
-    else:
-        w, h = 1280, 1024
     if not console:
         pygame.display.set_icon(pygame.image.load(str(DN_HOME / 'install' / 'idaios.png')))
     # On a Windows PC the DM has the screen, as on any node, unless told otherwise.
@@ -299,6 +313,7 @@ def main(argv: list[str] | None = None) -> int:
     if console or whole:
         shown = open_screen(ns, console)
     else:
+        w, h = ns.size or (1280, 1024)
         if not ns.size and not ns.screenshot:
             info = pygame.display.Info()
             if info.current_h and info.current_h < 1100:
@@ -307,13 +322,7 @@ def main(argv: list[str] | None = None) -> int:
         shown = Shown(pygame.display.set_mode((w, h), flags))
     pygame.display.set_caption('IdaiOS')
 
-    saved = settings.load(shown.name)
-    font = ns.font or os.environ.get('IDAIOS_FONT') or saved.get('font') or 'auto'
-    scale = ns.scale or os.environ.get('IDAIOS_SCALE') or saved.get('scale') or 'auto'
-    if font not in ('auto', '7x13', '6x10'):
-        font = 'auto'
-    if scale not in ('auto', '1', '2', '3', '4'):
-        scale = 'auto'
+    font, scale = _font_and_scale(ns, settings.load(shown.name))
     dm = DisplayManager(
         shown.surface,
         font_name=font,

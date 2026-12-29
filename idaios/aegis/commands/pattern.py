@@ -185,9 +185,14 @@ def cmd_chpat(ctx: Ctx) -> int:
     if sel_pats:
         select = _selector(sel_pats, mode)
     elif mode == 'X':
-        select = lambda line: not from_pat.search(line)  # noqa: E731
+
+        def select(line: str) -> bool:
+            return not from_pat.search(line)
     else:
-        select = lambda line: True  # noqa: E731
+
+        def select(line: str) -> bool:
+            return True
+
     out_raw = p.get('OUT')
     if out_raw is not None:
         out_raw = next((a.raw for a in ctx.args if str(a) == out_raw), out_raw)

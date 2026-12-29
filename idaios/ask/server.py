@@ -28,7 +28,7 @@ search_help, before you use it. A person is asked before anything is changed. If
 way to the same end."""
 
 
-def server(tools: Tools):
+def server(tools: Tools):  # noqa: C901 - a small function for each tool, no logic of its own
     import anyio.to_thread
     from mcp.server.elicitation import AcceptedElicitation, ElicitationResult
     from mcp.server.mcpserver import Context, MCPServer

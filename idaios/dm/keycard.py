@@ -125,7 +125,7 @@ class KeyCard:
         return None if ctrl and shift else 'Ctrl' if ctrl else 'Shift' if shift else None
 
     def rows(self, dm) -> list[tuple[str, str, list[str]]]:
-        """(name, short name, twelve legends) from the top.  A row with nothing in it is left out."""
+        """(name, short name, twelve legends) from the top, without the empty rows."""
         out = []
         for long, short, mod in ROWS:
             legends = [self.legend(dm, keys.key_name(pygame.K_F1 + n, mod)) for n in range(12)]

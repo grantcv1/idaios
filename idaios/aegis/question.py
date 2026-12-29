@@ -96,7 +96,7 @@ def _path(name: str, shell) -> str:
 
 
 def _not_a_lookup(first: str, words: list[str], path: str, shell) -> bool:
-    """WHO and WHICH are Linux programs too.  "which node has the printer?" is no use to the program."""
+    """WHO and WHICH are Linux programs too, with no use for "which node has the printer?"."""
     if first not in ('who', 'which') or not path.startswith(('/usr/bin/', '/bin/')):
         return False  # somebody's own command
     if (

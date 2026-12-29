@@ -120,6 +120,14 @@ MONO = Palette(
 CURSOR_ON, CURSOR_OFF = 1.0, 0.5
 
 
+#: The window around the DM has another size.  Which of these comes depends on pygame.
+RESIZED = (
+    pygame.VIDEORESIZE,
+    getattr(pygame, 'WINDOWRESIZED', -1),
+    getattr(pygame, 'WINDOWSIZECHANGED', -1),
+)
+
+
 class BitmapFont:
     """An X11 bitmap font (PCF) drawn pixel for pixel through FreeType."""
 
@@ -881,58 +889,67 @@ class DisplayManager(WindowManager, Commands):
         elif ev.type == pygame.MOUSEWHEEL:
             self.wheel(-3 * ev.y)
         elif ev.type == pygame.MOUSEMOTION:
-            self.move_pointer(ev)
-            if self.band:
-                self.band_to_pointer()
-            elif self.icon_press and self.cur is not None:
-                (x, y), (px, py) = self.pointer, self.icon_press
-                if abs(x - px) + abs(y - py) > 4:  # dragged, not clicked: move it
-                    self.start_band('move', self.cur, button=True)
-                    self.band.press, self.band.origin = self.icon_press, self.band.rect.copy()
-                    self.icon_press = None
-                    self.band_to_pointer()
-            elif self.focus == 'desk' and ev.buttons[0] and self.pointer[1] < self.cmd_rect.y:
-                self.desk = (int(self.pointer[0]), int(self.pointer[1]))
-            elif self.drag and not ev.buttons[0]:
-                self.drag = None  # let go of where we could not see it
-            elif self.drag:
-                self.drag_to()
+            self.on_motion(ev)
         elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button in (1, 2, 3):
             self.click(ev)
         elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
-            self.drag = None
-            before = self.box(self.band.win).copy() if self.band else None
-            if self.band and self.band.button:
-                b = self.band
-                self.finish_band()
-                if b.kind == 'move' and not b.win.icon and b.rect == before:
-                    self.pop(b.win)  # clicked on the legend, not dragged
-                    self.raised = b.win
-            if self.icon_press:
-                self.icon_press = None
-                if self.cur is not None and self.cur.icon:
-                    self.open_window(self.cur)
-        elif ev.type in (
-            pygame.VIDEORESIZE,
-            getattr(pygame, 'WINDOWRESIZED', -1),
-            getattr(pygame, 'WINDOWSIZECHANGED', -1),
-        ):
-            if not self.rotation:
-                surf = pygame.display.get_surface()
-                if surf is not None:
-                    self.out_size = surf.get_size()
-                    self.set_scale(self.scale)
+            self.on_release()
+        elif ev.type in RESIZED:
+            self.on_resize()
         elif ev.type == pygame.QUIT:
-            if self.unsaved() and not self.quit_asked:
-                self.quit_asked = True
-                self.dm_output = 'Some pads are not saved.  Close again to lose the changes.'
-            else:
-                self.exit_action = 'shut'
+            self.on_close()
         self.settle()
         self.just_raised = None
         self.dirty = True
 
+    def on_resize(self) -> None:
+        surf = pygame.display.get_surface()
+        if surf is not None and not self.rotation:
+            self.out_size = surf.get_size()
+            self.set_scale(self.scale)
+
+    def on_close(self) -> None:
+        """The close button of the window that Linux or Windows puts around the DM."""
+        if self.unsaved() and not self.quit_asked:
+            self.quit_asked = True
+            self.dm_output = 'Some pads are not saved.  Close again to lose the changes.'
+        else:
+            self.exit_action = 'shut'
+
     # ------------------------------------------------------------------ mouse
+    def on_motion(self, ev: pygame.event.Event) -> None:
+        self.move_pointer(ev)
+        if self.band:
+            self.band_to_pointer()
+        elif self.icon_press and self.cur is not None:
+            (x, y), (px, py) = self.pointer, self.icon_press
+            if abs(x - px) + abs(y - py) > 4:  # dragged, not clicked: move it
+                self.start_band('move', self.cur, button=True)
+                self.band.press, self.band.origin = self.icon_press, self.band.rect.copy()
+                self.icon_press = None
+                self.band_to_pointer()
+        elif self.focus == 'desk' and ev.buttons[0] and self.pointer[1] < self.cmd_rect.y:
+            self.desk = (int(self.pointer[0]), int(self.pointer[1]))
+        elif self.drag and not ev.buttons[0]:
+            self.drag = None  # let go of where we could not see it
+        elif self.drag:
+            self.drag_to()
+
+    def on_release(self) -> None:
+        """The left button came up."""
+        self.drag = None
+        if self.band and self.band.button:
+            b = self.band
+            before = self.box(b.win).copy()
+            self.finish_band()
+            if b.kind == 'move' and not b.win.icon and b.rect == before:
+                self.pop(b.win)  # clicked on the legend, not dragged
+                self.raised = b.win
+        if self.icon_press:
+            self.icon_press = None
+            if self.cur is not None and self.cur.icon:
+                self.open_window(self.cur)
+
     def move_pointer(self, ev: pygame.event.Event) -> None:
         W, H = self.screen.get_size()
         if not self.own_pointer:
@@ -1489,7 +1506,7 @@ class DisplayManager(WindowManager, Commands):
 
     def draw_small_window(self, win: Window, frame: pygame.Rect, edge: tuple) -> None:
         """What most icons show: the window's text, and a shell's input line."""
-        p, s = self.pal, self.screen
+        s = self.screen
         pygame.draw.rect(s, edge, frame, 1)
         shell = isinstance(win, ShellWindow)
         if shell:

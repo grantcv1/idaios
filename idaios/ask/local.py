@@ -181,9 +181,11 @@ def find_node() -> str:
 
 
 class Local(Model):
-    small = True
+    """``local`` or ``local/granite4.1:8b``.
 
-    """``local`` or ``local/granite4.1:8b``.  Finds it at once, so a node that is off is known at once."""
+    The node is looked for here, not at the first question, so one that is off is known at once."""
+
+    small = True
 
     def __init__(self, want: str = '') -> None:
         self.node = find_node()

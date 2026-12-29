@@ -65,15 +65,17 @@ Answer in a few short sentences of plain text, without Markdown. Put a command o
 spaces."""
 SMALL_TOOLS = ('read_pad', 'run_command', 'help', 'list_nodes')
 SMALL_ROUNDS = 6
-#: "How do I ...?" wants a command.  With all the tools at hand a small model tries it out instead, so for that
-#: it can only open one help page.  With no tool at all it was faster, but took the wrong command more often.
+#: "How do I ...?" wants a command.  With all the tools at hand a small model tries it out
+#: instead, so for that it can only open one help page.  With no tool at all it was faster,
+#: but took the wrong command more often.
 HOW_TO = re.compile(r'(?i)\s*(how (do|can|would|should|to)\b|(which|what) (aegis )?command\b)')
 LOOK_ONLY = (
     'Error: you can only look at things, with Aegis commands such as LD, CATF, FPAT, PST and LCNODE. This '
     "command was not run. Don't try another one like it: tell the person what to type."
 )
 
-#: Without it, a model whose tools are gone may write a call to one as its answer, or make a command up.
+#: Without it, a model whose tools are gone may write a call to one as its answer, or make a
+#: command up.
 NOW_ANSWER = (
     '(Answer the question from what is above, in plain words. Copy the command from the page, with its '
     'options, exactly as it is typed there.)'
@@ -100,7 +102,8 @@ def pages_for(text: str, most: int = 3, room: int = 7000) -> str:
 
 
 def system_text(small: bool = False) -> str:
-    """What the model is told about this place.  The same all through a chat, so that it is read from the cache."""
+    """What the model is told about this place.  It stays the same all through a chat, so
+    that it is read from the cache."""
     if small:
         return SMALL_SYSTEM
     return SYSTEM + f'This is IdaiOS {__version__}. Its commands:\n\n' + commands_text()
@@ -305,7 +308,8 @@ class Chat:
         )
 
     def named(self, text: str) -> str:
-        """Files here that a question names: a small model asks what they are, or takes a page for them."""
+        """Files here that a question names.  Untold, a small model asks what they are, or
+        takes them for help pages."""
         here = []
         for word in dict.fromkeys(re.findall(r'[\w.~/-]*\w', text)):
             path = os.path.join(self.tools.cwd, word)

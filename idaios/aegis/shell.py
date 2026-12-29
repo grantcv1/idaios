@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import io
 import os
-import shlex
 import signal
 import subprocess
 import sys
@@ -19,7 +18,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TextIO
 
@@ -207,6 +206,16 @@ class Ctx:
 
 
 # --------------------------------------------------------------------------
+
+
+@dataclass
+class _Streams:
+    """Where a command reads and writes, and the files its redirections opened."""
+
+    stdin: TextIO
+    stdout: TextIO
+    stderr: TextIO
+    opened: list[TextIO] = field(default_factory=list)
 
 
 class Shell:
@@ -603,38 +612,10 @@ class Shell:
     # ------------------------------------------------------------- one command
 
     def run_simple(self, simple: Simple, argv: list[Arg], stdin: TextIO, stdout: TextIO) -> int:
-        stderr = self.stderr
-        opened: list[TextIO] = []
-        restore_tty = None
+        streams = _Streams(stdin, stdout, self.stderr)
+        tty_in = self.tty_in
         try:
-            for op, w in simple.redirs:
-                if op in ('<<', '<<?'):
-                    data = io.StringIO(w.segs[0].text)
-                    opened.append(data)
-                    if op == '<<':
-                        stdin = data
-                    else:
-                        saved_tty, self.tty_in = self.tty_in, data
-                        restore_tty = saved_tty
-                    continue
-                target = self.expand_word(w)
-                if len(target) != 1:
-                    raise ShellError(f'{op} needs exactly one file name')
-                path = names.to_linux(str(target[0]), self.cwd, self.nd)
-                if op in ('<', '<?'):
-                    f = open(path, encoding='utf-8', errors='replace')
-                    opened.append(f)
-                    if op == '<':
-                        stdin = f
-                    # "<?" (error input) only matters for queries; accept and ignore.
-                else:
-                    mode = 'a' if op.startswith('>>') else 'w'
-                    f = open(path, mode, encoding='utf-8')
-                    opened.append(f)
-                    if op.endswith('?'):
-                        stderr = f
-                    else:
-                        stdout = f
+            self._redirect(simple, streams)
             if not argv:
                 return OK
             if self.flags['X']:
@@ -648,30 +629,8 @@ class Shell:
                 return self.assign(Arg(left), ([Arg(right)] if right else []) + argv[1:], simple)
             info = lookup_command(argv[0])
             if info is not None:
-                ctx = Ctx(self, info.name, argv[1:], stdin, stdout, stderr)
-                try:
-                    st = info.func(ctx)
-                except (ShellError, names.NameError_, AegisRegexError, ExprError) as exc:
-                    ctx.err(str(exc).strip())
-                    st = ERROR
-                except Done:
-                    st = OK
-                except (LoopExit, LoopNext, ReturnSignal, ShellQuit):
-                    raise
-                except KeyboardInterrupt:
-                    ctx.err('quit')
-                    st = ERROR
-                except BrokenPipeError:
-                    raise
-                except OSError as exc:
-                    ctx.err(_os_message(exc))
-                    st = ERROR
-                try:
-                    stdout.flush()
-                except (OSError, ValueError):
-                    pass
-                return st
-            return self.run_program(argv, stdin, stdout, stderr)
+                return self._run_builtin(info, argv[1:], streams)
+            return self.run_program(argv, streams.stdin, streams.stdout, streams.stderr)
         except (ShellError, names.NameError_, AegisRegexError, ExprError) as exc:
             self.report('sh', str(exc).strip())
             return ERROR
@@ -679,10 +638,60 @@ class Shell:
             self.report('sh', _os_message(exc))
             return ERROR
         finally:
-            if restore_tty is not None:
-                self.tty_in = restore_tty
-            for f in opened:
+            self.tty_in = tty_in
+            for f in streams.opened:
                 f.close()
+
+    def _redirect(self, simple: Simple, streams: _Streams) -> None:
+        """Open what a command's redirections name.  run_simple() closes it again."""
+        for op, w in simple.redirs:
+            if op in ('<<', '<<?'):
+                data = io.StringIO(w.segs[0].text)
+                streams.opened.append(data)
+                if op == '<<':
+                    streams.stdin = data
+                else:
+                    self.tty_in = data
+                continue
+            target = self.expand_word(w)
+            if len(target) != 1:
+                raise ShellError(f'{op} needs exactly one file name')
+            path = names.to_linux(str(target[0]), self.cwd, self.nd)
+            if op in ('<', '<?'):
+                f = open(path, encoding='utf-8', errors='replace')  # noqa: SIM115
+                if op == '<':
+                    streams.stdin = f
+                # "<?" (error input) only matters for queries; accept and ignore.
+            else:
+                f = open(path, 'a' if op.startswith('>>') else 'w', encoding='utf-8')  # noqa: SIM115
+                if op.endswith('?'):
+                    streams.stderr = f
+                else:
+                    streams.stdout = f
+            streams.opened.append(f)
+
+    def _run_builtin(self, info: CommandInfo, args: list[Arg], streams: _Streams) -> int:
+        ctx = Ctx(self, info.name, args, streams.stdin, streams.stdout, streams.stderr)
+        try:
+            status = info.func(ctx)
+        except (ShellError, names.NameError_, AegisRegexError, ExprError) as exc:
+            ctx.err(str(exc).strip())
+            status = ERROR
+        except Done:
+            status = OK
+        except KeyboardInterrupt:
+            ctx.err('quit')
+            status = ERROR
+        except BrokenPipeError:
+            raise
+        except OSError as exc:
+            ctx.err(_os_message(exc))
+            status = ERROR
+        try:
+            streams.stdout.flush()
+        except (OSError, ValueError):
+            pass  # the reader has gone, or the command closed it
+        return status
 
     def assign(self, name: Arg, value_args: list[Arg], simple: Simple) -> int:
         # The right side keeps its words: name := a b c  sets "a b c".
@@ -1129,8 +1138,3 @@ def _os_message(exc: OSError) -> str:
     if exc.filename:
         return f'"{exc.filename}" - {msg.lower()}'
     return msg.lower()
-
-
-def split_command_line(text: str) -> list[str]:
-    """Split a Linux-style command line (used by tests and tools)."""
-    return shlex.split(text)
