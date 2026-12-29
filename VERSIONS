@@ -28,3 +28,4 @@
 0.28 The key card: hold Ctrl by itself to see what F1 to F12 do (HELP DM_KEYS)
 0.29 A question typed at the $ prompt needs no ASK; without an API key ASK uses your own model (HELP ASK)
 0.30 The first public version
+0.31 The key card with Shift too: hold Ctrl or Shift by itself (HELP DM_KEYS)

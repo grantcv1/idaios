@@ -23,16 +23,24 @@ first its keyboard leaves Shift out, and ABORT becomes EXIT, which saves.
 Ctrl+N is ABORT without Fn.
 
 The key card
-  Hold Ctrl down by itself for half a second and a card with these keys
-  shows along the bottom of the screen. Let go and it is gone. The card
+  Hold Ctrl or Shift down by itself and a card with these keys shows along
+  the bottom of the screen: after half a second with Ctrl, a little later
+  with Shift. The line for the key you hold stands out. Let go and it is
+  gone. The card
   is for the window the cursor is in: it has that window's colors, its
   name on the tab, and its keys. The mail window's has the mail boxes on
   Ctrl+F1 to F8. The lowest line is the key alone, the lines above it are
   with Shift and with Ctrl. A key that you changed with KD shows your own
   commands.
-  All keys go on working with the card in view, and Ctrl with another key,
-  such as Ctrl+C, doesn't bring it up. A program that has the whole screen
+  All keys go on working with the card in view. Ctrl with another key, such
+  as Ctrl+C, a capital letter, or Shift with the mouse doesn't bring it up,
+  and typing with Shift puts it away. A program that has the whole screen
   (HELP BORROW) has no card.
+  Fn has no card: nearly every keyboard keeps that key to itself and sends
+  only what the key pressed with it comes to. On a laptop where Fn+F2 is the
+  screen's brightness, it stays that.
+  On a PC with Windows hold the left Shift. Holding the right one for eight
+  seconds offers to turn on Windows' Filter Keys.
 
 Moving
   arrows              the cursor; Up from a shell's input line goes into
@@ -100,8 +108,8 @@ Extensions to Aegis
     which had keys of their own for them. Its F1 to F8 are Ctrl+F1 to Ctrl+F8
     Shift+F12 opening this page (HELP asked for a topic)
     Esc to the input line; Home, End, PgUp and PgDn
-    the key card on the screen, while Ctrl is held. Apollo's were of paper, in
-    a holder on the keyboard; the DM had none
+    the key card on the screen, while Ctrl or Shift is held. Apollo's were of
+    paper, in a holder on the keyboard; the DM had none
     Ctrl+Tab and Shift+Ctrl+Tab; Shift+Tab (Ctrl+Tab was tab left)
     Ctrl+J, Ctrl+W (F6 deleted a word), Ctrl+Up and Ctrl+Down
     Ctrl+G (it was WG, grow a window) and Ctrl+S (it was WS, scroll mode)
