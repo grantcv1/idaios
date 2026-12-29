@@ -71,11 +71,15 @@ This appendix lists the commands that you need most, by what they are for. `help
 | DCALC | DESK_CALCULATOR | Works out arithmetic |
 | DSPST | DISPLAY_PROCESS_STATUS | Shows how busy the node is |
 | HELP | | Shows a help page |
+| LKOB | LOCK_OBJECT | Locks a file |
+| LLKOB | LIST_LOCKED_OBJECTS | Lists what is locked, and by which process |
 | LVOLFS | LIST_VOLUME_FREE_SPACE | Shows how full the disks are |
 | PST | PROCESS_STATUS | Lists processes |
+| SALVOL | SALVAGE_VOLUME | Checks a disk that is not in use, and repairs it |
 | SCRTO | SCREEN_TIMEOUT | Shows or sets when the screen goes dark |
 | SIGP | SIGNAL_PROCESS | Stops a process |
 | TZ | TIMEZONE | Shows or sets the time zone |
+| ULKOB | UNLOCK_OBJECT | Unlocks a file |
 | VERSION x{} | | Shows the version of IdaiOS |
 | WIFI x{} | | Joins a Wi-Fi network |
 | WIN x{} | | Starts a Windows program |
@@ -125,6 +129,8 @@ i{commands!lists of}
 | `=` | Tells where the cursor is |
 | `kd` *key commands* `ke` | Defines a key |
 | `cmdf` *name* | Runs a file of DM commands |
+| `env` *name* [*value*] | Shows a variable, or sets it for the shells to come |
+| `mono` [`-on`] [`-off`] | Black and white, or colors |
 | `lo` | Logs off |
 | `shut` | Leaves IdaiOS |
 | `aside` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |

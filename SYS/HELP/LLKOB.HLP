@@ -1,0 +1,35 @@
+LLKOB (LIST_LOCKED_OBJECTS)                                 IdaiOS help
+
+List the files that are locked, and the process that locked each.
+
+  LLKOB [-R[EMOTE]] [-C[OUNT]]
+
+  -REMOTE    Only locks on files of other nodes.
+  -COUNT     Only how many there are.
+
+  USE        R: locked for reading. W: for writing.
+  CONSTRAINT Many readers or one writer. On Linux it is always that.
+  HOME NODE  The node that the file is on.
+  LOCKING NODE
+             The node that the process runs on.
+  PROCESS    [ext] Its number, for SIGP, and its name.
+  FILE       The file. Of another user's process Linux tells only that it
+             has locked something.
+
+Examples
+  $ llkob
+  $ llkob -c
+  locked: 9 -- 9 local, 0 remote; 9 locally locked, 0 remotely
+
+Aegis locked every file that a program had open, so that no other could
+write in it. Linux locks one only if the program asks, and most don't. The
+list is therefore short, and a file that isn't in it may well be in use.
+The IdaiOS editor doesn't lock files either.
+
+A lock stays on the node that made it. This one can't see that a process
+on another node has locked a file here: ask there, with CRP.
+
+Extensions to Aegis
+  The PROCESS column.
+
+See also: ULKOB, LKOB, SIGP, PST

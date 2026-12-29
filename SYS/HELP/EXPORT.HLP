@@ -9,6 +9,9 @@ Exported variables become Linux environment variables.
 Examples
   $ export EDITOR=vi
 
+This is for one shell. The DM's ENV sets a variable for every shell that is
+opened after it (HELP ENV).
+
 Extensions to Aegis
   EXPORT name=value. Another difference: Aegis put the names in upper case;
   IdaiOS exports them as you type them.

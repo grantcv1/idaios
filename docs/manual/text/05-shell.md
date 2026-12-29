@@ -178,6 +178,16 @@ PST lists the processes that are running, and SIGP stops one, by its name or its
 $ «sigp 4123 -s»
 ```
 
+## Finding Out Who Has Locked a File
+
+LLKOB lists the files that are locked, with the number and name of the process that locked each. x{} i{LLKOB command} i{locks}
+
+Aegis locked every file that a program had open. Linux locks one only if the program asks for it, so the list is short, and a file that isn't in it may still be in use.
+
+LKOB locks a file for as long as your shell runs, and ULKOB unlocks it. Only programs that ask take notice, so this is a sign for your scripts and not a protection. i{LKOB command} i{ULKOB command}
+
+If another process has the lock, `ulkob -f` can free the file only by ending that process. x{} It tells you which one, and asks first.
+
 ## Using Linux Programs {.ext}
 
 If the shell doesn't know a command, it looks for a Linux program of that name and runs it. x{} The program gets its options just as you type them, so it works the way its own manual says: i{Linux programs}
@@ -275,5 +285,6 @@ Copying to //node_4e0/tmp/backup
 
 * Linux programs, `/bin/sh`, and the Linux PATH at the end of the places the shell searches. An Apollo with the DOMAIN/IX software had Unix programs too.
 * CHPAT -OUT = to change a file in place, and CHPAT -I to ignore case.
+* In LLKOB, the process that holds each lock. ULKOB -F ending that process; in Aegis it took the lock away and let the process run on.
 * In SIGP, naming a process by its number, and the options -PAUSE and -C.
 * CTRL/G, and the command RECALL -O behind it. No such key is in the 1987 manuals, but John Yates, who worked at Apollo, remembers that most people had made themselves one.

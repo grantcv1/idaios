@@ -38,6 +38,7 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 | LVOLFS -A | Adds the file systems in memory | Reported on the whole network |
 | LD -DTC | When the attributes last changed | When the file was created |
 | CHN, CPF, MVF -L | Lists what is done | CHN used -S; CPF and MVF used -LF |
+| ULKOB -F | Ends the process that has the lock, after asking | Took the lock away and let the process run on |
 | ACL, EDACL | Linux permissions, with three entries | Lists as long as you liked |
 
 ## Additions to Aegis Commands
@@ -60,11 +61,13 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 | HELP | Linux manual pages, your own pages, TOPICS, EXTENSIONS, -SEARCH, one window for all pages |
 | LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
 | LD | The types `binary` and `elf`; containers in `ld //` |
+| LLKOB | The process that holds each lock |
 | LO, SHUT | At the `$` prompt |
 | MAIL | All of the options and what they do, and the mail window. Apollo's mail was a separate product (see the end of this appendix). |
 | PRF | Finding printers by itself; printing through another node without being told; part of a printer's name; PDF files and pictures; -SIDES; -READ and -CANCEL outside the prompt; HELP at the prompt; job, printer and cut lines in its messages |
 | RBAK | A folder as the tape; finding the backup that has the file; -BEF; -INDEX without a name, and for the versions of a file. Files keep their rights without -SACL, and -R deletes nothing until the saved copy is there. |
 | PST | -ALL, -U and -LONG |
+| SALVOL | A check before it asks about repairs; files that hold the image of a disk |
 | SCRTO | Half an hour where Aegis had 15 minutes; the setting is remembered; the key that lights the screen does nothing else; works with a borrowed screen |
 | SIGP | -PAUSE and -C; process numbers |
 | TZ | Changes one shell and not the node |
@@ -80,6 +83,7 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 * With the mouse: marking text by dragging, moving a window by its legend, bringing it up with a click there, marking out a new window on the bare desktop, opening an icon with a click, and the wheel.
 * Shell windows that close when the shell ends. In Aegis that was a choice, WC -A; the usual way was WC -S.
 * TAB, HOME, END, PGUP and PGDN while growing and moving.
+* ENV on the DM line to set a variable for the shells to come. In Aegis that worked only in a start-up file.
 * The pictures at the lower right, the mailbox for unread mail among them, and messages that go away by themselves.
 * Icons that are pictures of their windows.
 * The standard places of the second to fifth windows, and the size of the first on a small screen.
@@ -107,5 +111,6 @@ These aren't ours, but the 1987 manuals don't have them. We know them from later
 * -TID in WBAK and RBAK, from the manuals of 1988. A nightly backup, in full once a week, as an Apollo user remembers an operator making it.
 * `/user` and `/local_user`, as an Apollo user remembers.
 * Moving lines on an idle screen, as an Apollo user remembers. The command is ours.
+* SALVOL -V, from the manuals of 1988.
 * A window that opens, pops, moves or grows lighting the dark screen, from a manual of 1988.
 * CTRL/E and k{RETURN} for borrowed screens, from the programs of Mentor Graphics.

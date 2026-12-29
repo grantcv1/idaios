@@ -62,7 +62,7 @@ class Drawing:
     def look_of(self, win: Window) -> tuple:
         """Everything a window without the cursor is drawn from.  While it
         stays the same, so does the picture; a Pi has better things to do."""
-        parts: list = [win.rect.size, self.font_name, win.title(), win.color, self.flash]
+        parts: list = [win.rect.size, self.font_name, win.title(), self.colors_of(win), self.flash]
         if isinstance(win, ClockWindow):
             parts.append(win.now())
         if isinstance(win, ShellWindow):
@@ -192,7 +192,7 @@ class Drawing:
         border, paper = self.colors_of(win)
         legend = self.parts(win)[0]
         pygame.draw.rect(s, paper, win.rect)  # a thin line, and paper up to the legend
-        pygame.draw.rect(s, border if border != p.desktop else p.legend_text, win.rect, 1)
+        pygame.draw.rect(s, border, win.rect, 1)
         # legend
         pygame.draw.rect(s, border, legend)
         ly = legend.y + (self.legend_h - ch) // 2

@@ -39,6 +39,7 @@ The same name, but Aegis did something else
   CPT          -DU, and -R leaves the target's other files alone
   LVOLFS       -A adds memory file systems; Aegis: the whole network
   SHUT         returns to Linux; Aegis: shut the node down. -POWEROFF
+  ULKOB        -F ends the process that has the lock, after asking
 
 Additions to Aegis commands
   ACL          rights come from Linux permissions
@@ -59,12 +60,14 @@ Additions to Aegis commands
   HELP         Linux manual pages, your own pages, TOPICS, -SEARCH
   LCNODE       containers, silent nodes, nodes not added yet
   LD           types binary and elf; -DTC; containers in LD //
+  LLKOB        the process that holds each lock
   LO           at the $ prompt
   MAIL         Apollo's was a separate product; the options and window are ours
   MVF          -L
   PRF          finds printers itself, on any node; -SIDES; PDFs and pictures
   PST          -ALL, -U, -LONG
   RBAK         a folder as the tape; finds the backup itself; -BEF; versions
+  SALVOL       checks before it asks; images of disks
   SCRTO        30 minutes, not 15, and kept; the waking key is lost
   SIGP         -PAUSE, -C, process numbers
   TZ           changes this shell, not the node

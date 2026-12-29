@@ -62,6 +62,9 @@ IN_A_WINDOW = {'CRP', 'DSPST', 'NETMAP'}
 #: The mail window's program (MAIL -MENU).
 MENU = [*AEGIS, '-c', 'mail -menu -here']
 
+#: Variables that tell a shell which pad it is in.
+OWN_ENV = {'IDAIOS_DM', 'IDAIOS_PAD'}
+
 #: Commands whose (x,y) point is a place on the screen, not in a pad.
 SCREEN_POINT = {'CLOCK', 'CP', 'CE', 'CV', 'CC', 'WDF', 'WG', 'WM'}
 
@@ -1254,6 +1257,43 @@ class Commands:
         finally:
             self.script_depth -= 1
 
+    def cmd_env(self, cmd: Command) -> None:
+        """ENV variable [value]: set it for the shells to come, or show what
+        the shell in this window was started with."""
+        if len(cmd.words) not in (1, 2):
+            raise DMError("say ENV name, or ENV name 'value'")
+        name, *value = cmd.words
+        if value:
+            self.set_env(name, value[0])
+            self.dm_output = f'New shells get {name}={value[0]}'
+            return
+        win = self.cur
+        session = win.session if isinstance(win, ShellWindow) else None
+        have = session.env if session else {**os.environ, **self.env}
+        self.dm_output = f'{name}={have[name]}' if name in have else f'{name} is not set.'
+
+    def set_env(self, name: str, value: str) -> None:
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name):
+            raise DMError(f'"{name}" - not a name for a variable')
+        if name in OWN_ENV:
+            raise DMError(f'{name} is for IdaiOS itself')
+        self.env[name] = value
+
+    def preset_env(self, path: str) -> None:
+        """Do the ENV commands in startup_dm ahead of the rest of it: the first
+        shell is there before the file is run, and is to have them too."""
+        try:
+            text = script.strip_comments(editpad.read_text(path))
+            i = 0
+            while True:
+                cmd, i = script.next_command(text, i, prompts=True)
+                if cmd is None:
+                    return
+                if cmd.name == 'ENV' and len(cmd.words) == 2 and not cmd.asks:
+                    self.set_env(*cmd.words)
+        except (DMError, ScriptError, PadError, OSError):
+            pass  # said when the file is run
+
     def cmd_msg(self, cmd: Command) -> None:
         self.dm_output = ' '.join(cmd.args)
 
@@ -1444,6 +1484,16 @@ class Commands:
         self.dm_output = (
             f'Screen saver after {n} minute{"s" * (n != 1)}.' if n else 'The screen saver is off.'
         )
+
+    def cmd_mono(self, cmd: Command) -> None:
+        """MONO [-ON|-OFF]: the whole screen in black and white, until you log off."""
+        from .look import COLOR, MONO
+
+        if cmd.args or cmd.options not in ([], ['-ON'], ['-OFF']):
+            raise DMError('say MONO, MONO -ON or MONO -OFF')
+        on = cmd.options == ['-ON'] if cmd.options else self.pal is not MONO
+        self.pal = MONO if on else COLOR
+        self.dm_output = ''
 
     def cmd_scale(self, cmd: Command) -> None:
         """SCALE [1|2|3|4|+|-|AUTO]: change the text size now and remember it

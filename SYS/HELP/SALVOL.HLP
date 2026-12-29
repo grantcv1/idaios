@@ -1,0 +1,39 @@
+SALVOL (SALVAGE_VOLUME)                                     IdaiOS help
+
+Check a disk that is not in use, and repair it if you say so.
+
+  SALVOL [volume] [-V]
+
+  volume     A device such as /dev/sda1, or a file that holds the image of
+             one. Without it, SALVOL lists the volumes and asks.
+  -V         Only check. Don't ask about a repair. The manual of 1988 has
+             it; the one of 1987 has no options.
+
+SALVOL looks first, and writes nothing. If it finds errors it asks, and
+repairs the volume only if you answer y. A repair can cost you files that
+were damaged, so copy what you can still read before you say yes. After the
+repair it checks once more.
+
+It never works on a volume that is mounted or in use in another way. To
+check a memory card or a USB disk, take it out of use first:
+
+  $ sudo umount /dev/sda1
+  $ salvol /dev/sda1
+
+The disk that Linux itself runs from is always in use. Linux looks after
+that one when it starts. To check it here, put it in another node.
+
+It knows ext2, ext3 and ext4, which Linux uses, and FAT (vfat), which is on
+most cards and USB sticks. The work is done by Linux's e2fsck and fsck.fat.
+For a real disk you need the right to use sudo, and may be asked for your
+Linux password.
+
+In a script, the status is true if the volume is in order and false if
+errors are left.
+
+Extensions to Aegis
+  Files that hold the image of a disk. The check that comes before any
+  question about repairs. Aegis's SALVOL also gave back the space of
+  temporary files; Linux does that by itself.
+
+See also: LVOLFS, WBAK

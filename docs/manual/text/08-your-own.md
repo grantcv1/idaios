@@ -96,14 +96,28 @@ $ «ce ~/user_data/help/GREET.HLP»
 
 From then on, `help greet` shows it, and `help -search` finds it.
 
-## Choosing How It Looks {.ext}
+## Choosing How It Looks
 
 SCALE and FONT x{} set the size of the text, and STATUS x{} the indicators, as Chapter 4 explained. The system remembers all three, and the minutes that you gave SAVER x{} and SCRTO.
+
+The DM command MONO turns the whole screen black and white, and back. That lasts until you log off. To have it every time, put `mono -on` in `~/user_data/startup_dm`. i{MONO command} i{black and white}
+
+## Setting Variables for Every Shell
+
+EXPORT gives a variable to the programs that you start from one shell. The DM command ENV gives it to every shell that opens afterwards. In `~/user_data/startup_dm` it reaches the first one too: i{ENV command} i{variables!for every shell}
+
+```
+env EDITOR vi
+env GREETING 'good morning'
+```
+
+You can also type it on the DM line. x{} The shells that are already open keep what they have. With only a name, ENV shows what the shell in the window was given.
 
 !ext
 
 * `startup_dm` in `user_data`, run without being asked for. In 1987 the line that ran it was switched off until you changed the log-in script.
 * The clock.
+* ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.
 * SCALE, FONT, STATUS and SAVER, and that SCRTO's setting is remembered.
 

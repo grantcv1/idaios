@@ -78,7 +78,9 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         # a small dense screen.  With either, IdaiOS draws on a surface of its
         # own and present() puts it on the real one.
         self.rotation = rotation % 360
+        self.mono_at_login = mono
         self.pal = MONO if mono else COLOR
+        self.env: dict[str, str] = {}  # what ENV has set, for the shells to come
         self.font_setting = font_name
         self.fullscreen_hint = fullscreen  # a small full screen is a dense panel
         self.dense = dense  # so is a monitor with very small pixels
@@ -382,6 +384,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
 
     def begin_session(self) -> None:
         self.state = 'session'
+        self.pal = MONO if self.mono_at_login else COLOR
         self.dm_prompt = 'Command: '
         self.mask_dm = False
         self.clear_dm_line()
@@ -389,8 +392,9 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         kept = settings.load()
         self.status.on = kept.get('status') != 'off'
         self.status.hours = 24 if kept.get('hours') == '24' else 12
-        self.start_shell(login=True)
         own = os.path.expanduser('~/user_data/startup_dm')
+        self.preset_env(own)
+        self.start_shell(login=True)
         if os.path.isfile(own):
             self.starting = True  # WDF in there places the first shell too
             try:
@@ -459,6 +463,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
                 token=win.token,
                 pad=win.process,
                 login=login,
+                extra=self.env,
             )
         except OSError:
             if not again:
@@ -487,6 +492,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.cmd_cms(None)
         self.old_mark = self.echo = self.flash = self.drag = None
         self.buffers.clear()
+        self.env.clear()
         self.waiting_commands.clear()
 
     def keep_transcript(self, win: Window) -> None:
