@@ -1,0 +1,56 @@
+"""WIRE: who is on the cable.  An extension to Aegis."""
+
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+
+from ... import wsl
+from ...net import connect, peers, wire
+from ..node import local_node
+from ..opts import parse
+from ..shell import OK, WARNING, Ctx, ShellError, command
+
+
+def _cable(ctx: Ctx, me) -> bool:
+    """Say how this node's own cable is.  Is there any use in asking the others?"""
+    out = ctx.stdout.write
+    ports = wire.ports()
+    if wsl.here():
+        out(f'This node is {me.path}.  Its cable, if it has one, is in the care of Windows.\n')
+        return True
+    if not ports:
+        out(f'This node is {me.path}.  It has no cable in, or nothing at the other end is on.\n')
+        out(f'With one, its address there is {wire.address(me.id)}.\n')
+        return False
+    if not wire.has_address(me.id):
+        out(f'This node is {me.path}.  It has a cable in, but not its address there.\n')
+        out('To set that up, run install/install.sh again.\n')
+        return False
+    speeds = [f'{p}{f", {n} Mb/s" if (n := wire.speed(p)) else ""}' for p in ports]
+    out(f'This node is {me.path}, {wire.address(me.id)} on the cable ({"; ".join(speeds)}).\n')
+    return True
+
+
+def _way(node_id: str, cable: bool) -> tuple[str, str]:
+    took = wire.ask(node_id) if cable else None
+    if took is not None:
+        return 'cable', f'{took:.1f} ms'
+    return ('Wi-Fi or router' if connect.alive(node_id) else 'does not answer'), ''
+
+
+@command('WIRE', 'WIRE', 'show which nodes are reached by cable')
+def cmd_wire(ctx: Ctx) -> int:
+    p = parse(ctx, {}, 'WIRE')
+    if p.rest:
+        raise ShellError('Usage: WIRE')
+    cable = _cable(ctx, local_node())
+    ids = sorted(peers.load()['nodes'], key=lambda n: int(n, 16))
+    if not ids:
+        ctx.stdout.write('It knows no other nodes yet.  CTNODE adds one.\n')
+        return OK if cable else WARNING
+    with ThreadPoolExecutor(len(ids)) as pool:
+        ways = list(pool.map(lambda n: _way(n, cable), ids))
+    ctx.stdout.write(f'\n  {"Node":<16}  {"Reached by":<15}  {"Time":>7}  On the cable it is\n')
+    for nid, (way, took) in zip(ids, ways):
+        ctx.stdout.write(f'  {"//node_" + nid:<16}  {way:<15}  {took:>7}  {wire.address(nid)}\n')
+    return OK if cable else WARNING

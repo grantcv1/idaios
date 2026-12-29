@@ -14,7 +14,7 @@ import shlex
 import subprocess
 import tempfile
 
-from . import connect, peers
+from . import connect, peers, wire
 from .peers import NetError
 from .remote import answer, ask_all, pack
 
@@ -42,7 +42,8 @@ def find(node_id: str, at: str | None = None) -> tuple[str, int, str]:
         host, _, port = at.partition(':') if at.count(':') == 1 else (at, '', '')
         places = [(host, int(port) if port.isdigit() else 22)]
     else:
-        places = [tuple(a) for a in connect.browse().get(node_id, {}).get('addresses', [])]
+        places = [(wire.address(node_id), 22)] if wire.answers(node_id) else []
+        places += [tuple(a) for a in connect.browse().get(node_id, {}).get('addresses', [])]
         places.append((peers.alias(node_id), 22))
     for address, port in places:
         try:

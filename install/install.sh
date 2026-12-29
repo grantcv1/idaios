@@ -130,6 +130,7 @@ if [ $UNINSTALL = 1 ]; then
     say "Removing IdaiOS autologin, profile hook and commands"
     rm -f "$DROPIN" /usr/local/bin/dm /usr/local/bin/aegis /usr/local/bin/idaios-update /usr/local/bin/idaios-mcp
     rm -f "$AVAHI" "$LIGHT"
+    "$DN_HOME/install/wire.sh" off
     remove_switch
     remove_apps
     remove_mail
@@ -302,10 +303,15 @@ if [ $NETWORK = 1 ]; then
     chmod 644 "$MAIL_UNIT"
     systemctl daemon-reload || true
     systemctl enable -q idaios-mail.service || true          # mail that waits is sent after a restart too
+    WIRE="$(cd "$DN_HOME" && "$VENV/bin/python" -c 'import sys; from idaios.net import wire; print(wire.address(sys.argv[1]))' "$NODE_ID")"
+    if [ $WSL = 0 ]; then
+        "$DN_HOME/install/wire.sh" on "$WIRE" || echo "install.sh: the cable is not set up; run install.sh again to retry" >&2
+    fi
     CODE="$(sudo -u "$OWNER" -H "$VENV/bin/aegis" -c "lcnode -me")" || CODE="LCNODE -ME will show this node's network code."
     NETWORK_NOTE="$CODE
 This node now has an ssh server, so $OWNER can log in to it over the network.
-To add another node, type CTNODE node_<its id> in an Aegis shell on either one."
+To add another node, type CTNODE node_<its id> in an Aegis shell on either one.
+With a cable to a switch it is $WIRE there, also without a router: HELP WIRE."
     if [ $WSL = 1 ] && [ "$(wslinfo --networking-mode 2>/dev/null)" != mirrored ]; then
         NETWORK_NOTE="$CODE
 From here you can reach the other nodes: CTNODE node_<its id> -AT <its address>.
@@ -319,6 +325,7 @@ This machine's firewall is on.  Let the other nodes in:
     fi
 else
     rm -f "$AVAHI"
+    "$DN_HOME/install/wire.sh" off
     remove_mail
 fi
 

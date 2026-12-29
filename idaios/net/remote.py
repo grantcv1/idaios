@@ -8,7 +8,7 @@ import shlex
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from . import peers
+from . import peers, wire
 from .peers import NetError
 
 
@@ -27,6 +27,7 @@ def ssh(node_id: str, argv: list[str], *options: str, login: str = '') -> list[s
         raise NetError(
             f"//node_{node_id} doesn't know this node yet: CTNODE node_{node_id} introduces them"
         )
+    wire.settle_commands(node_id)
     who = (
         ['-l', login, '-o', 'PubkeyAuthentication=no', '-o', 'ControlPath=none']
         if login

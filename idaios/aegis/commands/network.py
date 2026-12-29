@@ -8,7 +8,7 @@ import signal
 import subprocess
 import time
 
-from ...net import connect, info, join, peers, remote
+from ...net import connect, info, join, peers, remote, wire
 from ...net.peers import NetError
 from .. import names
 from ..node import Node, find_node, local_node, normalise_id
@@ -322,8 +322,11 @@ def cmd_lcnode(ctx: Ctx) -> int:
         except NetError as exc:
             ctx.err(str(exc))
             return ERROR
-        address = connect.own_address()
-        out(f'Its address here is {address}.\n' if address else 'It is not on a network.\n')
+        address, cable = connect.own_address(), wire.ports() and wire.has_address(me.id)
+        if address or not cable:
+            out(f'Its address here is {address}.\n' if address else 'It is not on a network.\n')
+        if cable:
+            out(f'Its address on the cable is {wire.address(me.id)}.\n')
         return OK
     seen: dict = {}
     if not p.has('BRIEF', 'B', 'COUNT', 'C'):

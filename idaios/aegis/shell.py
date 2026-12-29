@@ -251,6 +251,7 @@ class Shell:
             stats,
             stcode,
             text,
+            wired,
             wireless,
         )
 

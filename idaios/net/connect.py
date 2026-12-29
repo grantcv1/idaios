@@ -3,10 +3,11 @@
 ssh runs this as its ``ProxyCommand``: it works out where the node is right
 now, connects, hands the open connection to ssh and ends.  A node is looked for
 
-1. where it answered a few minutes ago,
-2. by mDNS, where every node says ``_idaios._tcp`` with its ID,
-3. by host name: ``node-7ffa`` (in ``/etc/hosts``, say), then its own name,
-4. where it last answered, however long ago.
+1. on the cable (see :mod:`.wire`),
+2. where it answered a few minutes ago,
+3. by mDNS, where every node says ``_idaios._tcp`` with its ID,
+4. by host name: ``node-7ffa`` (in ``/etc/hosts``, say), then its own name,
+5. where it last answered, however long ago.
 
 Finding the wrong machine does no harm: ssh checks the host key.
 """
@@ -23,7 +24,7 @@ import sys
 import threading
 import time
 
-from . import peers
+from . import peers, wire
 
 SERVICE = '_idaios._tcp'
 FRESH = 600
@@ -83,6 +84,8 @@ def _remembered() -> dict:
 
 
 def remember(node_id: str, address: str, port: int) -> None:
+    if wire.inside(address):
+        return  # it can be worked out, and the other one is needed without the cable
     known = _remembered()
     known[node_id] = [address, port, time.time()]
     try:
@@ -127,6 +130,7 @@ def heard(places: object) -> None:
             and len(a) == 2
             and isinstance(a[0], str)
             and isinstance(a[1], int)
+            and not wire.inside(a[0])
         ):
             known[nid] = [*a, 0]
     try:
@@ -151,7 +155,7 @@ def _was_silent(node_id: str) -> bool:
     """Did any program here look for it in vain just now?"""
     when = _silences().get(node_id, 0)
     last = _remembered().get(node_id)
-    return bool(last) and last[2] < when and 0 <= time.time() - when < SILENT
+    return (not last or last[2] < when) and 0 <= time.time() - when < SILENT
 
 
 def _silent(node_id: str) -> None:
@@ -174,6 +178,8 @@ def own_address() -> str:
 def own_network() -> str:
     """The local network this node is on, as 192.168.1.0/24 ("" if that isn't known)."""
     me = own_address()
+    if not me and wire.ports():
+        return wire.NETWORK
     try:
         r = subprocess.run(
             ['ip', '-j', '-4', 'addr', 'show'],
@@ -193,6 +199,8 @@ def own_network() -> str:
 
 def candidates(node_id: str):
     """Places to try, best first, each looked up only when it is needed."""
+    if wire.answers(node_id):
+        yield wire.address(node_id), 22
     last = _remembered().get(node_id)
     if last and time.time() - last[2] < FRESH:
         yield last[0], last[1]
@@ -231,7 +239,7 @@ def alive(node_id: str) -> bool:
     only if that fails, a look round for it (each try at ssh's own port is a
     visit the other sshd counts).  The look round takes some ten seconds when the
     node is off, so it is not done again right away: then the ping has to do."""
-    if time.monotonic() - _answered.get(node_id, -99) < 10:
+    if wire.answers(node_id) or time.monotonic() - _answered.get(node_id, -99) < 10:
         return True
     last = _remembered().get(node_id)
     ok = False
@@ -267,6 +275,7 @@ def main() -> int:
     if s is None:
         sys.stderr.write(f'//node_{node_id} does not answer\n')
         return 1
+    wire.connected(node_id, wire.inside(s.getpeername()[0]))
     # ssh's end of standard output is a socket that takes the connection itself.
     with socket.socket(fileno=os.dup(1)) as ssh:
         socket.send_fds(ssh, [b'\0'], [s.fileno()])

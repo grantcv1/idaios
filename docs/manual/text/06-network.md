@@ -91,6 +91,27 @@ To keep a map on the screen, give it a window of its own:
 Command: «cp netmap»
 ```
 
+## Joining Nodes by Cable {.ext}
+
+Wi-Fi is enough for the network, but a cable is faster and doesn't fade. All it takes is a **switch**, a small box with a row of sockets, and a cable from each node to it. x{} i{cable} i{switch, for cables} i{WIRE command}
+
+Plug them in, in any order. There is nothing to set up, and you don't need a router. To add a node, plug it in as well. When all the sockets are taken, connect a second switch to the first.
+
+WIRE shows who is there:
+
+```
+$ «wire»
+This node is //node_7ffa, 169.254.127.250 on the cable (eth0, 1000 Mb/s).
+
+  Node              Reached by          Time  On the cable it is
+  //node_32d8       cable             0.4 ms  169.254.50.216
+  //node_4e0        Wi-Fi or router           169.254.4.224
+```
+
+Nodes that are both on the cable use it. For the others, and for the internet, there is still Wi-Fi. When you pull the cable out to take a node with you, the next command goes by Wi-Fi. A copy that is under way at that moment stops with an error, so let it finish first.
+
+> **NOTE:** If a node was installed with a version before 0.35, run the installer on it once more, as Appendix A explains. That gives it an address on the cable.
+
 ## Using Files on Other Nodes
 
 Put the node's name in front. That is all there is to it. i{files!on other nodes}
@@ -476,6 +497,7 @@ Some things stay on each node, whatever `/user` says: the settings of Linux prog
 You can use the network without knowing this, but it isn't a secret. All of it is ordinary Linux. x{} i{ssh} i{sshfs} i{mDNS}
 
 * Nodes find each other by **mDNS**, the way computers find printers.
+* On a cable, a node's address follows from its node ID, so any node can work out where another is. If it answers there, the cable is used.
 * Everything between them goes over **ssh**, so it is encrypted. IdaiOS makes keys of its own, in `~/.ssh/idaios`.
 * The files of another node appear under `/net` the first time you use them, by way of **sshfs**. When you type `//node_32d8/etc`, IdaiOS looks in `/net/node-32d8/etc`.
 * There is no IdaiOS server running, and none to look after.
@@ -493,6 +515,7 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 
 * Docker containers as nodes.
 * NETMAP. The 1987 command reference has no command that draws a map.
+* WIRE, and the choice between cable and Wi-Fi. An Apollo had one network, a ring of cable from node to node.
 * The network code, the password, -AT and -LOGIN in CTNODE, and telling the other nodes. In Aegis you gave a name and a node ID, and the nodes on a ring trusted each other.
 * UCTNODE taking a node out everywhere. In Aegis it removed the name from one node's list.
 * LCNODE's lists of containers, silent nodes, and nodes not added yet, and what LCNODE -ME shows.

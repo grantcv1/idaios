@@ -136,6 +136,11 @@ Everything is a pad, and the same keys work in all of them:
 
 ![The network map: three nodes, one of them switched off, and two containers](netmap.png)
 
+* **A cable goes before Wi-Fi** (extension). Nodes plugged into one network switch find each other
+  there without a router and with nothing to set up, because each one's address follows from its node
+  ID. Pull the cable out, and the next command goes by Wi-Fi. **`wire`** (extension) shows which
+  nodes are reached which way.
+
 There is no IdaiOS daemon: everything goes over ssh, with keys kept in
 `~/.ssh/idaios`, and files over sshfs under `/net`. Plain `ssh node-9e00`, `scp` and
 `git` work too. `HELP NETWORK` has the details.
