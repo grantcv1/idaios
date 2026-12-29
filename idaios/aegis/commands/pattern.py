@@ -70,7 +70,7 @@ class _SafeWriter:
             st = os.stat(self.target)
             os.chmod(self.tmp, st.st_mode & 0o7777)
         except OSError:
-            pass
+            pass  # a new file, with nobody's rights to keep
         os.replace(self.tmp, self.target)
 
     def abort(self) -> None:

@@ -349,7 +349,7 @@ def show(ctx: Ctx, text: str, title: str) -> None:
         try:
             path = write_handover(text)
         except OSError:
-            pass
+            pass  # no window for it then: print the page here
         else:
             safe = re.sub(r'[^\w .+-]', '', title)
             if ctx.shell.dm_command(f"help -file '{path}' '{safe}'"):

@@ -77,7 +77,7 @@ def answer(node_id: str, code: int, out: str, err: str = ''):
         try:
             return json.loads(lines[-1])
         except ValueError:
-            pass
+            pass  # no answer of ours: work out why below
     if code == 127 or 'unrecognized arguments' in err or (code == 0 and not lines):
         raise NetError(f'//node_{node_id} needs IdaiOS 0.5 or later')
     why = err.strip().splitlines()[-1] if err.strip() else ''

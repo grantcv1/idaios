@@ -189,7 +189,7 @@ def run(kind: str, **how) -> dict:
                 _write('state', state() | {'away': str(gone)})
                 raise
             except BackupError:
-                pass
+                pass  # reachable, so the first error is the one to tell
             why = str(getattr(exc, 'strerror', None) or exc)
             _write('state', state() | {'error': why, 'tried': time.time(), 'away': ''})
             raise BackupError(why) from None

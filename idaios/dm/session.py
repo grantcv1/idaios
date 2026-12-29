@@ -129,7 +129,7 @@ class ShellSession:
         try:
             os.write(self.master, data)
         except OSError:
-            pass
+            pass  # the shell has just ended; pump() will notice
 
     def echo_on(self) -> bool:
         if self.remote_echo is not None:

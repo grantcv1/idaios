@@ -31,7 +31,6 @@ class Transcript:
         self._pending = ''  # an escape sequence cut off at a chunk boundary
         self.dm_commands: list[str] = []
         self.notes: list[tuple[str, str]] = []  # the other kinds of note
-        self.bell = False
         self.total = 0  # lines ever finished
         self.trimmed = 0  # lines dropped from the top
 
@@ -85,8 +84,6 @@ class Transcript:
                 n = 8 - (self.col % 8)
                 for _ in range(n):
                     self._put(' ')
-            elif ch == '\x07':
-                self.bell = True
             elif ch < ' ' or ch == '\x7f':
                 continue
             else:

@@ -121,7 +121,6 @@ class Writer:
         self.col = 0
         self.word = ''
         self.as_is = False  # an indented line, such as a command
-        self.wrote = False
 
     def text(self, piece: str) -> None:
         for ch in printable(piece):
@@ -151,7 +150,6 @@ class Writer:
 
     def _put(self, s: str) -> None:
         self.out.write(s)
-        self.wrote = True
 
     def end(self) -> None:
         """Finish the line."""

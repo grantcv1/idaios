@@ -414,7 +414,8 @@ def test_the_pointer_is_a_clean_arrow(tmp_path, monkeypatch):
     monkeypatch.setenv('HOME', str(tmp_path))
     pygame.display.init()
     pygame.freetype.init()
-    from idaios.dm.screen import ARROW, DisplayManager
+    from idaios.dm.look import ARROW
+    from idaios.dm.screen import DisplayManager
 
     out = pygame.display.set_mode((1920, 1080))
     d = DisplayManager(out, require_login=True, scale=2, screen_name='HDMI-A-1 1920x1080')

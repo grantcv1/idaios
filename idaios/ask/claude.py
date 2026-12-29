@@ -25,8 +25,7 @@ FALLBACK = 'server-side-fallback-2026-07-01'
 
 
 #: Dollars for a million tokens: read, kept in the cache, read from the cache,
-#: written.  From platform.claude.com/docs/en/about-claude/pricing.
-PRICES_FROM = 'December 2026'
+#: written.  From platform.claude.com/docs/en/about-claude/pricing, December 2026.
 PRICES = {
     'claude-fable-5-2': (8, 10, 0.20, 40),
     'claude-opus-5-6': (4, 5, 0.20, 20),

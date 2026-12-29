@@ -606,7 +606,7 @@ class Shell:
                 try:
                     t.join(0.1)
                 except KeyboardInterrupt:
-                    pass
+                    pass  # the commands had the Ctrl+C too, and end by themselves
         return statuses[-1]
 
     # ------------------------------------------------------------- one command
@@ -723,7 +723,7 @@ class Shell:
                             if e.lower() == name.lower() and e != name:
                                 cands.append(os.path.join(base, e))
                     except OSError:
-                        pass
+                        pass  # not a directory we can read: nothing to find in it
         for c in cands:
             if os.path.isfile(c):
                 if os.access(c, os.X_OK):
@@ -861,7 +861,7 @@ class Shell:
                 try:
                     s = names.to_linux(s, self.cwd, self.nd)
                 except OSError:
-                    pass
+                    pass  # an unknown node: the program gets the name as it was typed
             elif names.is_user_name(s):
                 path = names.to_linux(s, self.cwd, self.nd)
                 if not names.is_user_name(path):  # in /home; otherwise the name is right as typed

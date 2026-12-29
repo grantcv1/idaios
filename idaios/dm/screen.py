@@ -1,10 +1,11 @@
-"""The Display Manager's screen: drawing, the keyboard and the mouse.
+"""The Display Manager: its events, the keyboard, and the loop that runs it.
 
 Windows (shell pads, and pads on files) and icons lie over the black desktop,
 with the DM strip along the bottom: the ``Command:`` input, the DM output area
 and the message area.  Every key runs the DM commands it is defined as (see
 ``keys.py`` and ``/SYS/DM/STD_KEYS``); the commands themselves are in
-``commands.py`` and, for windows, in ``wm.py``.
+``commands.py`` and, for windows, in ``wm.py``.  The mouse is in ``mouse.py``,
+and what the screen looks like in ``draw.py`` and ``look.py``.
 """
 
 from __future__ import annotations
@@ -18,7 +19,6 @@ import termios
 import time
 from collections.abc import Callable
 from contextlib import contextmanager
-from dataclasses import dataclass
 
 import pygame
 import pygame.freetype
@@ -28,17 +28,14 @@ from ..aegis.node import local_node
 from ..mail.watch import Watch
 from . import dark, editpad, keys, login, settings, status, tryout
 from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, DMError
+from .draw import Drawing
 from .editpad import Mark, Pad, PadError
 from .keycard import CTRL, SHIFT, KeyCard
-from .mailwin import MailWindow, draw_mail_icon
+from .look import COLOR, MONO, BitmapFont
+from .mailwin import MailWindow
+from .mouse import Mouse
 from .pictures import (
     ClockWindow,
-    Figures,
-    NetMap,
-    draw_ask_icon,
-    draw_clock,
-    draw_figures_icon,
-    draw_map_icon,
 )
 from .session import ShellSession
 from .window import EditWindow, ShellWindow, View, Window
@@ -52,74 +49,6 @@ MODIFIERS = (*CTRL, *SHIFT, pygame.K_LALT, pygame.K_RALT)
 SAID_FOR = 10.0  # seconds a message stays before the indicators come back
 READ_FOR = 4.0  # and before news of mail may take its place
 
-#: The DM's alarm: a program wrote to a window that is partly out of sight.
-BELL = (
-    '...#...',
-    '..###..',
-    '.#####.',
-    '.#####.',
-    '.#####.',
-    '.#####.',
-    '#######',
-    '.......',
-    '...#...',
-)
-
-
-@dataclass
-class Palette:
-    desktop: tuple
-    windows: tuple  # (border and legend, pad) for each new window in turn
-    pad: tuple
-    text: tuple
-    legend_text: tuple
-    cmd_pad: tuple
-    cmd_border: tuple
-    out_border: tuple
-    msg_border: tuple
-    cursor: tuple
-    mark: tuple  # marked text, and the label of the icon the cursor is on
-
-
-COLOR = Palette(
-    desktop=(0, 0, 0),
-    windows=(
-        ((0x2A, 0x7A, 0x7A), (0xDB, 0xE8, 0xC9)),
-        ((0x9A, 0x54, 0x12), (0xF2, 0xEA, 0xD0)),
-        ((0x5F, 0x45, 0x96), (0xE6, 0xE1, 0xEE)),
-        ((0x2D, 0x5D, 0x9A), (0xFB, 0xFB, 0xE6)),
-        ((0x3D, 0x7A, 0x3D), (0xE9, 0xF6, 0xC8)),
-        ((0x9A, 0x2D, 0x2D), (0xF4, 0xE2, 0xD6)),
-    ),
-    pad=(0xDB, 0xE8, 0xC9),
-    text=(0x1B, 0x1B, 0x1B),
-    legend_text=(255, 255, 255),
-    cmd_pad=(0xF2, 0xEA, 0xD0),
-    cmd_border=(0x9A, 0x54, 0x12),
-    out_border=(0x2A, 0x7A, 0x7A),
-    msg_border=(0x5F, 0x45, 0x96),
-    cursor=(0x22, 0x2A, 0xB0),
-    mark=(0x1B, 0x1B, 0x1B),
-)
-MONO = Palette(
-    desktop=(0, 0, 0),
-    windows=(((0, 0, 0), (255, 255, 255)),),
-    pad=(255, 255, 255),
-    text=(0, 0, 0),
-    legend_text=(255, 255, 255),
-    cmd_pad=(255, 255, 255),
-    cmd_border=(255, 255, 255),
-    out_border=(255, 255, 255),
-    msg_border=(255, 255, 255),
-    cursor=(0, 0, 0),
-    mark=(0, 0, 0),
-)
-
-# The cursor's flash, in seconds, as measured on a film of an HP Apollo 425t
-# running SR10.4: shown for one second, gone for half of one.
-CURSOR_ON, CURSOR_OFF = 1.0, 0.5
-
-
 #: The window around the DM has another size.  Which of these comes depends on pygame.
 RESIZED = (
     pygame.VIDEORESIZE,
@@ -128,60 +57,7 @@ RESIZED = (
 )
 
 
-class BitmapFont:
-    """An X11 bitmap font (PCF) drawn pixel for pixel through FreeType."""
-
-    def __init__(self, path: str) -> None:
-        self.ft = pygame.freetype.Font(path, 0)
-        sizes = self.ft.get_sizes()
-        if sizes:
-            _, height, width, _, _ = sizes[0]
-            self.ft.size = (sizes[0][3], sizes[0][4]) if sizes[0][3] else height
-            self.w, self.h = width, height
-        else:  # pragma: no cover - scalable fallback
-            self.ft.size = 13
-            self.w, self.h = 7, 13
-        self.ft.antialiased = False
-        self.ft.pad = True
-        self.ft.origin = False
-
-    def draw(
-        self,
-        surf: pygame.Surface,
-        x: int,
-        y: int,
-        text: str,
-        color,
-        bold: BitmapFont | None = None,
-    ) -> None:
-        if text:
-            (bold or self).ft.render_to(surf, (x, y), text, color)
-
-
-#: The mouse pointer, dot by dot.  A polygon this small comes out bent and
-#: pinched, which shows as soon as SCALE makes the dots bigger.
-ARROW = (
-    '..........#',
-    '.........##',
-    '........#o#',
-    '.......#oo#',
-    '......#ooo#',
-    '.....#oooo#',
-    '....#ooooo#',
-    '...#oooooo#',
-    '..#ooooooo#',
-    '.#oooooooo#',
-    '#####ooooo#',
-    '....#oo#oo#',
-    '...#oo#.#o#',
-    '...#oo#..##',
-    '..#oo#....#',
-    '..#oo#.....',
-    '...##......',
-)
-
-
-class DisplayManager(WindowManager, Commands):
+class DisplayManager(WindowManager, Commands, Mouse, Drawing):
     def __init__(
         self,
         screen: pygame.Surface,
@@ -414,11 +290,10 @@ class DisplayManager(WindowManager, Commands):
         self.input_h = ch + 8
         self.pad_x = 3
         self.icon_w, self.icon_h = (60, 60) if H >= 600 else (52, 40)
-        # What a window that fills the screen holds: a transcript over one input line, or a file.
+        # What a shell window that fills the screen holds: a transcript over one input line.
         self.cols = max(20, (self.win.w - 4 - 2 * self.pad_x) // cw)
         body = self.win.h - 4 - self.legend_h - 8
         self.rows = max(3, (body - self.input_h - 1) // ch)
-        self.edit_rows = max(3, body // ch)
         sy = H - self.strip_h
         # the DM's input window, the small one for alarms, and its output window
         # The same size on a wide screen as on a 1024-dot one, as on a 425t: the
@@ -614,16 +489,15 @@ class DisplayManager(WindowManager, Commands):
         self.buffers.clear()
         self.waiting_commands.clear()
 
-    @staticmethod
-    def keep_transcript(win: Window) -> None:
+    def keep_transcript(self, win: Window) -> None:
         """A transcript that PN gave a name is written again when it closes."""
         if isinstance(win, ShellWindow) and win.out_pad.path:
             try:
                 editpad.write_text(
                     win.out_pad.path, ''.join(s + '\n' for s in win.transcript.lines)
                 )
-            except OSError:
-                pass
+            except OSError as exc:
+                self.dm_output = f'"{win.out_pad.path}" not saved: {exc.strerror or exc}'
 
     def unsaved(self) -> list[Pad]:
         pads: list[Pad] = []
@@ -642,8 +516,8 @@ class DisplayManager(WindowManager, Commands):
                 os.makedirs(folder, mode=0o700, exist_ok=True)
                 editpad.write_text(os.path.join(folder, name), pad.contents())
                 kept.append(os.path.join(folder, name))
-            except OSError:
-                pass
+            except OSError as exc:
+                sys.stderr.write(f'dm: the changes in {pad.path or name} are lost: {exc}\n')
         return kept
 
     # ------------------------------------------------------------------ windows
@@ -721,16 +595,6 @@ class DisplayManager(WindowManager, Commands):
             )
             self.focus = 'dm'
         self.dirty = True
-
-    # ------------------------------------------------------------------ the cursor's flash
-    @property
-    def cursor_lit(self) -> bool:
-        return (time.monotonic() - self.flash_from) % (CURSOR_ON + CURSOR_OFF) < CURSOR_ON
-
-    def until_flash(self) -> float:
-        """Seconds until the cursor next comes or goes."""
-        at = (time.monotonic() - self.flash_from) % (CURSOR_ON + CURSOR_OFF)
-        return (CURSOR_ON if at < CURSOR_ON else CURSOR_ON + CURSOR_OFF) - at
 
     # ------------------------------------------------------------------ events
     def pump(self) -> None:
@@ -915,261 +779,6 @@ class DisplayManager(WindowManager, Commands):
             self.dm_output = 'Some pads are not saved.  Close again to lose the changes.'
         else:
             self.exit_action = 'shut'
-
-    # ------------------------------------------------------------------ mouse
-    def on_motion(self, ev: pygame.event.Event) -> None:
-        self.move_pointer(ev)
-        if self.band:
-            self.band_to_pointer()
-        elif self.icon_press and self.cur is not None:
-            (x, y), (px, py) = self.pointer, self.icon_press
-            if abs(x - px) + abs(y - py) > 4:  # dragged, not clicked: move it
-                self.start_band('move', self.cur, button=True)
-                self.band.press, self.band.origin = self.icon_press, self.band.rect.copy()
-                self.icon_press = None
-                self.band_to_pointer()
-        elif self.focus == 'desk' and ev.buttons[0] and self.pointer[1] < self.cmd_rect.y:
-            self.desk = (int(self.pointer[0]), int(self.pointer[1]))
-        elif self.drag and not ev.buttons[0]:
-            self.drag = None  # let go of where we could not see it
-        elif self.drag:
-            self.drag_to()
-
-    def on_release(self) -> None:
-        """The left button came up."""
-        self.drag = None
-        if self.band and self.band.button:
-            b = self.band
-            before = self.box(b.win).copy()
-            self.finish_band()
-            if b.kind == 'move' and not b.win.icon and b.rect == before:
-                self.pop(b.win)  # clicked on the legend, not dragged
-                self.raised = b.win
-        if self.icon_press:
-            self.icon_press = None
-            if self.cur is not None and self.cur.icon:
-                self.open_window(self.cur)
-
-    def move_pointer(self, ev: pygame.event.Event) -> None:
-        W, H = self.screen.get_size()
-        if not self.own_pointer:
-            self.pointer = [ev.pos[0] / self.scale, ev.pos[1] / self.scale]
-            return
-        if self.pointer is None:
-            self.pointer = [W / 2, H / 2]
-        # The mouse's own movement, not SDL's position: that is in the
-        # display's coordinates, which are sideways on the uConsole panel.
-        dx, dy = ev.rel
-        self.pointer[0] = min(max(0.0, self.pointer[0] + dx / self.scale), W - 1)
-        self.pointer[1] = min(max(0.0, self.pointer[1] + dy / self.scale), H - 1)
-        self.pointer_shown = True
-
-    def wheel(self, n: int) -> None:
-        """Scroll the window under the pointer, wherever the cursor is."""
-        win = self.window_at(*self.pointer) if self.pointer else None
-        win = win or self.cur
-        if win is not None and win.on_screen:
-            if (
-                isinstance(win, MailWindow)
-                and self.pointer
-                and win.wheel(self.parts(win)[1], self.pointer[1], n)
-            ):
-                return
-            self._scroll(n, win.main)
-
-    def click(self, ev: pygame.event.Event) -> None:
-        """M1 puts the cursor there, and marks text when dragged; on the edge
-        of a window it grows it, on the legend it moves it, on an icon it
-        opens it.  M2 and M3 put the cursor there and run their key definitions."""
-        if self.own_pointer:
-            if self.pointer is None:
-                return
-        else:
-            self.pointer = [ev.pos[0] / self.scale, ev.pos[1] / self.scale]
-        x, y = self.pointer
-        if self.state != 'session':
-            return
-        self.flash = None
-        if self.band:
-            if ev.button == 1:
-                self.finish_band()
-            else:
-                self.cancel_band()
-            return
-        if y >= self.cmd_rect.y:
-            self.focus = 'dm'
-            view, line, col = self.view_at(x, y)
-            view.go(line, min(col, len(self.dm_input)))
-            return
-        win = self.window_at(x, y)
-        if win is None:  # the bare desktop: M1 can mark out a new window
-            if ev.button == 1:
-                self.focus, self.desk = 'desk', (int(x), int(y))
-                self.drag = None
-                self.cmd_cms(None)
-                self.screen_mark(self.desk)
-            return
-        if win.icon:
-            self.show(win)
-            if ev.button == 1:
-                self.icon_press = (x, y)
-            else:
-                self.run_button(ev.button)
-            return
-        if ev.button == 1:
-            self.forget_drag()
-        hold = self.grab(win, x, y) if ev.button == 1 else None
-        if hold:
-            self.show(win)
-            self.start_band(hold[0], win, *hold[1:], button=True)
-            self.dm_output = ''
-            self.band_to_pointer()
-            return
-        if isinstance(win, MailWindow) and ev.button == 1 and win.click(self.parts(win)[1], x, y):
-            self.drag = None
-            self.go_view(win.inp)
-            return
-        view, line, col = self.view_at(x, y)
-        before = win.active
-        self.go_view(view)
-        view.go(line, min(col, len(view.pad.line(line))) if view.pad.kind == 'input' else col)
-        if ev.button == 1:
-            self.drag, self.drag_from = (view, view.line, view.col), (x, y)
-            return
-        self.run_button(ev.button)
-        if (
-            view is not before
-            and view.pad.kind in ('transcript', 'message')
-            and win in self.windows
-        ):
-            win.active = before  # come back to the input line, not the listing
-
-    def run_button(self, button: int) -> None:
-        defn = self.keys.get(f'M{button}')
-        if defn:
-            self.execute(defn, prompts=True)
-
-    def drag_to(self) -> None:
-        view, line, col = self.drag
-        if view.win is not self.cur or self.focus != 'pad' or self.cur.active is not view:
-            self.drag = None
-            return
-        hit = self.view_at(*self.pointer)
-        if hit is None or hit[0] is not view:
-            return
-        to_line, to_col = hit[1:]
-        if view.pad.kind == 'input':  # as for a click: nothing past the end of the line
-            to_col = min(to_col, len(view.pad.line(to_line)))
-        if (to_line, to_col) == (view.line, view.col):
-            return
-        marked = self.drag_mark is not None and self.echo is self.drag_mark
-        if (
-            not marked
-            and max(abs(a - b) for a, b in zip(self.pointer, self.drag_from)) < self.font.w
-        ):
-            return  # a hand is never quite still in a click
-        if not (
-            self.echo
-            and self.echo.pad is view.pad
-            and (self.echo.line, self.echo.col) == (line, col)
-        ):
-            self.cmd_cms(None)
-            view.go(line, col)
-            self.echo = self.drag_mark = self.push_mark(view)
-            self.echo_rect = False
-        view.go(to_line, to_col)
-
-    def forget_drag(self) -> None:
-        """Drop what was marked by dragging.  A mark made with MARK stays."""
-        m, self.drag_mark = self.drag_mark, None
-        if m is not None and m in self.marks:
-            self.marks.remove(m)
-            m.pad.followers.remove(m)
-            if self.echo is m:
-                self.echo = None
-
-    def view_at(self, x: float, y: float) -> tuple[View, int, int] | None:
-        """The pad, line and column under a point on the screen."""
-        cw, ch = self.font.w, self.font.h
-        if y >= self.cmd_rect.y:
-            v = self.dm_view
-            return (
-                v,
-                0,
-                max(
-                    0, int((x - self.cmd_rect.x - self.pad_x) // cw) - len(self.dm_prompt) + v.left
-                ),
-            )
-        win = self.window_at(x, y)
-        if win is None or win.icon:
-            return None
-        for v, r in self.pane_rects(win):
-            if y < r.bottom or v is win.panes[-1]:
-                row = int((y - r.y - self.pane_pad(v)) // ch)
-                return v, *v.at(min(max(0, row), v.rows - 1), int((x - r.x - self.pad_x) // cw))
-        return None
-
-    def cursor_pixel(self, v: View) -> tuple[int, int]:
-        if v is self.dm_view or self.cur is None:
-            x = self.cmd_rect.x + self.pad_x + (len(self.dm_prompt) + v.col - v.left) * self.font.w
-            return x, self.cmd_rect.y + (self.strip_h - self.font.h) // 2
-        r = next(r for p, r in self.pane_rects(v.win) if p is v)
-        return (
-            r.x + self.pad_x + (v.cursor_x() - v.left) * self.font.w,
-            r.y + self.pane_pad(v) + (v.line - v.first_line()) * self.font.h,
-        )
-
-    def pane_rects(self, win: Window) -> list[tuple[View, pygame.Rect]]:
-        """Where each pane's text goes, top to bottom."""
-        _, tr, ir = self.parts(win)
-        if not isinstance(win, ShellWindow):
-            return [(win.active, tr)]
-        if isinstance(win, MailWindow):
-            return win.places(tr, ir)
-        grown = (win.inp.rows - 1) * self.font.h
-        return [
-            (win.out, pygame.Rect(tr.x, tr.y, tr.w, tr.h - grown)),
-            (win.inp, pygame.Rect(ir.x, ir.y - grown, ir.w, ir.h + grown)),
-        ]
-
-    def pane_pad(self, v: View) -> int:
-        """Space above the first line of a pane."""
-        return (self.input_h - self.font.h) // 2 if v.pad.kind == 'input' else 4
-
-    def draws_pointer(self) -> bool:
-        """Whether IdaiOS draws the pointer.  In a window the system's own shows,
-        and so it does over the whole screen in Windows, which never hides it."""
-        if self.rotation:
-            return True
-        return self.fullscreen_hint or not self.screen_name.startswith('window')
-
-    def shape_pointer(self) -> None:
-        """Give the pointer that Windows shows the shape of ours."""
-        if self.own_pointer or not self.screen_name.startswith('windows '):
-            return
-        arrow = pygame.Surface((len(ARROW[0]), len(ARROW)), pygame.SRCALPHA)
-        for y, row in enumerate(ARROW):
-            for x, dot in enumerate(row):
-                if dot != '.':
-                    arrow.set_at((x, y), (0, 0, 0, 255) if dot == '#' else (255, 255, 255, 255))
-        w, h = arrow.get_size()
-        arrow = pygame.transform.scale(arrow, (w * self.scale, h * self.scale))
-        try:
-            pygame.mouse.set_cursor(pygame.cursors.Cursor((w * self.scale - 1, 0), arrow))
-        except pygame.error:
-            pass  # then it is the Windows arrow
-
-    def draw_pointer(self) -> None:
-        if not (self.own_pointer and self.pointer_shown and self.pointer):
-            return
-        x, y = int(self.pointer[0]), int(self.pointer[1])
-        x -= len(ARROW[0]) - 1  # it leans to the right: the tip is its top right dot
-        for dy, row in enumerate(ARROW):
-            for dx, dot in enumerate(row):
-                if dot != '.':
-                    self.screen.set_at(
-                        (x + dx, y + dy), (0, 0, 0) if dot == '#' else (255, 255, 255)
-                    )
 
     # ------------------------------------------------------------------ keyboard
     @property
@@ -1373,368 +982,6 @@ class DisplayManager(WindowManager, Commands):
         it goes, and the cursor must not be seen to jump back to a window."""
         if self.exit_action or self.going_aside:
             self.focus = 'dm'
-
-    # ------------------------------------------------------------------ drawing
-    def draw(self) -> None:
-        p = self.pal
-        s = self.screen
-        s.fill(p.desktop)
-        self.cursor_was_lit = self.cursor_lit
-
-        for i, win in enumerate(self.stack):
-            if win.hidden:
-                continue
-            box = self.box(win)
-            if any(w.on_screen and w.rect.contains(box) for w in self.stack[i + 1 :]):
-                continue  # wholly behind another window
-            s.set_clip(box)
-            if win.icon:
-                self.draw_icon(win, box)
-            elif win is self.cur:
-                self.draw_window(win)
-            else:  # not typed in: often just as it was
-                look = self.look_of(win)
-                if win.picture is None or win.picture[0] != look:
-                    self.draw_window(win)
-                    win.picture = (look, s.subsurface(box).copy())
-                else:
-                    s.blit(win.picture[1], box)
-            s.set_clip(None)
-        self.draw_desk()
-        self.draw_band()
-        self.draw_strip()
-        self.card.draw(self)
-        self.draw_pointer()
-        self.dirty = False
-
-    def look_of(self, win: Window) -> tuple:
-        """Everything a window without the cursor is drawn from.  While it
-        stays the same, so does the picture; a Pi has better things to do."""
-        parts: list = [win.rect.size, self.font_name, win.title(), win.color, self.flash]
-        if isinstance(win, ClockWindow):
-            parts.append(win.now())
-        if isinstance(win, ShellWindow):
-            parts += [
-                id(win.figures),
-                win.figures and win.figures.top,
-                win.hold,
-                win.autohold,
-                win.hiding(),
-            ]
-        if isinstance(win, MailWindow):
-            parts.append(win.look())
-        for v in win.panes:
-            top = v.first_line()
-            parts += [
-                top,
-                v.left,
-                v.rows,
-                v.cols,
-                v.prompt,
-                v.pad.insert,
-                v.pad.readonly,
-                v.pad.lines[top : top + v.rows],
-            ]
-        return tuple(parts)
-
-    def colors_of(self, win: Window) -> tuple[tuple, tuple]:
-        """The border and legend colour of a window, and its pad's."""
-        return self.pal.windows[win.color % len(self.pal.windows)]
-
-    def outline(self, rect: pygame.Rect) -> None:
-        """A line that shows on any background."""
-        pygame.draw.rect(self.screen, (0, 0, 0), rect, 3)
-        pygame.draw.rect(self.screen, (255, 255, 255), rect.inflate(-2, -2), 1)
-
-    def draw_desk(self) -> None:
-        """The cursor on the bare desktop, and the region marked out there."""
-        if not self.desk:
-            return
-        if self.marks and self.marks[-1].pad is self.desk_pad and self.marks[-1].xy != self.desk:
-            r = self.region_rect(self.marks[-1].xy, self.desk)
-            pygame.draw.rect(self.screen, (255, 255, 255), r, 1)
-        if self.focus == 'desk' and self.cursor_was_lit:
-            pygame.draw.rect(self.screen, (255, 255, 255), (*self.desk, self.font.w, self.font.h))
-
-    def draw_band(self) -> None:
-        b = self.band
-        if b is None:
-            return
-        self.outline(b.rect)
-        if b.kind == 'grow':  # a block on the corner or side that moves
-            x = {-1: b.rect.left, 0: b.rect.centerx - 5, 1: b.rect.right - 10}[b.h]
-            y = {-1: b.rect.top, 0: b.rect.centery - 5, 1: b.rect.bottom - 10}[b.v]
-            pygame.draw.rect(self.screen, (0, 0, 0), (x, y, 10, 10))
-            pygame.draw.rect(self.screen, (255, 255, 255), (x + 1, y + 1, 8, 8))
-
-    def draw_icon(self, win: Window, box: pygame.Rect) -> None:
-        """The window's text, a dot to a character, over its label, all in the
-        colour of the edge."""
-        p, s = self.pal, self.screen
-        border, pad = self.colors_of(win)
-        edge = border if border not in (p.desktop, pad) else p.text
-        pygame.draw.rect(s, pad, box)
-        pygame.draw.rect(s, edge if pad != edge else p.legend_text, box, 1)
-        label_h = self.font.h
-        frame = pygame.Rect(box.x + 4, box.y + 4, box.w - 8, box.h - 6 - label_h)
-        if isinstance(win, ClockWindow):
-            draw_clock(s, frame.inflate(2, 2), edge)
-        elif isinstance(win, MailWindow):
-            draw_mail_icon(s, frame, edge, win.new > 0)
-        elif isinstance(getattr(win, 'figures', None), Figures):
-            draw_figures_icon(s, frame, edge)
-        elif isinstance(getattr(win, 'figures', None), NetMap):
-            draw_map_icon(s, frame, edge)
-        elif isinstance(win, ShellWindow) and win.chatting():
-            draw_ask_icon(s, frame, edge)
-        elif isinstance(win, EditWindow) and win.is_mail():
-            draw_mail_icon(s, frame, edge, False)
-        else:
-            self.draw_small_window(win, frame, edge)
-        here = win is self.cur and self.focus == 'pad'
-        strip = pygame.Rect(box.x + 1, box.bottom - 1 - label_h, box.w - 2, label_h)
-        if here:
-            pygame.draw.rect(s, p.mark, strip)
-        label = win.icon_label()[: strip.w // self.font.w]
-        self.font.draw(
-            s,
-            strip.x + (strip.w - len(label) * self.font.w) // 2,
-            strip.y,
-            label,
-            pad if here else edge,
-        )
-
-    def draw_small_window(self, win: Window, frame: pygame.Rect, edge: tuple) -> None:
-        """What most icons show: the window's text, and a shell's input line."""
-        s = self.screen
-        pygame.draw.rect(s, edge, frame, 1)
-        shell = isinstance(win, ShellWindow)
-        if shell:
-            pygame.draw.line(
-                s, edge, (frame.x, frame.bottom - 6), (frame.right - 1, frame.bottom - 6)
-            )
-            for i, ch in enumerate(
-                (win.inp.prompt + ('' if win.hiding() else win.in_pad.line(0)))[: frame.w - 4]
-            ):
-                if ch != ' ':
-                    s.fill(edge, (frame.x + 2 + i, frame.bottom - 4, 1, 2))
-        page = pygame.Rect(frame.x + 2, frame.y + 2, frame.w - 4, frame.h - 4 - (5 if shell else 0))
-        rows = page.h // 2
-        lines = win.main.pad.lines
-        first = max(0, len(lines) - rows) if shell else win.main.first_line()
-        shown = lines[first : first + rows]
-        for n, line in enumerate(shown):
-            for i, ch in enumerate(editpad.expand(line)[: page.w]):
-                if ch != ' ':
-                    s.fill(edge, (page.x + i, page.y + 2 * n, 1, 1))
-
-    def draw_window(self, win: Window) -> None:
-        p, s, f = self.pal, self.screen, self.font
-        cw, ch = f.w, f.h
-        if isinstance(win, ClockWindow):
-            pygame.draw.rect(s, (255, 255, 255), win.rect)
-            if win is self.cur and self.focus == 'pad':
-                pygame.draw.rect(s, (0, 0, 0), win.rect.inflate(-2, -2), 1)  # you are in it
-            draw_clock(s, win.rect, (0, 0, 0), win.seconds)
-            return
-        border, paper = self.colors_of(win)
-        legend = self.parts(win)[0]
-        pygame.draw.rect(s, paper, win.rect)  # a thin line, and paper up to the legend
-        pygame.draw.rect(s, border if border != p.desktop else p.legend_text, win.rect, 1)
-        # legend
-        pygame.draw.rect(s, border, legend)
-        ly = legend.y + (self.legend_h - ch) // 2
-        # Each mode has a place of its own, counted in columns from the right.
-        # A file has the number of its top line there; a transcript scrolls (S).
-        if isinstance(win, ShellWindow):
-            modes = (
-                ('A', 14, win.autohold),
-                ('I', 11, win.in_pad.insert),
-                ('H', 8, win.hold),
-                ('S', 5, True),
-            )
-        else:
-            pad = win.active.pad
-            modes = (('R', 11, pad.readonly), ('I', 11, pad.insert and not pad.readonly))
-            line_txt = str(win.main.first_line() + 1)
-            f.draw(s, legend.right - 3 - len(line_txt) * cw, ly, line_txt, p.legend_text)
-        box = pygame.Rect(0, legend.y + 2, 2 * cw - 1, self.legend_h - 4)
-        x = legend.right - 11 * cw
-        for letter, place, on in modes:
-            if on:
-                box.x = legend.right - place * cw
-                x = min(x, box.x)
-                pygame.draw.rect(s, p.legend_text, box)
-                self.bold.draw(s, box.x + (box.w - cw + 1) // 2, ly, letter, border)
-        # the title gets what is left; a long path loses its front
-        room = max(0, (x - cw - legend.x - 3) // cw)
-        title = win.title()
-        if len(title) > room:
-            head = (
-                title[: title.index('   ') + 3]
-                if isinstance(win, ShellWindow) and '   ' in title
-                else ''
-            )
-            keep = room - len(head) - 3
-            title = head + '...' + title[len(title) - keep :] if keep > 0 else title[:room]
-        f.draw(s, legend.x + 3, ly, title, p.legend_text)
-        area = pygame.Rect(legend.x, legend.bottom, legend.w, win.rect.bottom - 2 - legend.bottom)
-        ink = border if border != paper else p.text
-        if isinstance(win, ShellWindow) and win.figures:
-            win.figures.draw(self, win, area)  # over the input line too, as on the Apollo
-            return
-        if isinstance(win, MailWindow):
-            win.draw(self, self.parts(win)[1], ink, paper)
-        for view, rect in self.pane_rects(win):
-            if view.pad.kind == 'input':
-                pygame.draw.line(s, border, (rect.x, rect.y - 1), (rect.right - 1, rect.y - 1))
-            self.draw_view(view, rect)
-
-    def draw_view(self, v: View, rect: pygame.Rect) -> None:
-        """The lines of a pad, the marked range in reverse, and the cursor."""
-        p, s, f = self.pal, self.screen, self.font
-        cw, ch = f.w, f.h
-        paper = self.colors_of(v.win)[1]
-        x0, y = rect.x + self.pad_x, rect.y + self.pane_pad(v)
-        hidden = isinstance(v.win, ShellWindow) and v is v.win.inp and v.win.hiding()
-        top = v.first_line()
-        here = self.focus == 'pad' and self.cur is not None and self.cur.active is v
-
-        def reverse(text: str, a: int, b: int, color: tuple = p.mark) -> None:
-            a, b = max(a, v.left), min(b, v.left + v.cols)
-            if b > a:
-                pygame.draw.rect(s, color, (x0 + (a - v.left) * cw, y, (b - a) * cw, ch))
-                f.draw(s, x0 + (a - v.left) * cw, y, text[a:b], paper)
-
-        for i in range(top, min(v.pad.count, top + v.rows)):
-            raw = v.pad.line(i)
-            indent = v.indent(i)
-            text = (v.prompt if indent else '') + ('' if hidden else editpad.expand(raw))
-            f.draw(s, x0, y, text[v.left : v.left + v.cols], p.text)
-            span = self.marked(v, i) if here else None
-            if span:
-                a, b = span
-                end = editpad.visual_col(raw, min(b, len(raw))) + (
-                    b > len(raw) and not self.echo_rect
-                )
-                if self.echo_rect:
-                    end = editpad.visual_col(raw, b)
-                reverse(text, indent + editpad.visual_col(raw, a), indent + end)
-            if self.flash and self.flash[:2] == (v.pad, i):
-                at = indent + editpad.visual_col(raw, self.flash[2])
-                reverse(text, at, at + 1)
-            if here and i == v.line and self.cursor_was_lit:
-                cx = indent if hidden else v.cursor_x()
-                if self.echo and self.echo.pad is v.pad:
-                    # hollow, because this character is not in the marked range
-                    pygame.draw.rect(s, paper, (x0 + (cx - v.left) * cw, y, cw, ch))
-                    f.draw(s, x0 + (cx - v.left) * cw, y, text[cx : cx + 1], p.text)
-                    pygame.draw.rect(s, p.cursor, (x0 + (cx - v.left) * cw, y, cw, ch), 1)
-                elif v.pad.insert or v.pad.readonly:
-                    reverse(text, cx, cx + 1, p.cursor)
-                else:
-                    pygame.draw.rect(s, p.cursor, (x0 + (cx - v.left) * cw, y + ch - 2, cw, 2))
-            y += ch
-
-    def marked(self, v: View, i: int) -> tuple[int, int] | None:
-        """The columns of line ``i`` in the marked range.  One more than the
-        line has means its newline is in the range too."""
-        m = self.echo
-        if m is None or m.pad is not v.pad:
-            return None
-        (l1, c1), (l2, c2) = sorted([(m.line, m.col), (v.line, v.col)])
-        if not l1 <= i <= l2:
-            return None
-        if self.echo_rect:
-            return min(m.col, v.col), max(m.col, v.col)
-        n = len(v.pad.line(i))
-        a = min(c1, n) if i == l1 else 0
-        b = min(c2, n) if i == l2 else n + 1
-        return (a, b) if b > a else None
-
-    def draw_strip(self) -> None:
-        p, s, f = self.pal, self.screen, self.font
-        cw, ch = f.w, f.h
-        cmd_rect, alarm_rect, out_rect = self.strip_cells()
-        for r, bg, border in (
-            (cmd_rect, p.cmd_pad, p.cmd_border),
-            (alarm_rect, p.pad, p.msg_border),
-            (out_rect, p.pad, p.out_border),
-        ):
-            if r.w > 0:
-                pygame.draw.rect(s, bg, r)
-                pygame.draw.rect(s, border, r, 1)
-        ty = self.cmd_rect.y + (self.strip_h - ch) // 2
-        if any(isinstance(w, ShellWindow) and w.alarm for w in self.windows) and alarm_rect.w >= 20:
-            for k in (-9, 2):  # a pair of bells
-                for row, bits in enumerate(BELL):
-                    for col, bit in enumerate(bits):
-                        if bit == '#':
-                            s.fill(
-                                p.text,
-                                (
-                                    alarm_rect.centerx + k + col,
-                                    alarm_rect.centery - len(BELL) // 2 + row,
-                                    1,
-                                    1,
-                                ),
-                            )
-            # as in a picture of SR10; what they said, nobody remembers
-            if alarm_rect.w >= 2 * cw + 34:
-                f.draw(s, alarm_rect.centerx - 15 - cw, ty, '#', p.text)
-                f.draw(s, alarm_rect.centerx + 14, ty, '#', p.text)
-        # Command cell
-        r = cmd_rect
-        x = r.x + self.pad_x
-        f.draw(s, x, ty, self.dm_prompt, p.text)
-        x += len(self.dm_prompt) * cw
-        room = self.dm_room()
-        shown = '' if self.mask_dm else self.dm_input
-        start = self.dm_view.left if not self.mask_dm else 0
-        f.draw(s, x, ty, shown[start : start + room], p.text)
-        if self.focus == 'dm' and self.cursor_was_lit:
-            cx = x + ((self.dm_cursor - start) if not self.mask_dm else 0) * cw
-            pygame.draw.rect(s, p.cursor, (cx, ty, cw, ch))
-            under = shown[self.dm_cursor : self.dm_cursor + 1] if not self.mask_dm else ''
-            if under.strip():
-                f.draw(s, cx, ty, under, p.cmd_pad)
-        ib = pygame.Rect(r.right - 2 - (2 * cw + 4), r.y + 2, 2 * cw + 4, self.strip_h - 4)
-        pygame.draw.rect(s, p.cmd_border, ib, 2)
-        f.draw(s, ib.x + (ib.w - cw + 1) // 2, ty, 'I', p.text)
-        if not self.dm_output and self.status.on and self.state == 'session':
-            status.draw(s, out_rect.inflate(-4 * self.pad_x, 0), f, p.text, self.status)
-        f.draw(
-            s,
-            out_rect.x + self.pad_x,
-            ty,
-            self.dm_output[: max(0, (out_rect.w - 2 * self.pad_x) // cw)],
-            p.text,
-        )
-
-    def strip_cells(self) -> tuple[pygame.Rect, pygame.Rect, pygame.Rect]:
-        """The DM's input, alarm and output windows.  A long question or a
-        long message borrows room from the others."""
-        cw = self.font.w
-        cmd, alarm, out = self.cmd_rect.copy(), self.alarm_rect.copy(), self.out_rect.copy()
-        right = out.right
-        if self.asking:
-            cmd.w = min(right, max(cmd.w, (len(self.dm_prompt) + 9) * cw + 2 * self.pad_x))
-        else:
-            need = len(self.dm_output) * cw + 2 * self.pad_x
-            typed = (len(self.dm_prompt) + len(self.dm_input) + 6) * cw
-            if need > out.w:  # but never over what is being typed
-                cmd.w = min(cmd.w, max(right - need - alarm.w, typed, 20 * cw))
-        alarm.x = cmd.right
-        alarm.w = max(0, min(alarm.w, right - alarm.x))
-        out.x = alarm.right
-        out.w = max(0, right - out.x)
-        return cmd, alarm, out
-
-    def dm_room(self) -> int:
-        """Characters of the DM line that fit after its prompt."""
-        return max(
-            1, (self.strip_cells()[0].w - 2 * self.pad_x) // self.font.w - 4 - len(self.dm_prompt)
-        )
 
 
 def run(

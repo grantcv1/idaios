@@ -156,4 +156,4 @@ def unmount(node_id: str) -> None:
     try:
         os.rmdir(path)
     except OSError:
-        pass
+        pass  # still in use, or never made

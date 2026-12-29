@@ -416,3 +416,12 @@ def test_sigp_stop_ends_a_process_even_a_paused_one(sh):
             assert p.wait(5) == -signal.SIGTERM and not sh.errors
         finally:
             p.kill()
+
+
+def test_a_name_group_goes_on_over_the_end_of_a_line(sh):
+    assert sh('args (a @\nb c)') == 'a\nb\nc\n'
+
+
+def test_an_unfinished_name_group_does_not_end_the_shell(sh):
+    sh('args (@\n')
+    assert sh('args still here') == 'still\nhere\n'

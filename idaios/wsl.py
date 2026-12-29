@@ -128,7 +128,7 @@ def ask_programs() -> dict[str, str]:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(found))
     except OSError:
-        pass
+        pass  # only a copy, to be quicker next time
     return found
 
 

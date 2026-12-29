@@ -38,10 +38,6 @@ class NameError_(OSError):
     """A name that cannot be translated (unknown node, node not reachable)."""
 
 
-def is_network_root(name: str) -> bool:
-    return name.rstrip('/') == '' and name.startswith('//')
-
-
 def _reach(path: str, name: str) -> str:
     """If a path leads to another node, make sure that node's files are there."""
     where = path
@@ -50,7 +46,7 @@ def _reach(path: str, name: str) -> str:
         try:
             where = os.readlink(link)
         except OSError:
-            pass
+            pass  # not a link: the home is on this node
     if where.startswith(f'{NET_MOUNTS}/'):
         node = find_node(where[len(str(NET_MOUNTS)) + 1 :].partition('/')[0])
         if node is not None and node.id != local_node().id:

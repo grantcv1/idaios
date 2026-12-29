@@ -228,7 +228,7 @@ class Tape:
             try:
                 os.unlink(path)
             except OSError:
-                pass
+                pass  # never written, or gone already
 
 
 def _create(path: str):

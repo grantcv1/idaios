@@ -132,3 +132,11 @@ def test_released_versions_are_tags_and_latest_is_not_unfinished_work(node):
 def test_own_changes_are_not_lost(node):
     (node.home / 'note').write_text('mine')
     assert node.update('0.2')[0] != 0 and node.note() == 'mine'
+
+
+def test_the_real_version_line_is_one_that_installed_nodes_can_read():
+    """Their update.sh looks for double quotes, which Ruff would make single ones."""
+    import idaios
+
+    text = (SCRIPT.parent.parent / 'idaios' / '__init__.py').read_text()
+    assert f'\n__version__ = "{idaios.__version__}"' in text

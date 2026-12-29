@@ -131,7 +131,7 @@ class Menu:
             try:
                 self.mailbox()  # may take a while: don't hold up the prompt for it
                 self.tell()
-            except Exception:  # its node is off for a while: look again later
+            except Exception:  # one bad file, or a node that is off, must not end the watch
                 pass
 
     def away(self, exc: OSError) -> None:
@@ -162,7 +162,7 @@ class Menu:
             )
             self.explained = True
         except OSError:
-            pass
+            pass  # the same line comes up again with the next look
 
     # ------------------------------------------------------------------ commands
     def say(self, text: str) -> None:

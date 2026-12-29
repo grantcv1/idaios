@@ -333,7 +333,7 @@ def write_text(path: str, text: str) -> None:
                 try:
                     os.chown(tmp, -1, st.st_gid)
                 except OSError:
-                    pass
+                    pass  # not in that group ourselves: the file gets our own
         else:
             mask = os.umask(0)
             os.umask(mask)

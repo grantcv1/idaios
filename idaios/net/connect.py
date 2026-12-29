@@ -88,7 +88,7 @@ def remember(node_id: str, address: str, port: int) -> None:
     try:
         peers._write(_addresses_file(), json.dumps(known))
     except OSError:
-        pass
+        pass  # only a shortcut for next time
 
 
 def _look_up(names: list[str], wait: float = 2) -> list[str]:
@@ -100,7 +100,7 @@ def _look_up(names: list[str], wait: float = 2) -> list[str]:
         try:
             found[name] = [a[4][0] for a in socket.getaddrinfo(name, 22, type=socket.SOCK_STREAM)]
         except OSError:
-            pass
+            pass  # no such name on this network
 
     threads = [threading.Thread(target=one, args=(n,), daemon=True) for n in names]
     for t in threads:
@@ -132,7 +132,7 @@ def heard(places: object) -> None:
     try:
         peers._write(_addresses_file(), json.dumps(known))
     except OSError:
-        pass
+        pass  # only a shortcut for next time
 
 
 def _silence_file():
@@ -158,7 +158,7 @@ def _silent(node_id: str) -> None:
     try:
         peers._write(_silence_file(), json.dumps(_silences() | {node_id: time.time()}))
     except OSError:
-        pass
+        pass  # only a shortcut for next time
 
 
 def own_address() -> str:

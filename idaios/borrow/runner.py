@@ -372,7 +372,7 @@ class Runner:
                     + b'\n'
                 )
             except OSError:
-                pass
+                pass  # the pad that started it is closed: nobody to tell
         elif problem:
             refusal().write_text(f'{self.name} could not start: {problem}.')
         socket_path().unlink(missing_ok=True)

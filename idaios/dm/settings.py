@@ -78,4 +78,4 @@ def _write(cur: dict[str, str]) -> None:
             + ''.join(f'{k} = {v}\n' for k, v in sorted(cur.items()))
         )
     except OSError:
-        pass
+        pass  # a full or read-only disk: the setting holds until dm ends

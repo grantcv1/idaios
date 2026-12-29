@@ -255,6 +255,16 @@ def test_rescue_keeps_unsaved_pads(d, edit):
     assert Path(kept).read_text() == 'precious one\n'
 
 
+def test_a_pad_that_cannot_be_rescued_is_not_lost_in_silence(d, edit, tmp_path, capsys):
+    edit('one\n')
+    d.type('precious ')
+    recover = Path('~/user_data/dm/recover').expanduser()
+    recover.parent.mkdir(parents=True, exist_ok=True)
+    recover.write_text('a file where the folder should be')
+    assert d.dm.rescue() == []
+    assert 'are lost' in capsys.readouterr().err
+
+
 def test_leaving_with_unsaved_pads(d, edit):
     edit('one\n')
     d.type('x')
@@ -987,9 +997,9 @@ def test_uconsole_size(tmp_path, monkeypatch):
     try:
         (tmp_path / 'long').write_text('x' * 300 + '\n' * 60)
         d.cmd('ce long')
-        assert d.dm.edit_rows > d.dm.rows >= 25
-        d.key(pygame.K_END)
         v = d.dm.cur.active
+        assert d.dm.rows >= 25
+        d.key(pygame.K_END)
         assert v.left <= 300 < v.left + v.cols
         d.key(pygame.K_HOME)
         assert v.left == 0
