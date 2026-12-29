@@ -3,6 +3,7 @@ a person does: key presses and typed text."""
 
 import os
 import stat
+import subprocess
 import time
 from pathlib import Path
 
@@ -12,6 +13,7 @@ import pytest
 from driver import CTRL, SHIFT, F, make
 
 from idaios.dm import editpad, keys, script
+from idaios.dm.session import _ended
 
 
 @pytest.fixture
@@ -770,6 +772,14 @@ def test_typed_ahead_lines_wait_in_the_input_pad(d):
         assert d.dm.cur.in_pad.lines == ['args later', '']
     assert d.wait(lambda: 'later' in d.dm.transcript.lines)
     assert d.dm.cur.in_pad.lines == ['']
+
+
+def test_a_program_the_shell_has_not_waited_for_yet_has_ended():
+    p = subprocess.Popen(['true'])
+    os.waitid(os.P_PID, p.pid, os.WEXITED | os.WNOWAIT)
+    assert _ended(p.pid)  # its process ID is still taken
+    p.wait()
+    assert _ended(p.pid) and not _ended(os.getpid())
 
 
 def test_program_reading_the_pad(d):

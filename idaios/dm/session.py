@@ -35,12 +35,13 @@ def _child_setup() -> None:  # runs in the child between fork and exec
     fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 
 
-def _exists(pid: int) -> bool:
+def _ended(pid: int) -> bool:
+    """Has it ended, even if the shell hasn't taken note of that yet?"""
     try:
-        os.getpgid(pid)
-    except ProcessLookupError:
-        return False
-    return True
+        with open(f'/proc/{pid}/stat') as f:
+            return f.read().rsplit(')', 1)[1].split()[0] in 'ZX'
+    except (OSError, IndexError):
+        return True
 
 
 class ShellSession:
@@ -211,15 +212,18 @@ class ShellSession:
             try:
                 if os.getpgid(int(entry)) != front:
                     continue
+            except OSError:
+                continue
+            try:
                 with open(f'/proc/{entry}/syscall') as f:
                     call = f.read().split()
-            except PermissionError:
-                # Another user's, such as sudo asking for a password.  Ubuntu also
-                # says this of a program that has ended since we looked, and the
-                # next line would then come before the prompt it is meant for.
-                secret = secret or _exists(int(entry))
-                continue
-            except OSError:
+            except OSError as exc:
+                if _ended(int(entry)):
+                    # Linux refuses to say what it waits for.  It waits for nothing, and
+                    # the next line would come before the prompt that it is meant for.
+                    known = True
+                elif isinstance(exc, PermissionError):
+                    secret = True  # another user's, such as sudo asking for a password
                 continue
             known = True
             if not call or not call[0].isdigit():
@@ -237,7 +241,15 @@ class ShellSession:
                         return True
                 except (OSError, ValueError, IndexError):
                     continue
-        return secret or not known  # can't tell here: hand it over at once
+        if known or secret:
+            return secret
+        try:
+            os.killpg(front, 0)
+        except ProcessLookupError:
+            return False  # it has ended since we asked if the shell was busy
+        except OSError:
+            pass
+        return True  # can't tell here: hand it over at once
 
     def _shell_reads(self) -> bool:
         """Is one of the shell's own commands, such as DCALC, reading from the
