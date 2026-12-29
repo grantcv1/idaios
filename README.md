@@ -151,8 +151,8 @@ docs/manual/      source of the manual, docs/getting-started.pdf
 tests/            pytest suite; two_nodes/nodes.sh simulates nodes on one machine
 ```
 
-To run the tests: `pip install -e '.[display,ask,test]'`, then `pytest`. To make the
-manual's PDF again after changing `docs/manual/text`:
+[CONTRIBUTING.md](CONTRIBUTING.md) has the coding standard and how to run the tests. To make
+the manual's PDF again after changing `docs/manual/text`:
 
 ```sh
 sudo apt install fonts-urw-base35 fonts-texgyre fonts-liberation
