@@ -1,0 +1,31 @@
+CPF (COPY_FILE)                                             IdaiOS help
+
+Copy files.
+
+  CPF source target [source target ...] [options]
+
+CPF copies each source to its target. It will not overwrite an existing
+target unless you say -R.
+
+The target can be a directory (the copy keeps its name), or a derived
+name: = stands for the source's leaf name, and @1 to @9 for the parts of
+the source name you tagged with { }. With a wildcard or a (group) as the
+source, every match gets its own derived target.
+
+Options
+  -R    Replace a target that already exists.
+  -PDT  Keep the source's dates.
+  -L    [ext] List each copy as it is made.
+
+Examples
+  $ cpf memo memo.bak
+  $ cpf (a b c) =.old
+      Copies a, b and c to a.old, b.old and c.old.
+  $ cpf ?*.c /tmp/=
+  $ cpf {draft}_{3} @2_@1
+      Copies draft_3 to 3_draft.
+
+Extensions to Aegis
+  -L. In Aegis the option that lists the copies was -LF.
+
+See also: CPT, MVF, CHN

@@ -1,0 +1,12 @@
+CRF (CREATE_FILE)                                           IdaiOS help
+
+Make new, empty files.
+
+  CRF pathname ...
+
+Each name must be new.
+
+Examples
+  $ crf todo
+
+See also: DLF

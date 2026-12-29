@@ -1,0 +1,160 @@
+DM_WINDOWS                                                  IdaiOS help
+
+Windows and icons.
+
+What you type goes to the window the cursor is in, even when that window is
+partly behind another. When the cursor itself would be hidden, its window
+comes to the top.
+
+The legend
+  The bar along the top has the window's name: pad0000 is the shell you
+  logged in to, pad0001 the next one. WD shows where a shell is. A file has
+  the number of its top line at the right. The letters in boxes are
+    I  insert (not there: overstrike)     S  the transcript scrolls
+    R  read-only                          H  on hold
+    A  hold at every screenful
+
+The bells
+  Two small bells at the bottom of the screen, beside the DM line, say that
+  a program wrote something in a window that is partly hidden, or an icon.
+  They go when you have been to that window or can see all of it. AP goes
+  straight to it: it comes to the top, or opens if it is an icon. AA only
+  turns the bells off. With more than one, each takes the oldest first.
+
+Opening windows
+  SHELL (Shift+F1)   a shell
+  EDIT (F10)         a file to edit       READ (F9)   a file to read
+  HELP name          the help window, from a shell or the DM line
+  CP program         any program that reads and writes lines, in a window of
+                     its own. -N gives the window a name:
+                     cp /usr/bin/python3 -N calc
+  CC                 a second window on the same pad
+
+The shell you log in to is at the lower left, with bare desktop around it.
+It opens with the free and total space on this node's disk (in blocks of
+1024 bytes), the node's ID and its entry directory.
+
+The cursor is a blue block that flashes: a second on, half a second off. A
+key or a click shows it at once. Marked text is black and keeps still.
+
+New windows take the first free one of five default positions. To choose
+the place yourself, mark one corner and put the cursor at the other, then
+open the window. With the mouse, drag across the bare desktop. On the DM
+line, give the corners as x,y places on the screen:
+
+  Command: (20,20)dr; (600,400) cp
+
+Two points level with each other make a window the full height of the
+screen; one above the other, the full width. = tells you the x and y of
+the cursor.
+
+A mark left in the text counts as a corner too. Ctrl+X forgets it.
+
+Closing a shell
+  Ctrl+Z at the prompt ends the shell, and its window closes. If a program
+  is running, stop it first with Ctrl+Q. WC -F closes the window at once,
+  whatever is running in it.
+
+  WC -S keeps the window when its shell ends, so that you can still read
+  it; EXIT (F11) or Ctrl+Z closes it then. WC -A goes back to closing by
+  itself.
+  Windows that CP opens on some other program always start with WC -S.
+  CP CRP -ON node closes like a shell, but stays if it can't get there
+  or loses the connection, so that you can see why. CP NETMAP and CP
+  DSPST close when you end the picture.
+  To have every shell stay, change the SHELL key:
+
+    Command: kd SHELL cp /com/sh; wc -s ke
+
+Going between them
+  Ctrl+Tab (TN)      the next window      Ctrl+L (TLW)   the one before
+  Shift+Ctrl+Tab (TNI)                    the next icon
+
+GROW and MOVE
+  GROW (F4) and MOVE (Shift+F4) show an outline of the window.
+    arrows             a character or line at a time; with Shift, ten
+                       columns or five lines
+    Home, End          to the left or right edge of the screen
+    PgUp, PgDn         to the top or bottom edge
+    Tab                GROW: take the next corner
+    Return or MARK     finish            Esc or Ctrl+X   leave it as it was
+  To fill the screen: GROW, End, PgDn, Tab, Tab, Home, PgUp, Return.
+  To log in to a shell that fills it, see Your own positions, below.
+
+  The commands are WGE and WME. WG and WM do it at once, from a mark on the
+  edge or corner to the cursor: (300,200)dr; (500,350) wg
+
+POP
+  Ctrl+P (WP) brings a partly covered window to the top, and sends one that
+  is not covered to the bottom, so pressing it again goes through the pile.
+  So do the middle mouse button and, on a touchpad, whatever is set to be
+  the middle button. A click on a window's legend also brings it to the top.
+  Any other click only puts the cursor there: you can type in a window that
+  is partly covered.
+  A window that Ctrl+Tab or a click has just brought up stays there at the
+  first POP. Holding the keys down is one POP.
+  WP -T is always to the top, WP -B always to the bottom.
+
+Icons
+  Ctrl+I (ICON) turns the window into an icon at the right of the screen.
+  Whatever runs in it goes on running. Go to it with Shift+Ctrl+Tab, and
+  Return or Ctrl+I opens it where it was. MOVE works on icons too.
+  WI hides a window altogether, and WI name brings it back.
+
+  Most icons are a small picture of the window. These have their own:
+    DSPST       a bar chart
+    NETMAP      three nodes on a line, and a container
+    MAIL        a mailbox, its flag up while you have unread mail. A message
+                in a pad has one too, with the flag down: READ or EDIT
+    ASK         a question mark
+    CLOCK       the clock, with the time
+  A shell that CRP took to another node has that node's ID as its name, such
+  as 32D8. In a container it is DOC and the container's ID.
+
+Names
+  WP, ICON, WI and WC take a window's name: pad0001, or a file's name.
+    Command: icon pad0001
+
+Your own positions
+  WDF 1 to WDF 5 set the default positions. Put them in
+  ~/user_data/startup_dm to have them, and windows of your own, each time
+  you log in:
+
+    (0,0)dr; (639,500) wdf 1
+    (640,0)dr; (1200,900) wdf 2
+    ce /user/grant/todo.txt
+
+  A WDF 1 bigger than the screen makes the first shell fill it:
+    (0,0)dr; (9999,9999) wdf 1
+
+  WDF by itself starts again from the first position.
+
+Extensions to Aegis
+  Shell windows closing by themselves (in Aegis WC -S was the usual way, WC -A
+  the choice), Return opening an icon, steering GROW and MOVE with Tab, Home,
+  End, PgUp and PgDn, dragging with the mouse on the bare desktop or a legend,
+  a click on a legend to bring its window up, POP leaving a window that has
+  just come up, one help window for all pages, CP CRP, CP NETMAP and CP
+  DSPST. So are CP without a program name, and CP's options coming after the
+  name (Aegis wanted them before it).
+  startup_dm in ~/user_data runs without being asked for. The 1987 log-in
+  script had that line switched off until you took out its #. For SR10
+  (1988) one manual shows it on, as here, and another says it was still off.
+  Aegis put the kind of screen in the name, as in startup_dm.19l; IdaiOS has
+  one file for every screen.
+  A film of an HP Apollo 425t running SR10.4 shows that release running it.
+  The first shell's place and size, what it says about the disk, the color
+  and the rhythm of the cursor, and the width of the Command: window are
+  measured from that film. They are not in the 1987 manuals. On a small
+  screen the first shell's size is our own, and so are the places of the
+  other four windows everywhere.
+  The # on each side of the bells is from a picture of Domain/OS. We don't
+  know what it meant. The manuals speak of a tone too; IdaiOS is silent.
+  The icons are little pictures of the window; Aegis drew a character from an
+  icon font. DSPST has a bar chart, after an Apollo brochure of 1988, and
+  MAIL has a mailbox, after the same one. The others in the list above, and a
+  node's ID under the icon, are our own ideas.
+  They are drawn in the color of the window's edge, as an Apollo user
+  remembers; on a picture of SR10.4 the drawing is black.
+
+See also: DM, DM_KEYS, DM_EDIT

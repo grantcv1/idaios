@@ -1,0 +1,14 @@
+EQS (EQUAL_STRING)                                          IdaiOS help
+
+Test whether two strings are equal.
+
+  EQS [-I] string1 string2
+
+-I ignores case [ext].
+
+Examples
+  $ eon
+  $ if eqs ^answer yes then; args ok; endif
+
+Extensions to Aegis
+  -I.

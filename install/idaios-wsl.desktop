@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=IdaiOS Display Manager
+Comment=The Aegis environment, on the whole screen
+Exec=/usr/local/bin/dm --fullscreen
+Icon=/usr/local/share/idaios/idaios.png
+Terminal=false
+Categories=System;

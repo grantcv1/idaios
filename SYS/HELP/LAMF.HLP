@@ -1,0 +1,21 @@
+LAMF (LAMINATE_FILE)                                        IdaiOS help
+
+Join files side by side, line by line.
+
+  LAMF [pathname ...] [-S string]
+
+LAMF writes the first line of every file as one line, then the second
+lines, and so on. A file that is shorter gives empty lines.
+
+  -S string   Put this text in every line, at the place among the names
+              where you typed it. @n is a new line, @t a tab. You can
+              have several.
+
+A hyphen (-) among the names is standard input.
+
+Examples
+  $ lamf first_names -s ' ' last_names
+  $ lamf -s '> ' letter
+      Quotes a letter.
+
+See also: EXFLD, CATF

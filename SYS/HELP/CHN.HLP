@@ -1,0 +1,25 @@
+CHN (CHANGE_NAME)                                           IdaiOS help
+
+Rename objects where they are.
+
+  CHN old_name new_name [old_name new_name ...] [-L]
+
+CHN renames an object without moving it. The new name is a leaf name, or
+a derived name built from the old one. Use MVF to move something to
+another directory.
+
+Options
+  -L  [ext] List each change.
+
+Examples
+  $ chn draft final
+  $ chn {?*}.txt @1.bak
+      Changes the ending: a.txt becomes a.bak. @1 is what { } held, so the
+      { } can't be left out.
+  $ chn ?*.txt =.old
+      Adds to the name: a.txt becomes a.txt.old.
+
+Extensions to Aegis
+  -L. In Aegis the option that lists the changes was -S.
+
+See also: MVF, CPF

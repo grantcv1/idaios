@@ -1,0 +1,49 @@
+DSPST (DISPLAY_PROCESS_STATUS)                              IdaiOS help
+
+Show how busy the node is, as bar charts.
+
+  DSPST [options]
+
+The display takes the place of the shell's window until you end it, and is
+brought up to date every four seconds. Null Process is the time nobody
+wanted. OS processes are Linux's own. Shells go by the names of their
+windows, and (dspst) is this program. 100% is the whole node: on a Pi with
+four processors, one of them flat out is 25%.
+
+Options
+  -Rn        Bring it up to date every n seconds.
+  -P         Processes only.          -IO     Input and output only.
+  -LI        Each of the OS processes, not just their sum.
+  -M         The time that can't be put down to any process, too.
+  -A         All of it: -LI, -M and -IO.
+  -N node    Another node.
+  -LARGE     The large font.          -SMALL  The small one. Otherwise it
+             goes by the size of the window.
+
+Keys
+  arrows, PgUp, PgDn    go through a list too long for the window
+  EXIT (F11), ABORT     end the display; Ctrl+Q does too
+  SAVE (Shift+F10)      end it and leave the figures in the transcript
+
+Below the processes
+  Network       packets a second, in and out
+  Winchester    reads and writes a second on this node's disks; a memory
+                card counts as one
+  Within the node   packets from one program here to another
+
+Examples
+  $ dspst
+  $ dspst -r1 -p
+  $ dspst -n //node_4e0
+  Command: cp dspst        [ext] a window of its own, which EXIT closes
+
+Extensions to Aegis
+  CP DSPST on the DM line. The icon (Ctrl+I) is a small bar chart while it
+  runs, always the same one: an Apollo brochure of 1988 shows such an icon, and
+  this drawing is ours. Outside a pad, or in a pipe, it writes the figures
+  once, as text. Programs of the same name are one row, the busiest first. The
+  Aegis display had Paging Requests, Paging Service and Other Traffic in its
+  last section, which Linux has no counts for; it has packets in, out and
+  within the node instead.
+
+See also: PST, SIGP, CLOCK

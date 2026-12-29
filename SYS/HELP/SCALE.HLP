@@ -1,0 +1,26 @@
+SCALE                                                   Aegis extension
+
+Make the text on the screen bigger or smaller.
+
+  SCALE [1 | 2 | 3 | 4 | + | - | AUTO]
+
+A DM command: on the DM line (press CMD, F1) or typed in a shell pad.
+
+  SCALE +      one size bigger
+  SCALE -      one size smaller
+  SCALE 3      that size
+  SCALE AUTO   back to the usual size for this screen
+  SCALE        only says which size it is now, and how many there are
+
+The change is made at once and kept for next time, separately for each
+screen. How far it goes depends on the screen: the uConsole's own panel
+has sizes 1 to 3 and starts at 2. Asking for more than fits gives the
+largest that does.
+
+FONT 7x13 is a smaller step up from FONT 6x10 at the same size.
+
+Extensions to Aegis
+  All of it. Aegis had no way to change the size of the text but another
+  font.
+
+See also: FONT, DM

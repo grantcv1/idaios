@@ -1,0 +1,41 @@
+WIFI                                                    Aegis extension
+
+Join a Wi-Fi network, picked from a list.
+
+  WIFI
+  WIFI name [-HIDDEN]
+  WIFI -L
+  WIFI -FORGET name
+  WIFI -ON | -OFF
+
+WIFI looks for networks and lists them by number, the strongest first.
+Type a number to join one, or just Return for none. If the network needs
+a password, WIFI asks for it, and it doesn't show as you type. The node
+remembers the network, and joins it by itself from then on.
+
+  name       Join this one without the list. Put a name with blanks in
+             quotes.
+  -HIDDEN    The network hides its name, so it isn't in the list.
+  -L         Only list.
+  -FORGET    Forget the network and its password.
+  -ON, -OFF  Turn Wi-Fi on or off.
+
+Linux may ask for your own password too, before it changes a network.
+
+In a shell on another node (CRP) WIFI changes that node's Wi-Fi. If that
+is how you reach it, the shell stops when the network changes.
+
+Networks that ask for a user name, as at many companies, have to be set
+up once on the Linux desktop. WIFI can join them after that.
+
+On a Windows PC, Windows looks after the Wi-Fi, and WIFI says so.
+
+Examples
+  $ wifi
+  $ wifi "Coffee Shop"
+  $ wifi -forget "Coffee Shop"
+
+Extensions to Aegis
+  All of it. It works through NetworkManager, Linux's nmcli.
+
+See also: ASIDE, BLUETOOTH, NETWORK

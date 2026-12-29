@@ -1,0 +1,45 @@
+WIN                                                     Aegis extension
+
+Start a Windows program, on a PC where IdaiOS runs inside Windows.
+
+  slack
+  WIN name [address or file]
+  WIN -L [text]
+
+At the $ prompt a Windows program's name is enough, if no command or
+Linux program is called the same: slack, code, gitkraken, chrome. It
+opens in a window of its own, over IdaiOS, which goes on running.
+
+  Alt+Tab      goes back to IdaiOS, or to any other window
+  ASIDE        puts IdaiOS aside; its icon on the taskbar brings it back
+
+If its window comes up behind IdaiOS in the first half minute, IdaiOS
+brings it to the front. What it saw of that is in ~/user_data/dm/windows.
+
+The names are those in the Start menu, in full: "Microsoft Teams" needs
+the quotes. Blanks and capitals don't matter, so microsoftteams does too.
+Four are shorter: CHROME, EDGE, CODE and GITKRAKEN.
+
+WIN is for a program that another command hides, or whose name you only
+know a part of. WIN paint starts it if just one name has "paint" in it.
+
+  -L         List the Windows programs, or those with the text in their
+             names. IdaiOS looks for new programs once a day; WIN looks
+             again each time, so use it after you install one.
+
+CHROME and EDGE take an address or a file:
+
+  $ chrome wikipedia.org
+  $ chrome report.html
+
+If VS Code's own code command is on the PATH, that is what code runs. It
+opens files and folders here too: code notes.txt.
+
+Windows programs start only from the PC's own screen, not in a shell that
+CRP made. Linux programs with windows, such as firefox, work as well if
+they are installed; they don't borrow the screen here (HELP BORROW).
+
+Extensions to Aegis
+  All of it.
+
+See also: ASIDE, BORROW, DM

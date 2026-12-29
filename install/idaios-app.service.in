@@ -1,0 +1,24 @@
+# Written by IdaiOS's installer: a desktop program on the borrowed screen.
+# idaios-app-root starts it; it is never enabled at boot.
+[Unit]
+Description=IdaiOS borrowed screen
+After=systemd-user-sessions.service systemd-logind.service
+StartLimitIntervalSec=0
+
+[Service]
+User=@OWNER@
+PAMName=login
+Environment=XDG_SESSION_TYPE=wayland PYTHONPATH=@DN_HOME@ PYTHONUNBUFFERED=1
+ExecStart=@PYTHON@ -m idaios.borrow.runner
+ExecStopPost=+/usr/local/sbin/idaios-app-root ended
+WorkingDirectory=~
+# A console of its own makes this a log-in session of its own, which the system
+# pauses (display, keyboard and mouse) while IdaiOS is in front.
+TTYPath=/dev/tty8
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+TimeoutStopSec=10

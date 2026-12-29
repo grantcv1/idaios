@@ -1,0 +1,79 @@
+WBAK (WRITE_BACKUP)                                         IdaiOS help
+
+Back up files and directories.
+
+  WBAK pathname ... [-DEV folder | -TO file | -STDOUT] [options]
+
+A directory is saved with all that is in it. RBAK brings things back. To
+have your home backed up every night without typing this, see BACKUP.
+
+Where it goes
+  On an Apollo, backups went on a tape, one after another. Here a folder
+  stands in for the tape. Put it on another node or on a disk that you
+  plug in: a copy on the same disk is lost with it.
+  -DEV folder  [ext] Use this folder as the tape. If it is new or empty it
+               becomes one. A folder with other things in it is refused.
+  -TO file     Write a single backup to a file.
+  -STDOUT      Write it to standard output, for a pipe or >.
+  Without any of these it goes on the tape of the nightly backup.
+
+What is saved
+  -FULL        Everything. You get this if you don't say.
+  -INCR        Only what has changed since the last backup.
+  -AF date     Only files changed since then.
+  -BEF date    Only files not changed since then.
+  A date is 26/12/28.18:30. Leave out the time for midnight, or the day
+  for today.
+
+Options
+  -F n         Make this number n on the tape, higher than any there. The
+               usual is -F END, the next free number.
+  -FID id      Give the backup a name of up to 17 characters. -TID is the
+               same.
+  -R           With -TO, replace a file that is there.
+  -NHI         With -TO or -STDOUT, don't note it in backup_history.
+  -L           List all that is saved. -LF lists only files, -LD only
+               directories and -LL only links.
+  -NSLA        Don't show the label.
+
+Names
+  A name from / or ~ is saved in full, such as /user/grant/notes. Any
+  other is saved as you type it, and RBAK then restores it where you are.
+  A name that is a link saves what the link leads to.
+
+What is left out
+  Other disks and other nodes' files that show up inside the directory,
+  backup tapes, sockets and devices. A file that you may not read is named
+  and left out; use sudo to save files that aren't yours.
+
+Incremental backups
+  On a tape, WBAK goes on from the last backup of the same names with the
+  same ID, and compares each file with it. If there is none, it makes a
+  full one and says so.
+  With -TO and -STDOUT, it goes by the last line of the file
+  backup_history in the directory, which WBAK writes there each time.
+
+Examples
+  $ wbak ~/projects -dev //node_32d8/local_user/grant/tape
+  $ wbak ~/projects -dev //node_32d8/local_user/grant/tape -incr -lf
+  $ wbak notes -to /media/grant/stick/notes.bak
+  $ wbak notes -stdout > notes.bak
+
+A backup is an ordinary compressed tar file. On a Linux without IdaiOS,
+tar xzf unpacks it. Backups are not encrypted, and they hold your keys and
+passwords if the directory did. Only you can read the files, and whoever
+runs the machine that they are on.
+
+Extensions to Aegis
+  -DEV with a folder. In Aegis, -DEV named a tape or floppy drive, and the
+  backup went to file 1 on it if you didn't say.
+  On a tape, incremental backups that compare each file with the last one,
+  so that files moved into a directory are saved too, and deleted ones
+  don't come back. In Aegis, only backup_history counted.
+  Nothing on a tape is ever written over. In Aegis, -F 1 began the tape
+  afresh.
+  Several names go into one backup. In Aegis, each got its own number.
+  Names saved in full, and tar as the format.
+  -TID is from the 1988 manual.
+
+See also: RBAK, BACKUP, CPT

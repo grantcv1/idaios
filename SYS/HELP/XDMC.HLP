@@ -1,0 +1,10 @@
+XDMC (EXECUTE_DM_COMMAND)                                   IdaiOS help
+
+Run a Display Manager command from the shell.
+
+  XDMC dm_command
+
+Only works in an IdaiOS shell pad.
+
+Examples
+  $ xdmc lo

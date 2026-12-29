@@ -1,0 +1,14 @@
+SET                                                         IdaiOS help
+
+Change this shell's flags and prompts.
+
+  SET [-EON|-EOFF|-VON|-VOFF|-XON|-XOFF|-BON|-BOFF] [-PROMPT1 text] [-PROMPT2 text]
+
+With no options SET shows the current settings. PROMPT1 is the usual
+prompt ($ ); PROMPT2 is shown while a command carries on to more lines
+($_ ). -EON is as EON, -VON as VON and so on.
+
+Examples
+  $ set -prompt1 "Yes? "
+
+See also: EON, VON, XON, SH

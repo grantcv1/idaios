@@ -1,0 +1,24 @@
+CV (CREATE_VIEW)                                            IdaiOS help
+
+Open a file to read in a pad.
+
+  CV pathname ...
+
+Typed in a shell pad, or on the DM line (READ, F9, asks for the name).
+The pad scrolls, searches, marks and copies like any other, but can't be
+changed; the legend shows R. Ctrl+M (RO) turns it into an edit pad.
+EXIT (F11) closes it.
+
+Shift+F9, or the right mouse button, reads the file whose name is under
+the cursor, for instance in an LD listing. The name is looked up in the
+shell's working directory.
+
+Examples
+  $ cv /etc/hosts
+
+Extensions to Aegis
+  Typing CV at the $ prompt, and giving it wildcards or several names. In
+  Aegis it was a DM command only: XDMC CV name from a shell. Shift+F9 is
+  Aegis's Shift+READ, but that took the name from the cursor on, not all of it.
+
+See also: CE, DM_EDIT, DM_KEYS

@@ -1,0 +1,118 @@
+DM_KEYS                                                     IdaiOS help
+
+What the keys do, and how to change them.
+
+         Plain                       With Shift
+  F1     CMD: to the DM line         SHELL: a new shell
+  F2     COPY                        CUT
+  F3     PASTE                       UNDO
+  F4     GROW a window               MOVE a window
+  F5     MARK                        INS: insert or overstrike
+  F6     LINE DEL
+  F7     CHAR DEL
+  F8     AGAIN: copy the rest of     bring back the line typed before,
+         this line to the input      with its output; again for earlier
+  F9     READ a file                 read the file under the cursor
+  F10    EDIT a file                 SAVE
+  F11    EXIT: save and close        ABORT: close, don't save
+  F12    HOLD                        HELP: this page
+
+On the uConsole F1 to F10 are Fn+1 to Fn+0, F11 is Fn+- and F12 is Fn+=.
+For the Shift column press Shift first, then Fn, then the number: with Fn
+first its keyboard leaves Shift out, and ABORT becomes EXIT, which saves.
+Ctrl+N is ABORT without Fn.
+
+The key card
+  Hold Ctrl down by itself for half a second and a card with these keys
+  shows along the bottom of the screen. Let go and it is gone. The card
+  is for the window the cursor is in: it has that window's colors, its
+  name on the tab, and its keys. The mail window's has the mail boxes on
+  Ctrl+F1 to F8. The lowest line is the key alone, the lines above it are
+  with Shift and with Ctrl. A key that you changed with KD shows your own
+  commands.
+  All keys go on working with the card in view, and Ctrl with another key,
+  such as Ctrl+C, doesn't bring it up. A program that has the whole screen
+  (HELP BORROW) has no card.
+
+Moving
+  arrows              the cursor; Up from a shell's input line goes into
+                      the transcript, Esc comes back
+  Home, End           start and end of the line
+  PgUp, PgDn          half a screen; with Shift, top or bottom line
+  Shift+arrows        scroll without the cursor leaving its place
+  Ctrl+T, Ctrl+B      top and bottom of the pad
+  Ctrl+K              start of the next line
+  Tab, Shift+Tab      tab stops (they move, they don't type)
+  Ctrl+Tab, Ctrl+L    next window, the window before
+  Shift+Ctrl+Tab      next icon; Return opens it
+  Ctrl+V              the latest output
+
+Windows (HELP DM_WINDOWS says more)
+  Ctrl+P   POP: bring the window to the top, or send it to the bottom
+  Ctrl+I   turn the window into an icon, and back
+  GROW and MOVE show an outline. Arrows steer it, with Shift in bigger
+  steps; Home, End, PgUp and PgDn take it to the edge of the screen. Tab
+  takes another corner. Return keeps it, Esc doesn't.
+
+Editing
+  Ctrl+W   delete a word              Ctrl+J   type a real tab
+  Ctrl+C   copy                       Ctrl+O   paste
+  Ctrl+R   repeat a search            Ctrl+U   repeat it backwards
+  Ctrl+M   read-only on or off        Ctrl+X   cancel the mark
+  Ctrl+Y   the same as EXIT           Ctrl+N   the same as ABORT
+
+Shells
+  Ctrl+Q   stop the program           Ctrl+Z   end of file:
+                                        ends the shell and closes it
+  Ctrl+Up, Ctrl+Down                  bring back lines typed before, each
+                                      with its output in view
+  Ctrl+G   copy the last command's output to the input pad, on hold
+  Ctrl+S   hold                       Ctrl+A   hold at every screenful
+
+A numeric keypad, on the left, is the Apollo's left-hand block: CMD on /, line
+end on *, the arrows on 8 4 6 2, NEXT WNDW on 5, scroll left and right on 7
+and 9, page up and down on 1 and 3. MARK is on 0, CHAR DEL on the point, COPY
+on +, PASTE on Enter, GROW on -. Print Screen is POP and Pause is ICON. HELP
+KEYPAD shows it all, and how to set up a Keychron K0 Max and K1 Max.
+
+Mouse
+  Left     put the cursor there; drag to mark (typing or another click
+           drops that mark; one made with MARK stays). Drag a window's edge or
+           corner to grow it, its legend to move it. Click its legend to
+           bring it to the top, an icon to open it
+  Middle   POP
+  Right    read the file whose name is there
+  Wheel    scroll the window under the pointer
+
+Changing a key: KD name commands KE on the DM line. KD name shows it, and
+KD name KE takes it away. Names are the legends above (COPY, READ) or the
+Apollo's key names: ^P is Ctrl+P, F1 to F8 are Ctrl+F1 to Ctrl+F8 and are
+free for you (in the mail window they are its boxes). In a definition & asks for input, and @@ stands for @. Yours
+are kept in ~/user_data/key_defs; the standard ones are in
+/SYS/DM/STD_KEYS. A file ~/user_data/startup_dm holds DM commands to run
+each time you log in, and CMDF name runs any file of them.
+
+  Command: kd F1 es 'ld -a'; en ke
+
+Extensions to Aegis
+  The commands are the Apollo DM's, but these keys are ours:
+    F1 to F12 as DM keys. The legends are the low-profile Apollo keyboard's,
+    which had keys of their own for them. Its F1 to F8 are Ctrl+F1 to Ctrl+F8
+    Shift+F12 opening this page (HELP asked for a topic)
+    Esc to the input line; Home, End, PgUp and PgDn
+    the key card on the screen, while Ctrl is held. Apollo's were of paper, in
+    a holder on the keyboard; the DM had none
+    Ctrl+Tab and Shift+Ctrl+Tab; Shift+Tab (Ctrl+Tab was tab left)
+    Ctrl+J, Ctrl+W (F6 deleted a word), Ctrl+Up and Ctrl+Down
+    Ctrl+G (it was WG, grow a window) and Ctrl+S (it was WS, scroll mode)
+    the numeric keypad as the left-hand keys, F13 to F24, Print Screen, Pause
+    with the mouse: dragging to mark text or move a window, clicking a legend
+    or an icon, and the wheel
+  Not in the 1987 manuals, but not ours either: Ctrl+I for icons (in a 1990
+  guide), and bringing back a command with its output (Shift+F8), or the
+  output alone (Ctrl+G). John Yates, who worked at Apollo, remembers that
+  people had keys of their own making for these. AGAIN was on the keyboard:
+  it was Aegis's way to use a line again. So was Shift+READ, which took the
+  name from the cursor on; Shift+F9 takes all of it.
+
+See also: DM, DM_EDIT, DM_WINDOWS, KEYPAD

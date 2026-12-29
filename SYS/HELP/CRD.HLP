@@ -1,0 +1,14 @@
+CRD (CREATE_DIRECTORY)                                      IdaiOS help
+
+Make new directories.
+
+  CRD pathname ...
+
+Each name must be new, and its parent must already exist; CRD makes one
+level at a time.
+
+Examples
+  $ crd notes
+  $ crd notes notes/old
+
+See also: DLT, LD

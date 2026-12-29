@@ -1,0 +1,22 @@
+DLT (DELETE_TREE)                                           IdaiOS help
+
+Delete a directory and everything in it.
+
+  DLT pathname ... [options]
+
+There is no undo. DLT asks first when the name came from a wildcard, and
+refuses to delete your home directory, the root or the working
+directory.
+
+Options
+  -NQ  Never ask before acting.
+  -QW  Ask about names that came from a wildcard (the default).
+  -QA  Ask about every name.
+  -L   List everything as it is deleted.
+  -LF  List deleted files.
+  -LD  List deleted directories.
+
+Examples
+  $ dlt scratch
+
+See also: DLF, CRD

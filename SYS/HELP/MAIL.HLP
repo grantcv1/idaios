@@ -1,0 +1,115 @@
+MAIL                                                        IdaiOS help
+
+Write mail, and read what has come.
+
+  MAIL [-ALL]                  list the mail you haven't read, or all of it
+  MAIL number ...              read a message
+  MAIL user [-S subject]       write one
+  MAIL -REPLY number           answer one
+  MAIL -DL number ... [-NQ]    delete messages, after asking
+  MAIL -DRAFT [number]         go on with a draft
+  MAIL -WAITING                try again now, and list what can't go yet
+  MAIL -MENU                   do all of this in a window of its own
+
+Mail goes to a user name, such as grant. The beginning of a name is enough
+if it fits only one. For now that means your own name: you can write to
+yourself from any node, and your nodes can write to you. MAIL comes
+straight back to $ each time, so it works in scripts and in your
+~/user_data/sh/login file.
+
+Reading
+  MAIL 12 opens message 12 in a read pad. EXIT closes it. To open a file
+  that is named in it, point at the name and press the right mouse button.
+  Outside a shell pad, and in a pipe, you get the text.
+
+Writing
+  MAIL grant opens an edit pad with To and Subject lines at the top. Leave
+  them there, and write under the empty line.
+  EXIT (F11)          asks "Send this?", then sends it and closes the pad.
+  ABORT (Shift+F11)   closes it without sending.
+  SAVE (Shift+F10)    keeps a draft. MAIL -DRAFT opens it again.
+  A long file is better named than sent. Its //node name works anywhere.
+
+The mail window (all of it an extension)
+  MAIL -MENU opens a window with, from the top: eight boxes, the list of
+  your mail, the message you are reading, a transcript, and a Mail> prompt.
+  In the list, * marks new mail and D what goes when you quit.
+  Up and down arrow   choose a message. Return reads it.
+  TAB                 goes to the message, the transcript, and back.
+  EXIT (F11)          is QUIT. ABORT (Shift+F11) closes the window and
+                      deletes nothing. So does Ctrl+Z, whatever MAIL is
+                      doing or waiting for.
+  Click a box, or press its key, or type the command. All three do the
+  same, and the transcript shows the command either way. With no number, a
+  command is about the message you have chosen.
+
+    Ctrl+F1  next              read the next new message
+    Ctrl+F2  reply 12          answer it, in an edit pad
+    Ctrl+F3  write grant       write a new one
+    Ctrl+F4  forward 12 grant  send it on
+    Ctrl+F5  delete 11         mark it D; UNDELETE 11 takes that back
+    Ctrl+F6  find keypad       list only the messages with that word
+    Ctrl+F7  list -new         only new mail; LIST -ALL, all of it
+    Ctrl+F8  quit              delete what is marked D, and close
+             read 12           read a message
+             do cleanup.do     do the commands in a file, one to a line, or
+                               in a piece you cut out of a transcript
+
+  If the node your home is on doesn't answer, the window says so. You can
+  write mail there all the same, and the list comes when the node is back.
+
+  /text/ on the DM line looks in the message. ICON makes the window a
+  mailbox, with its flag up while you have mail you haven't read. A single
+  message in a pad becomes a mailbox too, with the flag down.
+
+From a job
+  Text that is piped to MAIL goes at once, with no pad. In a script that
+  you start from a pad, use a pipe, or MAIL opens a pad.
+
+When mail arrives
+  The DM says who it is from for ten seconds. Then a small mailbox stands
+  beside the Wi-Fi bars until you have read everything (see STATUS). It
+  takes a few seconds to come, and longer when your home is on another
+  node. You don't see it if you read the mail before that, while the DM
+  has something else to say, or after STATUS -OFF.
+  Mail is from a user. The Node line in a message says where it was
+  written.
+
+Where it is kept
+  Messages are text files named by number, in user_data/mail in your home,
+  so every node shows the same mail. FPAT searches them, CPF copies them.
+  If the node your home is on is off, you can't read mail until it is
+  back. Mail you send meanwhile waits in ~/user_data/mail_waiting on the
+  node where you wrote it, which tries again every few minutes. Delete the
+  file there to call a message back. CHHDIR doesn't move your mail: copy
+  user_data/mail to the new home first.
+
+Every node needs version 0.19 or later.
+
+Options
+  -S subject   The subject. Quote it if it has blanks in it.
+  -ALL         Every message. A * marks those you haven't read.
+  -NQ          With -DL, don't ask.
+
+Examples
+  $ mail
+  $ mail grant
+  $ catf build.log | mail grant -s "Build done"
+  $ fpat ~/user_data/mail/?* -p lunch
+
+Extensions to Aegis
+  Not in the 1987 manuals: MAIL itself. Apollo sold mail as a product of
+  its own, DPSS/Mail, and the 1988 index of manuals lists a mail command
+  for it. We haven't seen its manual. A plain user name as the address and
+  writing in the text editor are as an Apollo user remembers them, and
+  Apollo's 1988 brochure has a mailbox as the MAIL icon.
+  All the rest is ours: the options, the numbered files, EXIT asking,
+  drafts, mail that waits, and the mailbox as a sign of unread mail.
+  The mail window is ours too. The 1988 index says that Apollo's mail had
+  menus as well as commands, but we haven't seen them. Ours is laid out
+  like the debugger in the 1988 brochure, and typed commands that a menu
+  only writes for you, and DO, are as in the programs of Mentor Graphics.
+  Linux programs called mail are at their full name, such as
+  /usr/bin/mail.
+
+See also: STATUS, NETWORK, CHHDIR, CRP

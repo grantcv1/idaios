@@ -1,0 +1,5 @@
+READLN                                                      IdaiOS help
+
+Read a whole line into a variable.
+
+  READLN [-PROMPT text] name

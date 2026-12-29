@@ -1,0 +1,39 @@
+FPAT (FIND_PATTERN)                                         IdaiOS help
+
+Find lines that match patterns.
+
+  FPAT [options] [pathname ... -P] pattern ...
+
+FPAT writes every line that matches any of the patterns. If you name
+files, put -P after them so FPAT knows where the patterns start; with no
+files it reads standard input.
+
+Patterns use Aegis notation, the same as the DM's searches: % at the
+start means the start of a line, $ at the end the end of a line, ? any
+one character, * any number of the thing before it (so ?* is anything),
+[abc] one of a set, [~abc] anything but, and @ escapes (@t tab, @n
+newline). FPAT is case-sensitive unless you say -I. Type HELP PATTERNS
+for more.
+
+Options
+  -A         Lines must match all the patterns, in any order.
+  -X         Lines that match none of the patterns.
+  -I         Ignore case.
+  -L         Show line numbers.
+  -C         Only count matching lines.
+  -LF        Show each file's name before its lines.
+  -LM        Only list the names of files that match.
+  -M n       Stop after reading n lines.
+  -RM n      Stop after n matches in all.
+  -RMF n     Stop after n matches in each file.
+  -OUT name  Write the lines to a file; = derives it from each input
+             name.
+
+Examples
+  $ fpat notes -p Pads
+  $ fpat ?*.py -p 'def ?*(' -l
+      Every function definition, with line numbers.
+  $ fpat -x log -p '%#'
+      Lines that do not start with #.
+
+See also: CHPAT, PATTERNS

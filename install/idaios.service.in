@@ -1,0 +1,11 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- Written by IdaiOS's installer: lets other nodes on the local network find this one. -->
+<service-group>
+  <name>node_@ID@</name>
+  <service>
+    <type>_idaios._tcp</type>
+    <port>22</port>
+    <txt-record>id=@ID@</txt-record>
+  </service>
+</service-group>

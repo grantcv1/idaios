@@ -1,0 +1,24 @@
+EXFLD (EXTRACT_FIELDS)                                      IdaiOS help
+
+Pick fields out of lines and lay them out again.
+
+  EXFLD columns output_format [pathname ...]
+  EXFLD -T [c] output_format [pathname ...]
+
+columns says where each field is: 5-10 is columns 5 to 10, 3+2 is two
+columns from column 3. Put commas between them, up to nine. They may
+overlap.
+
+With -T the fields are whatever lies between tabs, or between the
+character c.
+
+In output_format $1 is the first field, $2 the second, up to $9, and $0
+the whole line. Anything else is written as it is; @n is a new line, @t a
+tab and @$ a dollar sign. Put it in quotes if it has blanks in it.
+
+Examples
+  $ exfld 1-10,12-20 '$2 $1' table
+      The two columns the other way round.
+  $ exfld -t : '$1 lives in $6' /etc/passwd
+
+See also: LAMF, CHPAT

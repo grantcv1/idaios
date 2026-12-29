@@ -1,0 +1,12 @@
+SETVAR (SET_VARIABLE)                                       IdaiOS help
+
+Set a shell variable.
+
+  SETVAR name value [-TYPE STRING|INTEGER|BOOLEAN]
+
+name := value does the same. A typed variable refuses values of the
+wrong type from then on.
+
+Examples
+  $ setvar count 0 -type integer
+  $ name := Grant

@@ -1,0 +1,48 @@
+NETMAP (NETWORK_MAP)                                        Aegis extension
+
+Show a map of the network: the nodes, and the containers on them.
+
+  NETMAP [-Rn]
+
+The map takes the place of the shell's window until you end it. Each
+network is a line, with its nodes hanging from it by their hex IDs, and a
+node's running Docker containers hang from the node. Under a container's
+name, which CRP takes, is what Docker calls it.
+
+  filled box     the node you are on
+  plain box      a node that answers
+  dashed box     a node that doesn't. If it did earlier while the map was
+                 up, it stays in its place; if not, it is under "Not
+                 answering", since nothing says which network it is on.
+
+A node is on your line if it was reached at an address on your own
+network. The others are on lines of their own. Last come IdaiOS nodes that
+are on your network but not in the catalogue.
+
+Options
+  -Rn      Ask again every n seconds, 5 to 3600. Otherwise it is 30. A
+           node that is off can hold the map up for some 8 seconds.
+
+Keys
+  arrows, PgUp, PgDn    go through a map too tall for the window
+  EXIT (F11), ABORT     end the map; Ctrl+Q does too
+  SAVE (Shift+F10)      end it and leave it in the transcript, as text
+
+Examples
+  $ netmap
+  $ netmap -r60
+  $ netmap | fpat docker
+  Command: cp netmap       a window of its own, which EXIT closes
+
+Extensions to Aegis
+  All of it. The 1987 Command Reference has no command that draws a map.
+  LCNODE listed the nodes, LCNET -CONN listed networks and the routers
+  between them, and NETMAIN was a program for looking after the network,
+  worked from menus. An Apollo user remembers a network map, and a picture
+  from about 1987 shows one: networks as ovals, joined by routers as boxes.
+  This one isn't copied from it. The icon (Ctrl+I), three nodes on a line
+  and a container, is our drawing too, and always the same. Apollo's
+  list of standard icons (HELP ICONS, 1986) has one called "Net. topology",
+  but we have found no picture of it.
+
+See also: NETWORK, LCNODE, CRP, CTNODE, DSPST

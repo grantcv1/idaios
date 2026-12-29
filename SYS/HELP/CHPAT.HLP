@@ -1,0 +1,38 @@
+CHPAT (CHANGE_PATTERN)                                      IdaiOS help
+
+Change text that matches a pattern.
+
+  CHPAT [options] [pathname ... -P] [select ...] from_pattern [to_text]
+
+CHPAT copies its input to its output, replacing every match of
+from_pattern with to_text. Leave out to_text to delete the matches.
+Extra patterns before from_pattern pick which lines are changed (any of
+them, all with -A, none with -X); other lines pass through untouched.
+
+In to_text, & is the whole match and @1 to @9 are the parts you tagged
+with { } in the pattern. @n and @t are a newline and a tab.
+
+Output goes to standard output unless you say -OUT. -OUT = writes each
+file back over itself, safely: the new text goes to a temporary file
+that replaces the old one only when it is complete.
+
+Options
+  -A         Change lines that match all the select patterns.
+  -X         Change lines that match none of them.
+  -O         Write only the selected lines.
+  -I         [ext] Ignore case.
+  -L         Show each file's name as it is read.
+  -OUT name  Write to this file; = derives it from each input name.
+
+Examples
+  $ chpat notes -p colour color
+  $ chpat ?*.c -out = -p '{?*}_old' '@1_new'
+      Edit every .c file in place.
+  $ chpat '%This' ' *' ' '
+      In lines starting This, squeeze runs of spaces.
+
+Extensions to Aegis
+  -I, and -OUT = to write a file back over itself. The 1987 manual shows
+  -OUT only with a new name.
+
+See also: FPAT, PATTERNS

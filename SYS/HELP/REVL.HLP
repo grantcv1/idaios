@@ -1,0 +1,13 @@
+REVL (REVERSE_LINES)                                        IdaiOS help
+
+Reverse the characters in each line.
+
+  REVL [pathname ...]
+
+The lines stay in order; each is written backwards.
+
+Examples
+  $ revl words | srf | revl
+      Sorted by how the words end: a rhyming dictionary.
+
+See also: SRF

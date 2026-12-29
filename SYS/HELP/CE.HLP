@@ -1,0 +1,26 @@
+CE (CREATE_EDIT)                                            IdaiOS help
+
+Open a file in an edit pad.
+
+  CE pathname ...
+
+Typed in a shell pad, or on the DM line (EDIT, F10, asks for the name).
+A name that doesn't exist yet starts a new, empty pad; the file is made
+when you save. A file that is already open is brought to the front.
+
+SAVE (Shift+F10) writes the file, EXIT (F11) writes it and closes the
+pad, ABORT (Shift+F11) closes it without writing and asks first if you
+changed anything. The first time a pad is saved, the file as it was is
+kept as NAME.bak.
+
+HELP DM_EDIT explains the editing commands and HELP DM_KEYS the keys.
+
+Examples
+  $ ce notes.txt
+  $ ce ?*.c
+
+Extensions to Aegis
+  Typing CE at the $ prompt, and giving it wildcards or several names. In
+  Aegis it was a DM command only: XDMC CE name from a shell.
+
+See also: CV, DM_EDIT, DM_KEYS

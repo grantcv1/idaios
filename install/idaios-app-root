@@ -1,0 +1,42 @@
+#!/bin/sh
+# The part of the borrowed screen that needs root.  install.sh --apps puts a
+# root-owned copy in /usr/local/sbin and lets the node's owner run "show" and
+# "hide" without a password.  The program itself runs as the owner.
+#
+#   show    put the borrowed console in front, starting its program if need be
+#   hide    go back to the console IdaiOS is on
+#   ended   the same, but only if the borrowed console is still in front
+set -u
+VT=8                          # clear of the log-in consoles (1 to 6) and the desktop
+UNIT=idaios-app.service
+FROM=/run/idaios/app-from     # the console "show" was asked for on
+
+front() { sed 's/^tty//' /sys/class/tty/tty0/active; }
+back() {
+    [ "$(front)" = $VT ] || return 0
+    n="$(cat "$FROM" 2>/dev/null)"
+    chvt "${n:-1}"
+}
+
+case "$*" in
+    show)
+        here="$(front)"
+        if [ "$here" != $VT ]; then
+            mkdir -p /run/idaios
+            echo "$here" > "$FROM"
+        fi
+        chvt $VT || { echo "cannot change consoles" >&2; exit 1; }
+        if ! systemctl start "$UNIT"; then
+            back
+            echo "$UNIT did not start" >&2
+            exit 1
+        fi
+        ;;
+    hide|ended)
+        back
+        ;;
+    *)
+        echo "usage: idaios-app-root show | hide | ended" >&2
+        exit 2
+        ;;
+esac

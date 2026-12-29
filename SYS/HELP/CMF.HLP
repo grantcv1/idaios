@@ -1,0 +1,29 @@
+CMF (COMPARE_FILE)                                          IdaiOS help
+
+Show how text files differ.
+
+  CMF file_a file_b [... file_e] [options]
+
+CMF compares file_a with each of the others, up to four. For each place
+where they differ it shows the lines of file_a, numbered A1, A2 and so
+on, and what is there in the other file, B1, B2. Blanks at the ends of
+lines don't count.
+
+The other names can be derived from the first (=), or a directory, and -
+is standard input. In a script the result is true if the files are the
+same.
+
+Options
+  -BR         Only the line numbers, not the lines.
+  -L          Name the files before each comparison.
+  -M n        How many lines must match again before the next difference
+              counts as another one (3).
+  -TB         Blanks at the ends of lines count, and so does a missing
+              new line at the end of the file.
+  -R name     Write the report to a file too; = derives its name.
+
+Examples
+  $ cmf letter letter.bak
+  $ cmf ?*.c //node_4e0/user/grant/= -br
+
+See also: CMT, for whole directories; EQS

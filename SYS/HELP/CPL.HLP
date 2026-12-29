@@ -1,0 +1,12 @@
+CPL (COPY_LINK)                                             IdaiOS help
+
+Copy a link itself, not what it points to.
+
+  CPL source_link target [-R]
+
+The new link points at the same place as the old one.
+
+Options
+  -R  Replace a target that exists.
+
+See also: CRL, DLL

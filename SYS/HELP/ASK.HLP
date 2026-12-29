@@ -1,0 +1,99 @@
+ASK                                                     Aegis extension
+
+Ask a language model, at the $ prompt or in a chat: Claude, or one of
+your own.
+
+  ASK [options] question
+  question?                    the same, if no command begins like it
+  ASK                          start a chat
+  ASK -RESUME [chat]           go on with a chat, the latest or a named one
+  ASK -KEY [file]              give it your API key
+  ASK -DEFAULT name            pick the usual model
+  ASK -LOCAL [//node]          list the models of your own, or pick a node
+
+ASK question gives one answer and comes back to $. Quote a question that
+has ; | & ( ) < > or ' in it. Text piped to ASK goes along with it.
+Options come before the question.
+
+Without ASK
+  At the $ prompt you can leave ASK out if the line ends in a question
+  mark. Then quotes and other marks need no care either:
+
+    $ what's a pad?
+
+  ? is also a wildcard, so a command always wins. A line goes to ASK only
+  if it could not have worked as a command:
+  - LD NOTES? lists files, as ever. A line that begins with the name of a
+    command or program runs it, so "find me the big files?" runs find.
+  - WHO and WHICH are Linux programs too. A sentence of three words or
+    more, such as "which node has the printer?", goes to ASK. "who am i?"
+    and "which python?" run the program.
+  - IF, WHILE and FOR begin a question if what follows is no command.
+  - Other than after a word such as what or how, a line with an option, or
+    whose last word fits a file here, is taken for a command typed wrong.
+  When in doubt, type ASK in front. A script always needs ASK, and so does
+  text piped to it. Each question stands alone; to go on asking, start a
+  chat with ASK.
+
+ASK alone starts a chat. The prompt names who answers. QUIT or Ctrl+Z
+ends it, Ctrl+Q stops an answer, and MODEL haiku goes on with another
+model. A chat is kept as a pad in ~/user_data/ask/chats, where you can
+read, search and edit it; the pad says which model gave each answer.
+
+Options
+  -MODEL name  Use this model for now: claude (the usual, the same as
+               opus), sonnet or haiku. They get cheaper in that order,
+               and less able. A full name such as claude-opus-5-6 works.
+               local is a model on one of your own nodes: HELP LOCAL.
+  Without -MODEL it is the one picked with -DEFAULT. If none was picked,
+  it is Claude if there is an API key, and otherwise local. ASK says so
+  when it does that.
+
+What it costs
+  After each answer a line in ( ) gives its tokens and about what it cost
+  in dollars, and in a chat, the total so far. That includes every time it
+  went to look at something here. QUIT gives the total for this sitting;
+  -RESUME starts counting again. An answer you stop isn't counted, though
+  it may be charged. Prices are those of December 2026. What you really
+  pay is at platform.claude.com/cost.
+
+What it can do here (Claude; a local model can only look)
+  It can read these help pages, look at files on any node, list the nodes
+  and run commands. Lines such as (help chn) show what it does. It looks
+  at things without asking: LD, CATF, FPAT, PST and the like. Anything
+  else, Linux programs included, it shows you first and waits for y or n.
+  g says yes to that command until the question is answered. Deleting,
+  CHPAT, SHUT and SIGP are asked about every time. A file it writes over
+  is kept as NAME.bak.
+
+What leaves this node
+  Your question, and everything Claude reads to answer it, goes over the
+  internet to Anthropic. It asks before it opens files that usually hold
+  keys or passwords, such as ~/.ssh. With a local model nothing leaves
+  your own nodes.
+
+Getting a key
+  Claude is paid for by use, apart from any Claude subscription.
+  1. In a browser on any machine, sign in at platform.claude.com.
+  2. Under Billing, buy some credit.
+  3. Under API keys, create a key and copy it. It is shown only once.
+  4. In a shell here type ASK -KEY and give it. It won't show.
+  To paste it from another machine, log in to this node from there with
+  ssh and type:  aegis -c "ask -key"
+  The key is kept in ~/user_data/ask/key, which only you can read, and
+  never goes into a transcript. Don't type it anywhere else.
+
+Examples
+  $ ask how do I rename all my .txt files?
+  $ how do I rename all my .txt files?
+  $ catf build.log | ask what went wrong here?
+  $ ask -model haiku "what's in //node_9e00/etc/hosts?"
+  $ ask -resume
+
+Extensions to Aegis
+  All of it. Aegis had nothing like it, and took every line for a
+  command, whether it ended in ? or not. The name leaves CLAUDE free for
+  Claude Code, a separate program. So is the icon (Ctrl+I), a question mark
+  for as long as ASK runs.
+
+See also: LOCAL, MCP, HELP, SHELL

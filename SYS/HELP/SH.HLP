@@ -1,0 +1,14 @@
+SH (SHELL)                                                  IdaiOS help
+
+Start another Aegis shell, or run a script in a new one.
+
+  SH [script [arguments]] [-C commands] [-E] [-V] [-X]
+
+A script run by SH gets its own variables, which vanish when it ends. -C
+runs the commands given and returns. -E, -V and -X start it with EON, VON
+or XON.
+
+A shell you type at runs ~/user_data/sh/startup first; HELP SHELL has more.
+
+Examples
+  $ sh -c 'wd; ld'

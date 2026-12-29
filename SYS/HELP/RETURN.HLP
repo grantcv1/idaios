@@ -1,0 +1,5 @@
+RETURN                                                      IdaiOS help
+
+Leave a script with a status.
+
+  RETURN [-OK | -TRUE | -FALSE | -WARNING | -ERROR]

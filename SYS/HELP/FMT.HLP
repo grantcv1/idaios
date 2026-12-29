@@ -1,0 +1,54 @@
+FMT (FORMAT_TEXT)                                           IdaiOS help
+
+Format text into pages, by dot requests.
+
+  FMT [pathname ...] [options]
+
+FMT fills lines, makes both edges straight and sets the text out in
+pages. Lines in the file that start with a dot are requests to it. A
+blank line, or one that starts with blanks, begins a new paragraph.
+
+Options
+  -F n        Start at page n.        -T n     Stop after page n.
+  -PO n       Move everything n columns to the right.
+  -S          Wait for Return before each page.
+  -LF         Name each file as it is read.
+  -OUT name   Write to a file.
+
+Requests (n is a number; +n and -n change what it was; the value at the
+start is in brackets)
+  .br        start a new line         .sp n    n blank lines
+  .bp n      new page, numbered n     .ne n    new page unless n lines fit
+  .fi  .nf   fill lines, or don't     .ju  .nj straight right edge, or not
+  .ce n      center the next n lines
+  .ul n      underline words          .cu n    underline blanks as well
+  .bd n      bold
+  .in n      indent [0]               .ti n    indent the next line only
+  .rm n      right margin [65]        .po n    page offset [0]
+  .ls n      line spacing [1]         .pl n    lines on a page [66]
+  .m1 - .m4  lines above and below the heading [3 2], and above and below
+             the footing [2 3]
+  .st n      go to line n of the page, or -n from its end
+  .he  .fo   heading and footing, as in .he 'left'middle'right' where #
+             is the page number and % the date
+  .eh .oh .ef .of   the same for even or odd pages
+  .ta n n    tab stops                .tc c    the tab character
+  .rc c      fill tabs with c         .sc c    the fixed blank [#]
+  .so name   read another file here   .cc c    c instead of the dot
+  .nr x n    set register x; @nx in the text gives its value
+  .de xx     define .xx as the lines up to .en; $1 to $9 are its arguments
+  .#         a remark
+
+In the text
+  {word} is underlined, {|word|} bold, # is a blank that is never
+  stretched or broken, and @ makes the next character plain.
+
+Underlined and bold letters are struck twice, as printers then did it. In
+a pad you see the plain letters.
+
+Examples
+  $ fmt memo
+  $ fmt memo | prf -npag
+  $ fmt manual -f 3 -t 5 -out pages
+
+See also: PRF, PAGF, FMC

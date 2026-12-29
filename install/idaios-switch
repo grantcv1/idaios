@@ -1,0 +1,55 @@
+#!/bin/sh
+# Switch this machine's screen between IdaiOS and its Linux desktop.
+#
+#   idaios-switch desktop        leave the console for the desktop
+#   idaios-switch idaios [-f]    leave the desktop for IdaiOS
+#
+# IdaiOS's ASIDE command runs the first after it has closed; the IdaiOS icon
+# on the desktop runs the second.  Going back logs you out of the desktop
+# through its own dialog, so programs can object to losing work; -f skips
+# that and closes everything.  Neither changes what starts at boot.
+set -u
+ROOT=/usr/local/sbin/idaios-switch-root
+
+fail() {
+    echo "idaios-switch: $*" >&2
+    # started from the icon there is no terminal to read that on
+    if [ ! -t 2 ] && command -v zenity >/dev/null; then
+        zenity --error --title=IdaiOS --text="$*" 2>/dev/null
+    fi
+    exit 1
+}
+
+as_root() {
+    sudo -n "$ROOT" "$@" || fail "could not switch.  Run install/install.sh again to set this up."
+}
+
+case "${1:-}" in
+    desktop)
+        as_root desktop
+        ;;
+    idaios)
+        if [ "${2:-}" = -f ]; then
+            as_root idaios -f
+        elif [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
+            case "${XDG_CURRENT_DESKTOP:-}" in *GNOME*) gnome=1 ;; *) gnome=0 ;; esac
+            if [ $gnome = 1 ] && command -v gnome-session-quit >/dev/null; then
+                as_root idaios          # waits for the logout, gives up if it is cancelled
+                gnome-session-quit --logout
+            elif command -v zenity >/dev/null; then
+                zenity --question --title=IdaiOS \
+                    --text="Close the desktop and go to IdaiOS?  Save your work first." 2>/dev/null || exit 0
+                as_root idaios -f
+            else
+                fail "save your work, then run: idaios-switch idaios -f"
+            fi
+        else
+            as_root idaios
+            echo "IdaiOS starts once nobody is logged in to the desktop (waiting up to 90 seconds; -f doesn't wait)."
+        fi
+        ;;
+    *)
+        sed -n '2,/^set -u/p' "$0" | sed 's/^# \{0,1\}//; /^set -u/d' >&2
+        exit 2
+        ;;
+esac

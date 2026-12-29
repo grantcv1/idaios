@@ -1,0 +1,7 @@
+/SYS/DM holds the Display Manager's own files.
+
+STD_KEYS   the standard key definitions, as DM commands
+
+Your own keys go in ~/user_data/key_defs (KD writes it) and your own
+start-up commands in ~/user_data/startup_dm, so these files can be updated
+without losing them.

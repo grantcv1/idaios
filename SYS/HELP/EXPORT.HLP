@@ -1,0 +1,14 @@
+EXPORT                                                      IdaiOS help
+
+Make shell variables visible to the programs you run.
+
+  EXPORT name ... | EXPORT name=value [ext]
+
+Exported variables become Linux environment variables.
+
+Examples
+  $ export EDITOR=vi
+
+Extensions to Aegis
+  EXPORT name=value. Another difference: Aegis put the names in upper case;
+  IdaiOS exports them as you type them.

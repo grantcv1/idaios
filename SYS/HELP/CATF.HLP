@@ -1,0 +1,15 @@
+CATF (CATENATE_FILE)                                        IdaiOS help
+
+Write files to standard output.
+
+  CATF [pathname ...]
+
+CATF writes each file in turn, so it both shows a file in the pad and
+joins files together. With no names, or the name -, it copies standard
+input.
+
+Examples
+  $ catf notes
+  $ catf part1 part2 >whole
+
+See also: FPAT, FLEN

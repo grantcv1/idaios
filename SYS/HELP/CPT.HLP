@@ -1,0 +1,24 @@
+CPT (COPY_TREE)                                             IdaiOS help
+
+Copy a directory and everything in it.
+
+  CPT source target [options]
+
+The target must not exist yet, unless you say -R to copy over it or -DU
+to bring it up to date.
+
+Options
+  -R   Copy over an existing target.
+  -DU  [ext] Only copy files that are newer than the target's copy.
+  -L   List what is copied.
+
+Examples
+  $ cpt project project.save
+
+Extensions to Aegis
+  -DU as it works here. In the Aegis of 1987, -AF copied only what was newer
+  than a date you gave, and in CPF -DU meant delete when unlocked.
+  -R differs too: in Aegis it deleted the old target tree first. Copying over
+  it and leaving its other files alone, as -R does here, was -MS there.
+
+See also: CPF, DLT, CMT, WBAK

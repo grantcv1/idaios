@@ -1,0 +1,80 @@
+RBAK (READ_BACKUP)                                          IdaiOS help
+
+Bring files back from a backup, or list what is in it.
+
+  RBAK pathname [-AS pathname] ... [options]
+  RBAK -ALL [options]
+  RBAK -INDEX [pathname] [options]
+
+You name the file or directory that you want back. RBAK takes it from the
+newest backup that has it, so it finds a file that you deleted last week.
+
+Where from
+  -DEV folder  [ext] The folder that is the tape.
+  -FROM file   A single backup that WBAK -TO wrote.
+  -STDIN       Standard input.
+  Without any of these it is the tape of the nightly backup (see BACKUP).
+
+Which backup on the tape
+  -F n         Number n.
+  -FID id      The newest with this name. -TID is the same.
+  -BEF date    [ext] The newest made before then, such as 26/12/24.
+
+If it is on disk already
+  -CR          Leave it as it is, and say so. You get this if you don't
+               say.
+  -R           Replace it. A directory is replaced whole: what was not in
+               the backup goes.
+  -MS          Merge: put back everything that was saved, over what is
+               there, and leave other files alone.
+  -MD          Merge: put back only what is missing.
+  -AS name     Restore under another name, beside the one you have.
+  Your whole home is not replaced with -R. Use -MS or -MD.
+
+Looking
+  -INDEX       Restore nothing, and list instead:
+    RBAK -INDEX            [ext] the backups on the tape
+    RBAK -INDEX file       [ext] each version of a file that was saved
+    RBAK -INDEX directory  what the newest backup has of it
+    RBAK -INDEX -F 12      all that is in number 12
+  -L, -LF, -LD, -LL list what is restored: all, files, directories, links.
+  -NSLA        Don't show the label.
+
+Options
+  -PDT         Give files the date they had. Without it they have today's.
+  -DACL        Give files the rights that new files get. Without it, or
+               with -SACL, they have the rights that they had.
+
+Examples
+  $ rbak ~/notes/plan
+  $ rbak ~/notes/plan -r
+  $ rbak -index ~/notes/plan
+  $ rbak ~/notes/plan -f 12 -as ~/notes/plan.old
+  $ rbak ~/projects -bef 26/12/24 -as ~/projects.before
+  The last one gives you the directory as it was on December 23.
+
+When a node is lost
+  Install IdaiOS on the machine that takes its place, with the same node
+  ID, and catalog the other node (CTNODE). Then, with your own names:
+  $ chhdir /local_user/grant
+  $ rbak ~ -md -pdt -dev //node_32d8/local_user/grant/backup/node_7ffa
+  $ backup -on
+  To go on at once on the node that has the backups, creep there and type
+  the same first two lines.
+
+A file is replaced only when the saved one has been read whole and is
+sound. If part of a directory can't be read, -R leaves the old one there.
+
+Extensions to Aegis
+  -DEV with a folder, -BEF, and choosing a backup by itself. In Aegis you
+  gave the number or the ID, and an incremental backup held only what it
+  had saved, so you restored the full one and then each later one.
+  -INDEX with no name, and the versions of a file.
+  Files keep the rights they had. In Aegis they got those of the directory
+  unless you said -SACL.
+  -R waits until the saved copy is there. In Aegis it deleted first.
+  A name may be typed in any way that leads to the same file. In Aegis it
+  had to be the one that was given to WBAK.
+  -TID is from the 1988 manual.
+
+See also: WBAK, BACKUP, CHHDIR

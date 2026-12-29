@@ -1,0 +1,9 @@
+READ                                                        IdaiOS help
+
+Read values typed in (or from standard input) into variables.
+
+  READ [-PROMPT text] [-TYPE type] name ...
+
+
+Examples
+  $ read -prompt "How many?" -type integer n

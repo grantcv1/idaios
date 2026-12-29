@@ -1,0 +1,79 @@
+NETWORK                                                     IdaiOS help
+
+The Domain network: many machines, one set of names.
+
+Every IdaiOS machine is a node with a hex ID, and // is the root of the
+whole network. //node_9e00/etc/hosts is a file on node 9E00, and it goes
+by that name from every node. Shell commands, wildcards, READ and EDIT
+all take such names, and so do Linux programs run from the shell.
+
+You seldom need the //. A name from / is on the node you are on, also
+after CRP, and that is how WD, LD and messages show it. They show a //
+name only for a file that is on some other node.
+
+Adding a node
+  1. Install IdaiOS on it (install.sh, with --headless if it has no
+     screen). The installer shows the node's network code.
+  2. On a node you already have, type CTNODE node_9e00. It finds the new
+     node, shows the code it got, and asks if it is the same. Then you
+     type your password on the new node, once.
+From then on each knows the other, and CTNODE also introduces the new
+node to all the rest.
+
+Using it
+  LD //                      the nodes, and Docker containers on them
+  LCNODE                     which nodes answer, and new ones it can see
+  NETMAP                     [ext] a map of the nodes and containers
+  CRP -ON 9e00               a shell on that node, in this pad
+  CRP -ME //docker_5dc4      [ext] a shell in a container, wherever it runs
+  WD //node_9e00/etc         work in a directory there
+  CPF notes //node_9e00/tmp/notes
+  PST -N 9e00                its processes
+  LUSR                       who is logged in where
+  PRF notes                  print, also through a node that has the printer
+  MAIL grant                 write yourself a message, read on any node
+
+Home directories
+  /user/<name>  is your home, the same place from every node. CRP starts
+                you there, ~ is that directory, and WD, LD and window
+                legends call it that. You needn't know which node it is on.
+
+  Your account lives on the node where CTNODE was first typed. CHHDIR
+  moves it, for every node.
+
+  When the node your account lives on is off, a shell on another node
+  says so and starts in the home on that node instead.
+
+For whoever looks after the nodes
+  /user/<name> is a link on each node. The homes themselves are in
+  /local_user on each node's own disk, and //node_9e00/local_user is where
+  to look for those on 9e00. A node where your account doesn't live has a
+  home for you there too: Linux programs such as ssh and git keep their
+  settings in it, and so does IdaiOS (user_data).
+
+  A name with no link in /user is looked for in /local_user on the same
+  node. A link you made in /user yourself is left alone.
+
+How it works
+  Nodes find each other with mDNS, as printers do, and everything goes
+  over ssh with keys IdaiOS keeps in ~/.ssh/idaios. ssh, scp, git and
+  rsync know the nodes too, as node-9e00. Files on other nodes are under
+  /net/node-9e00, mounted when first used. The keys have no password, so
+  anyone who can use your account on one node can use it on them all;
+  UCTNODE takes a lost machine out.
+
+  When a node is switched off, names on it fail after some ten seconds, and
+  work again when it is back. If it goes just while a file on it is being
+  read, that can take half a minute, and Ctrl+Q has to wait too.
+
+Extensions to Aegis
+  The idea of // and one set of names is Aegis's. These are ours: Docker
+  containers as nodes, the map (NETMAP), network codes and passwords to add a
+  node, telling the other nodes, and mDNS, ssh and /net underneath.
+  /local_user and the links in /user are not in the 1987 manuals; they are a
+  custom that an Apollo user remembers. In the manuals a home could be any
+  directory on any node, as in //node/name. Here /local_user is Linux's
+  /home by another name.
+
+See also: CTNODE, CHHDIR, LCNODE, NETMAP, CRP, UCTNODE, LUSR, MAIL, PRF,
+          BACKUP

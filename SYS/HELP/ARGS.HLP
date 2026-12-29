@@ -1,0 +1,11 @@
+ARGS (ARGUMENTS)                                            IdaiOS help
+
+Write each argument on a line of its own.
+
+  ARGS [-ERROUT] [text ...]
+
+Handy for showing variables and expressions. -ERROUT writes to error
+output instead.
+
+Examples
+  $ eon; args "Hello, ^USER"

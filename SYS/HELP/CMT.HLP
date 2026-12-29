@@ -1,0 +1,24 @@
+CMT (COMPARE_TREE)                                          IdaiOS help
+
+Check that one directory tree matches another.
+
+  CMT source target [source target ...] [options]
+
+CMT goes through everything in source and looks for the same thing in
+target. It names what is missing there or not the same. Things that are
+only in target are not mentioned. The contents are compared, not dates
+or rights.
+
+Options
+  -L     List everything as it is compared; -LD only the directories,
+         -LF only the files.
+  -AE    Stop at the first difference.
+
+In a script the result is true if nothing differed.
+
+Examples
+  $ cpt work //node_4e0/user/grant/work
+  $ cmt work //node_4e0/user/grant/work
+      Did it all get there?
+
+See also: CPT, CMF

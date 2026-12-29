@@ -1,0 +1,26 @@
+EON                                                         IdaiOS help
+
+Put in the value of ^name variables everywhere in a command.
+
+  EON  (EOFF turns it off)
+
+A new shell starts with EOFF: ^name stands for the variable's value only
+where an expression is expected, which is inside (( )), after := and in
+the list or limits of a FOR. Anywhere else it stays as you typed it.
+After EON it is put in everywhere, "quoted text" included, and so is the
+output of ^"command". 'text' is never touched. A script's arguments (^1,
+^2 ... and ^*) always go in.
+
+EON in a script lasts until the script ends. Scripts that it runs start
+with it on. To have it on in every shell, put eon in the file
+~/user_data/sh/startup.
+
+Examples
+  $ city := "Boston"
+  $ args "Flights to ^city"
+  Flights to ^city
+  $ eon
+  $ args "Flights to ^city"
+  Flights to Boston
+
+See also: SHELL, SCRIPTS, SET

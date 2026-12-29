@@ -1,0 +1,42 @@
+STATUS                                                  Aegis extension
+
+Unread mail, Wi-Fi, Bluetooth, battery and the time, at the lower right.
+
+  STATUS [-ON | -OFF] [-12 | -24]
+
+A DM command: on the DM line (press CMD, F1) or typed in a shell pad.
+Alone it gives the numbers, for example:  WiFi 64%  BT 3  Bat 81%
+After the battery, + is charging and AC is on power but not charging.
+
+The indicators stand at the right end of the DM's output window. A
+message takes the whole window for ten seconds, then they come back. A
+question or a move that isn't finished keeps its message until it is.
+
+  Mailbox     You have mail you haven't read (MAIL).
+  Wi-Fi       One to four bars. Four dots: not connected.
+  Bluetooth   The sign: it is on. A dot on each side of it: a device,
+              such as a keyboard, is connected.
+  Battery     How full it is. A bolt beside it: it is charging. A plug: on
+              power, but not charging, because it is full or because the
+              machine stops early to spare the battery. At 15% and
+              below the number shows too.
+  Time        The node's own.
+
+What a node doesn't have, or has switched off, is left out. So is Wi-Fi
+that isn't connected while the node is on a cable.
+
+  -ON, -OFF   Show them, or put them away. Without them a message stays
+              until your next DM command.
+  -12, -24    A 12-hour or a 24-hour clock.
+
+These are kept for next time.
+
+Examples
+  $ status
+  $ status -24
+
+Extensions to Aegis
+  All of it. In the 1987 manuals that window held messages only, and
+  they did not go by themselves.
+
+See also: MAIL, WIFI, BLUETOOTH, CLOCK, SAVER, DM

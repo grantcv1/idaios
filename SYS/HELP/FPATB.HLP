@@ -1,0 +1,31 @@
+FPATB (FIND_PATTERN_BLOCK)                                  IdaiOS help
+
+Find blocks of lines that match patterns.
+
+  FPATB [options] [pathname ... -P] pattern ... [-OUT pathname]
+
+FPAT gives you the line that matches; FPATB gives you the whole block it
+is in. Blocks are groups of lines with a blank line between them, such as
+the recipes in a cookbook. Patterns are the same as FPAT's, and capitals
+count.
+
+Options
+  -A          Blocks must match all the patterns, in any order.
+  -X          Blocks that match none of them.
+  -C          Only count the blocks.
+  -L n        Only the first n lines of each block; a shorter one is
+              filled up with blank lines.
+  -LF         Show each file's name before its blocks.
+  -B pattern  A block starts at a line that matches this, instead of
+              after a blank line.
+  -E pattern  With -B: a block ends at a line that matches this. Lines
+              between blocks are left out.
+  -OUT name   Write the blocks to a file.
+
+Examples
+  $ fpatb recipes -p garlic -out dinner
+      Every recipe with garlic in it, whole, in a file.
+  $ fpatb -b '%def ' prog.py -p open
+      The functions that open something.
+
+See also: FPAT, PATTERNS

@@ -1,0 +1,101 @@
+PRF (PRINT_FILE)                                            IdaiOS help
+
+Print files.
+
+  PRF [pathname ...] [options]
+  PRF -READ                    list what is waiting, on every node
+  PRF -CANCEL job              call one back
+  PRF -LIST_PRINTERS           the printers, and the nodes that see them
+  PRF -INTER                   stay, and take commands at a PRF> prompt
+
+Text files come out in pages with a heading. PDF and PostScript files,
+and PNG and JPEG pictures, are printed as they are [ext]. With no name, PRF
+prints its standard input, so it can end a pipe.
+
+Which printer
+  A printer on your Wi-Fi or cable network needs no setting up. PRF finds
+  those that are there, so a node that you carry to another place prints on
+  the printer of that place. If this node sees no such printer, PRF asks
+  the other nodes and prints through one that does [ext]: a printer on one
+  node's USB port serves them all.
+  With one printer you needn't name it. With several, use -PR. Part of the
+  name is enough if it fits only one [ext].
+
+Options for any file
+  -PR name          The printer.
+  -S node           Print through that node, such as //node_32d8.
+  -COP n            n copies.
+  -SIDES 1 | 2      One or both sides of the paper [ext].
+  -BAN [ON|OFF]     A page in front with your name on it.
+  -PAPER_SIZE x     A (letter), B, LEGAL, A3, A4, A5, B4 or B5.
+  -ORIENT x         PORTRAIT or LANDSCAPE.
+  -CONFIG name      Take options from this file too.
+  -NDB              Don't use ~/user_data/startup.prf.
+
+Options for text
+  -NPAG             No heading and no margins, for text that is already in
+                    pages, 66 lines to each, as FMT and PAGF make them.
+  -TOP n  -BOT n  -LEFT n  -RIGHT n
+                    Margins in inches (0.5).    -MARGINS OFF  none.
+  -HEADERS OFF      No heading or footing.
+  -HEAD l/c/r       What the heading says at the left, center and right.
+  -FOOT l/c/r       The same at the foot of the page (nothing).
+                    ! is the file's name, & when it was changed, # the page
+                    number, % the date now, * a blank, and @ makes the next
+                    character plain. Quote it. At first it is '!/&/Page#'.
+  -WRAP [ON|OFF]    Go on with long lines on the next one. Otherwise they
+                    are cut off, and PRF says how many were.
+  -COL 1 | 2        Columns on a page.
+  -PITCH n          Characters to the inch (12).
+  -LPI n            Lines to the inch (6).
+  -POINT n          The size of the letters.
+  -WEIGHT x         LIGHT, MEDIUM or BOLD. LIGHT looks the same as MEDIUM.
+  -FTN [ON|OFF]     The first character of a line is FORTRAN's carriage
+                    control.
+  -TEXT             Print a PostScript file as the text it is written in.
+
+Options you always want
+  Put them in ~/user_data/startup.prf, one to a line, without the hyphen:
+    pr laserjet
+    wrap on
+  If you name a printer there, PRF looks for that one wherever you are.
+
+At the PRF> prompt
+  Options you type (-PITCH 15) stay in force until you change them.
+  P name [options]  Print a file. Options here are for this file only.
+  R [printer]       List what is waiting.
+  CAN [job]         Call a job back; with no number, your last one.
+  GET option        Show an option, as in GET PR.
+  INIT              Go back to the options you started with.
+  WD [pathname]     Show or change the working directory.
+  SH [command]      Run a shell command, or a shell. Ctrl+Z comes back.
+  Q                 End.
+
+If nothing comes out
+  PRF -READ lists the job and what the printer says about it. A job waits
+  until the printer is on again. PRF -CHECK says which printer PRF would
+  use. A printer has to be awake and on the same network as the node; a
+  guest Wi-Fi network often keeps the two apart.
+  Every node needs version 0.21 or later, and install.sh run once.
+
+Examples
+  $ prf report.txt
+  $ prf budget.pas -col 2 -orient land -pitch 15
+  $ fmt memo | prf -npag
+  $ prf photo.jpg -pr canon -cop 2
+  $ prf notes -s //node_32d8
+
+Extensions to Aegis
+  In Aegis the printers were those that a print server (PRSVR) ran on some
+  node. Here Ubuntu's printing system, CUPS, does that work. Ours are:
+  finding printers by themselves, asking the other nodes, part of a
+  printer's name, -SIDES, printing PDF files and pictures, -READ and
+  -CANCEL outside the PRF> prompt, HELP at it, and saying which job it is,
+  which printer has it and what was cut off. Aegis's default printer was
+  called P. Left and right margins were 0, and the site's manager chose
+  the others.
+  Not in the 1987 manuals: -CHECK, -LIST_PRINTERS, job numbers and the name
+  startup.prf come from those of 1988. In 1987 the file was PRF.DB, and
+  -POST had to be given to have PostScript printed as pictures.
+
+See also: FMT, PAGF, FMC, NETWORK

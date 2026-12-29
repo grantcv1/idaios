@@ -1,0 +1,219 @@
+DM_COMMANDS                                                 IdaiOS help
+
+Every DM command, one by one.
+
+Type these on the DM line (CMD, F1), with ; between them, put them in a
+file for CMDF, or give them to a key with KD. From the $ prompt, XDMC
+runs one. HELP and a name shows only that command. "The pad" is the one
+the cursor is in; [point] is a place such as 120, $, [12,40] or /text/
+(HELP DM_EDIT).
+
+Files and windows
+  CE name | CE -HERE
+      Edit a file. -HERE takes the name under the cursor. Key: EDIT.
+  CV name | CV -HERE
+      Read a file. Key: READ.
+  CP [program] [-N name] [arguments]
+      A new window with a program in it, or a shell. -N names the window.
+      Key: SHELL.
+  CC
+      A second window on the same pad.
+  PW
+      Save the pad and keep it open. Key: SAVE.
+  PN name
+      Give the pad a new name. In a shell window, keep the transcript in
+      that file.
+  WC [name] [-Q | -F | -A | -S]
+      Close the window, saving changes. -Q doesn't save, -F closes a shell
+      with whatever runs in it. -A lets a shell's window close when the
+      shell ends, -S makes it stay. Keys: EXIT, ABORT.
+  RO [-ON | -OFF]
+      Make the pad read-only, or let it be changed. Key: Ctrl+M.
+  WP [name] [-T | -B]
+      Bring the window to the top, or send it to the bottom. Key: Ctrl+P.
+  ICON [name] [-I | -W]
+      Turn the window into an icon, or back into a window. Key: Ctrl+I.
+  WI [name] [-I | -W]
+      Make the window invisible, or bring it back.
+  WGE
+      Grow the window by its outline. Key: GROW.
+  WME
+      Move the window by its outline. Key: MOVE.
+  WG
+      Grow the window at once, from the mark to the cursor:
+      (300,200)dr; (500,350) wg
+  WM
+      Move the window at once, from the mark to the cursor.
+  WDF [n]
+      Set default position n, 1 to 5, to the marked region. Alone: start
+      again from the first position.
+
+Going to another window
+  TN
+      The next window. Key: Ctrl+Tab.
+  TNI
+      The next icon. Key: Shift+Ctrl+Tab.
+  TLW
+      The window you were in before. Key: Ctrl+L.
+  AP
+      Turn the bells off, and go to the window they were for.
+  AA
+      Turn the bells off, and stay here.
+  TDM
+      The DM line. Key: CMD.
+  TI
+      The input line, of this window or the next that has one. Key: Esc.
+  TOW
+      [ext] The transcript, where the cursor was last.
+
+Moving the cursor
+  AU
+      Up a line. Key: up arrow.
+  AD
+      Down a line. Key: down arrow.
+  AL
+      Left a character. Key: left arrow.
+  AR
+      Right a character. Key: right arrow.
+  TL
+      The start of the line. Key: Home.
+  TR
+      The end of the line. Key: End.
+  TT
+      The top line in the window. Key: Shift+PgUp.
+  TB
+      The bottom line in the window. Key: Shift+PgDn.
+  TH
+      The next tab stop. Key: Tab.
+  THL
+      The tab stop before. Key: Shift+Tab.
+  TS [column ...] [-R]
+      Set the tab stops. -R repeats the last distance. Alone: a stop at
+      every column.
+  =
+      Say where the cursor is: line, column, x and y.
+
+Moving the pad
+  PP [n]
+      Scroll n windows down; -.5 is half of one up. Keys: PgUp, PgDn.
+  PV [n]
+      Scroll n lines down, or up with a minus sign. Keys: Shift+arrows.
+  PH [n]
+      Move sideways by n columns.
+  PT
+      The top of the pad.
+  PB
+      The bottom of the pad.
+
+Marks
+  [point] DR
+      Put a mark at the cursor, or at the point. Key: MARK.
+  ECHO [-R]
+      Highlight from the mark to the cursor. -R: a rectangle,
+      which is Ctrl+0 on the keypad. Not Ctrl+F5: that is the Apollo's F5.
+  GM
+      Go to the mark, leaving one here.
+  ABRT
+      Forget the mark, or stop what you were doing. SQ does the same.
+      Key: Ctrl+X.
+  SQ
+      The same as ABRT.
+  CMS
+      Forget all marks.
+  RM
+      Put back the last mark that was used up.
+
+Copying, cutting and pasting
+  XC [name | -F file] [-R]
+      Copy the marked range, or the rest of the line, to the paste buffer.
+      A name uses a buffer of that name, -F a file, -R a rectangle. Key:
+      COPY.
+  XD [name | -F file] [-R]
+      The same, and delete it. Key: CUT.
+  XP [name | -F file] [-R]
+      Paste. Key: PASTE.
+
+Changing text
+  ES 'text'
+      Type text.
+  ER hex
+      Put in one character by its code: ER 09 is a tab.
+  EN
+      A new line; in an input line, send it. Key: Return.
+  ED
+      Delete the character under the cursor. Key: CHAR DEL.
+  EE
+      Delete the character before the cursor. Key: Backspace.
+  EI [-ON | -OFF]
+      Insert or overstrike. Key: INS.
+  UNDO
+      Take back the last change; again for the one before. Key: UNDO.
+  S/old/new/
+      Change every match in the marked range, or in the rest of the line.
+      S alone does the last one again.
+  SO/old/new/
+      The same for the first match on each line.
+  SC [-ON | -OFF]
+      Whether searches tell capitals from small letters.
+  CASE [-U | -L]
+      Swap capitals and small letters, or make it all one of them.
+  BL [-C] [left right]
+      Close the open parenthesis, or find the partner of the one under the
+      cursor. -C counts them in the marked range.
+
+Shells
+  EEF
+      End of file to the program. Key: Ctrl+Z. If the program has ended, and
+      in the mail window, it closes the window (an extension to Aegis).
+  DQ
+      Stop the program. Key: Ctrl+Q.
+  WH [-ON | -OFF]
+      Hold the output, and your lines with it. Key: HOLD.
+  WA [-ON | -OFF]
+      Hold by itself at every screenful. Key: Ctrl+A.
+  RECALL [-B | -O]
+      [ext] Bring back the line typed before, with its output in view; -B
+      the one after. Keys: Ctrl+Up or Shift+F8, and Ctrl+Down. -O copies
+      the last command's output to the input pad, on hold. Key: Ctrl+G.
+
+Keys, files of commands and the rest
+  KD key commands KE
+      Say what a key does. KD key shows it, KD key KE takes it away.
+      &'prompt' among the commands asks on the DM line, and your answer
+      goes in its place: kd F2 cp crp -on &'Node: ' ke
+  CMDF name
+      Run a file of DM commands.
+  MSG 'text'
+      Show a message in the DM's output window. [ext] It goes after ten
+      seconds; with STATUS -OFF it stays, as in Aegis.
+  RS
+      Draw the screen again. Key: Ctrl+F.
+  HELP [name]
+      A help page. HELP -SEARCH words looks inside them.
+  LO [-F]
+      Log off. -F even if a program runs or a pad isn't saved.
+  SHUT [-F] [-POWEROFF]
+      Leave IdaiOS for Linux. [ext] -POWEROFF turns the node off.
+  SCALE [n | + | - | AUTO]
+      [ext] The size of the text.
+  FONT [7x13 | 6x10 | AUTO]
+      [ext] The font.
+  CLOCK [-S]
+      [ext] A clock in a small window. -S shows the seconds.
+  STATUS [-ON | -OFF] [-12 | -24]
+      [ext] Wi-Fi, Bluetooth, battery and the time at the lower right.
+  SAVER [n | OFF | -S]
+      [ext] The screen saver, now or after n minutes.
+  ASIDE [-F]
+      [ext] Go to the machine's Linux desktop, or to Windows. Also DESKTOP.
+  BORROW
+      [ext] Lend the screen to a program. The shell's BORROW does this.
+
+Extensions to Aegis
+  TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, ASIDE, BORROW and
+  SHUT -POWEROFF. Messages that go by themselves.
+
+Not here from the 1987 DM: commands for font files, color maps, printing
+the screen and process priorities.
+
+See also: DM, DM_EDIT, DM_KEYS, DM_WINDOWS, XDMC

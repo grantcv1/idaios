@@ -1,0 +1,30 @@
+0.1  Phase 1: the shell and one full screen
+0.2  Phase 2: pads
+0.3  Switch to the Ubuntu desktop and back (now HELP ASIDE)
+0.4  Phase 3: windows and icons
+0.5  Phase 4: the Domain network
+0.6  A browser, and other desktop programs, on the borrowed screen
+0.7  Extensions to Aegis marked in the help pages (HELP EXTENSIONS)
+0.8  ASK: ask Claude at the $ prompt; an MCP server; HELP -SEARCH
+0.9  Shell windows are pad01, pad02 ...; Ctrl+E survives a full screen memory; what ASK costs
+0.10 Phase 5: sorting, comparing, formatting, DCALC, EDACL, and help for every DM command
+0.11 DSPST, the statistics display, and a clock
+0.12 WIFI and BLUETOOTH: join a network or connect a device from a list
+0.13 NETMAP: a map of the nodes and their containers; a numeric keypad as the Apollo's left-hand keys
+0.14 Wi-Fi, Bluetooth, battery and the time at the lower right (HELP STATUS)
+0.15 /user/<name> is one home for every node, and CRP starts there (HELP NETWORK, CHHDIR)
+0.16 Start-up as on an Apollo 425t: a flashing blue cursor, the first shell at the lower left (HELP DM_WINDOWS)
+0.17 The Getting Started manual (docs/getting-started.pdf); keys that ask pass the answer on to CP
+0.18 A screen saver, the moving line (SAVER); then the display turns itself off (SCRTO)
+0.19 MAIL: write to yourself from any node, and let long jobs mail you their result (HELP MAIL)
+0.20 MAIL -MENU: a window for mail, with boxes, the list, the message and a Mail> prompt (HELP MAIL)
+0.21 PRF: print from any node, on printers that Wi-Fi or another node offers (HELP PRF)
+0.22 Names from / are on the node you are on, also after CRP: WD says /user/grant (HELP WD)
+0.23 Ctrl+Up shows an earlier line with its output; Ctrl+G works with any prompt (HELP DM_EDIT)
+0.24 ASK -MODEL local: a language model on one of your own nodes (HELP LOCAL)
+0.25 IdaiOS on a Windows PC: a Start menu icon, and Windows programs by name (HELP WIN)
+0.26 WBAK, RBAK and BACKUP: your home backed up every night to another node (HELP BACKUP)
+0.27 The name IdaiOS, from one of the titles of Zeus
+0.28 The key card: hold Ctrl by itself to see what F1 to F12 do (HELP DM_KEYS)
+0.29 A question typed at the $ prompt needs no ASK; without an API key ASK uses your own model (HELP ASK)
+0.30 The first public version

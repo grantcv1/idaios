@@ -1,0 +1,10 @@
+IF                                                          IdaiOS help
+
+Run commands when a condition is true.
+
+  IF condition THEN commands [ELSE commands] ENDIF
+
+The condition is any command, true when it succeeds, or ((expression)).
+The whole thing can sit on one line or spread over several.
+
+See also: SCRIPTS

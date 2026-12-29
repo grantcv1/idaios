@@ -1,0 +1,16 @@
+# Written by IdaiOS's installer: see whether a nightly backup is due, and make
+# it if its tape can be reached.  BACKUP in the Aegis shell sets it up; until
+# then this does nothing.
+[Unit]
+Description=IdaiOS nightly backup
+After=network.target
+
+[Service]
+Type=oneshot
+User=@OWNER@
+WorkingDirectory=~
+ExecStart=@AEGIS@ --backup-tick
+Nice=10
+IOSchedulingClass=idle
+# Other nodes' files, mounted for the backup, stay for the shells to use.
+KillMode=process

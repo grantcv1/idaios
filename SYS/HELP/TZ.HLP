@@ -1,0 +1,24 @@
+TZ (TIMEZONE)                                               IdaiOS help
+
+Show or set this shell's time zone.
+
+  TZ [zone]
+  TZ [+|-]hh:mm [name]
+
+TZ alone shows the zone and how far it is from UTC. zone is EST, EDT,
+CST, CDT, MST, MDT, PST, PDT, GMT or UTC. For any other, give the
+distance from UTC, in whole or half hours, and a name for it.
+
+These zones don't change to summer time by themselves.
+
+Examples
+  $ tz
+  $ tz pst
+  $ tz 5:30 ist
+
+Extensions to Aegis
+  It changes this shell and the programs it starts. In Aegis it changed
+  the whole node; here that is Linux's: sudo timedatectl set-timezone
+  America/Los_Angeles.
+
+See also: DATE

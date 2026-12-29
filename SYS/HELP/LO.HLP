@@ -1,0 +1,13 @@
+LO (LOG_OFF)                                                IdaiOS help
+
+Log off.
+
+  LO [-F]
+
+A DM command: on the DM line (press CMD, F1) or typed in a shell pad.
+IdaiOS goes back to its Please log in: prompt; it does not quit. In a
+plain terminal LO just ends the shell.
+
+Extensions to Aegis
+  Typing LO at the $ prompt, and ending a shell with it outside IdaiOS. In
+  Aegis it was a DM command only.

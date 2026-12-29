@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "idaios"
+version = "0.30.1"
+description = "A Domain/OS-style environment (Display Manager, pads, Aegis shell) for Linux"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Grant Vergottini" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+# The screen needs pygame.  On a Pi, install.sh uses Ubuntu's python3-pygame,
+# whose SDL has the kmsdrm driver; on a desktop pygame-ce from pip is fine.
+# NVIDIA graphics need SDL 2.32, so there install.sh adds pygame-ce if Ubuntu's is older.
+display = ["pygame-ce>=2.4"]
+# ASK and the MCP server.  install.sh puts these in.
+ask = ["anthropic>=2.25,<3", "mcp>=2.4,<3"]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/grantcv1/idaios"
+Issues = "https://github.com/grantcv1/idaios/issues"
+
+[project.scripts]
+dm = "idaios.dm.main:main"
+aegis = "idaios.aegis.main:main"
+idaios-mcp = "idaios.ask.server:main"
+
+[tool.setuptools.packages.find]
+include = ["idaios*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

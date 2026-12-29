@@ -1,0 +1,32 @@
+CTNODE (CATALOG_NODE)                                       IdaiOS help
+
+Add a node to the network.
+
+  CTNODE node [-AT address] [-LOGIN user]
+  CTNODE -UPDATE
+
+CTNODE node_9e00 finds the node, shows its network code, and asks if it
+is the same as the code shown on that node by the installer or by
+LCNODE -ME. That is how you know your password is going to the right
+machine. Then it logs in there once with your password. The two nodes
+trust each other from then on, and the other nodes on the network are
+told about the new one. /user/<name> then leads to your home on the
+first of them from every node (HELP NETWORK).
+
+It works from either end: from the new node, name any node already on
+the network.
+
+Options
+  -AT address   [ext] Where the node is, if it can't be found by itself, as
+                on some Wi-Fi networks, across the internet, or in WSL. An
+                address or a host name.
+  -LOGIN user   [ext] Your user name there, if it is not the same.
+  -UPDATE       Swap news with every node. Use it when a node was off
+                while another was added or taken out.
+
+Extensions to Aegis
+  -AT, -LOGIN, the network code, the password, and telling the other nodes.
+  Aegis asked for a name and a node ID, and nodes on a ring trusted each
+  other.
+
+See also: NETWORK, CHHDIR, LCNODE, UCTNODE

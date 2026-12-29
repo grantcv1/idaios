@@ -1,0 +1,42 @@
+BLUETOOTH                                               Aegis extension
+
+Connect a Bluetooth device, such as a keyboard or mouse.
+
+  BLUETOOTH
+  BLUETOOTH name | address
+  BLUETOOTH -L
+  BLUETOOTH -FORGET name | address
+  BLUETOOTH -ON | -OFF
+
+Put the device in pairing mode, then type BLUETOOTH. It looks for ten
+seconds and lists what it found by number. Type a number to connect one,
+or just Return for none. After that the device connects by itself.
+
+A keyboard may want a code. BLUETOOTH shows it: type it on that keyboard
+and press Enter there. A phone shows a code of its own and asks if it is
+the same.
+
+  name       Connect this one without the list.
+  -L         The devices paired with this node.
+  -FORGET    Undo the pairing.
+  -ON, -OFF  Turn Bluetooth on or off.
+
+If a device doesn't come back after a restart, press a key on it to wake
+it, then type BLUETOOTH -L. "Not trusted" means Linux refuses it when it
+calls: type BLUETOOTH and its name. "Pairing not saved" means it has to
+be forgotten with -FORGET and paired again. Two devices with one name
+are listed with their addresses.
+
+The DM picks up a new mouse without a restart. Headphones and speakers
+need a sound server on the node, such as PipeWire, or they pair but
+don't connect.
+
+Examples
+  $ bluetooth
+  $ bluetooth "Old Mouse"
+  $ bluetooth -l
+
+Extensions to Aegis
+  All of it. It works through BlueZ, Linux's bluetoothctl.
+
+See also: WIFI, DM

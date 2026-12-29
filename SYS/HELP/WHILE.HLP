@@ -1,0 +1,9 @@
+WHILE                                                       IdaiOS help
+
+Repeat commands while a condition is true.
+
+  WHILE condition DO commands ENDDO
+
+EXIT leaves the loop early; NEXT skips to the next time round.
+
+See also: SCRIPTS

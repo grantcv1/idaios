@@ -1,0 +1,43 @@
+SCRTO (SCREEN_TIMEOUT)                                      IdaiOS help
+
+Show or set how long the screen stays on when nobody uses it.
+
+  SCRTO [n | -NONE]
+
+The screen goes dark n minutes after the last key or mouse movement: 30,
+unless you say otherwise. Before that, after 10 minutes, the screen saver
+comes (HELP SAVER). Any key, or the mouse, lights it again.
+Everything goes on running meanwhile.
+
+  n          Minutes to wait. Without it, SCRTO shows the setting.
+  -NONE      Never turn the screen off.
+
+A window that is opened, popped, moved or grown lights the screen too,
+so a script can call you. What a program writes in its window doesn't.
+That comes from the manual of 1988; the 1987 one has only the keyboard
+and mouse.
+
+Examples
+  $ scrto
+  The screen timeout is set to 30 minutes
+  $ scrto 5
+  $ scrto -none
+
+The light behind a built-in panel is turned off, and the signal to a
+monitor, which then goes to sleep. Where neither can be done the screen
+is only black. For the panel's light, install/install.sh has to have
+been run once with version 0.18 or later.
+
+SCRTO is for the node it runs on. In a window on a Linux or Windows
+desktop it does nothing: the desktop looks after the screen.
+
+Extensions to Aegis
+  30 minutes, so that the screen saver has its time: in Aegis it was 15.
+  SCRTO 15 gives you that. The setting is kept for next time. The key or
+  button that lights the screen does nothing else; the manuals don't say
+  what Aegis did.
+  With a browser or other desktop program on the borrowed screen it
+  works too, but not while a film is playing there. That needs swayidle,
+  which install/install.sh --apps adds.
+
+See also: SAVER, BORROW, STATUS, SHUT

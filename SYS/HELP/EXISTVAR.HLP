@@ -1,0 +1,7 @@
+EXISTVAR (EXIST_VARIABLE)                                   IdaiOS help
+
+Test whether variables are set.
+
+  EXISTVAR name ...
+
+True only if all of them are set. Use it in IF and WHILE.

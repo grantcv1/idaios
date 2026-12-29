@@ -1,0 +1,111 @@
+# Extensions of Aegis {.appendix}
+
+This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manuals describe it. In IdaiOS itself, `help extensions` shows the same list, and the help page of each command has the details. i{extensions of Aegis}
+
+## Commands That Are Extensions
+
+!table(extcmds | Commands That Aegis Didn't Have)
+
+| Command | What it does |
+|---|---|
+| ASIDE | Goes to the Linux desktop, or on a PC to Windows. DESKTOP is its other name. |
+| ASK | Asks a language model a question, or holds a conversation. The model is Claude, or one on your own node. At the `$` prompt, a line that ends in `?` and is no command goes to ASK by itself. |
+| BACKUP | Backs up your home every night, to another node or disk |
+| BLUETOOTH | Connects a Bluetooth device, picked from a list |
+| BORROW | Runs a browser or other desktop program on the whole screen |
+| CASEMODE | Has wildcards and the search for commands ignore case |
+| CLOCK | Shows a clock |
+| FONT | Picks the font for all text |
+| NETMAP | Draws a map of the nodes and their containers |
+| SAVER | Starts the screen saver, a moving line, or sets when it starts |
+| SCALE | Makes the text larger or smaller |
+| STATUS | Controls the pictures at the lower right |
+| VERSION | Shows the version. The program `idaios-update` changes it. |
+| WIFI | Joins a Wi-Fi network, picked from a list |
+| WIN | Starts a Windows program, where IdaiOS runs inside Windows |
+
+Two smaller DM commands are ours too: TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options.
+
+## Commands That Work Differently
+
+!table(extdiff | The Same Name, but a Different Meaning)
+
+| Command | In IdaiOS | In Aegis |
+|---|---|---|
+| SHUT | Returns to Linux. -POWEROFF turns the node off. | Shut the node down |
+| CPT -R | Copies over the target and leaves its other files alone | Deleted the target first. -MS did what -R does here. |
+| CPT -DU | Copies only files that are newer | Not in CPT. In CPF, -DU meant something else. |
+| LVOLFS -A | Adds the file systems in memory | Reported on the whole network |
+| LD -DTC | When the attributes last changed | When the file was created |
+| CHN, CPF, MVF -L | Lists what is done | CHN used -S; CPF and MVF used -LF |
+| ACL, EDACL | Linux permissions, with three entries | Lists as long as you liked |
+
+## Additions to Aegis Commands
+
+!table(extadd | Additions to Aegis Commands)
+
+| Command | What we added |
+|---|---|
+| CE, CV | At the `$` prompt, with wildcards and several names |
+| CHHDIR | Changes a link in `/user`, on every node |
+| CHPAT | -I, and -OUT = to change a file in place |
+| CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
+| CRP | Containers; a `//` name without -ON; LO to come back; windows opening on your own screen |
+| CSR | `/SYS/COM` and the Linux PATH |
+| CTNODE | -AT, -LOGIN, network codes, telling the other nodes |
+| DATE | -UTC |
+| DSPST | Figures as text outside a pad; its own rows for the network; its icon |
+| EQS | -I |
+| EXPORT | *name*`=`*value*; names keep their case |
+| HELP | Linux manual pages, your own pages, TOPICS, EXTENSIONS, -SEARCH, one window for all pages |
+| LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
+| LD | The types `binary` and `elf`; containers in `ld //` |
+| LO, SHUT | At the `$` prompt |
+| MAIL | All of the options and what they do, and the mail window. Apollo's mail was a separate product (see the end of this appendix). |
+| PRF | Finding printers by itself; printing through another node without being told; part of a printer's name; PDF files and pictures; -SIDES; -READ and -CANCEL outside the prompt; HELP at the prompt; job, printer and cut lines in its messages |
+| RBAK | A folder as the tape; finding the backup that has the file; -BEF; -INDEX without a name, and for the versions of a file. Files keep their rights without -SACL, and -R deletes nothing until the saved copy is there. |
+| PST | -ALL, -U and -LONG |
+| SCRTO | Half an hour where Aegis had 15 minutes; the setting is remembered; the key that lights the screen does nothing else; works with a borrowed screen |
+| SIGP | -PAUSE and -C; process numbers |
+| TZ | Changes one shell and not the node |
+| UCTNODE | Takes the node out on every node |
+| WBAK | A folder as the tape, on which nothing is written over; incremental backups that go by the tape; several names in one backup; full names; tar as the format |
+
+## Extensions in the Display Manager
+
+* F1 to F12 as the DM keys, and Apollo's F1 to F8 on CTRL/F1 to CTRL/F8.
+* The key card, which shows the function keys while Ctrl is held down.
+* A numeric keypad as the left-hand keys, and the names F13 to F24, Print Screen and Pause.
+* ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S.
+* With the mouse: marking text by dragging, moving a window by its legend, bringing it up with a click there, marking out a new window on the bare desktop, opening an icon with a click, and the wheel.
+* Shell windows that close when the shell ends. In Aegis that was a choice, WC -A; the usual way was WC -S.
+* TAB, HOME, END, PGUP and PGDN while growing and moving.
+* The pictures at the lower right, the mailbox for unread mail among them, and messages that go away by themselves.
+* Icons that are pictures of their windows.
+* The standard places of the second to fifth windows, and the size of the first on a small screen.
+* `startup_dm` in `user_data`, run without being asked for.
+* One DM for a built-in screen and a monitor, and unsaved pads that survive an accident.
+
+## Extensions in the Shell and the Network
+
+* Linux programs as commands, and `/bin/sh` in the same window.
+* `/SYS` for IdaiOS's own folder, and `~`*name* for a person's home.
+* Docker containers as nodes.
+* mDNS, ssh, sshfs and `/net` underneath the network, and CUPS underneath PRF.
+
+## Not in the 1987 Manuals
+
+These aren't ours, but the 1987 manuals don't have them. We know them from later manuals, or from people who used the machines.
+
+* CTRL/I for icons, from a guide of 1990.
+* Bringing back a command with its output, and copying the last output to the input pad. John Yates, who worked at Apollo, remembers keys for both that people made with DM commands.
+* HELP COMMANDS, which was there by 1990.
+* The `sh/login` file, from the manuals of 1988.
+* The layout of the mail window, from the debugger in a brochure of 1988. Boxes that only type a command, and DO, from the programs of Mentor Graphics.
+* A mail command, from Apollo's index of manuals of 1988, for a product called DPSS/Mail. A user name as the address, and writing in the text editor, as an Apollo user remembers. The mailbox picture follows the MAIL icon in a brochure of 1988, but the drawing is ours.
+* In PRF: -CHECK, -LIST_PRINTERS, job numbers and the file `startup.prf`, from the manuals of 1988.
+* -TID in WBAK and RBAK, from the manuals of 1988. A nightly backup, in full once a week, as an Apollo user remembers an operator making it.
+* `/user` and `/local_user`, as an Apollo user remembers.
+* Moving lines on an idle screen, as an Apollo user remembers. The command is ours.
+* A window that opens, pops, moves or grows lighting the dark screen, from a manual of 1988.
+* CTRL/E and k{RETURN} for borrowed screens, from the programs of Mentor Graphics.

@@ -1,0 +1,118 @@
+# IdaiOS's standard key definitions: each key is a line of DM commands.
+#
+# Key names are the ones on the low-profile Apollo keyboard.  The F1-F12 row
+# carries its DM keys: F1 L5, F2 L1A, F3 L2A, F4 L3A, F5 L1, F6 L2, F7 L3,
+# F8 R2, F9 R3, F10 R4, F11 R5, F12 R6.  A final S means shifted, ^ in front
+# means Ctrl.  F1 to F8 here are the Apollo's own (Ctrl+F1 to Ctrl+F8 on a
+# PC keyboard), left free for you and for programs.
+#
+# The numeric keypad (NP0 to NP9, NP+ NP- NP. NPE as on the Apollo, and NP/ NP*)
+# is not defined here.  It stands on the left, and each key does what the key in
+# its place on the Apollo's left-hand block does: NP/ is L5, NP8 is L8, NP5 is LB.
+# So do F13 to F19 and F24, which a programmable keypad can send, and Print
+# Screen (PRTSC).  HELP KEYPAD has the whole table.  Define one of them with KD
+# and it goes its own way.
+#
+# To change a key, use KD on the DM line; your definitions are kept in
+# ~/user_data/key_defs, so this file can be updated without losing them.
+# Inside a definition @ is used up once when it is read, so @@ gives an @.
+
+# --- the DM line, windows and files
+kd L5   tdm ke                              # CMD
+kd L5S  cp /com/sh ke                       # SHELL
+kd R3   cv &'Read file: ' ke                # READ
+kd R3S  cv -here ke                         #   the name under the cursor
+kd R4   ce &'Edit file: ' ke                # EDIT
+kd R4S  pw ke                               # SAVE
+kd R5   pw; wc -q ke                        # EXIT
+kd R5S  wc -q ke                            # ABORT
+kd ^Y   pw; wc -q ke
+kd ^N   wc -q ke
+kd R6   wh ke                               # HOLD
+kd R6S  help dm_keys ke                     # HELP
+kd LB   tn ke                               # NEXT WNDW
+kd ^TAB tn ke
+kd ^TABS tni ke                              # next icon
+kd ^L   tlw ke
+kd ESC  ti ke
+kd L3A  wge ke                              # GROW
+kd L3AS wme ke                              # MOVE
+kd ^P   wp ke                               # POP
+kd R1   wp ke
+kd ^I   icon ke                             # into an icon, and back
+kd PAUSE  icon ke
+kd PAUSES tni ke                             # next icon
+kd ^F   rs ke
+
+# --- moving the cursor and the pad
+kd L8   au ke
+kd LE   ad ke
+kd LA   al ke
+kd LC   ar ke
+kd L4   tl ke
+kd L6   tr ke
+kd L8S  pv -1 ke
+kd LES  pv 1 ke
+kd L7   ph -10 ke                           # scroll left and right
+kd L9   ph 10 ke
+kd LAS  ph -10 ke
+kd LCS  ph 10 ke
+kd LD   pp -.5 ke
+kd LF   pp .5 ke
+kd LDS  tt ke
+kd LFS  tb ke
+kd ^T   pt; tt; tl ke
+kd ^B   pb; tb; tr ke
+kd ^K   ad; tl ke
+kd TAB  th ke
+kd TABS thl ke
+kd ^V   ti; pb ke                           # latest output, cursor on the input line
+
+# --- editing
+kd CR   en ke
+kd BS   ee ke
+kd BSS  ee ke
+kd DEL  ed ke
+kd L3   ed ke                               # CHAR DEL
+kd L2   cms; tl; xd ke                      # LINE DEL
+kd L1   dr; echo ke                         # MARK
+kd ^L1  dr; echo -r ke                      #   a rectangle: Ctrl+0 on the keypad (Ctrl+F5 is F5)
+kd L1S  ei ke                               # INS
+kd INS  ei ke
+kd L1A  xc ke                               # COPY
+kd L1AS xd ke                               # CUT
+kd L2A  xp ke                               # PASTE
+kd L2AS undo ke                             # UNDO
+kd ^C   xc ke
+kd ^O   xp ke
+kd ^M   ro ke
+kd ^X   abrt ke
+kd ^R   // ke
+kd ^U   \\ ke
+kd ^J   er 09 ke                            # a real tab character
+# delete to the end of the word (the class is every character that ends one)
+kd ^W   dr; /[@@n@@t !"@#%&'()*+,@@-.@@/:;<=>?@@@@@@[@@]\^`{|}~]/ xd ke
+
+# --- shells
+kd ^Z   eef ke
+kd ^Q   dq ke
+kd ^S   wh -on ke
+kd ^A   wa ke
+kd ^L8  recall ke
+kd ^LE  recall -b ke
+
+# AGAIN: copy the rest of this line to the end of the input line (Apollo's own)
+kd R2   dr; tr; xc again; tl; ti; tb; tr; xp again; tr ke
+
+# Shift+AGAIN: the line typed before, with its output in view.  Press it again
+# to go further back.  The same as Ctrl+Up.
+kd R2S  recall ke
+
+# Ctrl+G: copy the last command's output into the input pad, on hold.  Edit it
+# there, for instance with S, then press HOLD to run the lines.
+kd ^G   recall -o ke
+
+# --- mouse (M1 puts the cursor somewhere, marks, and grows and moves windows;
+# it is not redefinable)
+kd M2   wp ke                               # POP
+kd M3   cv -here ke

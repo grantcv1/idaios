@@ -1,0 +1,23 @@
+WD (WORKING_DIRECTORY)                                      IdaiOS help
+
+Show or change the working directory.
+
+  WD [pathname]
+
+With no argument WD shows where you are, such as /user/grant. With a
+pathname it moves there. Each shell has its own working directory.
+
+A name from / is on the node the shell runs on, also after CRP. WD shows
+a // name only while you work in another node's files, as after
+WD //node_9e00/etc.
+
+Names starting with \ go up: \ is the parent, \\ its parent, \src a
+sibling called src. ~ is your naming directory.
+
+Examples
+  $ wd
+  $ wd ~/projects
+  $ wd \
+      Up one level.
+
+See also: ND, LD

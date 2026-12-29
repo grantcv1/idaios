@@ -1,0 +1,12 @@
+PST (PROCESS_STATUS)                                        IdaiOS help
+
+List running processes.
+
+  PST [-ALL] [-U user] [-LONG] [-N node]
+
+Shows your own processes unless you say -ALL [ext] or name a user with
+-U [ext]. -LONG [ext] shows each program's full command line.
+-N shows the processes on another node.
+
+Extensions to Aegis
+  -ALL, -U and -LONG. Aegis showed every process.

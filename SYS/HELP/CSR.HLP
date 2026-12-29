@@ -1,0 +1,17 @@
+CSR (COMMAND_SEARCH_RULES)                                  IdaiOS help
+
+Show or set where the shell looks for commands.
+
+  CSR [directory ...] | CSR -A directory ...
+
+IdaiOS's own commands are always found first. After them the shell tries
+each directory in turn. The default list is ., ~/com, /SYS/COM and then
+your Linux PATH. -A adds to the end. A text file found this way runs as
+an Aegis script; an executable file runs as a Linux program.
+
+Examples
+  $ csr -a ~/bin
+
+Extensions to Aegis
+  /SYS/COM, and your Linux PATH at the end of the list. Aegis looked in
+  ., ~com and /com.

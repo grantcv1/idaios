@@ -1,0 +1,11 @@
+EXISTF                                                      IdaiOS help
+
+Test whether objects exist.
+
+  EXISTF pathname ...
+
+True only if all of them exist. Wildcards are true if they match
+anything.
+
+Examples
+  $ if existf ~/notes then; catf ~/notes; endif

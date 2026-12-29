@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IdaiOS
+Comment=Leave the desktop and go to IdaiOS
+Exec=/usr/local/bin/idaios-switch idaios
+Icon=/usr/local/share/idaios/idaios.svg
+Terminal=false
+Categories=System;
+Keywords=dm;aegis;apollo;domain;

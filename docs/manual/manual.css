@@ -1,0 +1,81 @@
+@page { size: 8.5in 11in; margin: 1.05in 1in 1in 1in; }
+@page :right { margin-left: 1.35in; margin-right: 0.95in;
+  @bottom-right { content: string(foot); font: bold 8.5pt "Nimbus Sans", "Liberation Sans", sans-serif; vertical-align: top; padding-top: .28in; width: 40%; }
+  @bottom-center { content: string(prefix) counter(page); font: bold 8.5pt "Nimbus Sans", "Liberation Sans", sans-serif; vertical-align: top; padding-top: .28in; }
+  @bottom-left { content: ""; width: 40%; } }
+@page :left { margin-left: 0.95in; margin-right: 1.35in;
+  @bottom-left { content: string(foot); font: bold 8.5pt "Nimbus Sans", "Liberation Sans", sans-serif; vertical-align: top; padding-top: .28in; width: 40%; text-align: left; }
+  @bottom-center { content: string(prefix) counter(page); font: bold 8.5pt "Nimbus Sans", "Liberation Sans", sans-serif; vertical-align: top; padding-top: .28in; }
+  @bottom-right { content: ""; width: 40%; } }
+@page front:right { @bottom-center { content: counter(page, lower-roman); } }
+@page front:left { @bottom-center { content: counter(page, lower-roman); } }
+@page cover { margin: 0; @bottom-left { content: none } @bottom-center { content: none } @bottom-right { content: none } }
+@page :blank { @bottom-left { content: none } @bottom-center { content: none } @bottom-right { content: none } }
+
+html { font: 10.6pt/1.33 "Nimbus Roman", "Liberation Serif", serif; color: #000; }
+body { margin: 0; }
+.part { break-before: right; string-set: foot attr(data-foot), prefix attr(data-prefix); }
+.front { page: front; }
+h1, h2, h3, h4 { font-family: "Nimbus Sans", "Liberation Sans", sans-serif; break-after: avoid; }
+h1 { font-size: 19pt; line-height: 1.2; text-align: center; margin: .25in 0 .5in; }
+h1 .no { display: block; }
+.front h1 { font-size: 17pt; margin-bottom: .35in; }
+h2 { font-size: 14.5pt; line-height: 1.2; margin: 20pt 0 9pt; }
+h3 { font-size: 11.5pt; margin: 15pt 0 6pt; }
+p { margin: 0 0 8.5pt; text-align: justify; hyphens: auto; orphans: 2; widows: 2; }
+ul, ol { margin: 0 0 8.5pt; padding-left: 18pt; }
+li { margin-bottom: 4pt; text-align: justify; hyphens: auto; }
+li > p { margin-bottom: 5pt; }
+code, pre { font-family: "Liberation Mono", monospace; font-size: 8.9pt; }
+code { white-space: nowrap; hyphens: none; }
+pre { margin: 2pt 0 11pt; line-height: 1.32; white-space: pre; break-inside: avoid; }
+pre code { white-space: pre; font-size: inherit; }
+pre.format { font-size: 9.4pt; }
+.u { color: #9a2f0d; font-family: "Liberation Mono", monospace; font-size: 8.9pt; font-weight: bold; }
+pre .u { font-size: inherit; }
+.key { font-family: "Nimbus Sans", "Liberation Sans", sans-serif; font-size: 8.8pt; font-weight: bold; white-space: nowrap; }
+.x { font-family: "Nimbus Sans", "Liberation Sans", sans-serif; font-size: 7.4pt; font-weight: bold; white-space: nowrap;
+     border: .6pt solid #555; border-radius: 1.5pt; padding: 0 1.8pt; color: #333; }
+.ext { border-left: 3.5pt solid #b4b4ae; margin-left: -12pt; padding-left: 8.5pt; }
+ul.ext { padding-left: 26pt; }
+.newpage { break-before: page; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 13pt; font-size: 9.9pt; line-height: 1.28; }
+th { font: bold 8.8pt "Nimbus Sans", "Liberation Sans", sans-serif; text-align: left; border-top: 1.2pt solid #000; border-bottom: .8pt solid #000; padding: 4pt 8pt 4pt 4pt; }
+td { vertical-align: top; padding: 3.2pt 8pt 3.2pt 4pt; border-bottom: .35pt solid #aaa; }
+.tbl tr:last-child td { border-bottom: 1.2pt solid #000; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+.cap { font: bold 9.4pt "Nimbus Sans", "Liberation Sans", sans-serif; margin: 12pt 0 5pt; break-after: avoid; text-align: left; }
+.cap .t { font-weight: normal; }
+.deflist table { margin-bottom: 9pt; font-size: 10.6pt; }
+.deflist thead { display: none; }
+.deflist td { border: 0; padding: 3pt 10pt 4pt 0; }
+.deflist td:first-child { width: 1.35in; }
+.deflist.narrow td:first-child { width: 1.25in; }
+.fig { break-inside: avoid; margin: 13pt 0 15pt; }
+.fig img { display: block; margin: 0 auto; image-rendering: pixelated; }
+.fig .shot { border: .5pt solid #000; }
+blockquote { margin: 11pt 0; padding: 7pt 12pt 1pt; border-top: 1pt solid #000; border-bottom: 1pt solid #000; break-inside: avoid; }
+blockquote strong:first-child { font-family: "Nimbus Sans", "Liberation Sans", sans-serif; font-size: 9pt; }
+.extbox { background: #ececE8; padding: 10pt 14pt 5pt; margin-top: 20pt; break-inside: avoid; }
+.extbox h2 { margin-top: 0; font-size: 12pt; }
+/* the first pages */
+.cover { page: cover; position: relative; height: 11in; font-family: "TeX Gyre Adventor", "URW Gothic", sans-serif; }
+.cover .title { position: absolute; top: 1.7in; right: 1in; text-align: right; font-size: 35pt; line-height: 1.16; }
+.cover .nos { position: absolute; top: 3.75in; right: 1in; text-align: right; font-weight: bold; font-size: 10.5pt; line-height: 1.4; }
+.cover img { position: absolute; bottom: 1.25in; left: 1.2in; width: 6.3in; }
+.legal { page: front; break-before: page; font-size: 9.6pt; }
+.legal p { margin-bottom: 8pt; }
+/* contents and index */
+.toc div { line-height: 1.38; font-size: 10pt; }
+.toc a::after { content: leader(dotted) attr(data-page); }
+.toc .c { font: bold 10.6pt "Nimbus Sans", "Liberation Sans", sans-serif; margin: 10pt 0 2pt; break-after: avoid; }
+.toc .c a::after { content: leader(space) attr(data-page); }
+.toc .s { margin-left: 16pt; } .toc .ss { margin-left: 32pt; }
+.toc .no { display: inline-block; width: 40pt; }
+a { color: inherit; text-decoration: none; }
+.index { columns: 2; column-gap: .35in; font-size: 9.5pt; line-height: 1.3; }
+.index h3 { margin: 8pt 0 2pt; } .index p { margin: 0; text-align: left; padding-left: 20pt; text-indent: -20pt; hyphens: none; }
+.index p.sub { padding-left: 32pt; }
+.whole { break-inside: avoid; }
+p.lead { break-after: avoid; }

@@ -1,0 +1,20 @@
+MVF (MOVE_FILE)                                             IdaiOS help
+
+Move files to another directory or volume.
+
+  MVF source target [source target ...] [-R] [-L]
+
+The target can be a new name, a directory, or a derived name as for CPF.
+MVF will not replace an existing file unless you say -R.
+
+Options
+  -R  Replace a target that already exists.
+  -L  [ext] List each move.
+
+Examples
+  $ mvf report ~/done/=
+
+Extensions to Aegis
+  -L. In Aegis the option that lists the moves was -LF.
+
+See also: CHN, CPF

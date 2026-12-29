@@ -1,0 +1,86 @@
+DM_EDIT                                                     IdaiOS help
+
+Pads, and the DM commands that edit them.
+
+Everything in IdaiOS is a pad: a file, a shell's transcript, the line you
+type a command on, even the DM line. The same keys and commands work in
+all of them. A transcript can be searched, marked and copied from, but
+never changed.
+
+Type DM commands on the DM line (CMD, F1), several at a time with ;
+between them. Each key is itself a line of these commands; see DM_KEYS.
+
+Files
+  CE name      edit a file            CV name   read a file
+  PW           save, stay open        PN name   give the pad a new name
+  WC -Q        close without saving   WC        close, saving changes
+  WC -F        close a shell, whatever is running in it
+  CC           a second window on the same pad
+  RO           read-only on or off
+
+Windows (there is more in HELP DM_WINDOWS)
+  CP           a new shell            TN        next window
+  TLW          the window before      TI        to the input line
+  TOW          [ext] to the transcript, where the cursor was last
+
+Points: put one before a command to say where, or use it alone to go there
+  120          line 120               $         the last line
+  +5  -5       lines from here        [12,40]   line 12, column 40
+  /text/       the next match         \text\    the match before
+  // and \\ repeat the last search. = says where the cursor is.
+
+Marking and moving text
+  DR;ECHO      mark here; the range runs from the mark to the cursor, and
+               the character under the cursor is not part of it
+  XC  XD  XP   copy, cut, paste. With no mark, XC and XD take the rest of
+               the line. XC name uses a named paste buffer, XC -F file a
+               file, and -R (after DR;ECHO -R, or Ctrl+0 on the
+               keypad) a rectangle
+  ABRT         forget the mark        CMS       forget all marks
+  GM           go to the mark, leaving a mark here
+  UNDO         take back the last change; repeat to go further back
+
+Changing text
+  S/old/new/   change every match in the marked range, or in the rest of
+               the line. SO changes the first match on each line
+  CASE [-U|-L] swap case, or make it all upper or lower
+  BL           close the open parenthesis (BL [ ] for others); BL -C
+               counts them in the marked range
+  ES 'text'    type text              ER 09     put in a character by code
+  EI           insert or overstrike   TS 5 9 -R set the tab stops
+
+Patterns are the same as FPAT's (HELP PATTERNS). Searches ignore case
+unless you say SC -ON; S and SO always respect it. In a pattern, write
+@/ for a slash; @ also makes a ; or ' plain in other commands.
+
+Shell pads
+  Lines you type wait in the input pad until the program reads them, so
+  you can type ahead and still change what is waiting. HOLD (WH) freezes
+  the output and keeps your lines back until you press it again. WA holds
+  by itself at every screenful.
+
+Change every Tom in a file to Thomas
+  Command: 1 dr; $; tr
+  Command: s/Tom/Thomas/
+
+Use a line again
+  Ctrl+Up (or Shift+F8) brings back the line typed before, and scrolls the
+  transcript to show it with its output. Press it again to go further back,
+  Ctrl+Down to come forward. Change the line if you like; Return runs it.
+  AGAIN (F8) copies from the cursor to the end of any line you point at.
+
+Turn a listing into commands
+  $ /bin/ls -1            then Ctrl+G brings the names to the input pad
+  Command: 1 dr; $
+  Command: s/{?*}.old/mvf & @1.new/
+  HOLD (F12) runs them. A line that was half typed waits below them.
+
+Extensions to Aegis
+  TOW, and RECALL, which is behind Ctrl+Up, Ctrl+Down and Ctrl+G. The Aegis
+  shell kept no list of earlier lines. AGAIN (F8), which was on the keyboard,
+  copied one from the transcript. The 1987 manuals have no more than that, but
+  John Yates, who worked at Apollo, remembers that most people had a key for
+  the last command's output, and that a command could be brought back with its
+  output in view. Those were DM scripts that searched for the prompt.
+
+See also: DM, DM_KEYS, DM_WINDOWS, PATTERNS

@@ -1,0 +1,18 @@
+UCTNODE (UNCATALOG_NODE)                                    IdaiOS help
+
+Take a node out of the network.
+
+  UCTNODE node ...
+
+The node's key stops working here and on every other node that answers,
+and its name goes from //. If the node itself answers, it forgets the
+network too. Nothing else on it changes.
+
+If some nodes were off, UCTNODE says which. CTNODE -UPDATE tells them
+once they are up.
+
+Extensions to Aegis
+  Taking the node out on every other node as well, and its key. Aegis
+  removed only the name, from this node's list.
+
+See also: NETWORK, CTNODE

@@ -1,0 +1,46 @@
+HELP                                                        IdaiOS help
+
+Show help pages.
+
+  HELP [topic ...]
+  HELP -SEARCH words
+
+HELP NAME shows the page for a command or topic. Names ignore case: help
+ld and HELP LD are the same. A command's full name works too, as in help
+list_directory.
+
+If there is no IdaiOS page, HELP shows the Linux manual page instead, as
+plain text, so help docker or help tar work too. man itself also works in a
+shell pad and prints straight into the transcript.
+
+In a shell pad the page opens in the help window, and the cursor goes to
+it. EXIT (F11) closes it and goes back to the shell; the next HELP uses the
+same window. When you pipe or redirect HELP, the page is plain output. HELP
+works on the DM line too.
+
+HELP COMMANDS lists every command IdaiOS knows. HELP TOPICS [ext]
+lists every page, and HELP EXTENSIONS [ext] what IdaiOS adds to Aegis.
+HELP DM_COMMANDS goes through the Display Manager's commands, and HELP
+and the name of one, such as HELP XC, shows just that.
+
+  -SEARCH words   [ext] Find pages by what they say, best first, when you
+                  don't know the command's name. -S is short for it.
+
+Pages are plain text files called NAME.HLP. IdaiOS's pages live in
+/SYS/HELP. Add your own there, or in ~/user_data/help, which is looked
+at first so your page can stand in for ours. Every command also shows
+its page when given -HELP.
+
+Examples
+  $ help ld
+  $ help commands
+  $ help -search rename files
+  $ ld -help
+  $ help ld | fpat date
+
+Extensions to Aegis
+  The Linux manual pages, your own pages in ~/user_data/help, HELP
+  TOPICS, -SEARCH, several topics at once, and one help window used over
+  again. HELP COMMANDS is not in the 1987 manuals but was there by 1990.
+
+See also: COMMANDS, DM_COMMANDS, TOPICS, EXTENSIONS

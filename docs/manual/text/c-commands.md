@@ -1,0 +1,130 @@
+# Command Summary {.appendix}
+
+This appendix lists the commands that you need most, by what they are for. `help commands` and `help dm_commands` list them all, and `help` with a name gives every option.
+
+## Shell Commands
+
+!table(sumfiles | Files and Directories)
+
+| Command | Full name | What it does |
+|---|---|---|
+| ACL | ACCESS_CONTROL_LIST | Shows who may use a file |
+| CATF | CATENATE_FILE | Shows files, or joins them |
+| CHN | CHANGE_NAME | Changes a name |
+| CMF | COMPARE_FILE | Shows how files differ |
+| CMT | COMPARE_TREE | Compares directories |
+| CPF | COPY_FILE | Copies files |
+| CPT | COPY_TREE | Copies a directory and what is in it |
+| CRD | CREATE_DIRECTORY | Creates a directory |
+| CRF | CREATE_FILE | Creates an empty file |
+| CRL | CREATE_LINK | Creates a link |
+| DLF | DELETE_FILE | Deletes files |
+| DLL | DELETE_LINK | Deletes links |
+| DLT | DELETE_TREE | Deletes a directory and what is in it |
+| EDACL | EDIT_ACCESS_CONTROL_LIST | Changes who may use a file |
+| LD | LIST_DIRECTORY | Lists a directory |
+| MVF | MOVE_FILE | Moves files |
+| ND | NAMING_DIRECTORY | Shows or changes what `~` means |
+| WD | WORKING_DIRECTORY | Shows or changes the working directory |
+
+!table(sumtext | Text)
+
+| Command | Full name | What it does |
+|---|---|---|
+| CHPAT | CHANGE_PATTERN | Changes text that matches a pattern |
+| DLDUPL | DELETE_DUPLICATE_LINES | Deletes repeated lines |
+| EXFLD | EXTRACT_FIELDS | Takes fields out of lines |
+| FLEN | FILE_LENGTH | Counts lines, words and characters |
+| FMT | FORMAT_TEXT | Formats a document |
+| FPAT | FIND_PATTERN | Finds lines that match a pattern |
+| SRF | SORT_FILE | Sorts lines |
+| TEE | | Keeps a copy of what goes through a pipe |
+| TLC | TRANSLITERATE_CHARACTERS | Changes characters into others |
+
+!table(sumnet | The Network)
+
+| Command | Full name | What it does |
+|---|---|---|
+| BACKUP x{} | | Backs up your home every night |
+| CHHDIR | CHANGE_HOME_DIRECTORY | Moves your home, for every node |
+| CRP | CREATE_PROCESS | Opens a shell, or runs a command, on another node |
+| CTNODE | CATALOG_NODE | Adds a node |
+| LCNODE | LIST_CONNECTED_NODES | Lists the nodes that answer |
+| LUSR | LIST_USER | Lists who is logged in |
+| MAIL | | Writes mail, and reads what has come; -MENU opens the mail window |
+| NETMAP x{} | NETWORK_MAP | Draws a map of the network |
+| PRF | PRINT_FILE | Prints files, on a printer that any node can see |
+| RBAK | READ_BACKUP | Brings files back from a backup, or lists it |
+| UCTNODE | UNCATALOG_NODE | Takes a node out |
+| WBAK | WRITE_BACKUP | Backs up files and directories |
+
+!table(sumsys | The Node and the Session)
+
+| Command | Full name | What it does |
+|---|---|---|
+| ASK x{} | | Asks a language model, Claude or one on your own node |
+| BLUETOOTH x{} | | Connects a Bluetooth device |
+| BORROW x{} | BORROW_SCREEN | Runs a desktop program |
+| CASEMODE x{} | | Chooses whether wildcards ignore case |
+| CSR | COMMAND_SEARCH_RULES | Shows or sets where commands are looked for |
+| DATE | | Shows the date and time |
+| DCALC | DESK_CALCULATOR | Works out arithmetic |
+| DSPST | DISPLAY_PROCESS_STATUS | Shows how busy the node is |
+| HELP | | Shows a help page |
+| LVOLFS | LIST_VOLUME_FREE_SPACE | Shows how full the disks are |
+| PST | PROCESS_STATUS | Lists processes |
+| SCRTO | SCREEN_TIMEOUT | Shows or sets when the screen goes dark |
+| SIGP | SIGNAL_PROCESS | Stops a process |
+| TZ | TIMEZONE | Shows or sets the time zone |
+| VERSION x{} | | Shows the version of IdaiOS |
+| WIFI x{} | | Joins a Wi-Fi network |
+| WIN x{} | | Starts a Windows program |
+| XDMC | EXECUTE_DM_COMMAND | Gives a command to the DM |
+
+!table(sumscript | Scripts)
+
+| Command | What it does |
+|---|---|
+| ARGS | Writes its arguments |
+| EON, EOFF | Puts in the values of `^` names everywhere, or only in expressions |
+| EXISTF | Tests whether a file exists |
+| FOR ... ENDFOR | Repeats for each of a list, or for a count |
+| IF ... THEN ... ELSE ... ENDIF | Chooses |
+| READ | Reads what somebody types into a variable |
+| RETURN | Leaves the script, with a status |
+| SOURCE | Runs a script in this shell, so that its variables stay |
+| WHILE ... DO ... ENDDO | Repeats while something is true |
+
+i{commands!lists of}
+
+## Display Manager Commands
+
+!table(dmsum | DM Commands)
+
+| Command | What it does |
+|---|---|
+| `ce` *name* | Edits a file |
+| `cv` *name* | Reads a file |
+| `cp` [*program*] | Opens a window with a program, or a shell |
+| `cc` | Opens a second window on the same pad |
+| `pw` | Saves the pad |
+| `pn` *name* | Gives the pad a name |
+| `wc` [`-q`] [`-f`] | Closes the window. `-q`: without saving. `-f`: whatever is running |
+| `wp` [*name*] | Pops a window |
+| `icon` [*name*] | Turns a window into an icon, or back |
+| `wge`, `wme` | Grow, and move |
+| `wdf` *n* | Sets one of the five standard places |
+| `ap`, `aa` | Turn off the bells: go to the window, or stay |
+| `/text/`, `\text\` | Search forward, backward |
+| `s/old/new/` | Substitutes text in the marked range |
+| `so/old/new/` | The same, for the first place on each line |
+| `dr; echo` | Marks, and shows the range |
+| `xc`, `xd`, `xp` | Copy, cut, paste |
+| `undo` | Takes back a change |
+| `case` | Changes capitals and small letters in the range |
+| `=` | Tells where the cursor is |
+| `kd` *key commands* `ke` | Defines a key |
+| `cmdf` *name* | Runs a file of DM commands |
+| `lo` | Logs off |
+| `shut` | Leaves IdaiOS |
+| `aside` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |

@@ -1,0 +1,17 @@
+UMASK                                                       IdaiOS help
+
+Show or set the rights new files are made without.
+
+  UMASK [nnn]
+
+nnn is three digits, for the owner, the group and everybody else. Each
+adds up 4 (read), 2 (write) and 1 (run), and says what new files do NOT
+allow. It holds for this shell and what it starts.
+
+Examples
+  $ umask 022
+      Others can read what you make but not change it.
+  $ umask 077
+      Others can do nothing with it.
+
+See also: EDACL, ACL

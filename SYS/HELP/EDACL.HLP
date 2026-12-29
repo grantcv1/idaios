@@ -1,0 +1,44 @@
+EDACL (EDIT_ACCESS_CONTROL_LIST)                            IdaiOS help
+
+Change who may do what to an object.
+
+  EDACL commands [options] pathname ...
+
+An entry has a sid, person.project.organization, and rights. % stands
+for anybody.
+
+Commands
+  -L             Show the entries (what you get with no command).
+  -C sid rights  Change an entry's rights to these.
+  -AR sid rights Add rights.          -DR sid rights  Take rights away.
+  -A sid rights  Add an entry.        -D sid  Take all its rights away.
+  -AF, -CF and -DF are -A, -C and -DR without a complaint when the entry
+  is there already, or is not.
+
+Rights
+  on a file         r read    w write    x run
+  on a directory    l list    s search   a add names   c change them
+                    d delete them
+  or by name        -OWNER, -USER, -READ, -EXEC, -NONE for files;
+                    -OWNER, -USER, -LDIR, -ADIR, -NONE for directories
+
+Options
+  -DIR  -FILE    Only do the directories, or the files.
+  -QW, -QA, -NQ  Ask about names from wildcards, about all, about none.
+
+Examples
+  $ edacl -c %.%.% -none diary
+      Nobody else can read it.
+  $ edacl -ar %.%.% x my_script
+  $ edacl -file -dr %.%.% w ?* -l
+
+Extensions to Aegis
+  The rights are Linux permissions, so there are only three entries: the
+  owner (grant.%.%), the owner's group (%.staff.%) and everybody
+  (%.%.%). Linux takes the first that fits. Several letters come to the
+  same thing: a, c and d on a directory are one right. p, g and n belong
+  to the owner and can't be given away. Aegis kept lists as long as you
+  liked. -I, -P and the options for the acls of new files are not here;
+  UMASK does the last.
+
+See also: ACL, UMASK

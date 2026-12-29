@@ -1,0 +1,15 @@
+ND (NAMING_DIRECTORY)                                       IdaiOS help
+
+Show or change the naming directory, the place ~ stands for.
+
+  ND [pathname]
+
+The naming directory is where ~ points. It starts as your home
+directory. Changing it changes what ~ means in this shell from then on.
+
+Examples
+  $ nd
+  $ nd ~/work
+      Now ~/notes means ~/work/notes.
+
+See also: WD

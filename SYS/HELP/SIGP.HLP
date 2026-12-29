@@ -1,0 +1,19 @@
+SIGP (SIGNAL_PROCESS)                                       IdaiOS help
+
+Send a signal to a process, by number or by program name.
+
+  SIGP process ... [-Q | -S | -B | -PAUSE | -C] [-N node]
+
+-Q quit (the default, like pressing Ctrl+Q in its pad), -S stop: ask the
+process to end cleanly, -B blast it (it gets no chance to clean up; use
+with care). -PAUSE [ext] holds a process where it is, and -C [ext] lets
+it carry on. -N is for a process on another node.
+
+Try -S before -B. A program can ignore -Q and -S, but not -B.
+
+Examples
+  $ sigp 4123 -s
+
+Extensions to Aegis
+  -PAUSE and -C, and naming a process by its number. -N is not in the 1987
+  manual's SIGP.

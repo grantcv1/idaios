@@ -1,0 +1,40 @@
+PATTERNS                                                    IdaiOS help
+
+How Aegis patterns (regular expressions) work in IdaiOS.
+
+  FPAT, CHPAT, and the DM's searches use one pattern notation
+
+A plain character matches itself. These are special:
+
+% at the very start of a pattern: the start of a line. Anywhere else it
+is a plain percent sign.
+
+$ at the very end: the end of a line. Elsewhere a plain dollar sign.
+
+? any one character except a newline.
+
+* any number (including none) of the item just before it. ?* matches
+anything at all; a* matches a, aa, or nothing.
+
+[abc] any one of a, b or c. [a-z] is a range; both ends must be the same
+kind (digits, lower case or upper case). [~abc] is any character except
+those. Inside brackets % $ ? and * are plain.
+
+{ } tag part of the pattern. In a replacement, @1 is what the first tag
+matched, @2 the second, and so on up to @9. & is the whole match.
+
+@ escape. @t is a tab, @n a newline, @f a form feed; @ before anything
+else makes it plain, so @? is a real question mark and @@ a real at
+sign.
+
+The shell leaves @ alone unless the next character means something to
+the shell itself (a space, ; | < > ( ) quote ^ # & or @), so patterns
+can usually be typed as they are. Quote patterns that hold spaces or
+shell characters.
+
+Examples
+  $ fpat ?*.txt -p '%Chapter [0-9]'
+  $ chpat list -p '{?*}, {?*}' '@2 @1'
+      Swap Surname, Name.
+
+See also: FPAT, CHPAT

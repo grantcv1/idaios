@@ -1,0 +1,5 @@
+DLVAR (DELETE_VARIABLE)                                     IdaiOS help
+
+Delete shell variables.
+
+  DLVAR name ...

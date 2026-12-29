@@ -1,0 +1,13 @@
+TEE                                                         IdaiOS help
+
+Copy standard input to files as well as to the output.
+
+  TEE pathname ...
+
+Put TEE in the middle of a pipe to keep what goes through it. A file that
+exists already is written over.
+
+Examples
+  $ srf names | tee sorted | dldupl -o
+
+See also: CATF, SHELL

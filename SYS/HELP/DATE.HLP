@@ -1,0 +1,10 @@
+DATE                                                        IdaiOS help
+
+Show the date and time.
+
+  DATE [-D] [-T] [-UTC]
+
+-D date only, -T time only, -UTC in universal time [ext].
+
+Extensions to Aegis
+  -UTC.

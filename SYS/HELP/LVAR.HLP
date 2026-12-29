@@ -1,0 +1,5 @@
+LVAR (LIST_VARIABLES)                                       IdaiOS help
+
+List shell variables with their types and values.
+
+  LVAR [name ...]

@@ -1,0 +1,22 @@
+FMC (FORMAT_MULTI_COLUMN)                                   IdaiOS help
+
+Set lines out in columns.
+
+  FMC [options] [pathname ...]
+
+The lines go down the first column of a page, then down the next. Lines
+too long for a column are cut off.
+
+Options
+  -C n    Columns (2 if you don't say).
+  -W n    Width of a column (60).
+  -L n    Lines on a page (55).
+  -G n    Space between the columns (8).
+  -D n    For the screen: columns n wide, as many as fit the window, 24
+          lines at a time.
+
+Examples
+  $ fmc -d 20 names
+  $ fmc -c 3 -w 24 -g 2 names >columns
+
+See also: PAGF, LD

@@ -1,0 +1,92 @@
+#!/bin/sh
+# The part of idaios-switch that needs root.  install.sh puts a root-owned
+# copy in /usr/local/sbin and lets the node's owner run it without a password.
+#
+# The work is handed to systemd, because it ends the login session (console or
+# desktop) that asked for it.
+set -u
+UNIT=idaios-switch
+SELF=/usr/local/sbin/idaios-switch-root
+X11_DIR="${X11_DIR:-/tmp/.X11-unix}"
+
+desktop_in_use() {    # is anyone logged in to the desktop?  (its log-in screen doesn't count)
+    for s in $(loginctl list-sessions --no-legend | awk '{print $1}'); do
+        info="$(loginctl show-session "$s" -p Type -p Class -p State 2>/dev/null)" || continue
+        case "$info" in *State=closing*) continue ;; esac
+        case "$info" in *Class=user*) ;; *) continue ;; esac
+        case "$info" in *Type=wayland*|*Type=x11*) return 0 ;; esac
+    done
+    return 1
+}
+
+end_leftovers() {
+    # GNOME refuses to start while a user's services still count an earlier
+    # desktop session as running.  They normally end with the user's last
+    # login, but the console login keeps them alive.
+    desktop_in_use && return
+    for uid in $(loginctl list-users --no-legend | awk '$1 >= 1000 {print $1}'); do
+        if systemctl --user --machine="$uid@.host" is-active --quiet graphical-session.target; then
+            echo "ending what is left of user $uid's last desktop session"
+            timeout 20 systemctl --user --machine="$uid@.host" stop graphical-session.target graphical-session-pre.target
+        fi
+    done
+}
+
+own_x11_dir() {
+    # Whichever program needs this directory first makes it, if it is missing.
+    # When that is the desktop's log-in screen, which runs as a user of its
+    # own, GNOME finds it with the wrong owner after the log-in and gives up.
+    if [ -L "$X11_DIR" ] || { [ -e "$X11_DIR" ] && [ ! -d "$X11_DIR" ]; }; then rm -f "$X11_DIR"; fi
+    [ -d "$X11_DIR" ] || mkdir "$X11_DIR"
+    chown -h root:root "$X11_DIR" && chmod 1777 "$X11_DIR"
+}
+
+console() {
+    systemctl stop display-manager.service
+    end_leftovers
+    chvt 1    # the desktop may have left another console in front
+    systemctl restart getty@tty1.service
+}
+
+case "$*" in
+    desktop|idaios|"idaios -f")
+        if [ "$1" = desktop ] && ! systemctl cat display-manager.service >/dev/null 2>&1; then
+            echo "idaios-switch: no desktop is installed on this machine" >&2
+            exit 1
+        fi
+        systemctl stop "$UNIT.service" 2>/dev/null    # an earlier switch still waiting
+        exec systemd-run --quiet --collect --unit="$UNIT" "$SELF" run "$@"
+        ;;
+    "run desktop")
+        systemctl stop getty@tty1.service
+        systemctl stop idaios-app.service 2>/dev/null    # a program on the borrowed screen
+        end_leftovers
+        own_x11_dir
+        systemctl start display-manager.service
+        sleep "${SETTLE:-5}"
+        if ! systemctl is-active --quiet display-manager.service; then
+            echo "the desktop did not start; going back to IdaiOS" >&2
+            console
+            exit 1
+        fi
+        ;;
+    "run idaios")
+        left=90
+        while desktop_in_use; do
+            left=$((left - 1))
+            if [ $left -le 0 ]; then
+                echo "still logged in to the desktop; staying there"
+                exit 0
+            fi
+            sleep 1
+        done
+        console
+        ;;
+    "run idaios -f")
+        console
+        ;;
+    *)
+        echo "usage: idaios-switch-root desktop | idaios [-f]" >&2
+        exit 2
+        ;;
+esac

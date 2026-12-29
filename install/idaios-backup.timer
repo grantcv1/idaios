@@ -1,0 +1,13 @@
+# Written by IdaiOS's installer.  The time of the backup is not here: BACKUP
+# keeps it.  This only looks every quarter of an hour, so that a node that was
+# off or away then makes up for it.
+[Unit]
+Description=IdaiOS nightly backup, a look every quarter of an hour
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=15min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

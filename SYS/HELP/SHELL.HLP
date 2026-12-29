@@ -1,0 +1,62 @@
+SHELL                                                       IdaiOS help
+
+How the IdaiOS Aegis shell reads what you type.
+
+  command [arguments] [options]
+
+Words are separated by spaces. Options start with -. A ; or a new line
+ends a command; @ at the very end of a line carries the command on to
+the next line, where the prompt becomes $_.
+
+Quotes: 'text' is taken exactly as written. "text" is too, except that ^1
+and, after EON, ^name still go in. @ before a shell character (space ; |
+< > ( ) ' " ^ # & @) makes it ordinary.
+
+Streams: < file and > file redirect standard input and output, >>
+appends, and >? and >>? do the same for error output. a | b pipes a into
+b. A command ending in & runs in the background.
+
+In-line data: <<! makes the lines that follow, up to a line holding only
+!, the command's standard input; any delimiter will do (<< / ... /). <<?
+does the same for error input, which is where commands like DLF read their
+answers. The lines are passed on exactly as written.
+
+Variables: name := value sets one, and ^name puts it in. ^"command" puts
+in a command's output. Both work inside (( )), after := and in FOR; to
+have them work everywhere, say EON first. ^1, ^2 ... are a script's
+arguments and ^* all of them; they always go in. ((expression)) works out
+arithmetic, comparisons and logic.
+
+Names: ~ is the naming directory, \ the parent directory,
+//node_7ffa/... a path on node 7ffa, and /SYS the IdaiOS system folder.
+HELP NETWORK is about other nodes.
+Wildcards: ? one character, % anything up to a period, * any number of
+the character before it, [ ] sets, ... any depth of subdirectories, and
+{ } tags for derived names (= and @1).
+
+Commands: IdaiOS's own Aegis commands come first, whatever case you type
+them in. Anything else is found on the command search rules (CSR) and
+run as a Linux program. Type /bin/sh to drop into a Linux shell in the
+same pad; leave it with exit.
+
+Questions: [ext] a line typed here that ends in ? goes to ASK, if it could
+not have worked as a command. HELP ASK has the rule.
+
+Start-up files: two files of shell commands, which you make yourself if you
+want them.
+  ~/user_data/sh/startup   runs in every shell you open, for things like EON,
+                           CSR and variables
+  ~/user_data/sh/login     runs once, when you log in to the DM, in the shell
+                           that opens then, after startup
+A shell that CRP opens on another node runs that node's startup, not login.
+aegis -n starts a shell without either.
+
+Extensions to Aegis
+  Linux programs, a Linux shell from /bin/sh, and /SYS as IdaiOS's own
+  folder. (An Apollo with DOMAIN/IX had Unix programs and /bin/sh.) ~name
+  differs: here ~grant is that person's home, while in Aegis ~com was the
+  directory com under the naming directory (write ~/com).
+  A question typed without ASK: Aegis said that it found no such command.
+  Not in the 1987 manuals: the login file. It is in the SR10 ones, of 1988.
+
+See also: ASK, EON, SCRIPTS, PATTERNS, CSR, COMMANDS

@@ -1,0 +1,9 @@
+FOR                                                         IdaiOS help
+
+Repeat commands for a range of numbers or a list of words.
+
+  FOR name := start TO end [BY step] ... ENDFOR   or   FOR name IN words [BY WORD|LINE|CHAR] ... ENDFOR
+
+The variable takes each value in turn. EXIT and NEXT work as in WHILE.
+
+See also: SCRIPTS

@@ -1,0 +1,18 @@
+DLDUPL (DELETE_DUPLICATE_LINES)                             IdaiOS help
+
+Drop lines that repeat the one before.
+
+  DLDUPL [-O] [pathname ...]
+
+Only lines next to each other are compared, so sort them first if the
+repeats are spread about.
+
+Options
+  -O    Put in front of each line how often it came.
+
+Examples
+  $ srf names | dldupl
+  $ srf log | dldupl -o | srf -r
+      The commonest lines first.
+
+See also: SRF

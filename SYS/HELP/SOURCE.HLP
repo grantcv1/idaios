@@ -1,0 +1,5 @@
+SOURCE                                                      IdaiOS help
+
+Run a script in this shell, so its variables and directory changes stay.
+
+  SOURCE script [arguments]

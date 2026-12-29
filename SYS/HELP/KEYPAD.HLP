@@ -1,0 +1,77 @@
+KEYPAD                                                  Aegis extension
+
+A numeric keypad on the left, as the Apollo's left-hand keys.
+
+The low-profile Apollo keyboard had a block of 18 DM keys on the left. A
+keypad standing there does the same work, and the mouse stays on the right.
+Its middle four rows are the Apollo's, key for key:
+
+  On the Apollo                     On the keypad
+    |<-     CMD        ->|            NumLock  /  *      (NumLock: see below)
+    scroll  up         scroll         7        8  9
+    left    NEXT WNDW  right          4        5  6
+    page    down       page           1        2  3
+
+The rest of the block goes around them. With Shift, the second name:
+
+  0       MARK, INS                 -       GROW, MOVE
+  .       CHAR DEL                  +       COPY, CUT
+                                    Enter   PASTE, UNDO
+
+Shift+/ is SHELL. Ctrl+0 marks a rectangle (HELP DM_EDIT). Shift+8 and
+Shift+2 scroll a line, and Shift+1 and Shift+3 go to the top and bottom line
+of the window. The keypad doesn't type digits, whatever NumLock says, except
+on the "Please log in:" line.
+
+Keychron K0 Max
+  All of the above works as it comes, but for NumLock. The other keys have to
+  send a code that no other key sends. Do this once, on any computer with
+  Chrome or Edge: join the keypad with its USB cable, slide its switch to
+  Cable, open launcher.keychron.com, pick Keymap and layer 0, and give each
+  key its code. The keypad remembers them.
+
+     Key          Code      In IdaiOS         With Shift
+     Esc          F13       READ              the name under the cursor
+     Del          F14       EDIT              SAVE
+     Tab          F15       EXIT              ABORT
+     Backspace    F16       HOLD              HELP
+     NumLock      F17       start of line
+     M1           F18       LINE DEL
+     M2           F19       POP
+     M3           Pause     ICON              next icon
+     M4           F24       AGAIN             the command before
+     knob left    wheel up, and
+     knob right   wheel down: scroll the window under the pointer
+
+  Don't use F20 to F23: on the Ubuntu desktop they switch the microphone and
+  the touchpad. The codes above do nothing there, and the knob scrolls.
+  F24 may not arrive when dm runs in a window on a desktop. Leave Fn alone:
+  it switches Bluetooth and the lights. Pushing the knob stays Mute.
+
+Keychron K1 Max
+  Slide its switch to Win. F1 to F12 are then the DM keys in HELP DM_KEYS; on
+  Mac they dim the screen and play music unless you hold Fn. Print Screen,
+  beside F12, is POP. Two changes are worth making in the Launcher, on layer 2:
+
+     Caps Lock             Left Ctrl     where the Apollo had CTRL
+     key right of PrtSc    Pause         ICON; with Shift, next icon
+
+Other keypads and keyboards work the same way, as far as they have the keys.
+
+Changing a key: KD takes the keypad's names, which are the Apollo's NP0 to
+NP9, NP+, NP-, NP. and NPE (Enter), and ours NP/ and NP*. F13 to F24, PRTSC
+and PAUSE are names too. S on the end is Shift and ^ in front Ctrl.
+
+  Command: kd NP0 tdm ke              0 is CMD
+  Command: kd F24 cp /com/sh ke       M4 opens a shell
+
+A keypad key without a definition follows the DM key it stands for: change
+CMD with KD CMD and both F1 and / change.
+
+Extensions to Aegis
+  All of it. The 1987 Apollo keyboards had the left-hand keys themselves, and
+  Model II had a numeric keypad on the right that typed numbers. What the keys
+  do is the Apollo's, but for ICON, the next icon, and AGAIN's line before,
+  which no key did in the 1987 manuals.
+
+See also: DM_KEYS, DM_WINDOWS

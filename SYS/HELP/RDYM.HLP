@@ -1,0 +1,23 @@
+RDYM (READY_MESSAGE)                                        IdaiOS help
+
+Show how much time each command takes.
+
+  RDYM -ON | -OFF
+
+With -ON the shell writes a line after every command: the processor time
+it used, and the real time since the line before, both in seconds. The
+real time includes the time you spent typing. A loop or an IF typed at
+the prompt counts as one command.
+
+A script that runs with it on shows a line for each of its commands, and
+your shell then shows one for the whole script. RDYM -ON in a script
+stays on afterwards; RDYM -OFF in a script lasts until the script ends.
+
+Examples
+  $ rdym -on
+  $ ld -l
+  $ rdym -off
+
+To change the prompt, use SET -PROMPT1.
+
+See also: SET, PST

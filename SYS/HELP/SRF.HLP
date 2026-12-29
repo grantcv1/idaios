@@ -1,0 +1,27 @@
+SRF (SORT_FILE)                                             IdaiOS help
+
+Sort lines, or merge sorted files.
+
+  SRF [options] [pathname ...]
+
+SRF reads the lines of all the files together, or standard input, and
+writes them in order. The whole line counts, by character code: digits,
+then capitals, then small letters.
+
+Options
+  -B      Ignore blanks at the start.
+  -S n    Compare from column n on.
+  -F      Take capitals and small letters as the same.
+  -D      Dictionary order: only letters, digits and blanks count.
+  -I      Ignore characters that don't print.
+  -R      The other way round.
+  -M      Only merge: the files are sorted already.
+
+Examples
+  $ srf names
+  $ ld -c -dtm | srf -r
+      The newest files first.
+  $ srf old_words new_words | dldupl
+      One list, each word once.
+
+See also: DLDUPL, REVL, LD

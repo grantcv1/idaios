@@ -1,0 +1,39 @@
+SAVER                                                   Aegis extension
+
+The screen saver: a line that wanders over a black screen, with a trail.
+
+  SAVER [n | OFF | -S]
+
+It starts by itself when nobody has touched the keyboard or the mouse for
+10 minutes. SAVER alone starts it now. It is a DM command: on the DM line
+(press CMD, F1) or typed in a shell pad.
+
+  n       Start after n minutes.
+  OFF     Don't start by itself. SAVER alone still works.
+  -S      Show the setting.
+
+Any key, or the mouse, brings the screen back as it was. That key or click
+does nothing else. So does a window that is opened, popped, moved or
+grown. Your programs go on meanwhile.
+
+After half an hour without a key or the mouse the display is turned off,
+line and all. SCRTO sets that time. If it is the shorter of the two, the
+line doesn't come at all.
+
+It is not a lock: anyone can press a key. LO logs you off.
+
+Examples
+  $ saver
+  $ saver 5
+
+The setting is kept for next time. In a window on a Linux or Windows
+desktop the line comes only when you type SAVER. A browser or other
+program on the borrowed screen has no line, but SCRTO works there.
+
+Extensions to Aegis
+  All of it. Moving lines on an idle Apollo are not in the 1987 manuals;
+  somebody who used one remembers them, and this is drawn after that
+  memory. The command is ours. The manuals have only SCRTO, which turns
+  the display off.
+
+See also: SCRTO, STATUS, LO

@@ -1,0 +1,36 @@
+MCP                                                     Aegis extension
+
+The tools IdaiOS offers to other programs.
+
+MCP, the Model Context Protocol, is an open standard. It lets a program
+that uses a language model ask another program which tools it has, and use
+them. The idaios-mcp program offers these:
+
+  run_command   run an Aegis command line, on any node
+  read_pad      read a file, by its // name
+  write_pad     write a file
+  help          read a help page
+  search_help   find help pages by what they say
+  list_nodes    list the nodes and containers
+
+ASK uses the same tools by the same rules. What only looks is done at
+once. Anything else needs your yes, which the other program asks you for.
+If it has no way to ask, the answer is no.
+
+Using it from Claude Code
+  On this node:
+    claude mcp add --scope user idaios -- idaios-mcp
+  From another machine that can log in here with ssh and a key:
+    claude mcp add --scope user idaios -- ssh grant@192.168.1.20 idaios-mcp
+  with your own name and this node's address (LCNODE -ME shows it).
+
+One node is enough: its tools reach the others by their // names.
+
+How it is kept safe
+  It opens no port. A program has to be able to start it, on this node or
+  by logging in with ssh, so whoever can't log in can't use it.
+
+Extensions to Aegis
+  All of it.
+
+See also: ASK, NETWORK, HELP

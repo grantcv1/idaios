@@ -1,0 +1,213 @@
+# Using Files {.chapter}
+
+This chapter shows how to read, create and change files, and how to copy, rename and delete them. You need only a few keys to start, and they work the same on every kind of text on the screen.
+
+## Reading a File
+
+Press k{READ} (F9). The DM asks for a name at the bottom of the screen: i{reading files} i{READ key}
+
+```
+Read file: «report.txt»
+```
+
+The file opens in a window of its own, as in f{read}. The legend shows the file's name, the number of the line at the top of the window, and an `R`. That stands for **read-only**: you can look, search and copy, but you can't change anything by accident.
+
+!fig(read | Reading a File | f_read.png | 5.0in)
+
+Move through it with the arrow keys, PGUP and PGDN. CTRL/B goes to the end, and CTRL/T back to the top.
+
+There are two quicker ways to open a file.
+
+* If its name is on the screen, in a listing for instance, point to it with the mouse and press the **right button**. Or put the cursor on the name and press SHIFT/F9. i{mouse!reading a file with}
+* At the `$` prompt, type CV and the name. x{} i{CV command}
+
+    ```
+    $ «cv report.txt»
+    ```
+
+To close the window, press k{EXIT} (F11). i{EXIT key}
+
+## Editing a File
+
+Press k{EDIT} (F10) and type the name of the file you want to change, or a new name to create a file. i{editing files} i{EDIT key} i{creating a file}
+
+```
+Edit file: «todo.txt»
+```
+
+An edit window opens. The `I` in its legend means that what you type is inserted where the cursor is. Type, and the text is in the file's pad. There is nothing to turn on first.
+
+At the `$` prompt you can type CE and the name instead. x{} CE takes several names, and wildcards. i{CE command}
+
+### Saving Your Work
+
+What you type is in the pad, not yet in the file. You decide when it goes there. i{saving a file}
+
+<div class="deflist" markdown="1">
+
+| | |
+|---|---|
+| k{SAVE} SHIFT/F10 | Writes the file, and leaves the window open so that you can go on. i{SAVE key} |
+| k{EXIT} F11 | Writes the file and closes the window. |
+| k{ABORT} SHIFT/F11 | Closes the window and leaves the file as it was. If you changed something, the DM asks first. i{ABORT key} |
+
+</div>
+
+The first time you save, the file as it was before is kept beside it, with `.bak` after its name. If you regret everything you did today, yesterday's file is still there. i{.bak files}
+
+The DM also looks before it writes. If somebody has changed the same file since you opened it, from this node or another, it tells you and asks what to do.
+
+### Deleting Text
+
+Use k{BACKSPACE}, k{CHAR DEL} (F7) and k{LINE DEL} (F6), as you did on the command line. CTRL/W deletes to the end of a word. x{}
+
+### Taking Back a Change
+
+Press k{UNDO} (SHIFT/F3). Each time you press it, one more change is taken back, all the way to how the pad was when you opened it. i{UNDO key}
+
+## Moving and Copying Text
+
+To work with a piece of text, you first **mark** it. The marked text is called a **range**. i{marking text} i{range} i{MARK key}
+
+1. Put the cursor on the first character and press k{MARK} (F5).
+2. Move the cursor to just *after* the last character. The range is shown in reverse as you go, as in f{mark}. The character under the cursor, in a hollow box, is not part of it.
+3. Press k{CUT} (SHIFT/F2) to take the text away, or k{COPY} (F2) to leave it and take a copy. i{CUT key} i{COPY key}
+4. Move to the place where the text should go, and press k{PASTE} (F3). You can paste it as often as you like. i{PASTE key}
+
+!fig(mark | A Marked Range | f_mark.png | 5.0in)
+
+If you change your mind after k{MARK}, press CTRL/X to forget the mark.
+
+With a mouse, you can drag across the text to mark it. x{}
+
+All of this works between windows. You can copy a line out of a shell's transcript and paste it into a file, or copy a command out of a help page and paste it at the `$` prompt. You can't cut from a transcript, because the record of what happened can't be changed.
+
+If you press k{COPY} or k{CUT} when nothing is marked, you get the rest of the line, from the cursor to its end.
+
+> **NOTE:** A mark stays where you put it until you use it. If one is left over when you open a new window, the DM takes it as a corner for that window. If a window opens in a surprising shape, that is why. CTRL/X clears the mark.
+
+### Copying a Rectangle
+
+To copy a column out of a table, put the cursor at one corner and mark it with this command in place of k{MARK}: i{rectangle, copying}
+
+```
+Command: «dr; echo -r»
+```
+
+If you have a numeric keypad, CTRL/0 on it does the same.
+
+Move to the opposite corner, and give the copy command with the option for a rectangle:
+
+```
+Command: «xc -r»
+```
+
+Paste it with `xp -r`.
+
+## Searching for Text
+
+To find something in a pad, press k{CMD} and type it between slashes: i{searching!in a pad}
+
+```
+Command: «/Tom/»
+```
+
+The cursor moves forward to the next place where it occurs. Backslashes search the other way, toward the top:
+
+```
+Command: «\Tom\»
+```
+
+CTRL/R repeats the last search, and CTRL/U repeats it backward. Searches ignore the difference between capitals and small letters, unless you say `sc -on`. i{CTRL/R}
+
+To go to a line whose number you know, type the number. A dollar sign is the last line.
+
+```
+Command: «120»
+```
+
+## Changing Every Occurrence
+
+To change one word to another throughout a file, mark all of it and give one command. i{substituting text} i{S command (DM)}
+
+1. Mark from the first line to the end of the last one:
+
+    ```
+    Command: «1 dr; echo; $; tr»
+    ```
+
+    This is four commands, with semicolons between them: go to line 1 and mark it, show the range, go to the last line, and go to the end of that line. You can also do it with the keys.
+
+2. Give the substitution:
+
+    ```
+    Command: «s/Tom/Thomas/»
+    2 substitutions.
+    ```
+
+If nothing is marked, the change is made only from the cursor to the end of its line. S makes a difference between capitals and small letters. If the result isn't what you wanted, press k{UNDO}.
+
+The text you search for can be a **pattern**, which describes text rather than spelling it out. Chapter 5 explains patterns.
+
+## Looking After Files
+
+The commands in t{filecmds} are for the shell. The short names come from the long ones: CPF is COPY_FILE.
+
+!table(filecmds | Commands for Files and Directories)
+
+| Command | What it does | For example |
+|---|---|---|
+| LD | Lists a directory | `ld projects -a` |
+| CATF | Shows a file in the transcript | `catf todo.txt` |
+| CPF | Copies a file | `cpf todo.txt todo.save` |
+| CHN | Changes a file's name | `chn draft final` |
+| MVF | Moves a file to another directory | `mvf final projects/=` |
+| DLF | Deletes files | `dlf todo.save` |
+| CRD | Creates a directory | `crd letters` |
+| CPT | Copies a directory and all that is in it | `cpt projects projects.save` |
+| DLT | Deletes a directory and all that is in it | `dlt projects.save` |
+| CRL | Creates a link | `crl proj ~/projects` |
+| DLL | Deletes a link | `dll proj` |
+| CMF | Shows how two files differ | `cmf todo.txt todo.txt.bak` |
+| ACL | Shows who may use a file | `acl todo.txt` |
+
+i{CPF command} i{CHN command} i{MVF command} i{DLF command} i{CRD command} i{CPT command} i{DLT command} i{CATF command} i{CMF command} i{copying files} i{deleting files} i{renaming files}
+
+These commands are careful. CPF and MVF won't write over a file that exists unless you add -R. When you delete with a wildcard, DLF asks about each file. Answer `y` for yes, `n` for no, `q` to quit, or `g` to go on with all the rest without asking. If you are sure, -NQ stops the questions, and -L lists what is done:
+
+```
+$ «dlf ?*.old -nq -l»
+"a.txt.old" deleted.
+"b.txt.old" deleted.
+"c.txt.old" deleted.
+```
+
+> **CAUTION:** What you delete with DLF or DLT is gone. There is no wastebasket to take it out of.
+
+### Who May Use a File
+
+ACL shows the rights to a file, for its owner, its owner's group and everybody else: i{rights to files} i{ACL command}
+
+```
+$ «acl todo.txt»
+Acl for "/user/grant/todo.txt":
+  grant.%.%               prw-
+  %.grant.%                r--
+  %.%.%                    r--
+```
+
+The percent sign means "anybody". The letters are `p` for the owner, `r` to read, `w` to write and `x` to run it. EDACL changes them. To keep a file to yourself: i{EDACL command}
+
+```
+$ «edacl -c %.%.% -none todo.txt»
+$ «edacl -c %.grant.% -none todo.txt»
+```
+
+Aegis kept a list of rights as long as you liked for each file. These are Linux permissions, with just the three entries. x{}
+
+!ext
+
+* CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
+* SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
+* CTRL/W to delete a word, and dragging the mouse to mark text.
+* Rights that come from Linux permissions.

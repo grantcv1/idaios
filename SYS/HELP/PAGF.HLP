@@ -1,0 +1,16 @@
+PAGF (PAGINATE_FILE)                                        IdaiOS help
+
+Divide files into pages with headings.
+
+  PAGF [-L n] [pathname ...]
+
+Each page starts with six lines that give the file's name, its date and
+the page number, and ends with three blank ones.
+
+  -L n    Lines on a page, headings included (66 if you don't say).
+
+Examples
+  $ pagf report | prf -npag
+  $ pagf -l 20 mary >mary.short
+
+See also: FMC, FMT, PRF

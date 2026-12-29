@@ -1,0 +1,88 @@
+LOCAL                                                   Aegis extension
+
+A language model of your own, on one of your nodes, for ASK.
+
+  ASK -MODEL local question    ask it once
+  ASK -DEFAULT local           make it the usual model. If you have no API
+                               key for Claude, it is that already.
+  ASK -MODEL local/granite4.1:8b
+                               ask another of the models kept there
+  ASK -LOCAL                   list the models, on every node that has any
+  ASK -LOCAL //node_32d8       use the models on that node
+
+Any node can ask. The question goes over the Domain network to the node
+that has the model, and no further. It costs nothing but electricity.
+
+Setting it up, on the node that will have the model
+  1. In the IdaiOS folder there, usually ~/idaios:
+       install/local-model.sh
+     It installs Ollama, the program that runs models, sets it up for a
+     small node, fetches the model and tries it. The model is Granite
+     4.1 with 3 billion numbers (granite4.1:3b, about 2 GB), made by IBM
+     in the United States and free to use for anything.
+  2. At the end it shows "ollama ps". Under PROCESSOR it should say
+     100% GPU. If it says CPU, it works, but slowly.
+  3. From any node:
+       ask -model local which command deletes a file?
+
+  To try another model: ollama pull granite4.1:8b. To have it as the usual
+  one: ask -default local/granite4.1:8b. To delete a model from the node:
+  ollama rm name. To talk to one without IdaiOS in between:
+  ollama run granite4.1:3b, and /bye to end it.
+
+How big a model
+  The model has to fit in memory, and IdaiOS and Linux need some too. The
+  number before b is how many billions of numbers the model is made of.
+  Kept in 4 bits each, that is somewhat over half a gigabyte for each
+  billion. On top comes what it remembers of the conversation. In 8 GB, 3b
+  is comfortable and 8b is tight.
+
+How it works
+  A model writes one token, a word or a piece of one, at a time. For each
+  it goes through all of its numbers once, so the speed is about how fast
+  memory can be read, divided by the size of the model. Half the size is
+  twice the speed. The line in ( ) after an answer says how fast it was.
+
+  It learned nothing about IdaiOS. So ASK looks in these help pages first
+  and sends the ones that fit along with your question. This is called
+  retrieval. A page of your own in ~/user_data/help is looked at as well,
+  which is how you teach it something.
+
+What it can do here
+  Less than Claude. It reads files, lists directories and nodes, and looks
+  at things with Aegis commands. It can't change anything: it gives you
+  the command to type. It is wrong more often too, about the world as
+  well as about commands, so read a command before you type it. Patterns
+  for names, as in CHN, are what it gets wrong most.
+
+How good it is
+  In the IdaiOS folder, tests/quiz.py asks ten questions and gives a
+  score:
+    python3 tests/quiz.py local/granite4.1:3b
+
+If it doesn't work
+  "Ollama isn't running"    On that node: systemctl status ollama
+  "hasn't enough memory"    A smaller model, or end a browser there.
+  The node gets stuck       Memory ran out. Ollama keeps old prompts, up
+                            to 8 GB of them, unless it is told not to.
+                            local-model.sh does that; if you installed
+                            Ollama by hand, run it as well.
+  It says CPU, not GPU      Run local-model.sh again: it fetches the
+                            newest Ollama. An NVIDIA Jetson with JetPack 7
+                            needs one from July 2026 or later.
+  The first answer is slow  The model is being loaded. It then stays in
+                            memory until nobody has asked for an hour.
+                            The very first load, and the first after a new
+                            Ollama, takes minutes on a Jetson: the parts
+                            that run on the GPU come in a general form and
+                            are translated for that GPU, once.
+
+What leaves this node
+  Nothing leaves your own nodes. Ollama answers only to its own node;
+  others reach it with ssh and the keys that CTNODE set up. MODEL opus in
+  a chat goes over to Claude, and takes the chat so far along.
+
+Extensions to Aegis
+  All of it.
+
+See also: ASK, NETWORK, HELP

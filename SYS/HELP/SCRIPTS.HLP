@@ -1,0 +1,36 @@
+SCRIPTS                                                     IdaiOS help
+
+Writing Aegis shell scripts.
+
+  IF / WHILE / FOR, variables and expressions
+
+A script is a text file of shell commands. Run it by name (it is found
+on the command search rules like any command), with SH name, or with
+SOURCE name to keep its variable changes in your shell. # starts a
+comment.
+
+IF condition THEN ... ELSE ... ENDIF runs commands when the condition is
+true. The condition is a command (true when it succeeds), or
+((expression)).
+
+WHILE condition DO ... ENDDO repeats. EXIT leaves the loop, NEXT starts
+the next time round.
+
+FOR i := 1 TO 10 BY 2 ... ENDFOR counts. FOR f IN "a b c" BY WORD ...
+ENDFOR steps through words (BY LINE and BY CHAR also work).
+
+Expressions in (( )) know + - * / MOD, = <> < > <= >=, AND OR NOT,
+numbers, "strings", TRUE and FALSE. Variable names inside need no ^.
+
+Outside (( )), ^name is put in only after EON, so most scripts that use
+variables start with the line eon. ^1, ^2 ... always go in.
+
+RETURN leaves a script, with -OK, -TRUE, -FALSE, -WARNING or -ERROR as
+its status.
+
+Examples
+  $ eon
+  $ for f in ^"ld -c" by word; args ^f; endfor
+  $ count := 0; while ((count < 3)) do; count := ((count + 1)); enddo
+
+See also: SHELL, EON, IF, WHILE, FOR

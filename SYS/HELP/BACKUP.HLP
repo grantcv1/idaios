@@ -1,0 +1,70 @@
+BACKUP                                                  Aegis extension
+
+Back up your home every night, by itself.
+
+  BACKUP                      show how it stands
+  BACKUP -ON [directory ...]  set it up, or change it
+  BACKUP -NOW [-FULL]         make one now
+  BACKUP -OFF                 stop. What is on the tape stays
+  BACKUP -SKIP directory ...  leave a directory out
+  BACKUP -NSKIP directory ... save it again
+
+Type BACKUP -ON on the node that your home is on. If there is one other
+node in the catalog, the backups go there, to backup/node_7ffa in your
+home on that node, with your own node's ID. Once a week everything is
+saved, and on the other nights only what has changed. RBAK brings files
+back.
+
+Options of -ON
+  -TO node     The node that keeps the backups. Or name a folder, on a
+               disk that you plug in for instance.
+  -AT hh:mm    When. The usual is 02:00.
+  -DAY name    The day of the full backup. The usual is Sunday.
+  -KEEP n      How many full backups to keep, with the incremental ones
+               after each. The usual is 4. Older ones are deleted.
+  directory    What to save in place of your home. It must be on this
+               node.
+  What you leave out stays as it was.
+
+If the node is off or away at that time
+  The backup is made when both nodes are up and can reach each other
+  again: the node looks every quarter of an hour. A week that you are away
+  gives one backup when you are home, not seven.
+  If there has been none for a week, or something is wrong, such as a full
+  disk, you get mail about it, once (HELP MAIL).
+  If the node goes away in the middle, that backup starts again from the
+  beginning later. The first one, and the full one each week, can take a
+  long time over weak Wi-Fi.
+
+What is not saved
+  Directories named .cache, those that a program has marked as a cache
+  with a file called CACHEDIR.TAG, the desktop's wastebasket, what you
+  named with -SKIP, and what WBAK always leaves out.
+  Files of a program that is running, such as a database, may be saved
+  half changed.
+  Only your home is saved, not the machine: programs that you installed
+  and Docker's containers are not in it.
+
+Your keys and passwords
+  They are in your home, so they are in the backups too, which are not
+  encrypted. Only your account on the other node can read them. Use a node
+  or a disk that you trust as much as your own.
+
+Examples
+  $ backup -on
+  $ backup -on -to node_32d8 -at 22:30 -keep 8
+  $ backup -on -to /media/grant/disk/backup
+  $ backup -skip ~/models
+  $ backup -now
+  $ rbak -index
+
+Nothing is saved at night until the installer has been run once with
+version 0.26 or later: it adds the timer. The node that keeps the backups
+needs nothing new. The settings are in ~/user_data/backup.
+
+Extensions to Aegis
+  All of it. On Apollos, people did this: an operator ran WBAK at night,
+  with a full backup each week and incremental ones on the other days, as
+  an Apollo user remembers. WBAK and RBAK are Aegis's own.
+
+See also: WBAK, RBAK, MAIL, NETWORK

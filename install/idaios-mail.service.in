@@ -1,0 +1,14 @@
+# Written by IdaiOS's installer: after a restart, go on sending the mail that
+# was still waiting for a node that didn't answer.  Ends when nothing waits.
+[Unit]
+Description=IdaiOS waiting mail
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=@OWNER@
+WorkingDirectory=~
+ExecStart=@AEGIS@ --mail-wait
+
+[Install]
+WantedBy=multi-user.target

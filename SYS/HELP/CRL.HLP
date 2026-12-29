@@ -1,0 +1,20 @@
+CRL (CREATE_LINK)                                           IdaiOS help
+
+Make a link: a name that points at another pathname.
+
+  CRL link_name resolution [link_name resolution ...] [-R]
+
+The resolution may be any pathname, including one on another node such
+as //node_4e0/local_user/grant. The link is stored as a Linux symbolic link.
+
+A link to something in a home, such as ~/work, is kept as
+/user/grant/work. It names no node, so it still leads there when CHHDIR
+moves the home. Type a // name to tie a link to one node.
+
+Options
+  -R  Replace a link that already exists.
+
+Examples
+  $ crl proj ~/work/idaios
+
+See also: DLL, CPL, LD

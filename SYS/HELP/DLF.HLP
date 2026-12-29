@@ -1,0 +1,23 @@
+DLF (DELETE_FILE)                                           IdaiOS help
+
+Delete files.
+
+  DLF pathname ... [options]
+
+DLF deletes files and links, never directories (use DLT). When a name
+came from a wildcard, DLF asks first; answer y (yes), n (no), q (quit)
+or g (go: yes to all the rest). D YES or D NO sets what a bare Return
+means.
+
+Options
+  -NQ  Never ask before acting.
+  -QW  Ask about names that came from a wildcard (the default).
+  -QA  Ask about every name.
+  -L   List each name as it is deleted.
+
+Examples
+  $ dlf old_notes
+  $ dlf ?*.bak -nq
+      Delete every .bak file without asking.
+
+See also: DLT, DLL

@@ -1,0 +1,14 @@
+ACL (ACCESS_CONTROL_LIST)                                   IdaiOS help
+
+Show who may do what to an object.
+
+  ACL [pathname ...]
+
+Rights are shown Aegis style, as person.project.organization entries:
+the owner, the group and everyone else (%.%.%), mapped from Linux
+permissions. EDACL changes them.
+
+Extensions to Aegis
+  The rights come from Linux permissions; Aegis kept lists of its own.
+
+See also: EDACL, UMASK

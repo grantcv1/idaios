@@ -1,0 +1,89 @@
+EXTENSIONS                                              Aegis extension
+
+What IdaiOS adds to Aegis, and where it differs.
+
+IdaiOS follows the 1987 DOMAIN manuals (Command Reference and User's
+Guide). Whatever is ours and not Apollo's is marked in the help pages:
+
+  "Aegis extension" at the top right: the whole command or page is ours.
+  [ext] in front of an option or beside a feature: that part is ours.
+  "Extensions to Aegis" near the end: what is ours on the page, and what
+      Aegis did instead.
+  "Not in the 1987 manuals": Apollos may well have had it, but we have
+      only somebody's memory or a later guide to go by.
+
+Aegis commands and options that IdaiOS leaves out are not listed.
+
+Commands that are all ours
+  ASIDE        go to the machine's Linux desktop, or to Windows
+  ASK          ask a language model a question, or chat with it
+  BACKUP       back up your home every night, by itself
+  BLUETOOTH    connect a Bluetooth device, picked from a list
+  BORROW       run a browser or other desktop program on the whole screen
+  CASEMODE     have file names ignore case
+  CLOCK        a clock in a small window
+  EXTENSIONS   this page
+  FONT         pick the font for all text
+  KEYPAD       a numeric keypad as the Apollo's left-hand keys
+  LOCAL        a language model on one of your own nodes, for ASK
+  MCP          the tools IdaiOS offers to other programs
+  NETMAP       a map of the nodes and their containers
+  SAVER        the screen saver, a line that wanders about
+  SCALE        make the text bigger or smaller
+  STATUS       Wi-Fi, Bluetooth, battery and the time at the lower right
+  VERSION      show the version; idaios-update moves to another
+  WIFI         join a Wi-Fi network, picked from a list
+  WIN          start a Windows program, where IdaiOS runs in Windows
+
+The same name, but Aegis did something else
+  CPT          -DU, and -R leaves the target's other files alone
+  LVOLFS       -A adds memory file systems; Aegis: the whole network
+  SHUT         returns to Linux; Aegis: shut the node down. -POWEROFF
+
+Additions to Aegis commands
+  ACL          rights come from Linux permissions
+  CE           at the $ prompt, with wildcards and several names
+  CHHDIR       a link in /user on every node
+  CHN          -L
+  CHPAT        -I, and -OUT = to change a file in place
+  CPF          -L
+  CRP          Docker containers; //node without -ON; LO comes back
+  CSR          /SYS/COM and the Linux PATH in the default list
+  CTNODE       -AT, -LOGIN, network codes, telling the other nodes
+  CV           at the $ prompt, with wildcards and several names
+  DATE         -UTC
+  DSPST        text outside a pad; other rows under Network IO
+  EDACL        rights are Linux permissions, for three entries
+  EQS          -I
+  EXPORT       name=value; names keep their case
+  HELP         Linux manual pages, your own pages, TOPICS, -SEARCH
+  LCNODE       containers, silent nodes, nodes not added yet
+  LD           types binary and elf; -DTC; containers in LD //
+  LO           at the $ prompt
+  MAIL         Apollo's was a separate product; the options and window are ours
+  MVF          -L
+  PRF          finds printers itself, on any node; -SIDES; PDFs and pictures
+  PST          -ALL, -U, -LONG
+  RBAK         a folder as the tape; finds the backup itself; -BEF; versions
+  SCRTO        30 minutes, not 15, and kept; the waking key is lost
+  SIGP         -PAUSE, -C, process numbers
+  TZ           changes this shell, not the node
+  UCTNODE      takes the node out on every node
+  WBAK         a folder as the tape; incremental backups go by the tape
+
+The shell, the DM and the network
+  DM           the dm program and its options, two screens, rescued pads
+  DM_COMMANDS  the DM commands that are ours
+  DM_EDIT      TOW, RECALL
+  DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves
+  DM_WINDOWS   shells that close by themselves, GROW and MOVE keys
+  NETWORK      containers as nodes, codes, passwords, ssh
+  SHELL        Linux programs, /bin/sh, /SYS, ~name as a user's home,
+               questions without ASK
+
+HELP COMMANDS shows [ext] beside the commands that are all ours.
+
+Extensions to Aegis
+  All of it. The page is about IdaiOS itself.
+
+See also: HELP, COMMANDS, TOPICS

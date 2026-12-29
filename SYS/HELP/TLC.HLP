@@ -1,0 +1,24 @@
+TLC (TRANSLITERATE_CHARACTERS)                              IdaiOS help
+
+Change characters into others, one for one.
+
+  TLC from-chars [to-chars]
+
+What comes in goes out again with some characters changed: the first of
+from-chars turns into the first of to-chars, the second into the second,
+and so on. a-z stands for a range. @n is a new line, @t a tab, and @ makes
+another character plain, so @- is a hyphen.
+
+If to-chars is shorter, its last character stands for all that are left,
+and several of those in a row become one. With no to-chars the characters
+are deleted.
+
+Examples
+  $ catf notes | tlc A-Z a-z
+      All in small letters.
+  $ catf memo | tlc ' @t' @n
+      Each word on a line of its own.
+  $ catf report | tlc 0-9
+      Without the digits.
+
+See also: CHPAT, which changes whole patterns

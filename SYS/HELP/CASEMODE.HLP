@@ -1,0 +1,12 @@
+CASEMODE                                                Aegis extension
+
+Choose whether file names ignore case.
+
+  CASEMODE [-IGNORE | -EXACT]
+
+Linux file names are case-sensitive, and so is IdaiOS by default
+(-EXACT). -IGNORE makes wildcards and command lookup ignore case, as
+early Aegis did. Command names and help topics always ignore case.
+
+Extensions to Aegis
+  All of it. Aegis had no such command.

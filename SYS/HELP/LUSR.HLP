@@ -1,0 +1,10 @@
+LUSR (LIST_USER)                                            IdaiOS help
+
+List who is logged in on each node.
+
+  LUSR [-ME | -N node]
+
+Shows everyone logged in on every node that answers, since when, and on
+which terminal. -ME asks only this node, -N only the node you name.
+
+See also: NETWORK, LCNODE

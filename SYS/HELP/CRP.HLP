@@ -1,0 +1,48 @@
+CRP (CREATE_PROCESS)                                        IdaiOS help
+
+Open a shell, or run a command, on another node: "creeping on".
+
+  CRP [command] -ON node [options]
+
+The shell's input and output are in this pad, and the window's legend
+shows the node and your working directory there. Names from / are now
+that node's, and WD shows them that way. LO, or Ctrl+Z at the prompt,
+comes back. EDIT, READ and HELP work as usual there: files open in
+windows on your own screen.
+
+The node may be 9e00, node_9e00 or //node_9e00. A bare //node_9e00 needs
+no -ON. Docker containers are nodes too [ext]: //docker_5dc4 is a shell
+inside that one, from any node. LD // lists them. The container's Docker
+name does as well: //docker_web.
+
+Options
+  -ME      Take your working directory and naming directory along. They
+           stay where they are, so on the other node your files are still
+           at ~ and your working directory is //node_7ffa/...
+           Without -ME you start in your home directory over there.
+  -LOGIN user
+           Log in as someone else, with their password.
+  -CPO     Start the command and leave it running there, with no
+           connection to this pad. -CPS does the same.
+  -QUIET   Don't say when you arrive and come back.
+
+Quote a command that has blanks in it. Its output can go into a pipe or
+a file on this node.
+
+In a container, use Ctrl+Z or exit to come back. It has its own Linux
+shell, not this one, and its files have no // names.
+
+On the DM line, CP CRP -ON 9e00 opens a new window on that node.
+
+Examples
+  $ crp -on 9e00
+  $ crp -me //node_9e00
+  $ crp "pst -all" -on 9e00 | fpat python
+  $ crp -me //docker_5dc4
+
+Extensions to Aegis
+  Docker containers as nodes, and leaving out -ON before a //node name.
+  So is LO to come back; Aegis used Ctrl+Z.
+  As an icon (Ctrl+I), the window has the other node's ID as its name.
+
+See also: NETWORK, LCNODE, PST

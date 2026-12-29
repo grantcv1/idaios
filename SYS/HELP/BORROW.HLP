@@ -1,0 +1,59 @@
+BORROW                                                  Aegis extension
+
+Run a desktop program, such as a web browser, on the whole screen.
+
+  BORROW program [arguments]
+  firefox [address or file]
+
+A desktop program borrows the display from IdaiOS. Its name is enough;
+BORROW is for one that IdaiOS doesn't know needs the screen.
+
+  Ctrl+E       goes back to IdaiOS. The program goes on running.
+  Return       on its prompt in the pad (Firefox>) goes to it again
+
+At that prompt you can also type:
+
+  an address, or a file's name     opens it in the program
+  SCALE 1.5    makes the program bigger or smaller (1 to 3), and keeps it
+               that way on this screen
+  QUIT         ends the program, as Ctrl+Z does. If it wants to ask
+               something first, such as about unsaved work, press Return
+               to go and answer. QUIT -F ends it anyway.
+
+Leaving the program in its own way (Ctrl+Q in Firefox) ends it too. So
+does closing the pad it was started from. In the program, Alt+Tab goes
+to its next window.
+
+The screen goes dark when nobody uses it, as in IdaiOS (HELP SCRTO), but
+not while a film is playing.
+
+One program at a time can borrow the screen. Your shells and pads go on
+meanwhile. Programs that need Ctrl+E for themselves don't get it.
+
+  $ firefox wikipedia.org
+  Ctrl+E comes back here.  Then Return goes to Firefox again, and QUIT
+  ends it.
+  Firefox>
+
+If Ctrl+E closes the program
+  A Raspberry Pi sets aside a part of its memory for what is on the screen,
+  and a browser can use it all. IdaiOS then can't come back beside it, so it
+  ends the program, and the pad says so. To see how much there is:
+    $ grep Cma /proc/meminfo
+  To have more, find the line in /boot/firmware/config.txt that begins
+  dtoverlay=vc4-kms-v3d, put ,cma-512 at its end (in place of another cma-
+  number if there is one), and restart the machine. Closing tabs, or a
+  smaller SCALE, may help too. If CmaTotal is 524288 kB already, more
+  is not the answer.
+
+The borrowed screen has to be set up once, with install/install.sh --apps
+in the IdaiOS folder. That also installs Firefox if there is no browser.
+It works on the node's own screen, not in a shell on another node.
+
+Extensions to Aegis
+  All of it. On the Apollo a few large programs took over the whole screen
+  by themselves; there was no command for it. Ctrl+E and Return at the
+  program's prompt follow Mentor Graphics' programs, as remembered by
+  someone who used them. They are not in the 1987 manuals.
+
+See also: ASIDE, SCALE, SCRTO, DM, CRP

@@ -1,0 +1,9 @@
+NOT                                                         IdaiOS help
+
+Run a command and turn true into false and false into true.
+
+  NOT command [arguments]
+
+
+Examples
+  $ if not existf log then; crf log; endif

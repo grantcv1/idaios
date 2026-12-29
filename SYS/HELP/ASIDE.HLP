@@ -1,0 +1,35 @@
+ASIDE (DESKTOP)                                         Aegis extension
+
+Put IdaiOS aside, and have Ubuntu's desktop or Windows on the screen.
+
+  ASIDE [-F]
+
+A DM command: on the DM line (press CMD, F1) or typed in a shell pad.
+DESKTOP, its first name, does the same.
+
+On a node with Ubuntu's desktop, IdaiOS closes and the desktop's log-in
+screen comes up on the same display, without a restart. Like SHUT, it
+refuses while a program runs or a pad isn't saved, unless you add -F.
+
+To come back, open the IdaiOS icon among the desktop's applications and
+confirm the log-out. In a desktop terminal, idaios-switch idaios does
+the same. Adding -f there closes the desktop at once, without asking.
+If you cancel the log-out you stay where you are.
+
+The machine still starts in IdaiOS when you turn it on. Only one of the
+two runs at a time, so shells and pads don't stay open while you are on
+Ubuntu's desktop. For IdaiOS in a window there, type dm in a terminal.
+
+That needs a machine with a desktop installed. install/install.sh sets
+up the switch; run it again if ASIDE says it isn't set up.
+
+On a Windows PC, ASIDE hides IdaiOS and shows Windows. Everything goes
+on running, and IdaiOS's icon on the taskbar brings it back. HELP WIN is
+about starting Windows programs.
+
+For one program, such as a browser, without leaving IdaiOS: HELP BORROW.
+
+Extensions to Aegis
+  All of it. There was nothing else to go to.
+
+See also: BORROW, WIN, DM, SHUT, LO

@@ -1,0 +1,10 @@
+LVOLFS (LIST_VOLUME_FREE_SPACE)                             IdaiOS help
+
+Show how full each mounted volume is.
+
+  LVOLFS [-A]
+
+-A includes memory and system file systems too [ext].
+
+Extensions to Aegis
+  -A as it works here. In Aegis, -A reported on every volume in the network.

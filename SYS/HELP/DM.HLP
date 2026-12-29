@@ -1,0 +1,74 @@
+DM (DISPLAY_MANAGER)                                        IdaiOS help
+
+The IdaiOS Display Manager.
+
+  dm [--window] [--size WxH] [--scale N] [--font F] [--rotate D]
+     [--display WHICH] [--mode WxH] [--no-login]
+
+dm starts the IdaiOS screen. On a console with no desktop it takes over
+the whole display; in a desktop session it opens a window, which is
+handy for development.
+On a Windows PC (WSL) DM has the whole screen too, and --window opens a
+window.
+
+Each window on the screen is a shell (its transcript, with an input pad
+below) or a pad on a file. Windows overlap, and an icon is a window put
+away for now. The DM line along the bottom takes DM commands; F1 (CMD)
+goes there and Esc comes back.
+
+HELP DM_KEYS lists the keys (Shift+F12 shows it). HELP DM_WINDOWS is about
+windows and icons, and HELP DM_EDIT about pads, editing and searching.
+HELP DM_COMMANDS lists every DM command.
+
+A web browser: type firefox in a shell (HELP BORROW). Ctrl+E comes back.
+
+Leaving: LO logs off, SHUT goes back to Linux, ASIDE goes to the
+machine's Linux desktop, SHUT -POWEROFF turns the node off. They refuse
+while a program runs or a pad isn't saved, unless you add -F. If IdaiOS
+is stopped some other way, such as with Ctrl+C in the terminal it was
+started from, it asks nothing: programs end, and unsaved pads are kept
+in ~/user_data/dm/recover.
+
+A mouse that connects later, such as a Bluetooth one, is picked up without
+restarting.
+
+Text size: SCALE + and SCALE - go one size up or down. SCALE 1, 2 or 3
+draws every pixel that many times over, so the font stays sharp. FONT
+7x13 or 6x10 picks the font. AUTO goes back to the default for the
+screen: on a small, dense screen such as the uConsole's that is SCALE 2
+with 6x10, about 100 columns by 27 lines; on an ordinary monitor, SCALE
+1 with 7x13, and on a small sharp one (15 inches at 1920x1080, say)
+SCALE 2. Both commands take effect at once and are kept in
+~/user_data/dm/settings for next time. SCALE alone only shows the
+current size. Both also work at the $ prompt.
+
+Sideways panels: dm turns the picture to match the console's own
+rotation (the uConsole's panel is upright underneath). If it comes out
+upside down, start dm with --rotate 270 or set IDAIOS_ROTATE=270.
+
+Two screens: when a monitor is plugged in (HDMI on the uConsole), dm
+uses it, upright and at full size, and the built-in panel stays as it
+was. --display panel, --display external or --display N (or
+IDAIOS_DISPLAY) chooses. SCALE and FONT are remembered for each screen
+separately. dm looks for a monitor when it starts, so after plugging
+one in, SHUT and type dm.
+
+Resolution: a monitor is switched to its own best size, up to 1920x1200.
+--mode 1280x720 (or IDAIOS_MODE) chooses another size it offers, and
+--mode current leaves it as the Linux console had it, which is the thing
+to try if the monitor stays black.
+
+NVIDIA graphics, such as a Jetson's: if the screen shows only squashed
+strips, SDL, the library that draws it, is too old (before 2.32). Run
+install/install.sh, which fetches a newer one. To get out of such a
+screen, CRP to the node from another one and type pkill -f bin/dm. Or
+log in without seeing it: your name, your password, then shut, with
+Return after each. SHUT does nothing before you log in.
+
+Extensions to Aegis
+  Starting the DM by typing dm, and all its options. ASIDE, SCALE, FONT,
+  BORROW and SHUT -POWEROFF; one DM for a panel and a monitor; pads rescued
+  after a crash.
+
+See also: DM_COMMANDS, DM_KEYS, DM_WINDOWS, DM_EDIT, ASIDE, BORROW, CE, CV, FONT, LO,
+          SCALE, SHUT, VERSION

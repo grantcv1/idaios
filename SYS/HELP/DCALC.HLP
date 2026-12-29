@@ -1,0 +1,39 @@
+DCALC (DESK_CALCULATOR)                                     IdaiOS help
+
+Work out arithmetic, in any number base.
+
+  DCALC [-H] [pathname ...]
+
+Type one expression to a line and DCALC writes what it comes to. Ctrl+Z
+ends it. With names it reads the expressions from files.
+
+  $ dcalc
+  10 + (-64/2**4)
+  6
+
+Operators, the ones that bind tightest first
+  + -              a sign
+  << >>            shift left, right
+  **               to the power of
+  * / %            % is the remainder
+  + -
+  == != > >= < <=  1 if it is so, 0 if not
+  !                not
+  |                or
+  &                and
+  ^                either but not both
+Shifts, |, & and ^ work on 32-bit whole numbers. |, & and ^ go from left
+to right, unlike in C, so use ( ) when you mix them.
+
+Names: rate = 1.5 keeps a value, and rate * 40 uses it.
+
+Number bases
+  ibase = 16   numbers you type are hexadecimal
+  obase = 2    answers are binary
+  16#ff        one number in another base
+  A hexadecimal number that starts with a letter needs a 0 in front: 0ff.
+  Once ibase is 16, 10 means sixteen, so set it back with ibase = 0a.
+
+  -H    Start with both bases 16.
+
+See also: SHELL, for (( )) in scripts

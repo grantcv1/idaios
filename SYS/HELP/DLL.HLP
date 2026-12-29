@@ -1,0 +1,15 @@
+DLL (DELETE_LINK)                                           IdaiOS help
+
+Delete links.
+
+  DLL link_name ... [-L]
+
+DLL removes the link only; what it points to is left alone. It refuses
+names that are not links.
+
+Options
+  -NQ  Never ask before acting.
+  -QW  Ask about names that came from a wildcard (the default).
+  -QA  Ask about every name.
+
+See also: CRL, DLF

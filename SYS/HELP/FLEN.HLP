@@ -1,0 +1,5 @@
+FLEN (FILE_LENGTH)                                          IdaiOS help
+
+Count lines, words and characters.
+
+  FLEN [pathname ...] [-L] [-W] [-C]
