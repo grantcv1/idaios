@@ -27,7 +27,7 @@ f{fkeys} shows Apollo's DM keys as they are on the function keys. x{} i{keys!tab
 
 Apollo's own F1 to F8 are CTRL/F1 to CTRL/F8. They are free for you, except in the mail window, where they pick its boxes.
 
-Hold down Ctrl by itself to see all of this on the screen, as a key card. x{} It shows your own definitions too. i{key card}
+Hold down Ctrl or Shift by itself to see all of this on the screen, as a key card. x{} It shows your own definitions too. i{key card}
 
 ## Keys for Moving
 

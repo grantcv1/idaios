@@ -1,10 +1,13 @@
-"""The key card: what F1 to F12 do, shown while Ctrl is held down by itself.
+"""The key card: what F1 to F12 do, shown while Ctrl or Shift is held down by itself.
 
 Apollo applications came with a paper card for the function keys, with the
 application's name on a tab, and a holder for it above the keyboard.  This is
 that card on the screen.  It lies over the windows just above the DM strip, and
 only while the key is down: nothing moves for it, and it takes no key and no
 click.  The card itself is IdaiOS's own.
+
+There is no card for Fn: nearly every keyboard keeps that key to itself, and
+sends only what the key pressed with it comes to.
 
 The legends come from the key definitions, so that a key changed with KD says
 what it does now.
@@ -21,6 +24,7 @@ from . import keys, script
 from .mailwin import BOXES, MailWindow
 
 DELAY = 0.5               # seconds: longer than Ctrl is down before the C of Ctrl+C
+SHIFT_DELAY = 0.8         # longer still, for Shift is often down before one knows what to type
 CTRL = (pygame.K_LCTRL, pygame.K_RCTRL)
 SHIFT = (pygame.K_LSHIFT, pygame.K_RSHIFT)
 
@@ -41,7 +45,8 @@ ROWS = (("Ctrl", "Ct", pygame.KMOD_LCTRL), ("Shift", "Sh", pygame.KMOD_LSHIFT), 
 
 class KeyCard:
     def __init__(self) -> None:
-        self.due = math.inf                   # when it shows; inf: Ctrl is up, or was used for something
+        self.due = math.inf                   # when it shows; inf: no key is held for it, or it was used for something
+        self.held = 0                         # Ctrl and Shift, as KMOD bits: which line stands out
         self.was_shown = False                # when last drawn
 
     @property
@@ -58,14 +63,22 @@ class KeyCard:
 
     def watch(self, ev: pygame.event.Event, repeated: bool) -> None:
         """Look at an event on its way to the DM, which gets it all the same."""
-        if ev.type == pygame.KEYDOWN and ev.key in CTRL:
-            if not repeated:
+        if ev.type in (pygame.KEYDOWN, pygame.KEYUP):
+            self.held = ev.mod & (pygame.KMOD_CTRL | pygame.KMOD_SHIFT)
+        if ev.type == pygame.KEYDOWN and ev.key in CTRL + SHIFT:
+            if ev.key in CTRL and not repeated and not self.shown:
                 self.due = time.monotonic() + DELAY
+            elif ev.key in SHIFT and not repeated and not self.held & pygame.KMOD_CTRL:
+                self.due = time.monotonic() + SHIFT_DELAY
         elif ev.type == pygame.KEYDOWN:
-            if ev.key not in SHIFT and not self.shown:
-                self.put_away()               # Ctrl+C and the like; a card in view stays for Ctrl+F1
-        elif ev.type == pygame.KEYUP and ev.key in CTRL:
-            self.put_away()
+            # Ctrl+C, a capital and the like.  A card in view stays for Ctrl+F1 or
+            # Shift+F1, and with Ctrl for any key; what is typed with Shift must be seen.
+            function = pygame.K_F1 <= ev.key <= pygame.K_F12
+            if not self.shown or not function and not self.held & pygame.KMOD_CTRL:
+                self.put_away()
+        elif ev.type == pygame.KEYUP and ev.key in CTRL + SHIFT:
+            if not self.held:                 # with both down, it stays for the other
+                self.put_away()
         elif ev.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL, pygame.WINDOWFOCUSLOST):
             self.put_away()
 
@@ -79,6 +92,11 @@ class KeyCard:
         """The name on the tab."""
         win = self.window(dm)
         return win.icon_label() if win else "DM"
+
+    def lit(self) -> str | None:
+        """The name of the line for the key that is held; None with both of them."""
+        ctrl, shift = self.held & pygame.KMOD_CTRL, self.held & pygame.KMOD_SHIFT
+        return None if ctrl and shift else "Ctrl" if ctrl else "Shift" if shift else None
 
     def rows(self, dm) -> list[tuple[str, str, list[str]]]:
         """(name, short name, twelve legends) from the top.  A row with nothing in it is left out."""
@@ -132,6 +150,7 @@ class KeyCard:
         pygame.draw.rect(s, ink, card, 1)
         gap = cw // 2                                            # after F4 and F8, as on a keyboard
         wide = (W - side - 2 * gap) / 12
+        lit = self.lit()
         foot = card.bottom - ch - 3
         for n in range(12):
             x = side + int(n * wide) + n // 4 * gap
@@ -140,13 +159,17 @@ class KeyCard:
             pygame.draw.rect(s, ink, (cell.x, foot, cell.w, ch + 3))
             room = (cell.w - 2) // cw
             y = card.y + 2
-            for *_, legends in rows:
-                centred(f, s, cell, y, legends[n][:room], p.text)
+            for long, _, legends in rows:
+                if long == lit:                                  # the line of the key that is held
+                    pygame.draw.rect(s, ink, (cell.x, y - 1, cell.w, ch + 1))
+                centred(f, s, cell, y, legends[n][:room], p.legend_text if long == lit else p.text)
                 y += ch + 1
             centred(dm.bold, s, cell, foot + 1, f"F{n + 1}", p.legend_text)
         y = card.y + 2
         for long, short, _ in rows:
-            f.draw(s, 3, y, long if W >= 1000 else short, p.text)
+            if long == lit:
+                pygame.draw.rect(s, ink, (0, y - 1, side, ch + 1))
+            f.draw(s, 3, y, long if W >= 1000 else short, p.legend_text if long == lit else p.text)
             y += ch + 1
 
 

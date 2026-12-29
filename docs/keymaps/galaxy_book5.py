@@ -4,7 +4,7 @@
 Writes galaxy-book5-pro-14.pdf (US Letter, landscape) and a .png beside itself.
 Key positions were measured on a straight-down photo of the NP940XHA-KG3US (US keyboard);
 the function-key row is drawn taller than it is, to hold the legends. The legends follow
-SYS/DM/STD_KEYS, HELP DM_KEYS and HELP DM_EDIT, IdaiOS version 0.30.
+SYS/DM/STD_KEYS, HELP DM_KEYS and HELP DM_EDIT, IdaiOS version 0.31.
 Needs Node with Playwright (Chromium).
 """
 import os
@@ -192,7 +192,7 @@ def page():
     text(x, top + 120, "Also", 11, 700)
     table(x, top + 138, [("Ctrl F1 to F8", "the Apollo's own F1 to F8 *"), ("Shift Tab", "tab stop before *"),
                          ("Ctrl Shift Tab", "next icon *"),
-                         ("Ctrl, held", "all of F1 to F12, on the screen *")], 76)
+                         ("Ctrl, held", "F1 to F12, on the screen; or Shift *")], 76)
 
     x = 562
     text(x, top, "Touchpad", 11, 700)
@@ -216,7 +216,7 @@ def page():
     text(x, top + 162, "The Copilot key can be a second Ctrl:", 9.6)
     text(x, top + 175, "Windows Settings, Bluetooth & devices,", 9.6)
     text(x, top + 188, "Keyboard, if your Windows offers it.", 9.6)
-    text(W - 31, H - 14, "IdaiOS 0.30 · HELP DM_KEYS", 8.5, 500, "end", "#777")
+    text(W - 31, H - 14, "IdaiOS 0.31 · HELP DM_KEYS", 8.5, 500, "end", "#777")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
             f'font-family="Inter, Arial, sans-serif" xml:space="preserve">{"".join(out)}</svg>')
 

@@ -74,7 +74,7 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 ## Extensions in the Display Manager
 
 * F1 to F12 as the DM keys, and Apollo's F1 to F8 on CTRL/F1 to CTRL/F8.
-* The key card, which shows the function keys while Ctrl is held down.
+* The key card, which shows the function keys while Ctrl or Shift is held down.
 * A numeric keypad as the left-hand keys, and the names F13 to F24, Print Screen and Pause.
 * ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S.
 * With the mouse: marking text by dragging, moving a window by its legend, bringing it up with a click there, marking out a new window on the bare desktop, opening an icon with a click, and the wheel.

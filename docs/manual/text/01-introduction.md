@@ -86,7 +86,7 @@ The Apollo keyboard had a set of keys with names such as k{READ}, k{EDIT} and k{
 
 You don't have to learn the table now. SHIFT/F12 brings the list up on the screen whenever you want it, and k{EXIT} puts it away.
 
-For a quick look, hold down the Ctrl key by itself. x{} After half a second a card along the bottom of the screen shows what F1 to F12 do in the window you are in: alone on the lowest line, with SHIFT and with CTRL above it. Let go, and the card is gone. i{key card} i{function keys!showing}
+For a quick look, hold down the CTRL key or the SHIFT key by itself. x{} After a moment a card along the bottom of the screen shows what F1 to F12 do in the window you are in: alone on the lowest line, with SHIFT and with CTRL above it. The line for the key you hold stands out. Let go, and the card is gone. If IdaiOS runs inside Windows, use the left SHIFT key: holding the right one for eight seconds offers to turn on Windows' Filter Keys. i{key card} i{function keys!showing}
 
 On the uConsole, hold down Fn and press the number keys: Fn/1 is F1, Fn/0 is F10, Fn/- is F11 and Fn/= is F12. For the SHIFT column press Shift first, then Fn, then the number. If you press Fn first, the keyboard leaves Shift out, and you get k{EXIT} where you wanted k{ABORT}. i{uConsole!function keys}
 
@@ -272,7 +272,7 @@ You can now log in and out, give commands to the shell and the Display Manager, 
 !ext
 
 * The function keys F1 to F12 as the DM keys, the numeric keypad on the left, ESC, PGUP, PGDN and CTRL/TAB. The commands behind them are Aegis's.
-* The key card on the screen while you hold down Ctrl. Apollo's key cards were made of paper.
+* The key card on the screen while you hold down CTRL or SHIFT. Apollo's key cards were made of paper.
 * Typing DM to start the Display Manager, and SHUT returning to Linux. In Aegis, SHUT shut the whole node down. SHUT -POWEROFF does that here.
 * The pictures of Wi-Fi, Bluetooth, battery and time, and of a mailbox.
 * CTRL/up arrow, CTRL/down arrow and SHIFT/F8 to bring back earlier lines. The Aegis shell kept no list of them; k{AGAIN} was the way to use a line again. John Yates, who worked at Apollo, remembers keys that people made for themselves to bring back a command with its output.

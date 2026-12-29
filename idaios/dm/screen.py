@@ -179,7 +179,7 @@ class DisplayManager(WindowManager, Commands):
         self.last: Window | None = None       # the one before it (TLW)
         self.source: Window | None = None     # the shell an XDMC command came from
         self.key_down: tuple[int | None, float] = (None, 0.0)      # the key that is down, and since when
-        self.card = KeyCard()                 # what F1 to F12 do, while Ctrl is held
+        self.card = KeyCard()                 # what F1 to F12 do, while Ctrl or Shift is held
         self.raised: Window | None = None     # came up by itself, to show the cursor, at the last key or click
         self.just_raised: Window | None = None               # the same, while the next one is dealt with
         self.through_pile = False             # a POP has just sent a window to the bottom

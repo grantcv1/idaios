@@ -1,4 +1,4 @@
-"""The key card: F1 to F12 along the bottom while Ctrl is held by itself."""
+"""The key card: F1 to F12 along the bottom while Ctrl or Shift is held by itself."""
 
 import time
 
@@ -152,3 +152,65 @@ def test_it_has_the_colours_of_its_window(dm):  # noqa: F811
     assert colours() == dm.colors_of(shell)
     dm.focus = "dm"
     assert colours() == (dm.pal.cmd_border, dm.pal.cmd_pad)
+
+
+def hold_shift(dm):
+    press(dm, pygame.K_LSHIFT, pygame.KMOD_LSHIFT)
+
+
+def test_shift_shows_it_too_a_little_later(dm):  # noqa: F811
+    hold_shift(dm)
+    assert keycard.DELAY < dm.card.until() <= keycard.SHIFT_DELAY
+    dm.card.due -= keycard.SHIFT_DELAY
+    assert dm.card.shown and dm.card.lit() == "Shift"
+    press(dm, pygame.K_F1, pygame.KMOD_LSHIFT)     # SHELL
+    assert dm.card.shown and len(dm.windows) == 2
+    press(dm, pygame.K_LSHIFT, up=True)
+    assert not dm.card.shown
+
+
+@pytest.mark.parametrize("in_view", [False, True])
+def test_typing_with_shift_puts_it_away_until_shift_is_pressed_again(dm, in_view):  # noqa: F811
+    hold_shift(dm)
+    if in_view:
+        dm.card.due -= keycard.SHIFT_DELAY
+    press(dm, pygame.K_a, pygame.KMOD_LSHIFT)
+    dm.handle(pygame.event.Event(pygame.TEXTINPUT, text="A"))
+    press(dm, pygame.K_a, pygame.KMOD_LSHIFT, up=True)
+    dm.card.due -= keycard.SHIFT_DELAY
+    assert not dm.card.shown and dm.shell_window.in_pad.line(0) == "A"
+    press(dm, pygame.K_LSHIFT, up=True)
+    hold_shift(dm)
+    dm.card.due -= keycard.SHIFT_DELAY
+    assert dm.card.shown
+
+
+def test_shift_with_the_mouse_never_shows_it(dm):  # noqa: F811
+    hold_shift(dm)
+    dm.handle(pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=1))
+    dm.card.due -= keycard.SHIFT_DELAY
+    assert not dm.card.shown
+
+
+def test_ctrl_and_shift_together(dm):  # noqa: F811
+    both = pygame.KMOD_LCTRL | pygame.KMOD_LSHIFT
+    hold_ctrl(dm)
+    wait_out(dm)
+    assert dm.card.lit() == "Ctrl"
+    press(dm, pygame.K_LSHIFT, both)
+    assert dm.card.shown and dm.card.lit() is None
+    press(dm, pygame.K_LCTRL, pygame.KMOD_LSHIFT, up=True)
+    assert dm.card.shown and dm.card.lit() == "Shift"
+    press(dm, pygame.K_LSHIFT, up=True)
+    assert not dm.card.shown
+
+
+def test_the_line_of_the_held_key_stands_out(dm):  # noqa: F811
+    hold_shift(dm)
+    dm.card.due -= keycard.SHIFT_DELAY
+    dm.draw()
+    ink, paper = dm.colors_of(dm.cur)
+    ch = dm.font.h + 1
+    foot = dm.cmd_rect.y - ch - 4                  # the F1 to F12 line; above it plain, then Shift
+    assert tuple(dm.screen.get_at((1, foot - ch - ch // 2)))[:3] == ink
+    assert tuple(dm.screen.get_at((1, foot - ch // 2)))[:3] == paper

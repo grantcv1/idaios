@@ -318,8 +318,9 @@ AGAIN/recall, READ, EDIT/SAVE, EXIT/ABORT, HOLD/HELP. Having them on F1 to F12 i
 extension: the Apollo had separate keys for them, and its own F1 to F8 are Ctrl+F1 to
 Ctrl+F8 here. Esc goes back to the input line from anywhere (extension). `SYS/HELP/DM_KEYS.HLP` lists the rest.
 
-**The key card** (extension): hold Ctrl down by itself and a card along the bottom of the
-screen shows what F1 to F12 do, alone, with Shift and with Ctrl. Let go and it is gone.
+**The key card** (extension): hold Ctrl or Shift down by itself and a card along the bottom of
+the screen shows what F1 to F12 do, alone, with Shift and with Ctrl. The line for the key you hold
+stands out. Let go and it is gone. Typing capitals doesn't bring it up.
 Apollo applications came with paper cards for a holder on the keyboard, each with the
 application's name on a tab. This one changes by itself, and has the colors of the window it is for: in the mail window it is the card for
 mail, and a key that you changed with `KD` shows what it does now.

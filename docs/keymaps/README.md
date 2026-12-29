@@ -2,7 +2,7 @@
 
 IdaiOS puts the Apollo's keys on the keyboard you have. Doing that is an extension of Aegis: the
 Apollo had keys of its own for these. Each map marks which keys are extensions. They are US Letter,
-landscape. `help dm_keys` in IdaiOS lists all the keys, and holding Ctrl down by itself shows
+landscape. `help dm_keys` in IdaiOS lists all the keys, and holding Ctrl or Shift down by itself shows
 F1 to F12 on the screen (extension).
 
 ## Any keyboard, and the uConsole

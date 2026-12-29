@@ -16,7 +16,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-__version__ = "0.30.1"
+__version__ = "0.31.0"
 
 #: The install folder (the cloned repository).  Shown inside IdaiOS as /SYS.
 DN_HOME = Path(os.environ.get("IDAIOS_HOME", Path(__file__).resolve().parent.parent))
