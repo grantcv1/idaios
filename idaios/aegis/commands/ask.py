@@ -219,9 +219,9 @@ def _key(ctx: Ctx, rest: list[str]) -> int:
         said = f"It couldn't be tried out: {exc}."
     private_write(key_file(), key + '\n')
     ctx.stdout.write(f'{said}\nKept in {ctx.show(str(key_file()))}, which only you can read.\n')
-    if path and os.path.realpath(path) != os.path.realpath(key_file()):
-        if ctx.query(f'Delete "{rest[0]}" now, so there is one copy? (y/n)') == 'y':
-            os.unlink(path)
+    elsewhere = path and os.path.realpath(path) != os.path.realpath(key_file())
+    if elsewhere and ctx.query(f'Delete "{rest[0]}" now, so there is one copy? (y/n)') == 'y':
+        os.unlink(path)
     return OK
 
 

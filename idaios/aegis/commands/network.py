@@ -56,7 +56,7 @@ def _spawn(ctx: Ctx, argv: list[str], tty: bool) -> int:
             errors='replace',
             restore_signals=True,
             # a child must not inherit "ignore Ctrl+Q"
-            preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL),
+            preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL),  # noqa: PLW1509
         )
         got, err = p.communicate()
         if got:
@@ -216,8 +216,9 @@ def container_command(box: dict, line: str, tty: bool) -> list[str]:
     its own line editing, since the pad does that; sh where there is no bash."""
     run = ['docker', 'exec', '-i'] + (['-t', '-e', 'TERM=dumb'] if tty else []) + [box['id']]
     if line:
-        return run + ['sh', '-c', line]
-    return run + [
+        return [*run, 'sh', '-c', line]
+    return [
+        *run,
         'sh',
         '-c',
         'command -v bash >/dev/null 2>&1 && exec bash --noediting -i; exec sh -i',
@@ -453,7 +454,7 @@ def cmd_ctnode(ctx: Ctx) -> int:
             return WARNING
         ctx.stdout.write(f'Log in to //node_{nid} once, as {user}.\n')
         ctx.stdout.flush()
-        new, missed = join.join(nid, address, port, key, user)
+        _new, missed = join.join(nid, address, port, key, user)
     except NetError as exc:
         raise ShellError(str(exc)) from None
     ctx.stdout.write(f'//node_{nid} is in the catalogue, and the two nodes trust each other.\n')

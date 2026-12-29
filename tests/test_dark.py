@@ -3,16 +3,13 @@
 import struct
 import types
 
+import pygame
 import pytest
+from driver import UCONSOLE, make
 
-pygame = pytest.importorskip('pygame')
-
-from test_pads import make  # noqa: E402
-from test_windows import UCONSOLE  # noqa: E402
-
-from idaios.borrow import runner  # noqa: E402
-from idaios.dm import dark, settings  # noqa: E402
-from idaios.dm.displays import Output  # noqa: E402
+from idaios.borrow import runner
+from idaios.dm import dark, settings
+from idaios.dm.displays import Output
 
 MONITOR = Output('card1', 'HDMI-A-1', True, (1920, 1080), 33)
 PANEL = Output('card1', 'DSI-1', True, (720, 1280), 32)
@@ -94,7 +91,7 @@ def test_dark_after_15_minutes_and_any_input_lights_it(dm):
 
 
 def test_the_key_that_lights_it_does_nothing_else(dm):
-    line = lambda: dm.cur.in_pad.line(0)  # noqa: E731
+    line = lambda: dm.cur.in_pad.line(0)
     dm.later(16)
     for ev in (key(pygame.K_x), text('x'), key(pygame.K_x), text('x'), key(pygame.K_x, up=True)):
         dm.handle(ev)
@@ -167,7 +164,7 @@ def test_signal_sets_dpms(monkeypatch, tmp_path):
     def ioctl(fd, request, arg):
         assert (request >> 16) & 0x3FFF == len(arg)
         if request == dark._GET_PROPERTIES:
-            ids, values, n, cid, kind, _ = struct.unpack('=QQIIII', arg)
+            ids, _values, n, cid, kind, _ = struct.unpack('=QQIIII', arg)
             assert (cid, kind) == (33, 0xC0C0C0C0)
             if n:
                 (ctypes.c_uint32 * n).from_address(ids)[:] = list(names)

@@ -210,10 +210,11 @@ def find(name: str = '', node_id: str = '') -> tuple[str, str]:
 
     def pick(nid: str, seen: dict) -> str:
         printers = seen['printers']
+        fits = printers
         if name:
             fits = _fits(name, printers)
-        else:
-            fits = [seen['default']] if seen['default'] else printers
+        elif seen['default']:
+            fits = [seen['default']]
         if len(fits) > 1:
             raise Unclear(
                 (f'"{name}" could be ' if name else 'say which printer, with -PR: ')

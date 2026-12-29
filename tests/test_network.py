@@ -7,48 +7,11 @@ import os
 import stat
 
 import pytest
+from records import KEY, KEY2, record
 
 from idaios.net import connect, info, join, mount, peers, remote
 
-KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI' + 'A' * 43
-KEY2 = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI' + 'B' * 43
-
-
-def record(nid, since=100.0, **more):
-    return {
-        'id': nid,
-        'host': f'box-{nid}',
-        'model': 'Pi',
-        'user': 'grant',
-        'hostkey': KEY,
-        'userkey': KEY2,
-        'since': since,
-    } | more
-
-
 REAL_ENSURE, REAL_ALIVE = mount.ensure, connect.alive  # the fixture replaces them
-
-
-@pytest.fixture
-def net(sh, tmp_path, monkeypatch):
-    """This node is 7ffa and knows 9e00, whose files are a local directory."""
-    (tmp_path / '.ssh').mkdir()
-    mounts = tmp_path / 'net'
-    (mounts / 'node-9e00' / 'etc').mkdir(parents=True)
-    (mounts / 'node-9e00' / 'etc' / 'motd').write_text('from 9e00\n')
-    from idaios.aegis import names, wild
-
-    for mod in (peers, mount, names, wild):
-        monkeypatch.setattr(mod, 'NET_MOUNTS', mounts)
-    monkeypatch.setattr(mount, 'ensure', lambda nid: str(mounts / f'node-{nid}'))
-    host = tmp_path / 'host.pub'
-    host.write_text(KEY + ' root@box\n')
-    monkeypatch.setattr(peers, 'HOST_KEY', host)
-    monkeypatch.setattr(peers, 'USER_ROOT', tmp_path / 'user')
-    monkeypatch.setattr(connect, 'alive', lambda nid: True)
-    monkeypatch.setattr(connect, 'browse', lambda: {})
-    peers.merge([record('9e00')])
-    return sh
 
 
 # ------------------------------------------------------------------ records
@@ -312,7 +275,7 @@ def test_files_that_do_not_answer_are_not_waited_for(net, monkeypatch, tmp_path)
 def test_a_node_that_is_off_is_not_looked_for_all_the_time(net, monkeypatch):
     looked = []
     monkeypatch.setattr(connect, '_answered', {})
-    monkeypatch.setattr(connect, 'connect', lambda nid: looked.append(nid))
+    monkeypatch.setattr(connect, 'connect', looked.append)
     monkeypatch.setattr(
         connect.subprocess, 'run', lambda *a, **k: connect.subprocess.CompletedProcess(a, 1)
     )
@@ -324,21 +287,6 @@ def test_a_node_that_is_off_is_not_looked_for_all_the_time(net, monkeypatch):
 
 
 # ------------------------------------------------------------------ commands
-@pytest.fixture
-def answers(net, monkeypatch):
-    box = {'id': '5dc4' + '0' * 60, 'name': 'web', 'image': 'nginx'}
-    there = {
-        'id': '9e00',
-        'model': 'Jetson',
-        'boot': 0,
-        'now': 0,
-        'docker': 'ok',
-        'containers': [box],
-        'users': [{'user': 'grant', 'tty': 'pts/0', 'since': '2026-12-25 09:00'}],
-    }
-    monkeypatch.setattr(info, 'containers', lambda: ('none', []))
-    monkeypatch.setattr(remote, 'ask', lambda nid, argv, timeout=10: there)
-    return there
 
 
 def test_network_root_lists_containers(net, answers):
@@ -415,7 +363,6 @@ def test_ctnode_stops_when_the_code_is_wrong(net, monkeypatch):
 
 # ------------------------------------------------------------------ a pad on another node
 def test_a_pad_follows_the_shell_on_another_node():
-    pytest.importorskip('pygame')
     from idaios.dm.window import ShellWindow
 
     class Session:
@@ -444,7 +391,6 @@ def test_a_pad_follows_the_shell_on_another_node():
 
 
 def test_a_crp_window_closes_only_after_it_got_there():
-    pytest.importorskip('pygame')
     from idaios.dm.window import ShellWindow
 
     class Session:
@@ -531,6 +477,7 @@ def test_user_is_home(homes, tmp_path):
 
 def test_user_is_home_on_another_node(homes, tmp_path, monkeypatch):
     from pathlib import Path
+
     from idaios.aegis import names
 
     monkeypatch.setattr(names, 'USER_ROOT', Path('/user'))
@@ -545,6 +492,7 @@ def test_user_is_home_on_another_node(homes, tmp_path, monkeypatch):
 def test_a_home_link_on_another_node_is_followed(homes, tmp_path, monkeypatch):
     """The link on 9e00 leads back here, or to a node 9e00 has not used yet."""
     from pathlib import Path
+
     from idaios.aegis import names
     from idaios.aegis.node import local_node
 

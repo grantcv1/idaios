@@ -16,6 +16,7 @@ import signal
 import sys
 import warnings
 from dataclasses import dataclass
+from pathlib import Path
 
 from .. import DN_HOME, wsl
 from . import displays, settings
@@ -44,7 +45,7 @@ def _fbcon_rotation() -> int | None:
     """The console's own rotation from the kernel command line, in degrees
     clockwise (fbcon=rotate:1 is 90), or None if it isn't set."""
     try:
-        cmdline = open('/proc/cmdline').read()
+        cmdline = Path('/proc/cmdline').read_text()
     except OSError:
         return None
     m = re.search(r'\bfbcon=rotate:([0-3])\b', cmdline)
@@ -74,7 +75,7 @@ class Shown:
 
     surface: object
     name: str = 'window'  # for remembered settings
-    output: 'displays.Output | None' = None
+    output: displays.Output | None = None
     rotation: int = 0
     panel: bool = False  # a machine's own full screen, not a monitor or a window
     dense: bool = False

@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import os
 import tempfile
-from typing import Iterable, TextIO
+from collections.abc import Iterable
+from typing import TextIO
 
 from .. import regex, wild
 from ..opts import parse, split_at_marker
@@ -26,7 +27,7 @@ def _inputs(ctx: Ctx, names: list[Arg] | None) -> Iterable[tuple[wild.Match | No
             ctx.err(f'"{m.shown}" - is a directory')
             continue
         try:
-            f = open(m.path, encoding='utf-8', errors='replace', newline='')
+            f = open(m.path, encoding='utf-8', errors='replace', newline='')  # noqa: SIM115
         except OSError as exc:
             ctx.err(f'"{m.shown}" - {exc.strerror.lower()}')
             continue
@@ -118,7 +119,9 @@ def cmd_fpat(ctx: Ctx) -> int:
         if max_total is not None and total >= max_total:
             break
         target = _output_for(ctx, out_raw, m)
-        out: TextIO = open(target, 'w', encoding='utf-8') if target else ctx.stdout
+        out: TextIO = ctx.stdout
+        if target:
+            out = open(target, 'w', encoding='utf-8')  # noqa: SIM115
         try:
             if p.has('LF') and shown is not None:
                 ctx.stdout.write(f'{shown}:\n')

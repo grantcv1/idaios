@@ -363,7 +363,7 @@ def _change(old: str | None, new: str) -> str:
         diff = difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm='', n=1)
         lines = list(diff)[2:] or ['(no change)']
     if len(lines) > PREVIEW:
-        lines = lines[:PREVIEW] + [f'... and {len(lines) - PREVIEW} more lines']
+        lines = [*lines[:PREVIEW], f'... and {len(lines) - PREVIEW} more lines']
     return '\n'.join(ln[:200] for ln in lines)
 
 

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from idaios import borrow
-from idaios.borrow import client, programs, runner
+from idaios.borrow import programs, runner
 
 INSTALL = Path(__file__).parent.parent / 'install'
 
@@ -276,7 +276,7 @@ def test_refusal_is_shown(pad):
 # ------------------------------------------------------------------ the DM
 @pytest.fixture
 def dm(run_dir, tmp_path, monkeypatch):
-    pygame = pytest.importorskip('pygame')
+    import pygame
     import pygame.freetype
 
     monkeypatch.setenv('SDL_VIDEODRIVER', 'dummy')
@@ -395,7 +395,6 @@ def test_never_opens_the_display_without_room(dm, monkeypatch):
 
 
 def test_tryout(tmp_path, monkeypatch):
-    pytest.importorskip('pygame')
     from argparse import Namespace
 
     from idaios.dm import tryout

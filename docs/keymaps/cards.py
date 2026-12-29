@@ -103,7 +103,7 @@ def full_card(x0, y0, xs=FULL_X, keys=None):
 
 def uconsole_card(x0, y0):
     rect(x0, y0, UC_W, UC_H, 0.12, dash='0.8 0.7')
-    for i, (f, key, up, low) in enumerate(KEYS):
+    for i, (_f, key, up, low) in enumerate(KEYS):
         w = UC if i < 10 else UC_LAST
         x = x0 + (i * UC if i < 10 else 10 * UC + UC_GAP + (i - 10) * UC_LAST)
         rect(x + 0.35, y0 + 0.45, w - 0.7, UC_H - 0.9, 0.18)

@@ -4,13 +4,11 @@ import json
 import os
 import time
 
+import pygame
 import pytest
+from driver import SHIFT, F, make
 
 from idaios.aegis.commands import stats
-
-pygame = pytest.importorskip('pygame')
-
-from test_pads import CTRL, SHIFT, F, d, make  # noqa: E402,F401
 
 
 def proc(root, cpu, procs, disk=0, net=(0, 0, 0)):
@@ -40,7 +38,7 @@ def proc(root, cpu, procs, disk=0, net=(0, 0, 0)):
     (root / 'diskstats').write_text(
         f'179 0 mmcblk0 {disk} 0 0 0 0 0 0\n179 1 mmcblk0p1 {disk} 0 0 0 0 0 0\n'
     )
-    row = lambda n, a, b: f'  {n}: 0 {a} 0 0 0 0 0 0 0 {b} 0 0 0 0 0 0\n'  # noqa: E731
+    row = lambda n, a, b: f'  {n}: 0 {a} 0 0 0 0 0 0 0 {b} 0 0 0 0 0 0\n'
     (root / 'net/dev').write_text(
         'x\ny\n'
         + row('lo', net[2], net[2])
@@ -128,7 +126,7 @@ NOTE = {
 }
 
 
-def test_the_icon(d):  # noqa: F811
+def test_the_icon(d):
     """A bar chart while DSPST runs, whatever its figures; the shell's own icon after it."""
     assert d.prompt()
     dm, win = d.dm, d.dm.cur
@@ -157,7 +155,7 @@ def test_the_icon(d):  # noqa: F811
     assert win.icon_label() == 'SHELL' and seen() == shell
 
 
-def test_the_picture(d):  # noqa: F811
+def test_the_picture(d):
     assert d.prompt()
     dm, win = d.dm, d.dm.cur
     ink = dm.colors_of(win)[0]
@@ -217,7 +215,7 @@ def test_the_picture_fits_any_window(tmp_path, monkeypatch, size, font):
         pygame.quit()
 
 
-def test_dspst_in_a_pad(d):  # noqa: F811
+def test_dspst_in_a_pad(d):
     assert d.prompt()
     win = d.dm.cur
     for end in (lambda: d.key(F[11]), lambda: d.ctrl('q'), lambda: d.key(F[10], SHIFT)):
@@ -245,7 +243,7 @@ def test_dspst_in_a_pad(d):  # noqa: F811
     )
 
 
-def test_clock(d, monkeypatch):  # noqa: F811
+def test_clock(d, monkeypatch):
     from idaios.dm import pictures
 
     assert d.prompt()
@@ -283,7 +281,7 @@ def test_clock(d, monkeypatch):  # noqa: F811
     assert dm.windows == [shell] and not dm.unsaved()
 
 
-def test_from_another_node(d, tmp_path, monkeypatch):  # noqa: F811
+def test_from_another_node(d, tmp_path, monkeypatch):
     """-N: the other node counts, and this one shows it."""
     import io
     import sys

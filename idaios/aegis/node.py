@@ -50,12 +50,11 @@ class Node:
 
 def normalise_id(text: str) -> str | None:
     t = text.strip().lower().removeprefix('0.')  # 0. is the local network
-    if t.startswith('node_') or t.startswith('node-'):
+    if t.startswith(('node_', 'node-')):
         t = t[5:]
     if not _HEX.match(t):
         return None
-    t = t.lstrip('0') or '0'
-    return t
+    return t.lstrip('0') or '0'
 
 
 def _read_conf() -> dict[str, str]:

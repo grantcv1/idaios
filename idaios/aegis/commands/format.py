@@ -235,7 +235,7 @@ class Formatter:
 
     def do_so(self, arg: str) -> None:
         try:
-            f = open(self.ctx.path(arg), encoding='utf-8', errors='replace')
+            f = open(self.ctx.path(arg), encoding='utf-8', errors='replace')  # noqa: SIM115
         except OSError as exc:
             self.ctx.err(f'"{arg}" - {(exc.strerror or "").lower()}')
             return
@@ -260,7 +260,7 @@ class Formatter:
     def do_of(self, arg: str) -> None:
         self.foot[1] = arg
 
-    def _margin(i: int):  # noqa: N805
+    def _margin(i: int):
         def do(self, arg: str) -> None:
             default = [3, 2, 2, 3][i]
             self.m[i] = min(
@@ -401,7 +401,7 @@ class Formatter:
         if not text:
             return ''
         parts = text[1:].split(text[0]) if not text[0].isalnum() and text[0] not in '#%' else [text]
-        left, mid, right = (parts + ['', '', ''])[:3]
+        left, mid, right = [*parts, '', '', ''][:3]
         left, mid, right = (
             s.replace('#', str(self.page)).replace('%', time.strftime('%Y/%m/%d'))
             for s in (left, mid, right)
@@ -477,10 +477,14 @@ def cmd_fmt(ctx: Ctx) -> int:
         {'-F': 'num', '-T': 'num', '-S': 'flag', '-PO': 'num', '-LF': 'flag', '-OUT': 'value'},
         usage,
     )
-    inputs = []
-    for m, _ in expand_all(ctx, p.rest):
-        inputs.append((m, open(m.path, encoding='utf-8', errors='replace')))
-    out = open(ctx.path(p.get('OUT')), 'w', encoding='utf-8') if p.has('OUT') else ctx.stdout
+    # All of them open before anything is written; closed at the end.
+    inputs = [
+        (m, open(m.path, encoding='utf-8', errors='replace'))  # noqa: SIM115
+        for m, _ in expand_all(ctx, p.rest)
+    ]
+    out = ctx.stdout
+    if p.has('OUT'):
+        out = open(ctx.path(p.get('OUT')), 'w', encoding='utf-8')  # noqa: SIM115
     f = Formatter(ctx, out, p.int('F', 1), p.int('T'), p.int('PO', 0), p.has('S'))
     f.files = [g for _, g in inputs]
     try:

@@ -55,12 +55,10 @@ class Transcript:
         room = _NOTE_MAX if text.startswith(_NOTE_START, esc) else 64
         if esc >= 0 and esc > len(text) - room:
             tail = text[esc:]
-            if not (
-                DM_OSC.match(tail) or _CSI.match(tail) or _OSC.match(tail) or _OTHER_ESC.match(tail)
-            ):
-                if len(tail) < room and not any(c in tail for c in '\n'):
-                    self._pending = tail
-                    text = text[:esc]
+            complete = any(p.match(tail) for p in (DM_OSC, _CSI, _OSC, _OTHER_ESC))
+            if not complete and len(tail) < room and '\n' not in tail:
+                self._pending = tail
+                text = text[:esc]
         for m in DM_OSC.finditer(text):
             token, kind, what = m.groups()
             if token != self.token:

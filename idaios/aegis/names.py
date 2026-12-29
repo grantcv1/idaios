@@ -230,7 +230,7 @@ def _translate(name: str, cwd: str, naming_dir: str) -> str:
         # normpath on the tail alone: // names never climb out of their node
         return str(NET_MOUNTS / alias(node.id)) + os.path.normpath('/' + tail).rstrip('/')
     if name.startswith('~'):
-        head, sep, tail = name[1:].partition('/')
+        head, _sep, tail = name[1:].partition('/')
         if head == '':
             base = naming_dir
         elif head in peers.load()['homes'] and os.path.islink(f'{USER_ROOT}/{head}'):
@@ -303,6 +303,6 @@ def for_other_nodes(path: str) -> str:
     what one node tells another, such as a shell that tells the DM where it is;
     people are shown :func:`to_aegis`."""
     name = to_aegis(path)
-    if name.startswith('//') or name == '/SYS' or name.startswith('/SYS/'):
+    if name.startswith(('//', '/SYS/')) or name == '/SYS':
         return name
     return local_node().path + (name if name != '/' else '')

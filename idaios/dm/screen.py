@@ -16,9 +16,9 @@ import subprocess
 import sys
 import termios
 import time
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Callable
 
 import pygame
 import pygame.freetype
@@ -30,6 +30,7 @@ from . import dark, editpad, keys, login, settings, status, tryout
 from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, DMError
 from .editpad import Mark, Pad, PadError
 from .keycard import CTRL, SHIFT, KeyCard
+from .mailwin import MailWindow, draw_mail_icon
 from .pictures import (
     ClockWindow,
     Figures,
@@ -40,7 +41,6 @@ from .pictures import (
     draw_map_icon,
 )
 from .session import ShellSession
-from .mailwin import MailWindow, draw_mail_icon
 from .window import EditWindow, ShellWindow, View, Window
 from .wm import Band, WindowManager
 
@@ -144,7 +144,7 @@ class BitmapFont:
         y: int,
         text: str,
         color,
-        bold: 'BitmapFont | None' = None,
+        bold: BitmapFont | None = None,
     ) -> None:
         if text:
             (bold or self).ft.render_to(surf, (x, y), text, color)
@@ -210,7 +210,7 @@ class DisplayManager(WindowManager, Commands):
         self.out_size = screen.get_size()
         self.set_scale(scale, layout=False)
         self.node = local_node()
-        self.events: 'queue.Queue[tuple[ShellWindow, str | int]]' = queue.Queue()
+        self.events: queue.Queue[tuple[ShellWindow, str | int]] = queue.Queue()
         self.wake_posted = False
 
         self.windows: list[Window] = []  # in the order they were made
@@ -315,8 +315,10 @@ class DisplayManager(WindowManager, Commands):
             or self.band
             or self.asking
             or self.state != 'session'
-            or self.dm_output not in ('', 'Sending ...')
-            and time.monotonic() - self.said_at < READ_FOR
+            or (
+                self.dm_output not in ('', 'Sending ...')
+                and time.monotonic() - self.said_at < READ_FOR
+            )
         ):
             return
         self.dm_output = self.mail.news.get_nowait()
@@ -333,7 +335,7 @@ class DisplayManager(WindowManager, Commands):
         return max((n for n in (2, 3, 4) if W // n >= 320 and H // n >= 200), default=1)
 
     def set_scale(
-        self, scale: 'int | str', font_name: str | None = None, layout: bool = True
+        self, scale: int | str, font_name: str | None = None, layout: bool = True
     ) -> None:
         """Choose the drawing scale (1, 2, 3 or 'auto') and font, and lay out again."""
         if font_name is not None:
@@ -856,10 +858,8 @@ class DisplayManager(WindowManager, Commands):
             and self.key_down[0] == ev.key
             and time.monotonic() - self.key_down[1] < 0.6,
         )
-        if (
-            ev.type in (pygame.TEXTINPUT, pygame.MOUSEBUTTONDOWN)
-            or ev.type == pygame.KEYDOWN
-            and ev.key not in MODIFIERS
+        if ev.type in (pygame.TEXTINPUT, pygame.MOUSEBUTTONDOWN) or (
+            ev.type == pygame.KEYDOWN and ev.key not in MODIFIERS
         ):
             self.just_raised, self.raised, self.through_pile = self.raised, None, False
         if ev.type in (pygame.KEYDOWN, pygame.TEXTINPUT, pygame.MOUSEBUTTONDOWN):
@@ -1924,4 +1924,4 @@ def go_to_desktop() -> int:
     return subprocess.run([DESKTOP_SWITCH, 'desktop'], check=False).returncode
 
 
-__all__ = ['DisplayManager', 'run', 'present', 'power_off', 'go_to_desktop']
+__all__ = ['DisplayManager', 'go_to_desktop', 'power_off', 'present', 'run']

@@ -8,8 +8,7 @@ import subprocess
 import time
 
 import pytest
-
-from test_network import net, record  # noqa: F401
+from records import record
 
 from idaios.aegis.commands.backup import _date
 from idaios.bak import BackupError, archive, nightly, tape
@@ -513,7 +512,7 @@ def test_settings(sh, me, tmp_path):
     assert 'install.sh again' in sh('backup')
 
 
-def test_the_other_node_is_the_tape(sh, me, net, tmp_path, monkeypatch):  # noqa: F811
+def test_the_other_node_is_the_tape(sh, me, net, tmp_path, monkeypatch):
     write(me, notes='one')
     asked = []
 

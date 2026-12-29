@@ -18,7 +18,7 @@ import subprocess
 import sys
 import termios
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from ..aegis import names
 from ..aegis.shell import PAD_ENV
@@ -83,7 +83,7 @@ class ShellSession:
             stderr=slave,
             cwd=cwd or os.path.expanduser('~'),
             env=env,
-            preexec_fn=_child_setup,
+            preexec_fn=_child_setup,  # noqa: PLW1509
             close_fds=True,
         )
         os.close(slave)
@@ -234,9 +234,10 @@ class ShellSession:
             for task in os.listdir(f'{here}/task'):
                 with open(f'{here}/task/{task}/syscall') as f:
                     call = f.read().split()
-                if len(call) > 1 and call[0] == str(_READ_CALL):
-                    if os.readlink(f'{here}/fd/{int(call[1], 16)}') in (self.tty, '/dev/tty'):
-                        return True
+                if len(call) < 2 or call[0] != str(_READ_CALL):
+                    continue
+                if os.readlink(f'{here}/fd/{int(call[1], 16)}') in (self.tty, '/dev/tty'):
+                    return True
         except (OSError, ValueError):
             pass  # can't tell: wait for the prompt
         return False

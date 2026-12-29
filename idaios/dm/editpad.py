@@ -64,7 +64,7 @@ def char_col(s: str, vis: int) -> int:
 class Mark:
     """A place in a pad that moves with the text around it."""
 
-    pad: 'Pad'
+    pad: Pad
     line: int
     col: int
     xy: tuple[int, int] | None = None  # where it was on the screen when it was made
@@ -234,7 +234,7 @@ class Pad:
 
     # -------------------------------------------------------------- files
     @classmethod
-    def open(cls, path: str, readonly: bool) -> 'Pad':
+    def open(cls, path: str, readonly: bool) -> Pad:
         pad = cls('edit', path=path, readonly=readonly)
         if not os.path.lexists(path):
             if readonly:

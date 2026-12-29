@@ -3,49 +3,8 @@
 import os
 import time
 
-import pytest
-
-pygame = pytest.importorskip('pygame')
-
-from test_pads import CTRL, SHIFT, Driver, F, d, edit, make  # noqa: E402,F401
-
-UCONSOLE = dict(size=(720, 1280), rotation=90, scale='auto', fullscreen=True, screen_name='DSI-1')
-
-
-@pytest.fixture
-def uc(tmp_path, monkeypatch):
-    drv = make(tmp_path, monkeypatch, **UCONSOLE)
-    yield drv
-    drv.dm.end_session()
-    pygame.quit()
-
-
-class Mouse:
-    def __init__(self, drv):
-        self.dm = drv.dm
-
-    def _ev(self, kind, xy, **kw):
-        self.dm.handle(pygame.event.Event(kind, pos=xy, **kw))
-        self.dm.draw()
-
-    def down(self, xy, button=1):
-        self._ev(pygame.MOUSEBUTTONDOWN, xy, button=button)
-
-    def move(self, xy):
-        self._ev(pygame.MOUSEMOTION, xy, rel=(0, 0), buttons=(1, 0, 0))
-
-    def up(self, xy, button=1):
-        self._ev(pygame.MOUSEBUTTONUP, xy, button=button)
-
-    def click(self, xy, button=1):
-        self.down(xy, button)
-        self.up(xy, button)
-
-    def drag(self, a, b):
-        self.down(a)
-        self.move(a)
-        self.move(b)
-        self.up(b)
+import pygame
+from driver import CTRL, SHIFT, F, Mouse, make
 
 
 def files(d, tmp_path, n):
@@ -273,7 +232,7 @@ def test_pop_brings_up_then_sends_down(uc, tmp_path):
 
 
 def test_pop_never_undoes_what_ctrl_tab_brought_up(uc, tmp_path):
-    a, b = files(uc, tmp_path, 2)
+    a, _b = files(uc, tmp_path, 2)
     dm = uc.dm
 
     def ctrl(key, times=1):
@@ -428,7 +387,7 @@ def test_mouse_grows_moves_and_pops(d, tmp_path):
     assert win.rect == pygame.Rect(150, 100, 650, 500)
     m.drag((400, 110), (420, 210))  # the legend
     assert win.rect == pygame.Rect(170, 200, 650, 500)
-    (a,) = files(d, tmp_path, 1)
+    (_a,) = files(d, tmp_path, 1)
     d.cmd('(300,300)dr;(1000,800) cc')
     top = d.dm.cur
     m.click((200, 600), 2)  # POP
@@ -727,7 +686,7 @@ def test_bells_ring_for_a_window_out_of_sight(d):
     assert d.prompt()
     dm, first = d.dm, d.dm.cur
     alarm = dm.strip_cells()[1].inflate(-4, -4)
-    look = lambda: (dm.draw(), pygame.image.tobytes(dm.screen.subsurface(alarm), 'RGB'))[1]  # noqa: E731
+    look = lambda: (dm.draw(), pygame.image.tobytes(dm.screen.subsurface(alarm), 'RGB'))[1]
     quiet = look()
     d.type('args here\n')
     assert d.wait(lambda: 'here' in first.transcript.lines) and not first.alarm and look() == quiet

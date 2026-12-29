@@ -138,9 +138,7 @@ def expand(raw: str, translate, ignore_case: bool = False) -> list[Match]:
         base = translate('')
         shown_base = ''
     else:
-        if prefix_shown == '':  # pattern started with "/"
-            prefix_shown = '/'
-        elif prefix_shown == '/' * len(prefix_shown):
+        if not prefix_shown.strip('/'):  # pattern started with "/"
             prefix_shown = '/'
         base = translate(prefix_shown)
         shown_base = prefix_shown if prefix_shown.endswith('/') else prefix_shown + '/'
@@ -197,7 +195,7 @@ def expand(raw: str, translate, ignore_case: bool = False) -> list[Match]:
                 e.path,
                 shown + e.name + ('/' if more else ''),
                 more,
-                tags + list(g or '' for g in m.groups()),
+                tags + [g or '' for g in m.groups()],
             )
 
     walk(base, shown_base, rest, [])

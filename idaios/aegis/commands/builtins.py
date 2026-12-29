@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 from .. import names, wild
 from ..expr import to_text
@@ -17,9 +18,9 @@ from ..shell import (
     LoopExit,
     LoopNext,
     ReturnSignal,
+    Shell,
     ShellError,
     ShellQuit,
-    Shell,
     command,
 )
 
@@ -266,7 +267,7 @@ def cmd_source(ctx: Ctx) -> int:
         raise ShellError('needs a script name')
     sh = ctx.shell
     path = ctx.path(ctx.args[0])
-    text = open(path, encoding='utf-8', errors='replace').read()
+    text = Path(path).read_text(encoding='utf-8', errors='replace')
     saved = sh.params
     sh.params = [path] + [str(a) for a in ctx.args[1:]]
     try:
@@ -475,14 +476,14 @@ def cmd_cv(ctx: Ctx) -> int:
 @command('SCALE', 'SCALE', 'change the text size (a DM command)')
 @command('FONT', 'FONT', "change the screen's font (a DM command)")
 def cmd_scale(ctx: Ctx) -> int:
-    if not ctx.shell.dm_command(' '.join([ctx.name] + list(ctx.args))):
+    if not ctx.shell.dm_command(' '.join([ctx.name, *ctx.args])):
         raise ShellError('not running under the IdaiOS Display Manager')
     return OK
 
 
 @command('LO', 'LOG_OFF', 'log off (a DM command)')
 def cmd_lo(ctx: Ctx) -> int:
-    if not ctx.shell.remote and ctx.shell.dm_command(' '.join(['LO'] + list(ctx.args))):
+    if not ctx.shell.remote and ctx.shell.dm_command(' '.join(['LO', *ctx.args])):
         return OK
     raise ShellQuit(OK)
 
@@ -493,7 +494,7 @@ def cmd_shut(ctx: Ctx) -> int:
         raise ShellError(
             "only from the node's own screen.  To turn this node off from here: sudo poweroff"
         )
-    if not ctx.shell.remote and ctx.shell.dm_command(' '.join(['SHUT'] + list(ctx.args))):
+    if not ctx.shell.remote and ctx.shell.dm_command(' '.join(['SHUT', *ctx.args])):
         return OK
     raise ShellQuit(OK)
 
@@ -502,7 +503,7 @@ def cmd_shut(ctx: Ctx) -> int:
 def cmd_aside(ctx: Ctx) -> int:
     if ctx.shell.remote:
         raise ShellError("only from the node's own screen")
-    if not ctx.shell.dm_command(' '.join(['ASIDE'] + list(ctx.args))):
+    if not ctx.shell.dm_command(' '.join(['ASIDE', *ctx.args])):
         raise ShellError('not running under the IdaiOS Display Manager')
     return OK
 

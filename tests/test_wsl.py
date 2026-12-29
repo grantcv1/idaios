@@ -141,7 +141,8 @@ def test_win_elsewhere(sh, tmp_path, monkeypatch):
 
 def test_aside_waits_for_the_key_to_come_up(windows, monkeypatch):
     """Or it would seem to be down when IdaiOS comes back, and repeat."""
-    pygame = pytest.importorskip('pygame')
+    import pygame
+
     from idaios.dm.screen import DisplayManager
 
     monkeypatch.setenv('SDL_VIDEODRIVER', 'dummy')
@@ -176,8 +177,9 @@ def test_aside_waits_for_the_key_to_come_up(windows, monkeypatch):
 
 def test_full_screen_is_a_bare_window(windows, monkeypatch):
     """Without the title bar, and the size of the whole monitor."""
-    pygame = pytest.importorskip('pygame')
     from argparse import Namespace
+
+    import pygame
 
     from idaios.dm.main import open_screen
 
@@ -196,9 +198,10 @@ def test_full_screen_is_a_bare_window(windows, monkeypatch):
 @pytest.mark.parametrize('scale', [1, 2])
 def test_one_pointer_and_it_is_where_windows_shows_it(windows, monkeypatch, scale):
     """Windows keeps showing its pointer, so IdaiOS doesn't draw a second one."""
-    pygame = pytest.importorskip('pygame')
-    import pygame.freetype
     from argparse import Namespace
+
+    import pygame
+    import pygame.freetype
 
     from idaios.dm.main import open_screen
     from idaios.dm.screen import DisplayManager

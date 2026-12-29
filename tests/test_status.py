@@ -2,15 +2,12 @@
 
 import time
 
+import pygame
 import pytest
+from driver import SHIFT, UCONSOLE, F, ink, later, make
 
-pygame = pytest.importorskip('pygame')
-
-from test_pads import SHIFT, F, d, make  # noqa: E402,F401
-from test_windows import UCONSOLE  # noqa: E402
-
-from idaios.dm import status  # noqa: E402
-from idaios.dm.status import Readings  # noqa: E402
+from idaios.dm import status
+from idaios.dm.status import Readings
 
 ALL = Readings(wifi=70, bluetooth=2, battery=81)
 
@@ -43,7 +40,7 @@ def test_wifi(linux):
         sys__class__net__wlan0__phy80211__index='0',
         proc__net__wireless=wireless(-65),
     )
-    read = lambda: status.wifi(root / 'sys', root / 'proc', ask=lambda: 33)  # noqa: E731
+    read = lambda: status.wifi(root / 'sys', root / 'proc', ask=lambda: 33)
     assert read() == 70
     linux(proc__net__wireless='nothing here')  # a kernel without that file
     assert read() == 33
@@ -67,7 +64,7 @@ def test_bars_change_where_nmclis_do():
 def test_bluetooth(linux):
     root = linux(sys__class__bluetooth__hci0__rfkill1__state='1') / 'sys'
     assert status.bluetooth(root, lambda: {'hci0'}) == 0
-    assert status.bluetooth(root, lambda: set()) is None  # BLUETOOTH -OFF
+    assert status.bluetooth(root, set) is None  # BLUETOOTH -OFF
     linux(
         sys__class__bluetooth__hci0_c_64__type='ACL', sys__class__bluetooth__hci0_c_65__type='ACL'
     )
@@ -117,7 +114,7 @@ def test_on_power_without_charging(linux):
     assert status.battery(root) == (80, False, False)
 
 
-def test_charging_plugged_in_and_neither_look_different(d):  # noqa: F811
+def test_charging_plugged_in_and_neither_look_different(d):
     looks, said = set(), []
     for charging, plugged in ((True, True), (False, True), (False, False)):
         d.dm.status.now = Readings(battery=80, charging=charging, plugged=plugged)
@@ -140,24 +137,9 @@ def test_clock(monkeypatch):
 
 
 # ------------------------------------------------------------------ on the screen
-def ink(dm):
-    """How many dots of text are in the output window."""
-    dm.draw()
-    r = dm.strip_cells()[2].inflate(-4, -4)
-    return sum(
-        dm.screen.get_at((x, y))[:3] == dm.pal.text
-        for x in range(r.x, r.right)
-        for y in range(r.y, r.bottom)
-    )
 
 
-def later(dm, seconds=status.EVERY + 6):
-    dm.said_at -= seconds
-    dm.dirty = False
-    dm.pump()
-
-
-def test_a_message_takes_their_place_and_goes(d):  # noqa: F811
+def test_a_message_takes_their_place_and_goes(d):
     dm = d.dm
     dm.status.now = ALL
     dm.dm_output = 'x'
@@ -178,7 +160,7 @@ def test_a_message_takes_their_place_and_goes(d):  # noqa: F811
     assert dm.dm_output == ''
 
 
-def test_new_readings_are_drawn(d):  # noqa: F811
+def test_new_readings_are_drawn(d):
     dm = d.dm
     dm.pump()
     dm.dirty = False
@@ -189,7 +171,7 @@ def test_new_readings_are_drawn(d):  # noqa: F811
     assert dm.dirty
 
 
-def test_the_status_command(d):  # noqa: F811
+def test_the_status_command(d):
     dm = d.dm
     dm.status.now = ALL
     d.cmd('status')
@@ -208,7 +190,7 @@ def test_the_status_command(d):  # noqa: F811
     assert not dm.status.on and dm.status.hours == 24
 
 
-def test_from_the_shell(d):  # noqa: F811
+def test_from_the_shell(d):
     assert d.prompt()
     d.type('status -24\n')
     assert d.wait(lambda: d.dm.status.hours == 24)

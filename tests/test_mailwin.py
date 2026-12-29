@@ -2,49 +2,18 @@
 is drawn in which colour."""
 
 import getpass
+import itertools
 import os
-import re
 import time
 
+import pygame
 import pytest
+from driver import CTRL, SHIFT, F, Mouse
+from letters import put
 
-pygame = pytest.importorskip('pygame')
-
-from test_mail import me  # noqa: E402,F401
-from test_pads import CTRL, SHIFT, F, make  # noqa: E402
-from test_windows import Mouse  # noqa: E402
-
-from idaios.dm.mailwin import BOXES, MailWindow  # noqa: E402
-from idaios.mail import box  # noqa: E402
-from idaios.net import peers  # noqa: E402
-
-MAIL = {
-    1: ('Ribbon cable', 'The ribbon cable came.', False),
-    2: (
-        'Parts list for the keypad',
-        'The parts are in\n/tmp/parts.txt\n\nstabilizers first',
-        False,
-    ),
-    3: ('Test', 'Test.', False),
-    4: ('Model download finished', 'It took 41 minutes.', True),
-}
-
-
-def put(folder, n, subject, body, new=False, ago=0):
-    (folder / '.new').mkdir(mode=0o700, parents=True, exist_ok=True)
-    (folder / str(n)).write_text(
-        f'From:     grant\nTo:       grant\nDate:     {box.long_date(time.time() - ago)}\n'
-        f'Subject:  {subject}\nNode:     //node_32d8\n\n{body}\n'
-    )
-    if new:
-        (folder / '.new' / str(n)).touch()
-
-
-@pytest.fixture
-def folder(me, tmp_path):  # noqa: F811
-    for n, (subject, body, new) in MAIL.items():
-        put(tmp_path / 'user_data/mail', n, subject, body, new, 9000 - n)
-    return tmp_path / 'user_data/mail'
+from idaios.dm.mailwin import BOXES, MailWindow
+from idaios.mail import box
+from idaios.net import peers
 
 
 def opened(d):
@@ -55,21 +24,6 @@ def opened(d):
         )
     )
     return d.dm.cur
-
-
-@pytest.fixture
-def start(me, tmp_path, monkeypatch):  # noqa: F811
-    drivers = []
-
-    def go(**kw):
-        drivers.append(make(tmp_path, monkeypatch, **kw))
-        assert drivers[-1].prompt()
-        return drivers[-1]
-
-    yield go
-    for drv in drivers:
-        drv.dm.end_session()
-    pygame.quit()
 
 
 @pytest.fixture
@@ -189,7 +143,7 @@ def test_answering_and_passing_on(d, folder):
     )
     d.key(F[11])
     d.type('y\n')
-    assert d.wait(lambda: (folder / '5').exists())
+    assert d.wait((folder / '5').exists)
     assert d.wait(lambda: len(w.rows) == 5 and w.new == 2, 8)  # it comes into the list by itself
 
 
@@ -245,7 +199,7 @@ def test_the_message_can_be_searched_copied_and_not_changed(d):
 def test_the_mouse(d, tmp_path):
     w, m = opened(d), Mouse(d)
     area = d.dm.parts(w)[1]
-    row = lambda i: (area.x + 60, area.y + w.list_y + i * w.ch + 3)  # noqa: E731
+    row = lambda i: (area.x + 60, area.y + w.list_y + i * w.ch + 3)
     m.click(row(2))
     assert w.selected == 2 and 'Mail> read 2' not in w.transcript.lines
     m.click(row(2))
@@ -298,7 +252,7 @@ def test_the_list_is_in_the_edges_colour_and_the_text_is_black(d):
         for y in range(line.y, line.bottom)
     ]
     assert pixels.count(ink) > pixels.count(paper)  # the selected line is the other way round
-    for v, r in dm.pane_rects(w)[:2]:
+    for _v, r in dm.pane_rects(w)[:2]:
         assert colors(dm.screen, r.inflate(-2, -2)) == {black, paper}
 
 
@@ -306,7 +260,7 @@ def test_the_icons_flag(d):
     w = opened(d)
     d.cmd('icon')
     dm = d.dm
-    pic = lambda: pygame.image.tobytes(dm.screen.subsurface(dm.box(w)), 'RGB')  # noqa: E731
+    pic = lambda: pygame.image.tobytes(dm.screen.subsurface(dm.box(w)), 'RGB')
     dm.draw()
     up = pic()
     assert w.icon_label() == 'MAIL' and w.new == 1
@@ -321,7 +275,8 @@ def test_it_fills_the_uconsoles_screen(folder, start):
     assert w.rect == d.dm.win and w.out.rows == 1 and w.text.rows >= 12 and w.lines == 4
     rects = [r for _, r in d.dm.pane_rects(w)]
     assert (
-        all(a.bottom <= b.y for a, b in zip(rects, rects[1:])) and rects[-1].bottom <= w.rect.bottom
+        all(a.bottom <= b.y for a, b in itertools.pairwise(rects))
+        and rects[-1].bottom <= w.rect.bottom
     )
     d.dm.draw()
 
@@ -360,7 +315,7 @@ def test_no_mail(start):
 
 
 @pytest.fixture
-def cut_off(me, tmp_path, monkeypatch):  # noqa: F811
+def cut_off(me, tmp_path, monkeypatch):
     """Moves grant's home to 9e00, which can't be reached.  Looking for that node
     takes as many seconds as it is told."""
 
@@ -433,6 +388,6 @@ def test_ctrl_z_closes_a_window_whose_program_has_ended(start):
     assert w not in d.dm.windows
 
 
-def test_only_in_a_pad(me, sh):  # noqa: F811
+def test_only_in_a_pad(me, sh):
     sh('mail -menu')
     assert '-MENU is an IdaiOS window' in sh.errors

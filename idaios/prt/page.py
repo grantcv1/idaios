@@ -149,7 +149,7 @@ def heading(form: str, name: str, changed: float, page: int, now: float) -> list
                 '*': ' ',
             }.get(c, c)
         i += 1
-    return [p.strip() for p in (parts + ['', ''])[:3]]
+    return [p.strip() for p in [*parts, '', ''][:3]]
 
 
 def _heading_line(parts: list[str], width: int) -> Line:

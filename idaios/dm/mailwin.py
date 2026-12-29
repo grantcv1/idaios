@@ -15,6 +15,7 @@ mail it is IdaiOS's own.
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 
@@ -203,7 +204,8 @@ class MailWindow(ShellWindow):
         n = len(BOXES)
         edges = [area.x + 3 + (area.w - 3) * i // n for i in range(n + 1)]
         return [
-            pygame.Rect(a, area.y + 3, b - a - 3, self.box_h - 3) for a, b in zip(edges, edges[1:])
+            pygame.Rect(a, area.y + 3, b - a - 3, self.box_h - 3)
+            for a, b in itertools.pairwise(edges)
         ]
 
     def click(self, area: pygame.Rect, x: float, y: float) -> bool:
@@ -258,7 +260,7 @@ class MailWindow(ShellWindow):
             y += ch
         if not self.rows and self.head:
             f.draw(s, x, y, '    No mail.'[:cols], ink)
-        for view, r in self.places(area, area)[:2]:
+        for _view, r in self.places(area, area)[:2]:
             pygame.draw.line(s, ink, (r.x, r.y - 1), (r.right - 1, r.y - 1))
 
 

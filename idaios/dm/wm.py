@@ -19,9 +19,9 @@ import pygame
 
 from .commands import DMError
 from .editpad import Mark, Pad
-from .script import Command
-from .pictures import ClockWindow
 from .mailwin import MailWindow
+from .pictures import ClockWindow
+from .script import Command
 from .window import EditWindow, ShellWindow, View, Window
 
 STOCK = 5  # default window positions, as WDF numbers them
@@ -441,16 +441,16 @@ class WindowManager:
         be and no further than the edge of the screen."""
         a = self.win
         mw, mh = self.smallest(win)
-        l, t, r, b = rect.left, rect.top, rect.right, rect.bottom
+        left, top, right, bottom = rect.left, rect.top, rect.right, rect.bottom
         if h < 0:
-            l = max(a.left, min(l + dx, r - mw))
+            left = max(a.left, min(left + dx, right - mw))
         elif h > 0:
-            r = min(a.right, max(r + dx, l + mw))
+            right = min(a.right, max(right + dx, left + mw))
         if v < 0:
-            t = max(a.top, min(t + dy, b - mh))
+            top = max(a.top, min(top + dy, bottom - mh))
         elif v > 0:
-            b = min(a.bottom, max(b + dy, t + mh))
-        return pygame.Rect(round(l), round(t), round(r - l), round(b - t))
+            bottom = min(a.bottom, max(bottom + dy, top + mh))
+        return pygame.Rect(round(left), round(top), round(right - left), round(bottom - top))
 
     def _moved(self, rect: pygame.Rect, dx: float, dy: float) -> pygame.Rect:
         return rect.move(round(dx), round(dy)).clamp(self.win)
@@ -646,7 +646,7 @@ class WindowManager:
                 raise DMError(f'no help for "{missing[0]}"')
         pad = Pad(
             'edit',
-            [s for s in text.rstrip('\n').split('\n')],
+            text.rstrip('\n').split('\n'),
             readonly=True,
             title=pages.legend(title),
         )

@@ -3,13 +3,13 @@
 import io
 
 import pytest
+from fake_ollama import says
 
 from idaios import ask as askpkg
 from idaios import wsl
 from idaios.aegis.question import is_question
 from idaios.aegis.shell import Shell
 from idaios.ask import local, models
-from test_local import jetson, ollama, says  # noqa: F401
 
 
 @pytest.fixture
@@ -171,7 +171,7 @@ def no_key(monkeypatch):
     monkeypatch.delenv('ANTHROPIC_API_KEY', raising=False)
 
 
-def test_a_question_goes_to_ask_as_it_was_typed(ollama, no_key, tmp_path):  # noqa: F811
+def test_a_question_goes_to_ask_as_it_was_typed(ollama, no_key, tmp_path):
     ollama.replies += [says("A window's text.")]
     out, _ = typed('what\'s a "pad"; is it (like) a <file> | $x ^y @t?\nargs next\n', tmp_path)
     assert ollama.asked[0]['messages'][-1]['content'].endswith(
@@ -180,11 +180,11 @@ def test_a_question_goes_to_ask_as_it_was_typed(ollama, no_key, tmp_path):  # no
     assert "A window's text.\n" in out and '\n$ next\n' in out and '$_' not in out
 
 
-def test_wildcards_and_scripts_are_as_they_were(ollama, no_key, tmp_path):  # noqa: F811
+def test_wildcards_and_scripts_are_as_they_were(ollama, no_key, tmp_path):
     (tmp_path / 'notes1').write_text('x')
     out, _ = typed("ld notes?\nargs 'one\nwhat is this?\n'\n", tmp_path)
     assert 'notes1' in out and 'one\nwhat is this?\n' in out
-    out, s = typed('what is this?\n', tmp_path, interactive=False)  # not typed: a file of commands
+    out, _s = typed('what is this?\n', tmp_path, interactive=False)  # not typed: a file of commands
     assert '"what" - name not found' in out
     (tmp_path / 'script').write_text('what is this?\n')
     assert '"what" - name not found' in typed('script\n', tmp_path)[0]
@@ -194,14 +194,14 @@ def test_wildcards_and_scripts_are_as_they_were(ollama, no_key, tmp_path):  # no
 # ------------------------------------------------------------------ without a key
 
 
-def test_without_a_key_it_is_your_own_model(jetson, no_key, sh):  # noqa: F811
+def test_without_a_key_it_is_your_own_model(jetson, no_key, sh):
     jetson.replies += [says('Hello.')]
     assert sh('ask hello') == 'Hello.\n'
     assert '(no API key, so this goes to granite4.1:3b on //node_32d8)' in sh.errors
     assert 'model' not in askpkg.load_settings()  # so a key, once there, is used
 
 
-def test_what_was_picked_still_wins(ollama, no_key, sh):  # noqa: F811
+def test_what_was_picked_still_wins(ollama, no_key, sh):
     pytest.importorskip('anthropic')
     sh('ask -model haiku hello')
     assert 'no API key yet' in sh.errors
@@ -213,7 +213,7 @@ def test_what_was_picked_still_wins(ollama, no_key, sh):  # noqa: F811
     assert sh('ask hello') == 'Hello.\n' and 'no API key' not in sh.errors
 
 
-def test_a_key_means_claude(ollama, no_key, sh):  # noqa: F811
+def test_a_key_means_claude(ollama, no_key, sh):
     askpkg.private_write(askpkg.key_file(), 'sk-ant-api03-x')
     assert models.usual_model().id == models.MODELS['claude']
 

@@ -25,7 +25,6 @@ import os
 import socket
 from pathlib import Path
 
-
 #: The root half, put there by ``install.sh --apps``.
 HELPER = '/usr/local/sbin/idaios-app-root'
 

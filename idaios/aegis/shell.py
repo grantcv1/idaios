@@ -18,8 +18,10 @@ import sys
 import tempfile
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, TextIO
+from pathlib import Path
+from typing import TextIO
 
 from .. import DN_HOME
 from . import names, wild
@@ -112,7 +114,7 @@ class Arg(str):
     wild: bool
     group: int | None
 
-    def __new__(cls, text: str, raw: str | None = None, group: int | None = None) -> 'Arg':
+    def __new__(cls, text: str, raw: str | None = None, group: int | None = None) -> Arg:
         self = super().__new__(cls, text)
         self.group = group
         self.raw = (
@@ -135,7 +137,7 @@ class Arg(str):
 class CommandInfo:
     name: str
     long: str
-    func: Callable[['Ctx'], int]
+    func: Callable[[Ctx], int]
     summary: str = ''
 
 
@@ -145,7 +147,7 @@ COMMANDS: dict[str, CommandInfo] = {}
 def command(name: str, long: str = '', summary: str = ''):
     """Register a Python-implemented Aegis command (names ignore case)."""
 
-    def deco(func: Callable[['Ctx'], int]) -> Callable[['Ctx'], int]:
+    def deco(func: Callable[[Ctx], int]) -> Callable[[Ctx], int]:
         info = CommandInfo(name.upper(), (long or name).upper(), func, summary)
         COMMANDS[info.name] = info
         if info.long != info.name:
@@ -165,7 +167,7 @@ def lookup_command(name: str) -> CommandInfo | None:
 
 @dataclass
 class Ctx:
-    shell: 'Shell'
+    shell: Shell
     name: str
     args: list[Arg]
     stdin: TextIO
@@ -200,7 +202,7 @@ class Ctx:
     def names_from(self, arg: Arg) -> list[Arg]:
         """``*file`` reads names from a file, ``*`` alone from standard input."""
         src = str(arg)[1:]
-        text = self.stdin.read() if src == '' else open(self.path(src)).read()
+        text = self.stdin.read() if src == '' else Path(self.path(src)).read_text()
         return [Arg(line.strip()) for line in text.splitlines() if line.strip()]
 
 
@@ -454,11 +456,8 @@ class Shell:
                 text.append(seg.text)
                 raw.append(seg.raw)
                 continue
-            named = (
-                seg.kind == 'cmd'
-                or seg.kind == 'var'
-                and seg.text != '*'
-                and not seg.text.isdigit()
+            named = seg.kind == 'cmd' or (
+                seg.kind == 'var' and seg.text != '*' and not seg.text.isdigit()
             )
             if named and not (evaluated or self.flags['E']):
                 text.append(seg.raw)
@@ -623,7 +622,7 @@ class Shell:
                     raise ShellError(f'{op} needs exactly one file name')
                 path = names.to_linux(str(target[0]), self.cwd, self.nd)
                 if op in ('<', '<?'):
-                    f = open(path, 'r', encoding='utf-8', errors='replace')
+                    f = open(path, encoding='utf-8', errors='replace')
                     opened.append(f)
                     if op == '<':
                         stdin = f
@@ -699,7 +698,7 @@ class Shell:
 
     def find_program(self, name: str) -> tuple[str, bool] | None:
         """Search the command search rules.  Returns (path, is_script)."""
-        if '/' in name or name.startswith('~') or name.startswith('\\'):
+        if '/' in name or name.startswith(('~', '\\')):
             cands = [names.to_linux(name, self.cwd, self.nd)]
         else:
             cands = []
@@ -736,7 +735,7 @@ class Shell:
             return self.run_script(path, args, stdin, stdout, stderr)
         if self.wants_screen(path, args, stdin, stdout):
             return self.borrow_screen(path, args)
-        return self.run_linux([path] + args, stdin, stdout, stderr)
+        return self.run_linux([path, *args], stdin, stdout, stderr)
 
     def start_windows_program(self, argv: list[Arg]) -> bool:
         """In WSL, a name Linux doesn't know may be a program in Windows's Start menu."""
@@ -849,7 +848,7 @@ class Shell:
                     out.extend(m.shown for m in ms)
                     continue
             s = str(a)
-            if s.startswith('//') or s.startswith('~') or s == '/SYS' or s.startswith('/SYS/'):
+            if s.startswith(('//', '~', '/SYS/')) or s == '/SYS':
                 try:
                     s = names.to_linux(s, self.cwd, self.nd)
                 except OSError:
@@ -878,9 +877,9 @@ class Shell:
     ) -> int:
         """Run an Aegis script in a new shell level (its own variables), with
         the shell ``flags`` given turned on."""
-        text = open(path, encoding='utf-8', errors='replace').read()
+        text = Path(path).read_text(encoding='utf-8', errors='replace')
         sub = Shell(
-            stdin or self.stdin, stdout or self.stdout, stderr or self.stderr, [path] + list(args)
+            stdin or self.stdin, stdout or self.stdout, stderr or self.stderr, [path, *args]
         )
         sub.cwd = self.cwd
         sub.nd = self.nd

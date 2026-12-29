@@ -8,10 +8,12 @@ import pwd
 import shutil
 import stat
 import time
+from collections.abc import Callable
+from pathlib import Path
 
 from .. import names, wild
 from ..node import catalogue, local_node
-from ..opts import QUERY, parse
+from ..opts import QUERY, Parsed, parse
 from ..shell import ERROR, OK, WARNING, Arg, Ctx, ShellError, command
 
 # --------------------------------------------------------------------------
@@ -199,6 +201,27 @@ _LD_SPEC = {
 }
 
 
+def _blocks(st: os.stat_result) -> int:
+    """The disk space of an object, in 1K blocks."""
+    return (st.st_blocks * 512 + 1023) // 1024
+
+
+#: LD's columns, from the left: heading, whether it is set to the right, the options
+#: that show it, and its value.
+_LD_COLUMNS: list[tuple[str, bool, tuple[str, ...], Callable[[str, os.stat_result], str]]] = [
+    ('type', False, ('A', 'ST'), _sys_type),
+    ('blocks', True, ('A', 'BL'), lambda path, st: str(_blocks(st))),
+    ('length', True, ('A', 'LEN'), lambda path, st: str(st.st_size)),
+    ('rights', False, ('A', 'R'), _rights),
+    ('changed', False, ('D', 'DTC'), lambda path, st: _when(st.st_ctime)),
+    ('modified', False, ('A', 'D', 'DTM'), lambda path, st: _when(st.st_mtime)),
+    ('used', False, ('D', 'DTU'), lambda path, st: _when(st.st_atime)),
+]
+
+#: (name shown, path) of an object
+_Entry = tuple[str, str]
+
+
 @command('LD', 'LIST_DIRECTORY', 'list what is in a directory')
 def cmd_ld(ctx: Ctx) -> int:
     p = parse(
@@ -206,150 +229,127 @@ def cmd_ld(ctx: Ctx) -> int:
         _LD_SPEC,
         'LD [pathname ...] [-A] [-DTM] [-LEN] [-BL] [-ST] [-R] [-LD|-LF|-LL] [-C] [-W n]',
     )
-    show_all = p.has('A')
-    cols = {
-        'st': show_all or p.has('ST'),
-        'bl': show_all or p.has('BL'),
-        'len': show_all or p.has('LEN'),
-        'r': show_all or p.has('R'),
-        'dtc': p.has('D', 'DTC'),
-        'dtm': show_all or p.has('D', 'DTM'),
-        'dtu': p.has('D', 'DTU'),
-        'lt': show_all or p.has('LT'),
-    }
-    long_form = any(cols.values())
+    header = not p.has('NHD', 'C')
+    groups, status = _ld_groups(ctx, p, header)
     kinds = {k for k in ('LD', 'LF', 'LL') if p.has(k)} or {'LD', 'LF', 'LL'}
-    header = not (p.has('NHD') or p.has('C'))
-    width = p.int('W') or shutil.get_terminal_size().columns
-    vertical = p.has('SC')
-    sort = not p.has('NSN')
+    for i, (directory, entries) in enumerate(groups):
+        entries = [e for e in entries if _ld_kind(e[1]) in kinds]
+        if not p.has('NSN'):
+            entries.sort(key=lambda e: e[0])
+        if i:
+            ctx.stdout.write('\n')
+        if header and directory is not None:
+            ctx.stdout.write(f'Directory "{ctx.show(directory)}":\n\n')
+        _ld_list(ctx, p, entries, header, listed=directory is None)
+    return status
 
-    groups: list[tuple[str | None, list[tuple[str, str]]]] = []  # (directory shown, [(name, path)])
-    loose: list[tuple[str, str]] = []
-    warn = not p.has('NWARN')
-    st_out = OK
+
+def _ld_kind(path: str) -> str:
+    """The option of LD that asks for this kind of object."""
+    if os.path.islink(path):
+        return 'LL'
+    return 'LD' if os.path.isdir(path) else 'LF'
+
+
+def _ld_groups(
+    ctx: Ctx, p: Parsed, header: bool
+) -> tuple[list[tuple[str | None, list[_Entry]]], int]:
+    """What to list: each directory with its entries, after the objects that were
+    named themselves (their directory is None).  Also the status."""
+    ignore_case = ctx.shell.ignore_case
     if not p.rest:
-        groups.append((ctx.shell.cwd, _dir_entries(ctx.shell.cwd, ctx.shell.ignore_case)))
+        return [(ctx.shell.cwd, _dir_entries(ctx.shell.cwd, ignore_case))], OK
+    groups: list[tuple[str | None, list[_Entry]]] = []
+    named: list[_Entry] = []
+    status = OK
     for a in p.rest:
         try:
             matches = ctx.expand(a, must_exist=False)
         except ShellError as exc:
             ctx.err(str(exc))
-            st_out = ERROR
+            status = ERROR
             continue
         if a.wild and not matches:
-            if warn:
+            if not p.has('NWARN'):
                 ctx.err(f'"{a}" - no match')
-            st_out = WARNING
+            status = WARNING
             continue
+        # -ENT lists a directory itself.  So does a wildcard, unless -DI is given.
+        look_inside = not p.has('ENT') and (not a.wild or p.has('DI'))
         for m in matches:
             if m.path == names.NET_ROOT:
                 _list_network(ctx, header)
                 continue
             if not a.wild and not p.has('ENT'):
                 m.path = names.follow(m.path)
-            is_dir = os.path.isdir(m.path) and not (
-                p.has('ENT') or (os.path.islink(m.path) and a.wild)
-            )
-            if (not a.wild or p.has('DI')) and is_dir and not p.has('ENT'):
-                groups.append((m.path, _dir_entries(m.path, ctx.shell.ignore_case)))
-            elif not os.path.lexists(m.path):
+            linked = a.wild and os.path.islink(m.path)
+            if look_inside and os.path.isdir(m.path) and not linked:
+                groups.append((m.path, _dir_entries(m.path, ignore_case)))
+            elif os.path.lexists(m.path):
+                named.append((m.shown, m.path))
+            else:
                 ctx.err(f'"{m.shown}" - name not found')
-                st_out = ERROR
-            else:
-                loose.append((m.shown, m.path))
+                status = ERROR
+    return ([(None, named)] if named else []) + groups, status
 
-    def keep(path: str) -> bool:
-        if os.path.islink(path):
-            return 'LL' in kinds
-        if os.path.isdir(path):
-            return 'LD' in kinds
-        return 'LF' in kinds
 
-    total_entries = 0
-    if loose:
-        groups.insert(0, (None, loose))
-    for gi, (dirpath, entries) in enumerate(groups):
-        entries = [e for e in entries if keep(e[1])]
-        if sort:
-            entries.sort(key=lambda e: e[0])
-        total_entries += len(entries)
-        if gi:
-            ctx.stdout.write('\n')
-        if header and dirpath is not None:
-            ctx.stdout.write(f'Directory "{ctx.show(dirpath)}":\n\n')
-        blocks = 0
-        if long_form:
-            # (heading, right-aligned?, value) per column; widths fit the
-            # widest entry, so a huge file doesn't push its row out of line
-            spec = [
-                ('type', False, 'st'),
-                ('blocks', True, 'bl'),
-                ('length', True, 'len'),
-                ('rights', False, 'r'),
-                ('changed', False, 'dtc'),
-                ('modified', False, 'dtm'),
-                ('used', False, 'dtu'),
-            ]
-            spec = [c for c in spec if cols[c[2]]]
-            rows = []
-            for name, path in entries:
-                try:
-                    st = os.lstat(path)
-                except OSError as exc:
-                    ctx.err(f'"{name}" - {exc.strerror.lower()}')
-                    continue
-                b = (st.st_blocks * 512 + 1023) // 1024
-                blocks += b
-                vals = {
-                    'st': _sys_type(path, st),
-                    'bl': str(b),
-                    'len': str(st.st_size),
-                    'r': _rights(path, st),
-                    'dtc': _when(st.st_ctime),
-                    'dtm': _when(st.st_mtime),
-                    'dtu': _when(st.st_atime),
-                }
-                shown = name
-                if cols['lt'] and stat.S_ISLNK(st.st_mode):
-                    try:
-                        shown += ' -> ' + names.leads_to(path)
-                    except OSError:
-                        pass
-                rows.append(([vals[c[2]] for c in spec], shown))
-            widths = [
-                max([len(h)] + [len(r[0][i]) for r in rows]) for i, (h, _, _) in enumerate(spec)
-            ]
+def _ld_list(ctx: Ctx, p: Parsed, entries: list[_Entry], header: bool, listed: bool) -> None:
+    """One directory's entries, in the form the options ask for, and how many there are."""
+    columns = [c for c in _LD_COLUMNS if p.has(*c[2])]
+    links = p.has('A', 'LT')
+    blocks = 0
+    if columns or links:
+        blocks = _ld_table(ctx, entries, columns, links, header)
+    elif p.has('C'):
+        ctx.stdout.write(''.join(f'{name}\n' for name, _ in entries))
+    else:
+        width = p.int('W') or shutil.get_terminal_size().columns
+        for line in _columns([name for name, _ in entries], width, p.has('SC')):
+            ctx.stdout.write(line + '\n')
+    if not header:
+        return
+    n = len(entries)
+    if not n and not (columns or links):
+        ctx.stdout.write('0 entries.\n')
+        return
+    total = f'{n} {"entry" if n == 1 else "entries"}{" listed" if listed else ""}'
+    used = f', {blocks} blocks used' if p.has('A', 'BL') else ''
+    ctx.stdout.write(f'\n{total}{used}.\n')
 
-            def line(cells, last):
-                out = [
-                    c.rjust(w) if right else c.ljust(w)
-                    for c, w, (_, right, _) in zip(cells, widths, spec)
-                ]
-                return '  '.join(out + [last])
 
-            if header:
-                ctx.stdout.write(line([h for h, _, _ in spec], 'name').rstrip() + '\n\n')
-            for cells, shown in rows:
-                ctx.stdout.write(line(cells, shown) + '\n')
-        elif p.has('C'):
-            for name, _ in entries:
-                ctx.stdout.write(name + '\n')
-        else:
-            for line in _columns([e[0] for e in entries], width, vertical):
-                ctx.stdout.write(line + '\n')
-        if header:
-            n = len(entries)
-            if not n and not long_form:
-                ctx.stdout.write(f'{n} entries.\n')
-                continue
-            word = 'entry' if n == 1 else 'entries'
-            listed = ' listed' if dirpath is None else ''
-            if cols['bl']:
-                ctx.stdout.write(f'\n{n} {word}{listed}, {blocks} blocks used.\n')
-            else:
-                ctx.stdout.write(f'\n{n} {word}{listed}.\n')
-    return st_out
+def _ld_table(ctx: Ctx, entries: list[_Entry], columns: list, links: bool, header: bool) -> int:
+    """A line for each entry.  Returns the blocks they use."""
+    rows, blocks = [], 0
+    for name, path in entries:
+        try:
+            st = os.lstat(path)
+        except OSError as exc:
+            ctx.err(f'"{name}" - {exc.strerror.lower()}')
+            continue
+        blocks += _blocks(st)
+        if links and stat.S_ISLNK(st.st_mode):
+            try:
+                name += ' -> ' + names.leads_to(path)
+            except OSError:
+                pass  # gone this moment: the name alone will do
+        rows.append(([value(path, st) for *_, value in columns], name))
+    # As wide as the widest entry, so that a huge file doesn't push its row out of line.
+    widths = [
+        max(len(c[0]), *(len(cells[i]) for cells, _ in rows), 0) for i, c in enumerate(columns)
+    ]
+
+    def line(cells: list[str], name: str) -> str:
+        set_out = [
+            cell.rjust(w) if to_right else cell.ljust(w)
+            for cell, w, (_, to_right, *_) in zip(cells, widths, columns)
+        ]
+        return '  '.join([*set_out, name])
+
+    if header:
+        ctx.stdout.write(line([c[0] for c in columns], 'name').rstrip() + '\n\n')
+    for cells, name in rows:
+        ctx.stdout.write(line(cells, name) + '\n')
+    return blocks
 
 
 def _dir_entries(path: str, ignore_case: bool) -> list[tuple[str, str]]:
@@ -492,12 +492,7 @@ def cmd_crl(ctx: Ctx) -> int:
         link, res = p.rest[k], p.rest[k + 1]
         lpath = ctx.path(link, new_link=True)
         target = str(res)
-        if (
-            target.startswith('//')
-            or target.startswith('~')
-            or target.startswith('/SYS')
-            or names.is_user_name(target)
-        ):
+        if target.startswith(('//', '~', '/SYS')) or names.is_user_name(target):
             typed, target = target, ctx.path(target)
             home = None if typed.startswith('//') else names.through_user(target)
             if home and not names.is_home(lpath):
@@ -521,10 +516,9 @@ def cmd_crl(ctx: Ctx) -> int:
 
 
 def _check_target(ctx: Ctx, tpath: str, shown: str, replace: bool) -> bool:
-    if os.path.lexists(tpath):
-        if not replace:
-            ctx.err(f'"{shown}" - name already exists (use -R to replace)')
-            return False
+    if os.path.lexists(tpath) and not replace:
+        ctx.err(f'"{shown}" - name already exists (use -R to replace)')
+        return False
     return True
 
 
@@ -572,6 +566,15 @@ def cmd_cpt(ctx: Ctx) -> int:
         | QUERY,
         'CPT source target [-R] [-DU] [-L]',
     )
+
+    def copy_one(src: str, dst: str) -> str:
+        newer = os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)
+        if p.has('DU') and newer:
+            return dst
+        if p.has('L', 'LF'):
+            ctx.stdout.write(f'"{src}" copied.\n')
+        return shutil.copy2(src, dst)
+
     st = OK
     for m, tpath, shown in pairs(ctx, p.rest):
         if not os.path.isdir(m.path):
@@ -586,21 +589,8 @@ def cmd_cpt(ctx: Ctx) -> int:
             ctx.err(f'"{shown}" - name already exists (use -R to replace or -DU to update)')
             st = ERROR
             continue
-        listing = p.has('L', 'LD', 'LF')
-
-        def copy_one(src: str, dst: str) -> str:
-            if (
-                p.has('DU')
-                and os.path.exists(dst)
-                and os.path.getmtime(dst) >= os.path.getmtime(src)
-            ):
-                return dst
-            if listing and (p.has('L') or p.has('LF')):
-                ctx.stdout.write(f'"{src}" copied.\n')
-            return shutil.copy2(src, dst)
-
         shutil.copytree(m.path, tpath, symlinks=True, copy_function=copy_one, dirs_exist_ok=True)
-        if listing:
+        if p.has('L', 'LD', 'LF'):
             ctx.stdout.write(f'Tree "{m.shown}" copied to "{shown}".\n')
     return st
 
@@ -649,7 +639,7 @@ def cmd_chn(ctx: Ctx) -> int:
         if os.path.dirname(tpath) != os.path.dirname(m.path):
             # A bare new leaf name stays in the old name's directory.
             leaf = shown.rstrip('/')
-            if '/' in leaf or leaf.startswith('~') or leaf.startswith('\\'):
+            if '/' in leaf or leaf.startswith(('~', '\\')):
                 ctx.err(f'"{shown}" - CHN renames in place; use MVF to move')
                 st = ERROR
                 continue
@@ -770,7 +760,7 @@ def cmd_dlt(ctx: Ctx) -> int:
             continue
         if os.path.isdir(m.path) and not os.path.islink(m.path):
             if p.has('L', 'LF', 'LD'):
-                for root, dirs, files_ in os.walk(m.path, topdown=False):
+                for root, _dirs, files_ in os.walk(m.path, topdown=False):
                     if p.has('L', 'LF'):
                         for f in files_:
                             ctx.stdout.write(f'"{os.path.join(root, f)}" deleted.\n')
@@ -786,7 +776,7 @@ def cmd_dlt(ctx: Ctx) -> int:
 # ACL (display), LVOLFS
 
 
-def _acl_rights(bits: int, is_dir: bool) -> str:
+def _acl_rights(bits: int) -> str:
     r = 'r' if bits & 4 else '-'
     w = 'w' if bits & 2 else '-'
     x = 'x' if bits & 1 else '-'
@@ -817,11 +807,11 @@ def _owners(st: os.stat_result) -> tuple[str, str]:
 def _show_acl(ctx: Ctx, path: str) -> None:
     st = os.stat(path)
     user, group = _owners(st)
-    isdir, mode = stat.S_ISDIR(st.st_mode), st.st_mode
+    mode = st.st_mode
     ctx.stdout.write(f'Acl for "{ctx.show(path)}":\n')
-    ctx.stdout.write(f'  {user + ".%.%":<24}p{_acl_rights(mode >> 6, isdir)}\n')
-    ctx.stdout.write(f'  {"%." + group + ".%":<24} {_acl_rights(mode >> 3, isdir)}\n')
-    ctx.stdout.write(f'  {"%.%.%":<24} {_acl_rights(mode, isdir)}\n')
+    ctx.stdout.write(f'  {user + ".%.%":<24}p{_acl_rights(mode >> 6)}\n')
+    ctx.stdout.write(f'  {"%." + group + ".%":<24} {_acl_rights(mode >> 3)}\n')
+    ctx.stdout.write(f'  {"%.%.%":<24} {_acl_rights(mode)}\n')
 
 
 # --------------------------------------------------------------------------
@@ -878,33 +868,64 @@ def _entry(sid: str, st: os.stat_result) -> int:
     raise ShellError(f'"{sid}" - Linux has entries here only for {user}.%.%, %.{group}.% and %.%.%')
 
 
-@command('EDACL', 'EDIT_ACCESS_CONTROL_LIST', 'change who may do what to an object')
-def cmd_edacl(ctx: Ctx) -> int:
-    usage = 'EDACL [-L] [-A | -AR | -C | -DR sid rights] [-D sid] [-DIR | -FILE] pathname ...'
+_EDACL_USAGE = 'EDACL [-L] [-A | -AR | -C | -DR sid rights] [-D sid] [-DIR | -FILE] pathname ...'
+
+
+def _edacl_commands(args: list[Arg]) -> tuple[list[tuple[str, list[str]]], list[Arg]]:
+    """EDACL's commands, each with its sid and rights, and the other arguments."""
     todo: list[tuple[str, list[str]]] = []
     left: list[Arg] = []
     i = 0
-    while i < len(ctx.args):
-        op = ctx.args[i].upper()
-        if op in _EDACL:
-            words = [str(a) for a in ctx.args[i + 1 : i + 1 + _EDACL[op]]]
-            if len(words) < _EDACL[op]:
-                raise ShellError(
-                    f'{op} needs {"a sid and rights" if _EDACL[op] == 2 else "a sid"}.  Usage: {usage}'
-                )
-            todo.append((op, words))
-            i += _EDACL[op]
-        else:
-            left.append(ctx.args[i])
-        i += 1
-    ctx.args = left
-    p = parse(ctx, {'-DIR': 'flag', '-FILE': 'flag', **QUERY}, usage)
-    if not p.rest:
-        raise ShellError(f'needs a pathname.  Usage: {usage}')
-    todo = todo or [('-L', [])]
+    while i < len(args):
+        op = args[i].upper()
+        count = _EDACL.get(op)
+        if count is None:
+            left.append(args[i])
+            i += 1
+            continue
+        words = [str(a) for a in args[i + 1 : i + 1 + count]]
+        if len(words) < count:
+            wanted = 'a sid and rights' if count == 2 else 'a sid'
+            raise ShellError(f'{op} needs {wanted}.  Usage: {_EDACL_USAGE}')
+        todo.append((op, words))
+        i += 1 + count
+    return todo or [('-L', [])], left
+
+
+def _edited(st: os.stat_result, todo: list[tuple[str, list[str]]]) -> int:
+    """An object's permissions after all of EDACL's commands."""
+    isdir = stat.S_ISDIR(st.st_mode)
+    mode = stat.S_IMODE(st.st_mode)
     for op, words in todo:
+        if op == '-L':
+            continue
+        at = _entry(words[0], st)
+        now = mode >> at & 7
+        bits = _bits(words[1], isdir) if len(words) == 2 else 0
+        if bits is None:
+            raise ShellError(f'"{words[1]}" - not rights for a {"directory" if isdir else "file"}')
+        if op == '-A' and now:
+            raise ShellError(f'"{words[0]}" has an entry already.  -C changes it, -AR adds to it')
+        if op == '-C' and not now:
+            raise ShellError(f'"{words[0]}" has no entry.  -A adds one')
+        if op == '-AR':
+            bits |= now
+        elif op in ('-DR', '-DF'):
+            bits = now & ~bits
+        mode = mode & ~(7 << at) | bits << at
+    return mode
+
+
+@command('EDACL', 'EDIT_ACCESS_CONTROL_LIST', 'change who may do what to an object')
+def cmd_edacl(ctx: Ctx) -> int:
+    todo, ctx.args = _edacl_commands(ctx.args)
+    p = parse(ctx, {'-DIR': 'flag', '-FILE': 'flag', **QUERY}, _EDACL_USAGE)
+    if not p.rest:
+        raise ShellError(f'needs a pathname.  Usage: {_EDACL_USAGE}')
+    for _, words in todo:
         if len(words) == 2 and _bits(words[1], True) is None and _bits(words[1], False) is None:
             raise ShellError(f'"{words[1]}" - not rights.  HELP EDACL lists them')
+    show = any(op == '-L' for op, _ in todo)
     changes = any(op != '-L' for op, _ in todo)
     state: dict = {}
     result = OK
@@ -922,29 +943,9 @@ def cmd_edacl(ctx: Ctx) -> int:
                     break
                 if ans == 'n':
                     continue
-            mode = stat.S_IMODE(st.st_mode)
-            show = False
-            for op, words in todo:  # all of them, or none
-                if op == '-L':
-                    show = True
-                    continue
-                at = _entry(words[0], st)
-                now = mode >> at & 7
-                bits = _bits(words[1], isdir) if len(words) == 2 else 0
-                if bits is None:
-                    raise ShellError(
-                        f'"{words[1]}" - not rights for a {"directory" if isdir else "file"}'
-                    )
-                if op == '-A' and now:
-                    raise ShellError(
-                        f'"{words[0]}" has an entry already.  -C changes it, -AR adds to it'
-                    )
-                if op == '-C' and not now:
-                    raise ShellError(f'"{words[0]}" has no entry.  -A adds one')
-                new = now | bits if op == '-AR' else now & ~bits if op in ('-DR', '-DF') else bits
-                mode = mode & ~(7 << at) | new << at
-            if mode != stat.S_IMODE(st.st_mode):
-                os.chmod(m.path, mode)
+                mode = _edited(st, todo)
+                if mode != stat.S_IMODE(st.st_mode):
+                    os.chmod(m.path, mode)
             if show:
                 _show_acl(ctx, m.path)
         except ShellError as exc:
@@ -998,7 +999,7 @@ def cmd_lvolfs(ctx: Ctx) -> int:
     rows = []
     seen = set()
     try:
-        mounts = open('/proc/mounts').read().splitlines()
+        mounts = Path('/proc/mounts').read_text().splitlines()
     except OSError:
         mounts = ['/ / ext4 rw 0 0']
     for line in mounts:

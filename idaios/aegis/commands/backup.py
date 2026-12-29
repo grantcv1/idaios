@@ -652,11 +652,8 @@ def _tape_name(ctx: Ctx, to: str | None) -> str:
             )
         to = f'//node_{next(iter(nodes))}'
     bare = to.strip('/')
-    if (
-        to.startswith('//')
-        and '/' not in bare
-        or bare.lower().startswith('node_')
-        and '/' not in bare
+    if (to.startswith('//') and '/' not in bare) or (
+        bare.lower().startswith('node_') and '/' not in bare
     ):
         node = find_node(bare)
         if node is None or node.id not in nodes:

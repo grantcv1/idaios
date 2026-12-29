@@ -1,11 +1,8 @@
 """Clicking and typing never select text by accident; dragging does."""
 
+import pygame
 import pytest
-
-pygame = pytest.importorskip('pygame')
-
-from test_pads import F, d, make  # noqa: E402,F401
-from test_windows import uc  # noqa: E402,F401
+from driver import F
 
 
 class Hand:
@@ -35,13 +32,13 @@ class Hand:
 
 
 @pytest.fixture
-def hand(uc):  # noqa: F811
+def hand(uc):
     assert uc.prompt()
     return Hand(uc)
 
 
 def test_an_unsteady_click_does_not_mark(hand):
-    d, dm = hand.d, hand.dm  # noqa: F811
+    d, dm = hand.d, hand.dm
     hand.on_input(40)
     hand.down()
     hand.move(1)
@@ -59,7 +56,7 @@ def test_a_release_that_never_came_does_not_mark(hand):
 
 
 def test_a_drag_stays_in_the_text_and_goes_when_you_type(hand):
-    d, dm = hand.d, hand.dm  # noqa: F811
+    d, dm = hand.d, hand.dm
     d.type('one two')
     hand.on_input(4)
     hand.down()

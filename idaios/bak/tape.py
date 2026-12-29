@@ -56,7 +56,7 @@ class Tape:
             )
 
     @classmethod
-    def make(cls, path: str, shown: str) -> 'Tape':
+    def make(cls, path: str, shown: str) -> Tape:
         """The tape in this folder, a new one if the folder is new or empty."""
         if not is_tape(path):
             os.makedirs(path, mode=0o700, exist_ok=True)

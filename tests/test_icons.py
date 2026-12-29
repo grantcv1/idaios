@@ -2,14 +2,9 @@
 
 import pytest
 
-pygame = pytest.importorskip('pygame')
-
-from test_mail import me  # noqa: E402,F401
-from test_mailwin import folder, start  # noqa: E402,F401
-
 
 @pytest.fixture(params=[(1280, 1024), (640, 360)])
-def d(folder, start, request):  # noqa: F811
+def d(folder, start, request):
     return start(size=request.param)
 
 
@@ -58,7 +53,7 @@ def test_ask_has_a_question_mark(d, monkeypatch):
     assert win.icon_label() == 'SHELL' and picture(d.dm, win) == shell
 
 
-def test_a_message_is_a_mailbox(d, folder, tmp_path):  # noqa: F811
+def test_a_message_is_a_mailbox(d, folder, tmp_path):
     pics = []
     (tmp_path / '7').write_text((folder / '2').read_text())
     for line, label in (

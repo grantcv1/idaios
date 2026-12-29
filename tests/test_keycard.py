@@ -2,13 +2,11 @@
 
 import time
 
+import pygame
 import pytest
 
-pygame = pytest.importorskip('pygame')
-
-from idaios.dm import keycard, keys  # noqa: E402
-from idaios.dm.mailwin import MailWindow  # noqa: E402
-from test_dm import dm  # noqa: E402,F401
+from idaios.dm import keycard, keys
+from idaios.dm.mailwin import MailWindow
 
 
 def press(dm, key, mod=0, up=False):
@@ -31,7 +29,7 @@ def legends(dm):
     return {name: row for name, _, row in dm.card.rows(dm)}
 
 
-def test_shown_after_a_moment_and_gone_on_release(dm):  # noqa: F811
+def test_shown_after_a_moment_and_gone_on_release(dm):
     windows = [w.rect.copy() for w in dm.windows]
     dm.draw()
     before = pygame.image.tobytes(dm.screen, 'RGB')
@@ -50,7 +48,7 @@ def test_shown_after_a_moment_and_gone_on_release(dm):  # noqa: F811
     assert pygame.image.tobytes(dm.screen, 'RGB') == before
 
 
-def test_ctrl_combinations_never_show_it(dm):  # noqa: F811
+def test_ctrl_combinations_never_show_it(dm):
     hold_ctrl(dm)
     press(dm, pygame.K_c, pygame.KMOD_LCTRL)
     wait_out(dm)
@@ -64,14 +62,14 @@ def test_ctrl_combinations_never_show_it(dm):  # noqa: F811
     assert not dm.card.shown
 
 
-def test_a_repeating_ctrl_does_not_start_over(dm):  # noqa: F811
+def test_a_repeating_ctrl_does_not_start_over(dm):
     hold_ctrl(dm)
     due = dm.card.due
     hold_ctrl(dm)
     assert dm.card.due == due
 
 
-def test_keys_do_the_same_with_it_in_view(dm):  # noqa: F811
+def test_keys_do_the_same_with_it_in_view(dm):
     dm.keys.define('F1', "es 'hello'", keep=False)
     hold_ctrl(dm)
     wait_out(dm)
@@ -80,7 +78,7 @@ def test_keys_do_the_same_with_it_in_view(dm):  # noqa: F811
     assert dm.card.shown  # until Ctrl is let go
 
 
-def test_not_before_log_in(dm):  # noqa: F811
+def test_not_before_log_in(dm):
     dm.execute('lo')
     dm.draw()
     dm.flash_from = time.monotonic()
@@ -93,7 +91,7 @@ def test_not_before_log_in(dm):  # noqa: F811
     assert pygame.image.tobytes(dm.screen, 'RGB') == before
 
 
-def test_legends_follow_the_definitions(dm):  # noqa: F811
+def test_legends_follow_the_definitions(dm):
     rows = legends(dm)
     assert list(rows) == ['Shift', '']  # nothing is on Ctrl+F1 to F10
     assert rows[''] == [
@@ -120,7 +118,7 @@ def test_legends_follow_the_definitions(dm):  # noqa: F811
     assert rows['Ctrl'][0] == 'ld -a' and rows['Ctrl'][9] == 'cp netmap'
 
 
-def test_mail_has_its_own_card(dm):  # noqa: F811
+def test_mail_has_its_own_card(dm):
     win = MailWindow(9, ['mail'])
     dm.add_window(win, None)
     assert dm.card.application(dm) == 'MAIL'
@@ -138,7 +136,7 @@ def test_mail_has_its_own_card(dm):  # noqa: F811
     assert dm.card.application(dm) == 'DM' and 'Ctrl' not in legends(dm)
 
 
-def test_every_name_fits_the_smallest_screen_and_is_a_key(dm):  # noqa: F811
+def test_every_name_fits_the_smallest_screen_and_is_a_key(dm):
     assert all(len(n) <= 8 and dm.keys.standard.get(k) for k, n in keycard.NAMES.items())
     dm.out_size = (1280, 720)
     dm.set_scale(2)
@@ -159,11 +157,11 @@ def test_every_name_fits_the_smallest_screen_and_is_a_key(dm):  # noqa: F811
     assert max(c.right for c, _ in cells) <= 640
 
 
-def test_the_standard_definitions_are_known_without_a_file_of_ones_own(dm):  # noqa: F811
+def test_the_standard_definitions_are_known_without_a_file_of_ones_own(dm):
     assert not keys.user_keys_path().exists() and dm.keys.standard['R6S'] == 'help dm_keys'
 
 
-def test_it_has_the_colours_of_its_window(dm):  # noqa: F811
+def test_it_has_the_colours_of_its_window(dm):
     dm.add_window(MailWindow(9, ['mail']), None)
     mail, shell = dm.cur, dm.windows[0]
     assert dm.colors_of(mail) != dm.colors_of(shell)
@@ -188,7 +186,7 @@ def hold_shift(dm):
     press(dm, pygame.K_LSHIFT, pygame.KMOD_LSHIFT)
 
 
-def test_shift_shows_it_too_a_little_later(dm):  # noqa: F811
+def test_shift_shows_it_too_a_little_later(dm):
     hold_shift(dm)
     assert keycard.DELAY < dm.card.until() <= keycard.SHIFT_DELAY
     dm.card.due -= keycard.SHIFT_DELAY
@@ -200,7 +198,7 @@ def test_shift_shows_it_too_a_little_later(dm):  # noqa: F811
 
 
 @pytest.mark.parametrize('in_view', [False, True])
-def test_typing_with_shift_puts_it_away_until_shift_is_pressed_again(dm, in_view):  # noqa: F811
+def test_typing_with_shift_puts_it_away_until_shift_is_pressed_again(dm, in_view):
     hold_shift(dm)
     if in_view:
         dm.card.due -= keycard.SHIFT_DELAY
@@ -215,14 +213,14 @@ def test_typing_with_shift_puts_it_away_until_shift_is_pressed_again(dm, in_view
     assert dm.card.shown
 
 
-def test_shift_with_the_mouse_never_shows_it(dm):  # noqa: F811
+def test_shift_with_the_mouse_never_shows_it(dm):
     hold_shift(dm)
     dm.handle(pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=1))
     dm.card.due -= keycard.SHIFT_DELAY
     assert not dm.card.shown
 
 
-def test_ctrl_and_shift_together(dm):  # noqa: F811
+def test_ctrl_and_shift_together(dm):
     both = pygame.KMOD_LCTRL | pygame.KMOD_LSHIFT
     hold_ctrl(dm)
     wait_out(dm)
@@ -235,7 +233,7 @@ def test_ctrl_and_shift_together(dm):  # noqa: F811
     assert not dm.card.shown
 
 
-def test_the_line_of_the_held_key_stands_out(dm):  # noqa: F811
+def test_the_line_of_the_held_key_stands_out(dm):
     hold_shift(dm)
     dm.card.due -= keycard.SHIFT_DELAY
     dm.draw()

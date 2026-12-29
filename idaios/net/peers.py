@@ -63,7 +63,7 @@ _cache: tuple[object, dict] | None = None
 def load() -> dict:
     """The record: ``{"nodes": {id: record}, "gone": {id: time}, "homes": {user: home}}``.
     A home is ``{id, path, since}``; ``since`` is 0 until somebody uses CHHDIR."""
-    global _cache
+    global _cache  # noqa: PLW0603
     path = ssh_dir() / 'nodes.json'
     try:
         st = path.stat()

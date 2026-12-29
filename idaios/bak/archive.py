@@ -299,7 +299,7 @@ class Reader:
     """Files out of a backup on a tape, by where the index says they are."""
 
     def __init__(self, path: str) -> None:
-        self.raw = open(path, 'rb')
+        self.raw = open(path, 'rb')  # noqa: SIM115
         self.block, self.gz, self.at = -1, None, 0
 
     def seek(self, where: list) -> None:
@@ -343,7 +343,9 @@ class Stream:
 
     def __init__(self, raw) -> None:
         try:
-            self.tar = tarfile.open(fileobj=gzip.GzipFile(fileobj=raw), mode='r|')
+            self.tar = tarfile.open(  # noqa: SIM115
+                fileobj=gzip.GzipFile(fileobj=raw), mode='r|'
+            )
             comment = self.tar.pax_headers.get('comment', '')
         except (tarfile.TarError, EOFError, zlib.error, gzip.BadGzipFile):
             comment = ''

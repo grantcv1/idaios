@@ -185,7 +185,7 @@ def part(path):
 
 
 def cover():
-    from diagrams import INK, SANS, line, rect, svg, text
+    from diagrams import INK, line, rect, svg, text
 
     p = [line(0, 20, 600, 20, 2)]
     for x, name in ((80, '4E0'), (230, '7FFA'), (380, '32D8'), (530, '9E00')):
@@ -326,12 +326,15 @@ def main():
     files = sorted((HERE / 'text').glob('0*.md')) + sorted((HERE / 'text').glob('[a-e]-*.md'))
     parts = [part(f) for f in files]
     named = {**{i: f'Figure {n}' for n, _, i in figures}, **{i: f'Table {n}' for n, _, i in tables}}
+
+    def reference(m: re.Match) -> str:
+        ident = {'f': 'fig-', 't': 'tab-'}[m[1]] + m[2]
+        return f"<a href='#{ident}'>{named[ident].replace(' ', '&nbsp;')}</a>"
+
     parts = [
         re.sub(
             r'\b([ft])\{(\w+)\}',
-            lambda m: "<a href='#{0}'>{1}</a>".format(
-                i := {'f': 'fig-', 't': 'tab-'}[m[1]] + m[2], named[i].replace(' ', '&nbsp;')
-            ),
+            reference,
             p,
         )
         for p in parts

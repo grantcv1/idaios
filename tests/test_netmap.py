@@ -2,10 +2,12 @@
 
 import json
 
+import pygame
 import pytest
+from driver import SHIFT, F, make
 
-from idaios.net import connect, info, map as netmap, peers, remote
-from test_network import answers, net  # noqa: F401
+from idaios.net import connect, peers
+from idaios.net import map as netmap
 
 
 def node(network, *containers):
@@ -23,7 +25,7 @@ def where(m):
     return [(n['name'], [(x['id'], x['state']) for x in n['nodes']]) for n in m['networks']]
 
 
-def test_nodes_go_by_where_they_were_reached(net):  # noqa: F811
+def test_nodes_go_by_where_they_were_reached(net):
     """Two sites can both be 192.168.1; a node counts as here only if it answered here."""
     found = {
         '7ffa': node(HOME),
@@ -53,7 +55,7 @@ def test_nodes_go_by_where_they_were_reached(net):  # noqa: F811
     assert m['networks'][0]['nodes'][2]['containers'] == [['docker_5dc4', 'web']]
 
 
-def test_a_node_that_goes_keeps_its_place(net):  # noqa: F811
+def test_a_node_that_goes_keeps_its_place(net):
     maps = netmap.Mapper()
     at = {'9e00': ['192.168.1.9', 22]}
     maps.make({'7ffa': node(HOME), '9e00': node(HOME, ('5dc4', 'web'))}, {}, at)
@@ -77,7 +79,7 @@ def test_own_network(monkeypatch):
     assert connect.own_network() == ''
 
 
-def test_as_text(net, answers, monkeypatch):  # noqa: F811
+def test_as_text(net, answers, monkeypatch):
     monkeypatch.setattr(connect, 'own_network', lambda: HOME)
     monkeypatch.setattr(connect, 'browse', lambda: {'32d8': {}, '9e00': {}})
     monkeypatch.setattr(connect, 'addresses', lambda: {'9e00': ['192.168.1.9', 22]})
@@ -90,10 +92,6 @@ def test_as_text(net, answers, monkeypatch):  # noqa: F811
     net('netmap 9e00')
     assert 'not an option' in net.errors
 
-
-pygame = pytest.importorskip('pygame')
-
-from test_pads import CTRL, SHIFT, F, d, make  # noqa: E402,F401
 
 NOTE = {
     'every': 30,
@@ -161,9 +159,9 @@ def test_the_picture(tmp_path, monkeypatch, size):
         pygame.quit()
 
 
-def test_this_node_is_filled(d):  # noqa: F811
+def test_this_node_is_filled(d):
     dm, win = d.dm, d.dm.cur
-    ink, pad = dm.colors_of(win)
+    ink, _pad = dm.colors_of(win)
 
     def inked(state):
         win.take_note(
@@ -194,7 +192,7 @@ def test_this_node_is_filled(d):  # noqa: F811
     assert inked('here') > inked('up') > inked('silent')
 
 
-def test_netmap_in_a_pad(d):  # noqa: F811
+def test_netmap_in_a_pad(d):
     assert d.prompt()
     win = d.dm.cur
     d.type('netmap\n')
@@ -205,7 +203,7 @@ def test_netmap_in_a_pad(d):  # noqa: F811
 
 
 @pytest.mark.parametrize('program', ['netmap', 'dspst -r1'])
-def test_in_a_window_of_its_own(d, program):  # noqa: F811
+def test_in_a_window_of_its_own(d, program):
     assert d.prompt()
     first = d.dm.cur
     d.cmd(f'cp {program}')
@@ -215,7 +213,7 @@ def test_in_a_window_of_its_own(d, program):  # noqa: F811
     assert d.wait(lambda: d.dm.windows == [first])
 
 
-def test_a_window_that_shows_nothing_stays_to_say_why(d):  # noqa: F811
+def test_a_window_that_shows_nothing_stays_to_say_why(d):
     assert d.prompt()
     d.cmd('cp netmap 9e00')
     win = d.dm.cur

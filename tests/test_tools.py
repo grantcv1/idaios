@@ -219,7 +219,7 @@ def test_fmt_fills_and_justifies(sh):
 
 def test_fmt_requests(sh, files):
     files(more='from a file\n')
-    t = lambda s: body(pipe(sh, PLAIN + s, 'fmt'))  # noqa: E731
+    t = lambda s: body(pipe(sh, PLAIN + s, 'fmt'))
     assert t('.ce\nmid\nleft\n') == [' ' * 8 + 'mid', 'left']
     assert t('.in 4\n.ti -2\nfirst\n.br\nnext\n.in -4\nend\n') == ['  first', '    next', 'end']
     assert t('.nr x 5\n.nr x +2\n@nx\n') == ['7']
@@ -339,7 +339,6 @@ def test_tz(sh, monkeypatch):
 
 # ------------------------------------------------------------------ help, and what ASK may run
 def test_every_dm_command_is_explained(sh):
-    pytest.importorskip('pygame')
     from idaios.dm.screen import DisplayManager
 
     have = {n[4:].upper() for n in dir(DisplayManager) if n.startswith('cmd_')} - {
@@ -363,7 +362,7 @@ def test_what_ask_may_run_by_itself(tmp_path):
 
     (tmp_path / '.ssh').mkdir()
     (tmp_path / '.ssh/id').write_text('secret')
-    check = lambda s: gate.check(s, str(tmp_path))  # noqa: E731
+    check = lambda s: gate.check(s, str(tmp_path))
     for line in (
         'catf a | srf | dldupl -o',
         'cmf a b',
@@ -393,8 +392,8 @@ def test_what_ask_may_run_by_itself(tmp_path):
 
 
 def test_a_pad_gives_lines_to_commands_that_have_no_prompt(tmp_path, monkeypatch):
-    pygame = pytest.importorskip('pygame')
-    from test_pads import make
+    import pygame
+    from driver import make
 
     d = make(tmp_path, monkeypatch)
     try:

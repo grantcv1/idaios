@@ -28,6 +28,7 @@ Control statements:
 
 from __future__ import annotations
 
+from collections.abc import Container
 from dataclasses import dataclass, field
 
 
@@ -58,7 +59,7 @@ class Seg:
 @dataclass
 class Word:
     segs: list[Seg] = field(default_factory=list)
-    group: list['Word'] | None = None
+    group: list[Word] | None = None
 
     def plain(self) -> str | None:
         """The word's text if it is one unquoted literal, else None."""
@@ -98,241 +99,253 @@ def raw_escape(text: str) -> str:
     return ''.join('@' + c if c in _SPECIAL_RAW else c for c in text)
 
 
-def lex(src: str) -> list[Tok]:
-    toks: list[Tok] = []
-    i = 0
-    n = len(src)
+class _Lexer:
+    """Cuts source text into tokens.  ``at`` is the place reached in ``src``."""
 
-    def read_word(stop: str) -> tuple[Word, int]:
-        nonlocal i
+    def __init__(self, src: str) -> None:
+        self.src = src
+        self.at = 0
+        self.toks: list[Tok] = []
+        # (delimiter, segment to fill) of in-line data that starts on the next line
+        self.heredocs: list[tuple[str, Seg]] = []
+
+    def peek(self, ahead: int = 0) -> str:
+        """The character here, or further on; '' past the end."""
+        return self.src[self.at + ahead : self.at + ahead + 1]
+
+    def take_while(self, chars: Container[str], start: int) -> str:
+        """The run of ``chars`` from ``start``, which is then behind us."""
+        end = start
+        while end < len(self.src) and self.src[end] in chars:
+            end += 1
+        self.at = end
+        return self.src[start:end]
+
+    def take_until(self, char: str, start: int) -> str:
+        """What is between ``start`` and ``char``, which are then behind us."""
+        end = self.src.find(char, start)
+        if end < 0:
+            raise Incomplete('unclosed quote')
+        self.at = end + 1
+        return self.src[start:end]
+
+    # ------------------------------------------------------------- words
+    def word(self, stop: str = '') -> Word:
+        """Read a word, up to a blank, an operator or one of ``stop``.  It has no
+        segments if there is none here."""
         w = Word()
         lit: list[str] = []
         raw: list[str] = []
 
-        def flush(quoted: bool = False) -> None:
-            if lit or raw:
-                w.segs.append(Seg('lit', ''.join(lit), quoted, ''.join(raw)))
+        def flush() -> None:
+            if lit:
+                w.segs.append(Seg('lit', ''.join(lit), False, ''.join(raw)))
                 lit.clear()
                 raw.clear()
 
-        # An expression ((...)) as a whole word or part of one.
-        while i < n:
-            c = src[i]
-            if c in ' \t\n;|<>' or c in stop:
-                break
+        while (c := self.peek()) and c not in ' \t\n;|<>' and c not in stop:
             if c == '@':
-                if i + 1 >= n:
+                e = self.peek(1)
+                if not e:
                     raise Incomplete('line ends with @')
-                if src[i + 1] == '\n':
-                    i += 2
+                self.at += 2
+                if e == '\n':
                     break
-                e = src[i + 1]
                 # "@" hides a shell special character.  Before anything else it
                 # is kept, so pattern escapes such as @t and @1 reach FPAT/CHPAT.
                 lit.append(e if e in _SHELL_SPECIAL else '@' + e)
                 raw.append('@' + e)
-                i += 2
                 continue
-            if c == '(' and src.startswith('((', i):
+            segs = self.special(c)
+            if segs:
                 flush()
-                depth = 0
-                j = i
-                while j < n:
-                    if src[j] == '(':
-                        depth += 1
-                    elif src[j] == ')':
-                        depth -= 1
-                        if depth == 0:
-                            break
-                    j += 1
-                if j >= n:
-                    raise Incomplete('expression has no closing ))')
-                w.segs.append(Seg('expr', src[i + 2 : j - 1]))
-                i = j + 1
-                continue
-            if c == "'":
-                flush()
-                j = src.find("'", i + 1)
-                if j < 0:
-                    raise Incomplete('unclosed quote')
-                text = src[i + 1 : j]
-                w.segs.append(Seg('lit', text, True, raw_escape(text)))
-                i = j + 1
-                continue
-            if c == '"':
-                flush()
-                i += 1
-                buf: list[str] = []
-                while True:
-                    if i >= n:
-                        raise Incomplete('unclosed quote')
-                    d = src[i]
-                    if d == '"':
-                        i += 1
-                        break
-                    if d == '@' and i + 1 < n:
-                        e = src[i + 1]
-                        buf.append(e if e in '"^@' else '@' + e)
-                        i += 2
-                        continue
-                    if d == '^':
-                        seg = _read_caret()
-                        if seg is not None:
-                            if buf:
-                                t = ''.join(buf)
-                                w.segs.append(Seg('lit', t, True, raw_escape(t)))
-                                buf.clear()
-                            w.segs.append(seg)
-                            continue
-                    buf.append(d)
-                    i += 1
-                t = ''.join(buf)
-                w.segs.append(Seg('lit', t, True, raw_escape(t)))
-                continue
-            if c == '^':
-                seg = _read_caret()
-                if seg is not None:
-                    flush()
-                    w.segs.append(seg)
-                    continue
-            lit.append(c)
-            raw.append(c)
-            i += 1
+                w.segs += segs
+            else:
+                lit.append(c)
+                raw.append(c)
+                self.at += 1
         flush()
-        return w, i
+        return w
 
-    def _read_caret() -> Seg | None:
-        """At a ``^``: read a variable or active function, or return None."""
-        nonlocal i
-        if i + 1 >= n:
-            return None
-        d = src[i + 1]
-        if d in '"\'':
-            j = src.find(d, i + 2)
-            if j < 0:
+    def special(self, c: str) -> list[Seg]:
+        """The segments of the quotation, expression or ``^`` that begins here, if one does."""
+        if c == '(' and self.peek(1) == '(':
+            return [self.expression()]
+        if c == "'":
+            return [_quoted(self.take_until("'", self.at + 1))]
+        if c == '"':
+            return self.double_quoted()
+        if c == '^':
+            seg = self.caret()
+            return [seg] if seg else []
+        return []
+
+    def expression(self) -> Seg:
+        """At ``((``: read through the ``))`` that closes it."""
+        depth = 0
+        for end in range(self.at, len(self.src)):
+            if self.src[end] == '(':
+                depth += 1
+            elif self.src[end] == ')':
+                depth -= 1
+                if depth == 0:
+                    seg = Seg('expr', self.src[self.at + 2 : end - 1])
+                    self.at = end + 1
+                    return seg
+        raise Incomplete('expression has no closing ))')
+
+    def double_quoted(self) -> list[Seg]:
+        """At a ``"``: read the quotation, in which ``^`` and ``@`` still work."""
+        segs: list[Seg] = []
+        text: list[str] = []
+        self.at += 1
+        while (c := self.peek()) != '"':
+            if not c:
                 raise Incomplete('unclosed quote')
-            seg = Seg('cmd', src[i + 2 : j], raw=src[i : j + 1])
-            i = j + 1
-            return seg
-        if d.isdigit():
-            j = i + 1
-            while j < n and src[j].isdigit():
-                j += 1
-            seg = Seg('var', src[i + 1 : j], raw=src[i:j])
-            i = j
-            return seg
-        if d == '*':
-            i += 2
+            e = self.peek(1)
+            if c == '@' and e:
+                text.append(e if e in '"^@' else '@' + e)
+                self.at += 2
+                continue
+            seg = self.caret() if c == '^' else None
+            if seg is None:
+                text.append(c)
+                self.at += 1
+                continue
+            if text:
+                segs.append(_quoted(''.join(text)))
+                text.clear()
+            segs.append(seg)
+        self.at += 1
+        return [*segs, _quoted(''.join(text))]
+
+    def caret(self) -> Seg | None:
+        """At a ``^``: read a variable or active function, or return None."""
+        start = self.at
+        c = self.peek(1)
+        if not c:
+            return None
+        if c in '"\'':
+            text = self.take_until(c, start + 2)
+            return Seg('cmd', text, raw=self.src[start : self.at])
+        if c == '*':
+            self.at += 2
             return Seg('var', '*', raw='^*')
-        if d in _NAME_START:
-            j = i + 1
-            while j < n and src[j] in _NAME_CHARS:
-                j += 1
-            seg = Seg('var', src[i + 1 : j], raw=src[i:j])
-            i = j
-            return seg
+        if c.isdigit():
+            end = start + 1
+            while self.src[end : end + 1].isdigit():
+                end += 1
+            self.at = end
+            return Seg('var', self.src[start + 1 : end], raw=self.src[start:end])
+        if c in _NAME_START:
+            name = self.take_while(_NAME_CHARS, start + 1)
+            return Seg('var', name, raw='^' + name)
         return None
 
-    heredocs: list[tuple[str, Seg]] = []  # (delimiter, segment to fill) waiting for the next line
-
-    while i < n:
-        c = src[i]
-        if c in ' \t\r':
-            i += 1
-            continue
-        if c == '\n':
-            toks.append(Tok('nl'))
-            i += 1
-            # In-line data (<< or <<?) starts on the next line and runs up to a
-            # line holding only the delimiter.
-            for delim, seg in heredocs:
-                body: list[str] = []
-                while True:
-                    if i >= n:
-                        raise Incomplete(f'in-line data has no closing {delim}')
-                    j = src.find('\n', i)
-                    line = src[i:] if j < 0 else src[i:j]
-                    i = n if j < 0 else j + 1
-                    if line.strip() == delim:
-                        break
-                    body.append(line + '\n')
-                seg.text = ''.join(body)
-            heredocs = []
-            continue
-        if c == '@' and i + 1 < n and src[i + 1] == '\n':
-            i += 2
-            continue
-        if c == '@' and i + 1 >= n:
-            raise Incomplete('line ends with @')
-        if c == '#':
-            j = src.find('\n', i)
-            i = n if j < 0 else j
-            continue
-        if c == ';':
-            toks.append(Tok('op', ';'))
-            i += 1
-            continue
-        if c == '|':
-            toks.append(Tok('op', '|'))
-            i += 1
-            continue
-        if c == '&' and (i + 1 >= n or src[i + 1] in ' \t\n;'):
-            toks.append(Tok('op', '&'))
-            i += 1
-            continue
-        if c in '<>':
-            for op in _REDIRS:
-                if src.startswith(op, i):
-                    toks.append(Tok('op', op))
-                    i += len(op)
-                    break
-            if op in ('<<', '<<?'):
-                while i < n and src[i] in ' \t':
-                    i += 1
-                j = i
-                while j < n and src[j] not in ' \t\n;':
-                    j += 1
-                delim = src[i:j]
-                if not delim:
-                    raise ParseError(f'{op} needs a delimiter, as in <<! or << /')
-                i = j
-                seg = Seg('here', '', True)
-                toks.append(Tok('word', Word([seg])))
-                heredocs.append((delim, seg))
-            continue
-        if c == '(' and not src.startswith('((', i):
-            # A group of names: (a b c)
-            i += 1
-            members: list[Word] = []
-            while True:
-                while i < n and src[i] in ' \t':
-                    i += 1
-                if i >= n:
-                    raise Incomplete('unclosed (')
-                if src[i] == ')':
-                    i += 1
-                    break
-                if src[i] == '\n':
-                    raise ParseError('name group ( ... ) must be on one line')
-                w, i = read_word(')')
-                if not w.segs:
-                    raise ParseError(f'unexpected {src[i]!r} in name group')
+    def group(self) -> Word:
+        """At a ``(``: read a group of names, ``(a b c)``."""
+        self.at += 1
+        members: list[Word] = []
+        while True:
+            self.take_while(' \t', self.at)
+            c = self.peek()
+            if not c:
+                raise Incomplete('unclosed (')
+            if c == ')':
+                self.at += 1
+                break
+            if c == '\n':
+                raise ParseError('name group ( ... ) must be on one line')
+            before = self.at
+            w = self.word(')')
+            if w.segs:
                 members.append(w)
-            # A group may be followed directly by more word text: (a b).bak
-            tail, i = read_word('')
-            g = Word(group=members)
-            if tail.segs:
-                g.group = [Word(m.segs + tail.segs) for m in members]
-            toks.append(Tok('word', g))
-            continue
-        w, i = read_word('')
-        if w.segs:
-            toks.append(Tok('word', w))
-        elif i < n and src[i] not in ' \t\n;|<>':
-            raise ParseError(f'unexpected character {src[i]!r}')
-    if heredocs:
-        raise Incomplete(f'in-line data has no closing {heredocs[0][0]}')
-    return toks
+            elif self.at == before:  # not even an @ that continues the line
+                raise ParseError(f'unexpected {c!r} in name group')
+        # A group may be followed directly by more word text: (a b).bak
+        tail = self.word()
+        if tail.segs:
+            members = [Word(m.segs + tail.segs) for m in members]
+        return Word(group=members)
+
+    # ------------------------------------------------------------- in-line data
+    def heredoc(self, op: str) -> None:
+        """After ``<<`` or ``<<?``: read the delimiter.  The data comes later."""
+        self.take_while(' \t', self.at)
+        start = self.at
+        while self.peek() and self.peek() not in ' \t\n;':
+            self.at += 1
+        delim = self.src[start : self.at]
+        if not delim:
+            raise ParseError(f'{op} needs a delimiter, as in <<! or << /')
+        seg = Seg('here', '', True)
+        self.toks.append(Tok('word', Word([seg])))
+        self.heredocs.append((delim, seg))
+
+    def fill_heredocs(self) -> None:
+        """At the start of a line: read the data of each ``<<`` on the line before,
+        up to a line that holds only its delimiter."""
+        for delim, seg in self.heredocs:
+            body: list[str] = []
+            while True:
+                if self.at >= len(self.src):
+                    raise Incomplete(f'in-line data has no closing {delim}')
+                line, _, _ = self.src[self.at :].partition('\n')
+                self.at = min(self.at + len(line) + 1, len(self.src))
+                if line.strip() == delim:
+                    break
+                body.append(line + '\n')
+            seg.text = ''.join(body)
+        self.heredocs = []
+
+    # ------------------------------------------------------------- everything
+    def operator(self) -> str:
+        """The operator that begins here ('' if none does), which is then behind us."""
+        c = self.peek()
+        op = ''
+        if c in (';', '|') or (c == '&' and self.peek(1) in ('', ' ', '\t', '\n', ';')):
+            op = c
+        elif c in ('<', '>'):
+            op = next(r for r in _REDIRS if self.src.startswith(r, self.at))
+        self.at += len(op)
+        return op
+
+    def tokens(self) -> list[Tok]:
+        while c := self.peek():
+            if c in ' \t\r':
+                self.at += 1
+            elif c == '\n':
+                self.toks.append(Tok('nl'))
+                self.at += 1
+                self.fill_heredocs()
+            elif c == '@' and self.peek(1) == '\n':
+                self.at += 2
+            elif c == '#':
+                end = self.src.find('\n', self.at)
+                self.at = len(self.src) if end < 0 else end
+            elif op := self.operator():
+                self.toks.append(Tok('op', op))
+                if op in ('<<', '<<?'):
+                    self.heredoc(op)
+            elif c == '(' and self.peek(1) != '(':
+                self.toks.append(Tok('word', self.group()))
+            else:
+                w = self.word()
+                if w.segs:
+                    self.toks.append(Tok('word', w))
+                elif self.peek() and self.peek() not in ' \t\n;|<>':
+                    raise ParseError(f'unexpected character {self.peek()!r}')
+        if self.heredocs:
+            raise Incomplete(f'in-line data has no closing {self.heredocs[0][0]}')
+        return self.toks
+
+
+def _quoted(text: str) -> Seg:
+    return Seg('lit', text, True, raw_escape(text))
+
+
+def lex(src: str) -> list[Tok]:
+    return _Lexer(src).tokens()
 
 
 # --------------------------------------------------------------------------
@@ -436,7 +449,7 @@ def _split_enders(pipes: list[Pipeline]) -> list[Pipeline]:
             if cut and (depth > 0):
                 parts = []
                 start = 0
-                for j in cut + [len(words)]:
+                for j in [*cut, len(words)]:
                     if j > start:
                         parts.append(
                             Pipeline(
@@ -501,7 +514,7 @@ def _items(pipes: list[Pipeline]) -> list:
             items.append((kw,))
             tail = first.words[1:]
             if tail or len(p.cmds) > 1:
-                items.append(Pipeline([Simple(tail, first.redirs)] + p.cmds[1:], p.background))
+                items.append(Pipeline([Simple(tail, first.redirs), *p.cmds[1:]], p.background))
             continue
         items.append(p)
     return items
@@ -562,5 +575,5 @@ def parse(src: str) -> list:
                 raise ParseError(f'{it[0]} without a matching statement')
         return body, None
 
-    body, t = seq(())
+    body, _t = seq(())
     return body

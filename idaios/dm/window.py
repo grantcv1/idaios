@@ -17,15 +17,15 @@ import time
 import pygame
 
 from ..aegis import names
-from ..aegis.node import local_node
 from ..aegis.commands.help import write_handover
+from ..aegis.node import local_node
 from .editpad import Pad, char_col, visual_col
 from .pad import Transcript
 from .session import ShellSession
 
 
 class View:
-    def __init__(self, pad: Pad, win: 'Window | None' = None) -> None:
+    def __init__(self, pad: Pad, win: Window | None = None) -> None:
         self.pad = pad
         self.win = win
         self.line = 0

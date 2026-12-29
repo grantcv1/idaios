@@ -116,7 +116,10 @@ class Statistics:
         self.last = new
         ticks = max(1, new.total - old.total)
         seconds = max(0.001, new.when - old.when)
-        percent = lambda n: round(min(100.0, max(0.0, 100 * n / ticks)), 1)  # noqa: E731
+
+        def percent(n: float) -> float:
+            return round(min(100.0, max(0.0, 100 * n / ticks)), 1)
+
         idle = new.idle - old.idle
         used: dict[str, int] = {}
         system: dict[str, int] = {}
@@ -151,7 +154,10 @@ class Statistics:
         )
         order = [n for n in ('(dspst)', *pads) if n in used]
         rows += [(n, percent(used[n])) for n in [*order, *others[:MOST], *ends]]
-        rate = lambda a, b: max(0, round((b - a) / seconds))  # noqa: E731
+
+        def rate(before: float, now: float) -> int:
+            return max(0, round((now - before) / seconds))
+
         got, sent = rate(old.got, new.got), rate(old.sent, new.sent)
         return [
             {'name': 'Process Name', 'axis': 'CPU Percentage', 'max': 100, 'rows': rows},
@@ -240,7 +246,10 @@ def cmd_dspst(ctx: Ctx) -> int:
             )
             other = _from_there(ctx, node, line)
     counts = None if other else Statistics(p.has('LI') or everything, p.has('M') or everything)
-    choose = lambda s: (s[:1] if processes else []) + (s[1:] if io else [])  # noqa: E731
+
+    def choose(s: list) -> list:
+        return (s[:1] if processes else []) + (s[1:] if io else [])
+
     try:
         wait = 0.5 if pad or p.has('DATA') else 1.0
         while True:

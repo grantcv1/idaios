@@ -63,6 +63,13 @@ def _edid_cm(path: Path) -> tuple[int, int] | None:
     return (w, h) if w and h and (w, h) not in ((16, 9), (16, 10)) else None
 
 
+def _read(path: Path) -> str:
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return ''
+
+
 def outputs(root: Path = DRM) -> list[Output]:
     found = []
     try:
@@ -73,24 +80,17 @@ def outputs(root: Path = DRM) -> list[Output]:
         m = re.fullmatch(r'(card\d+)-(.+)', d.name)
         if not m or not (d / 'status').exists():
             continue
-
-        def read(f: str) -> str:
-            try:
-                return (d / f).read_text().strip()
-            except OSError:
-                return ''
-
         size = None
-        first = read('modes').splitlines()[:1]
+        first = _read(d / 'modes').splitlines()[:1]
         mm = re.match(r'(\d+)x(\d+)', first[0]) if first else None
         if mm:
             size = (int(mm.group(1)), int(mm.group(2)))
-        cid = read('connector_id')
+        cid = _read(d / 'connector_id')
         found.append(
             Output(
                 m.group(1),
                 m.group(2),
-                read('status') == 'connected',
+                _read(d / 'status') == 'connected',
                 size,
                 int(cid) if cid.isdigit() else None,
                 _edid_cm(d / 'edid'),

@@ -100,7 +100,7 @@ class KeyCard:
             # Ctrl+C, a capital and the like.  A card in view stays for Ctrl+F1 or
             # Shift+F1, and with Ctrl for any key; what is typed with Shift must be seen.
             function = pygame.K_F1 <= ev.key <= pygame.K_F12
-            if not self.shown or not function and not self.held & pygame.KMOD_CTRL:
+            if not self.shown or (not function and not self.held & pygame.KMOD_CTRL):
                 self.put_away()
         elif ev.type == pygame.KEYUP and ev.key in CTRL + SHIFT:
             if not self.held:  # with both down, it stays for the other

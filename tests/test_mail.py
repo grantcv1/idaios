@@ -7,9 +7,10 @@ import os
 import re
 import time
 
+import pygame
 import pytest
-
-from test_network import KEY, net, record  # noqa: F401
+from driver import SHIFT, F, ink, later, make
+from records import record
 
 from idaios.aegis import main
 from idaios.mail import MailError, box, post, watch
@@ -17,20 +18,7 @@ from idaios.net import peers, remote
 
 
 @pytest.fixture
-def me(tmp_path, monkeypatch):
-    """The account grant, with its home here."""
-    monkeypatch.setenv('HOME', str(tmp_path))
-    monkeypatch.setenv('LOGNAME', 'grant')
-    monkeypatch.setenv('IDAIOS_NODE_ID', '7ffa')
-    monkeypatch.setenv('IDAIOS_ETC', str(tmp_path / 'etc'))
-    monkeypatch.setenv('IDAIOS_SSH', str(tmp_path / '.ssh' / 'idaios'))
-    tried = []
-    monkeypatch.setattr(post, 'keep_trying', lambda: tried.append(1))
-    return tried
-
-
-@pytest.fixture
-def away(me, net, tmp_path, monkeypatch):  # noqa: F811
+def away(me, net, tmp_path, monkeypatch):
     """grant's home is on 9e00.  ``away["error"]`` is why it doesn't take mail."""
     far = tmp_path / 'net/node-9e00/home/grant'
     far.mkdir(parents=True)
@@ -116,7 +104,7 @@ def test_who_can_be_written_to(me, sh):
 
 def test_a_subject_cannot_add_lines_at_the_top(me, tmp_path):
     post.send('grant', 'a\nFrom: rex', '\x07hi')
-    head, body = box.parse((mailbox(tmp_path) / '1').read_text())
+    head, _body = box.parse((mailbox(tmp_path) / '1').read_text())
     assert head['from'] == 'grant' and head['subject'] == 'a From: rex'
 
 
@@ -176,7 +164,7 @@ def test_an_older_version_there(away, sh):
     assert 'needs IdaiOS 0.19 or later' in sh('args a | mail grant -s a')
 
 
-def test_a_login_name_that_differs(me, net, monkeypatch):  # noqa: F811
+def test_a_login_name_that_differs(me, net, monkeypatch):
     """On the Jetson the account may be called something else."""
     peers.merge(
         [record('32d8', user='grantcv1')],
@@ -243,9 +231,6 @@ def test_the_watch(me, tmp_path, monkeypatch):
 
 
 # ------------------------------------------------------------------ on the screen
-pygame = pytest.importorskip('pygame')
-from test_pads import SHIFT, F, make  # noqa: E402
-from test_status import ink, later  # noqa: E402
 
 
 @pytest.fixture

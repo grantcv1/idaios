@@ -33,12 +33,12 @@ import re
 from dataclasses import dataclass
 
 __all__ = [
-    'AegisRegexError',
-    'translate',
-    'compile',
     'AegisPattern',
-    'expand_replacement',
+    'AegisRegexError',
     'check_replacement',
+    'compile',
+    'expand_replacement',
+    'translate',
 ]
 
 
@@ -103,7 +103,7 @@ def _parse_class(pat: str, i: int) -> tuple[str, int]:
         raise AegisRegexError('empty character class')
     k = 0
     while k < len(chars):
-        c, esc = chars[k]
+        c, _esc = chars[k]
         is_range = k + 2 < len(chars) and chars[k + 1] == ('-', False)
         if is_range:
             hi, _ = chars[k + 2]
@@ -254,7 +254,7 @@ class AegisPattern:
         return self.regex.subn(lambda m: expand_replacement(repl, m), text, count=count)
 
 
-def check_replacement(repl: str, pattern: 'AegisPattern') -> None:
+def check_replacement(repl: str, pattern: AegisPattern) -> None:
     """Raise if ``repl`` uses a tag the pattern does not have."""
     _check_replacement(repl, pattern.regex.groups)
 
@@ -271,7 +271,7 @@ def _check_replacement(repl: str, groups: int) -> None:
             i += 1
 
 
-def compile(pattern: str, ignore_case: bool = False) -> AegisPattern:  # noqa: A001
+def compile(pattern: str, ignore_case: bool = False) -> AegisPattern:
     """Compile an Aegis pattern.
 
     Shell commands (FPAT, CHPAT) are case-sensitive unless asked otherwise;

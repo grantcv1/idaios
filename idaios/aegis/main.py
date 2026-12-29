@@ -63,10 +63,10 @@ def main(argv: list[str] | None = None) -> int:
     if ns.crp or ns.net_join or ns.net_info or ns.net_leave:
         return _for_another_node(ns)
     if ns.command is not None:
-        sh = Shell(params=['sh'] + ns.args)
+        sh = Shell(params=['sh', *ns.args])
         return sh.run_toplevel(ns.command)
     if ns.script:
-        sh = Shell(params=[ns.script] + ns.args)
+        sh = Shell(params=[ns.script, *ns.args])
         path = sh.find_program(ns.script)
         if path is None:
             sys.stderr.write(f'?(sh) "{ns.script}" - name not found\n')

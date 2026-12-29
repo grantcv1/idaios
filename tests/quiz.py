@@ -23,9 +23,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from idaios.aegis.shell import Shell  # noqa: E402,F401  (its commands are what the model is told about)
-from idaios.ask import AskError, chat, models  # noqa: E402
-from idaios.ask.tools import Tools  # noqa: E402
+from idaios.ask import AskError, chat, models
+from idaios.ask.tools import Tools
 
 #: The question, what a right answer has in it, and what it must not have.
 QUIZ = [

@@ -51,7 +51,7 @@ def _line(node: str, timeout: float):
     """An HTTP connection to Ollama on a node; '' is this one.  Closing it stops an answer."""
     http_line = http.client.HTTPConnection('127.0.0.1', PORT, timeout=timeout)
     ssh = None
-    errors = tempfile.TemporaryFile()
+    errors = tempfile.TemporaryFile()  # noqa: SIM115
     try:
         if node:
             ours, theirs = socket.socketpair()

@@ -231,7 +231,9 @@ class NetMap:
         """What to draw, from the top: a heading, nodes, and whether they are on a line."""
         from ..net.map import network_name
 
-        loose = lambda ids, state: [{'id': n, 'state': state, 'containers': []} for n in ids]  # noqa: E731
+        def loose(ids: list, state: str) -> list[dict]:
+            return [{'id': n, 'state': state, 'containers': []} for n in ids]
+
         out = [(network_name(net['name']), net['nodes'], True) for net in self.networks]
         if self.silent:
             out.append(('Not answering', loose(self.silent, 'silent'), False))
@@ -267,7 +269,11 @@ class NetMap:
         cw, ch = font.w, font.h
         left, right = view.x + 2 * cw, view.right - 2 * cw
         box_h, drop = ch + 5, ch
-        text = lambda x, y, what, color=ink: s and font.draw(s, x, y, what, color)  # noqa: E731
+
+        def text(x: int, y: int, what: str, color=ink) -> None:
+            if s:
+                font.draw(s, x, y, what, color)
+
         y = view.y + 2
         for name, nodes, on_line in self.groups():
             widest = max((len(c) for n in nodes for c, _ in n['containers']), default=0)

@@ -3,12 +3,10 @@
 import builtins
 import os
 import sys
-import time
 
+import pygame
 import pytest
-
-pygame = pytest.importorskip('pygame')
-from test_pads import F, make  # noqa: E402
+from driver import F, make
 
 # Asks as sudo does (line mode) or as sudo-rs does (not), for as long as it is told
 ASK = """import sys, termios

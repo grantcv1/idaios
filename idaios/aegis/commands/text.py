@@ -9,11 +9,12 @@ Reference.
 from __future__ import annotations
 
 import heapq
+import itertools
 import os
 import re
 import shutil
 import time
-from typing import Iterator
+from collections.abc import Iterator
 
 from .. import regex
 from ..opts import parse, split_at_marker
@@ -152,7 +153,7 @@ def cmd_tlc(ctx: Ctx) -> int:
         {c for i, c in enumerate(frm) if to and i >= len(to) - 1} if len(frm) > len(to) else set()
     )
     was_squeezed = False
-    for chunk in iter(lambda: ctx.stdin.readline(), ''):
+    for chunk in iter(ctx.stdin.readline, ''):
         out = []
         for c in chunk:
             if c in squeeze:
@@ -251,7 +252,9 @@ def cmd_lamf(ctx: Ctx) -> int:
             else:
                 for m, _ in expand_all(ctx, [a]):
                     try:
-                        f = open(m.path, encoding='utf-8', errors='replace', newline='')
+                        f = open(  # noqa: SIM115
+                            m.path, encoding='utf-8', errors='replace', newline=''
+                        )
                     except OSError as exc:
                         ctx.err(f'"{m.shown}" - {exc.strerror.lower()}')
                         st = ERROR
@@ -293,28 +296,14 @@ def cmd_pagf(ctx: Ctx) -> int:
         when = os.stat(m.path).st_mtime if m else time.time()
         date = time.strftime('%Y/%m/%d  %H:%M', time.localtime(when))
         name = ctx.show(m.path) if m else ''
-        page: list[str] = []
-        number = 0
-
-        def put() -> None:
-            nonlocal number
-            number += 1
+        lines = lines_of(f)
+        for number in itertools.count(1):
+            page = list(itertools.islice(lines, body))
+            if not page and number > 1:
+                break
             head = f'{name}   {date}   Page {number}'.strip()
-            ctx.stdout.write(
-                '\n' * 2
-                + head
-                + '\n' * 4
-                + ''.join(s + '\n' for s in page)
-                + '\n' * (body - len(page) + 3)
-            )
-            page.clear()
-
-        for line in lines_of(f):
-            page.append(line)
-            if len(page) == body:
-                put()
-        if page or not number:
-            put()
+            text = ''.join(s + '\n' for s in page)
+            ctx.stdout.write(f'\n\n{head}\n\n\n\n{text}' + '\n' * (body - len(page) + 3))
     return OK
 
 
@@ -410,7 +399,9 @@ def cmd_fpatb(ctx: Ctx) -> int:
     start = regex.compile(p.get('B')) if p.has('B') else None
     end = regex.compile(p.get('E')) if p.has('E') else None
     first = at_least(p, 'L', 1, 1) if p.has('L') else None
-    out = open(ctx.path(p.get('OUT')), 'w', encoding='utf-8') if p.has('OUT') else ctx.stdout
+    out = ctx.stdout
+    if p.has('OUT'):
+        out = open(ctx.path(p.get('OUT')), 'w', encoding='utf-8')  # noqa: SIM115
     total = 0
     try:
         for m, f in _inputs(ctx, names):
@@ -447,7 +438,7 @@ def cmd_tee(ctx: Ctx) -> int:
     try:
         for a in p.rest:
             try:
-                files.append(open(ctx.path(a), 'w', encoding='utf-8'))
+                files.append(open(ctx.path(a), 'w', encoding='utf-8'))  # noqa: SIM115
             except OSError as exc:
                 ctx.err(f'"{a}" - {exc.strerror.lower()}')
                 st = ERROR

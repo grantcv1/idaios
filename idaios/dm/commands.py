@@ -7,20 +7,21 @@ runs a sequence of commands and stops at the first one that fails.
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
 import shutil
 import sys
-from typing import Callable
+from collections.abc import Callable
 
 from .. import borrow, wsl
 from ..aegis import names, regex
 from ..mail import MailError, post
 from . import editpad, script, settings
 from .editpad import Mark, Pad, PadError
-from .script import Command, Point, ScriptError
 from .mailwin import MailWindow
+from .script import Command, Point, ScriptError
 from .window import EditWindow, ShellWindow, View
 
 
@@ -88,8 +89,7 @@ class Commands:
                 try:
                     self.ask_or_do(cmd)
                 except Ask as ask:
-                    rest = text[i:]
-                    self.start_ask(ask, lambda: self.execute(rest, prompts))
+                    self.start_ask(ask, functools.partial(self.execute, text[i:], prompts))
                     return True
         except (DMError, ScriptError, PadError, regex.AegisRegexError, OSError) as exc:
             self.complain(exc)
@@ -803,7 +803,7 @@ class Commands:
             stops = [int(a) - 1 for a in cmd.args]
         except ValueError:
             raise DMError('tab stops are column numbers') from None
-        if any(b <= a for a, b in zip([-1] + stops, stops)):
+        if any(b <= a for a, b in zip([-1, *stops], stops)):
             raise DMError('tab stops start at 1 and go up')
         if not stops:
             self.tabs, self.tab_repeat = [0], 1
@@ -1431,7 +1431,7 @@ class Commands:
         words = [w.upper() for w in cmd.args + cmd.options]
         val = words[0] if words else ''
         if len(words) > 1 or not (
-            val in ('', 'OFF', '-OFF', '-S') or val.isdecimal() and 0 < int(val) < 100000
+            val in ('', 'OFF', '-OFF', '-S') or (val.isdecimal() and 0 < int(val) < 100000)
         ):
             raise DMError('say SAVER, SAVER n (minutes), SAVER OFF or SAVER -S')
         self.dm_output = ''
@@ -1492,4 +1492,4 @@ class Commands:
         self.dm_output = f'Font {self.font_name}, {self.cols} columns x {self.rows} lines{" (kept)" if val else ""}.'
 
 
-__all__ = ['Commands', 'DMError', 'Ask']
+__all__ = ['Ask', 'Commands', 'DMError']

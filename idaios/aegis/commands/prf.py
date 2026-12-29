@@ -245,7 +245,7 @@ class Printing:
             'banner': self.get('BANNER'),
             'landscape': self.get('ORIENTATION') == 'LANDSCAPE',
         }
-        if kind == 'text' or self.get('TEXT') and kind == 'postscript':
+        if kind == 'text' or (self.get('TEXT') and kind == 'postscript'):
             how = self.layout()
             try:
                 made = page.make(data.decode('utf-8', 'replace'), how, name, changed)

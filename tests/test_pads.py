@@ -4,93 +4,14 @@ a person does: key presses and typed text."""
 import os
 import stat
 import time
+from pathlib import Path
 
+import pygame
+import pygame.freetype
 import pytest
+from driver import CTRL, SHIFT, F, make
 
-pygame = pytest.importorskip('pygame')
-import pygame.freetype  # noqa: E402
-
-from idaios.dm import editpad, keys, script  # noqa: E402
-
-SHIFT, CTRL = pygame.KMOD_SHIFT, pygame.KMOD_CTRL
-F = {n: getattr(pygame, f'K_F{n}') for n in range(1, 13)}
-
-
-class Driver:
-    def __init__(self, dm):
-        self.dm = dm
-
-    def key(self, k, mod=0, times=1):
-        for _ in range(times):
-            self.dm.handle(
-                pygame.event.Event(pygame.KEYDOWN, key=k, mod=mod, unicode='', scancode=0)
-            )
-        self.dm.draw()
-
-    def ctrl(self, ch):
-        self.key(ord(ch), CTRL)
-
-    def type(self, text):
-        self.dm.handle(pygame.event.Event(pygame.KEYUP, key=0, mod=0, unicode='', scancode=0))
-        for i, part in enumerate(text.split('\n')):
-            if i:
-                self.key(pygame.K_RETURN)
-            for ch in part:
-                self.dm.handle(pygame.event.Event(pygame.TEXTINPUT, text=ch))
-
-    def cmd(self, line):
-        """CMD, a line, Return."""
-        self.key(F[1])
-        self.type(line + '\n')
-
-    @property
-    def lines(self):
-        return self.dm.cur.active.pad.lines
-
-    @property
-    def at(self):
-        v = self.dm.cur.active
-        return v.line, v.col
-
-    def wait(self, cond, timeout=10.0):
-        end = time.monotonic() + timeout
-        while time.monotonic() < end:
-            self.dm.pump()
-            if cond():
-                return True
-            time.sleep(0.01)
-        return False
-
-    def prompt(self):
-        t = self.dm.transcript
-        sent = self.dm.cur._sent_at
-        return self.wait(
-            lambda: (
-                t.partial_text == '$ '
-                and not self.dm.cur.waiting
-                and (sent is None or t.total > sent[0])
-            )
-        )
-
-
-def make(tmp_path, monkeypatch, size=(1280, 1024), **kw):
-    monkeypatch.setenv('SDL_VIDEODRIVER', 'dummy')
-    monkeypatch.setenv('SDL_AUDIODRIVER', 'dummy')
-    monkeypatch.setenv('HOME', str(tmp_path))
-    monkeypatch.setenv('IDAIOS_NODE_ID', '4e0')
-    pygame.display.init()
-    pygame.freetype.init()
-    from idaios.dm.screen import DisplayManager
-
-    return Driver(DisplayManager(pygame.display.set_mode(size), require_login=False, **kw))
-
-
-@pytest.fixture
-def d(tmp_path, monkeypatch):
-    drv = make(tmp_path, monkeypatch)
-    yield drv
-    drv.dm.end_session()
-    pygame.quit()
+from idaios.dm import editpad, keys, script
 
 
 @pytest.fixture
@@ -331,7 +252,7 @@ def test_rescue_keeps_unsaved_pads(d, edit):
     edit('one\n')
     d.type('precious ')
     (kept,) = d.dm.rescue()
-    assert open(kept).read() == 'precious one\n'
+    assert Path(kept).read_text() == 'precious one\n'
 
 
 def test_leaving_with_unsaved_pads(d, edit):
@@ -832,7 +753,7 @@ def test_rename_from_a_listing(d, tmp_path):
 def test_typed_ahead_lines_wait_in_the_input_pad(d):
     assert d.prompt()
     d.type('/bin/sleep 1\n')
-    assert d.wait(lambda: d.dm.session.busy())
+    assert d.wait(d.dm.session.busy)
     d.type('args later\n')
     d.dm.pump()
     if d.dm.cur.waiting:  # (needs /proc/N/syscall)
@@ -844,7 +765,7 @@ def test_typed_ahead_lines_wait_in_the_input_pad(d):
 def test_program_reading_the_pad(d):
     assert d.prompt()
     d.type('/bin/cat\n')
-    assert d.wait(lambda: d.dm.session.busy())
+    assert d.wait(d.dm.session.busy)
     d.type('to cat\n')
     assert d.wait(lambda: d.dm.transcript.lines[-2:] == ['to cat', 'to cat'])
     d.ctrl('z')
@@ -952,7 +873,7 @@ def test_a_ctrl_key_types_no_letter(d):
     """On the Linux console the letter came as text, when the key repeated."""
     assert d.prompt()
     d.type('cat\n')
-    assert d.wait(lambda: d.dm.cur.session.busy())
+    assert d.wait(d.dm.cur.session.busy)
     for _ in range(3):  # held down
         d.key(pygame.K_z, CTRL)
         d.dm.handle(pygame.event.Event(pygame.TEXTINPUT, text='z'))

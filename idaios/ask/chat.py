@@ -177,7 +177,7 @@ class ChatPad:
             )
 
     @classmethod
-    def fresh(cls) -> 'ChatPad':
+    def fresh(cls) -> ChatPad:
         base, n = time.strftime('%Y-%m-%d_%H%M'), 1
         path = folder() / 'chats' / f'{base}.pad'
         while path.exists():

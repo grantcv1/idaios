@@ -12,7 +12,7 @@ INSTALL = Path(__file__).parent.parent / 'install'
 
 @pytest.fixture
 def dm(tmp_path, monkeypatch):
-    pygame = pytest.importorskip('pygame')
+    import pygame
     import pygame.freetype
 
     for name in ('DISPLAY', 'WAYLAND_DISPLAY'):
@@ -184,7 +184,7 @@ def test_root_waits_for_the_log_out(fake):
     (fake.sessions / 'ssh').write_text('Type=tty\nClass=user\nState=active\n')
     (fake.sessions / 'old').write_text('Type=wayland\nClass=user\nState=closing\n')
     code, log = fake('idaios-switch-root', 'run', 'idaios')
-    assert code == 0 and log == ['sleep 1', 'sleep 1'] + CONSOLE
+    assert code == 0 and log == ['sleep 1', 'sleep 1', *CONSOLE]
 
 
 def test_root_stays_if_the_log_out_is_cancelled(fake):

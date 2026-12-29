@@ -3,28 +3,9 @@
 import os
 import time
 
+import pygame
+import pygame.freetype
 import pytest
-
-pygame = pytest.importorskip('pygame')
-import pygame.freetype  # noqa: E402
-
-
-@pytest.fixture
-def dm(tmp_path, monkeypatch):
-    monkeypatch.setenv('SDL_VIDEODRIVER', 'dummy')
-    monkeypatch.setenv('SDL_AUDIODRIVER', 'dummy')
-    monkeypatch.setenv('HOME', str(tmp_path))
-    monkeypatch.setenv('IDAIOS_NODE_ID', '4e0')
-    pygame.display.init()
-    pygame.freetype.init()
-    from idaios.dm.screen import DisplayManager
-
-    screen = pygame.display.set_mode((1280, 1024))
-    d = DisplayManager(screen, require_login=False)
-    yield d
-    if d.session:
-        d.session.close()
-    pygame.quit()
 
 
 def wait_for(dm, cond, timeout=10.0):
@@ -283,7 +264,9 @@ def test_dm_switches_the_monitor_on_the_console(tmp_path, monkeypatch, refuses):
     monkeypatch.setenv('HOME', str(tmp_path))
     for k in ('IDAIOS_MODE', 'IDAIOS_DISPLAY', 'IDAIOS_SCALE', 'IDAIOS_ROTATE'):
         monkeypatch.delenv(k, raising=False)
-    from idaios.dm import displays, main as dm_main, screen as dm_screen
+    from idaios.dm import displays
+    from idaios.dm import main as dm_main
+    from idaios.dm import screen as dm_screen
 
     hdmi = displays.Output('card1', 'HDMI-A-1', True, (1920, 1080), 31, cm=(34, 19))
     monkeypatch.setattr(dm_main, '_on_console', lambda: True)
@@ -338,7 +321,8 @@ def test_monitor_size_from_its_edid(tmp_path):
 
 def test_monitor_is_upright_and_settings_are_per_screen(tmp_path, monkeypatch):
     monkeypatch.setenv('HOME', str(tmp_path))
-    from idaios.dm import displays, main as dm_main, settings
+    from idaios.dm import displays, settings
+    from idaios.dm import main as dm_main
 
     monkeypatch.setattr(dm_main, '_fbcon_rotation', lambda: 90)
     hdmi = displays.Output('card1', 'HDMI-A-1', True, (1920, 1080), 31)
@@ -388,8 +372,9 @@ def test_mouse_pointer_and_click(tmp_path, monkeypatch):
 
 def test_the_look_follows_the_apollo(tmp_path, monkeypatch):
     """Names, legends, the DM's three windows, and what you see after logging in."""
+    from driver import make
+
     from idaios.dm import login
-    from test_pads import make
 
     monkeypatch.setattr(login, 'check_password', lambda user, word: (True, ''))
     d = (

@@ -153,7 +153,7 @@ def test_source_keeps_variables(sh, tmp_path):
 
 
 def test_ld(sh, files):
-    files(alpha='1', beta='22', **{'dir__x': ''})
+    files(alpha='1', beta='22', dir__x='')
     out = sh('ld')
     assert out.splitlines()[0].startswith('Directory "/tmp/')
     assert 'alpha' in out and 'beta' in out and 'dir' in out
@@ -201,6 +201,7 @@ def test_derived_tags(sh, tmp_path, files):
 
 def test_delete_asks_about_wildcards(tmp_path, monkeypatch):
     import io
+
     from conftest import Run
 
     monkeypatch.chdir(tmp_path)
@@ -222,7 +223,7 @@ def test_crf_crl_dll(sh, tmp_path):
 
 
 def test_cpt(sh, tmp_path, files):
-    files(**{'t__a': '1', 't__s__b': '2'})
+    files(t__a='1', t__s__b='2')
     sh('cpt t u')
     assert (tmp_path / 'u' / 's' / 'b').read_text() == '2'
 

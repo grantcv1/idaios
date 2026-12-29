@@ -1,85 +1,15 @@
 """ASK with a model on one's own node.  Ollama is played by a small web server."""
 
-import json
+import io
 import sys
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from fake_ollama import says
 
 from idaios import ask as askpkg
 from idaios.ask import AskError, chat, local, models
 from idaios.ask.models import Answer, Answers, Asked, Call, Said
 from idaios.net import connect, peers
-
-
-def says(text='', calls=(), done='stop', **more):
-    """The rows Ollama streams for one answer."""
-    rows = [{'message': {'role': 'assistant', 'content': ch}} for ch in text]
-    rows += [
-        {
-            'message': {
-                'role': 'assistant',
-                'content': '',
-                'tool_calls': [{'function': {'name': n, 'arguments': a}}],
-            }
-        }
-        for n, a in calls
-    ]
-    return rows + [
-        {
-            'message': {'content': ''},
-            'done': True,
-            'done_reason': done,
-            'prompt_eval_count': 100,
-            'eval_count': 20,
-            'eval_duration': 2_000_000_000,
-        }
-        | more
-    ]
-
-
-class Ollama:
-    def __init__(self):
-        self.models = [
-            {'name': 'tiny:latest', 'size': 5e8},
-            {'name': 'granite4.1:3b', 'size': 2.1e9},
-        ]
-        self.can = ['completion', 'tools', 'thinking']
-        self.replies, self.asked, self.loaded = [], [], []
-
-
-@pytest.fixture
-def ollama(sh, tmp_path, monkeypatch):
-    monkeypatch.setenv('HOME', str(tmp_path))
-    o = Ollama()
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            self.send({'models': o.loaded if self.path == '/api/ps' else o.models})
-
-        def do_POST(self):
-            body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
-            if self.path == '/api/show':
-                return self.send({'capabilities': o.can})
-            o.asked.append(body)
-            self.send(*o.replies.pop(0))
-
-        def send(self, *rows):
-            body = ''.join(json.dumps(r) + '\n' for r in rows).encode()
-            self.send_response(200)
-            self.send_header('content-length', str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def log_message(self, *a):
-            pass
-
-    server = HTTPServer(('127.0.0.1', 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    monkeypatch.setattr(local, 'PORT', server.server_port)
-    yield o
-    server.shutdown()
 
 
 def test_it_answers_with_the_pages_that_fit(ollama, sh):
@@ -107,7 +37,7 @@ def test_it_says_when_the_model_has_to_be_loaded(ollama):
         ollama.loaded = [{'name': n, 'context_length': c} for n, c in loaded]
         ollama.replies.append(says('Hello.'))
         said = []
-        show = chat.Writer(open('/dev/null', 'w'), 70, said.append)
+        show = chat.Writer(io.StringIO(), 70, said.append)
         models.find('local').reply('', [Asked('hello')], [], show)
         assert len(said) == 1 and words in said[0]
 
@@ -178,7 +108,7 @@ def test_which_model(ollama, want, got):
 
 
 def test_a_model_that_is_not_there(ollama):
-    with pytest.raises(AskError, match='It has tiny:latest, granite4.1:3b'):
+    with pytest.raises(AskError, match=r'It has tiny:latest, granite4\.1:3b'):
         models.find('local/other')
     ollama.models = []
     with pytest.raises(AskError, match='no model on'):
@@ -250,26 +180,6 @@ def test_it_says_why_a_node_has_no_answer(sh, tmp_path, monkeypatch, script, the
 
 
 # ------------------------------------------------------------------ on another node
-
-
-@pytest.fixture
-def jetson(ollama, monkeypatch):
-    """Ollama is on 32d8, behind something that passes bytes on as ssh -W does; not here."""
-    port = local.PORT
-    relay = (
-        'import socket,sys,threading\n'
-        f"s = socket.create_connection(('127.0.0.1', {port})); me = socket.socket(fileno=0)\n"
-        'def go(a, b):\n'
-        '    while d := a.recv(65536): b.sendall(d)\n'
-        'threading.Thread(target=go, args=(me, s), daemon=True).start(); go(s, me)'
-    )
-    monkeypatch.setattr(local, 'PORT', 9)
-    monkeypatch.setattr(
-        local.remote, 'through', lambda node, host, p: [sys.executable, '-c', relay]
-    )
-    monkeypatch.setattr(peers, 'load', lambda: {'nodes': {'32d8': {}}, 'gone': {}, 'homes': {}})
-    monkeypatch.setattr(connect, 'alive', lambda node: True)
-    return ollama
 
 
 def test_it_is_found_on_another_node_and_remembered(jetson, sh):

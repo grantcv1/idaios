@@ -8,11 +8,9 @@ import zlib
 
 import pytest
 
-from test_network import net  # noqa: F401
-
 from idaios.aegis import main
-from idaios.prt import PrintError, page, queue
 from idaios.net import remote
+from idaios.prt import PrintError, page, queue
 
 
 class Cups:
@@ -263,7 +261,7 @@ def test_a_slow_first_look_up_is_tried_again(sh, files, cups):
 
 # ------------------------------------------------------------------ other nodes
 @pytest.fixture
-def far(net, cups, monkeypatch):  # noqa: F811
+def far(net, cups, monkeypatch):
     """9e00 sees a printer of its own."""
     asked = []
 

@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from .. import __version__
 from .shell import Arg, Ctx, Done, ShellError
 
-__all__ = ['Done', 'Parsed', 'parse', 'split_at_marker', 'QUERY']
+__all__ = ['QUERY', 'Done', 'Parsed', 'parse', 'split_at_marker']
 
 
 @dataclass
