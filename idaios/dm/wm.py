@@ -19,26 +19,26 @@ import pygame
 
 from .commands import DMError
 from .editpad import Mark, Pad
-from .script import Command
-from .pictures import ClockWindow
 from .mailwin import MailWindow
+from .pictures import ClockWindow
+from .script import Command
 from .window import EditWindow, ShellWindow, View, Window
 
-STOCK = 5            # default window positions, as WDF numbers them
+STOCK = 5  # default window positions, as WDF numbers them
 
 
 @dataclass
 class Band:
     """The outline of a window being grown or moved."""
 
-    kind: str                          # 'grow' or 'move'
+    kind: str  # 'grow' or 'move'
     win: Window
     rect: pygame.Rect
-    h: int = 1                         # the side that moves: -1 left, 1 right, 0 neither
-    v: int = 1                         # -1 top, 1 bottom, 0 neither
+    h: int = 1  # the side that moves: -1 left, 1 right, 0 neither
+    v: int = 1  # -1 top, 1 bottom, 0 neither
     origin: pygame.Rect | None = None  # where it was when the mouse took hold,
-    press: tuple[float, float] | None = None       # and the pointer then
-    button: bool = False               # held by the left button: letting go finishes
+    press: tuple[float, float] | None = None  # and the pointer then
+    button: bool = False  # held by the left button: letting go finishes
 
 
 class WindowManager:
@@ -67,7 +67,9 @@ class WindowManager:
         if isinstance(win, MailWindow):
             return 44 * self.font.w, 14 * self.font.h + 4 + self.legend_h + self.input_h
         h = 4 + self.legend_h + 8 + 3 * self.font.h
-        return 24 * self.font.w + 4 + 2 * self.pad_x, h + (self.input_h + 1 if isinstance(win, ShellWindow) else 0)
+        return 24 * self.font.w + 4 + 2 * self.pad_x, h + (
+            self.input_h + 1 if isinstance(win, ShellWindow) else 0
+        )
 
     def fit(self, win: Window) -> None:
         """Lay out a window's panes for its size, and tell its program."""
@@ -100,27 +102,32 @@ class WindowManager:
         lower left with others stepping down over it, every legend in view."""
         a, cw = self.win, self.font.w
         gap = self.margin
-        room = a.w - self.icon_w - gap                 # icons go down the right side
+        room = a.w - self.icon_w - gap  # icons go down the right side
         half = (room - gap) // 2
         if half >= 80 * cw + 4 + 2 * self.pad_x:
             right = a.x + half + gap
-            below = a.h * 39 // 994                    # bare desktop between it and the DM's windows
-            tall = min(a.h - below, max(a.h * 455 // 994, 364))     # 24 lines of the larger font at least
+            below = a.h * 39 // 994  # bare desktop between it and the DM's windows
+            # 24 lines of the larger font at least
+            tall = min(a.h - below, max(a.h * 455 // 994, 364))
             first = pygame.Rect(a.x, a.bottom - below - tall, min(800, room), tall)
             top = a.h * 3 // 5
             above = max(first.y - gap - a.y, a.h // 3)
-            return [first,
-                    pygame.Rect(a.x, a.y, half, above),
-                    pygame.Rect(right, a.y, half, above),
-                    pygame.Rect(right, a.y + a.h * 2 // 5, half, a.h - a.h * 2 // 5),
-                    pygame.Rect(a.x + half // 2, a.y + a.h // 5, half, top)]
+            return [
+                first,
+                pygame.Rect(a.x, a.y, half, above),
+                pygame.Rect(right, a.y, half, above),
+                pygame.Rect(right, a.y + a.h * 2 // 5, half, a.h - a.h * 2 // 5),
+                pygame.Rect(a.x + half // 2, a.y + a.h // 5, half, top),
+            ]
         step = self.legend_h + 4
         w = min(room, 84 * cw + 4 + 2 * self.pad_x)
         side = min(12, max(0, (room - w) // (STOCK - 1)))
         # the first one, the shell you log in to, has bare desktop beside and above it
         first = pygame.Rect(a.x, a.y + a.h - a.h * 7 // 8, w, a.h * 7 // 8)
-        return [first] + [pygame.Rect(a.x + side * n, first.y + step * n, w, first.h - step * n)
-                          for n in range(1, STOCK)]
+        return [first] + [
+            pygame.Rect(a.x + side * n, first.y + step * n, w, first.h - step * n)
+            for n in range(1, STOCK)
+        ]
 
     def slot_rect(self, n: int) -> pygame.Rect:
         """Position ``n``: 1 to 5, or beyond them the same ones a little lower."""
@@ -149,9 +156,9 @@ class WindowManager:
         if p1 == p2:
             size = min(512, a.w, a.h)
             return pygame.Rect(x1 - size // 2, y1 - size // 2, size, size)
-        if y1 == y2:                               # full height
+        if y1 == y2:  # full height
             return pygame.Rect(x1, a.y, x2 - x1, a.h)
-        if x1 == x2:                               # full width
+        if x1 == x2:  # full width
             return pygame.Rect(a.x, y1, a.w, y2 - y1)
         return pygame.Rect(x1, y1, x2 - x1, y2 - y1)
 
@@ -173,15 +180,21 @@ class WindowManager:
         """The screen or the text size has changed: keep every window's share of it."""
         a = self.win
         fx, fy = a.w / max(1, old.w), a.h / max(1, old.h)
-        self.own_slots = {n: pygame.Rect(a.x + (r.x - old.x) * fx, a.y + (r.y - old.y) * fy, r.w * fx, r.h * fy)
-                          for n, r in self.own_slots.items()}
+        self.own_slots = {
+            n: pygame.Rect(a.x + (r.x - old.x) * fx, a.y + (r.y - old.y) * fy, r.w * fx, r.h * fy)
+            for n, r in self.own_slots.items()
+        }
         for w in self.windows:
             if w.slot and w.was_in_slot:
                 w.rect = self.clamp(w, self.slot_rect(w.slot))
             else:
                 r = w.rect
-                w.rect = self.clamp(w, pygame.Rect(a.x + (r.x - old.x) * fx, a.y + (r.y - old.y) * fy,
-                                                   r.w * fx, r.h * fy))
+                w.rect = self.clamp(
+                    w,
+                    pygame.Rect(
+                        a.x + (r.x - old.x) * fx, a.y + (r.y - old.y) * fy, r.w * fx, r.h * fy
+                    ),
+                )
             w.icon_xy = None
             self.fit(w)
         for w in self.windows:
@@ -196,11 +209,16 @@ class WindowManager:
     def covered(self, win: Window, part: pygame.Rect | None = None) -> bool:
         """Is any of this window (or of this part of it) behind another?"""
         part = part or self.box(win)
-        return any(not w.hidden and self.box(w).colliderect(part)
-                   for w in self.stack[self.stack.index(win) + 1:])
+        return any(
+            not w.hidden and self.box(w).colliderect(part)
+            for w in self.stack[self.stack.index(win) + 1 :]
+        )
 
     def window_at(self, x: float, y: float) -> Window | None:
-        return next((w for w in reversed(self.stack) if not w.hidden and self.box(w).collidepoint(x, y)), None)
+        return next(
+            (w for w in reversed(self.stack) if not w.hidden and self.box(w).collidepoint(x, y)),
+            None,
+        )
 
     def pop(self, win: Window) -> None:
         self.stack.remove(win)
@@ -210,7 +228,7 @@ class WindowManager:
     def show_covered_cursor(self) -> None:
         """You can type in a window that is partly covered, but never blind:
         when the cursor itself would be out of sight, its window comes up."""
-        if self.focus != "pad" or self.cur is None or self.band:
+        if self.focus != 'pad' or self.cur is None or self.band:
             return
         if self.cur.icon:
             hidden = self.covered(self.cur)
@@ -236,9 +254,9 @@ class WindowManager:
         last part), or the one the cursor is in."""
         if not cmd.args:
             if self.cur is None:
-                raise DMError("There is no window.")
+                raise DMError('There is no window.')
             return self.cur
-        name = " ".join(cmd.args)
+        name = ' '.join(cmd.args)
         hits = [w for w in self.windows if w.answers_to(name)]
         if not hits:
             raise DMError(f'no window is called "{name}"')
@@ -251,7 +269,9 @@ class WindowManager:
             return self.last
         if open_:
             return open_[-1]
-        return next((w for w in reversed(self.stack) if w is not gone and w.icon and not w.hidden), None)
+        return next(
+            (w for w in reversed(self.stack) if w is not gone and w.icon and not w.hidden), None
+        )
 
     def open_window(self, win: Window) -> None:
         """Bring a window back from being an icon or invisible, on top."""
@@ -285,7 +305,7 @@ class WindowManager:
         self.pop(win)
         if win is self.cur:
             self.cursor_leaves(win)
-        self.dm_output = f"{win.name()} is an icon.  Shift+Ctrl+Tab goes to it."
+        self.dm_output = f'{win.name()} is an icon.  Shift+Ctrl+Tab goes to it.'
 
     def cursor_leaves(self, win: Window) -> None:
         other = self.next_best(win)
@@ -293,13 +313,13 @@ class WindowManager:
             self.show(other)
             self.last = win
         elif win.hidden:
-            self.cur, self.last, self.focus = None, win, "dm"
+            self.cur, self.last, self.focus = None, win, 'dm'
         # else the only thing on the screen is this icon, and the cursor is on it
 
     def cmd_icon(self, cmd: Command) -> None:
         """ICON [name] [-I|-W]: a window into an icon, or an icon into a window."""
         win = self.named(cmd)
-        if "-W" in cmd.options or (win.icon and "-I" not in cmd.options):
+        if '-W' in cmd.options or (win.icon and '-I' not in cmd.options):
             self.open_window(win)
         else:
             self.make_icon(win)
@@ -307,7 +327,7 @@ class WindowManager:
     def cmd_wi(self, cmd: Command) -> None:
         """WI [name] [-I|-W]: out of sight altogether, and back."""
         win = self.named(cmd)
-        if "-W" in cmd.options or (win.hidden and "-I" not in cmd.options):
+        if '-W' in cmd.options or (win.hidden and '-I' not in cmd.options):
             win.hidden = False
             self.pop(win)
             self.show(win)
@@ -315,7 +335,7 @@ class WindowManager:
             win.hidden = True
             if win is self.cur:
                 self.cursor_leaves(win)
-            self.dm_output = f"{win.name()} is invisible.  WI {win.name()} brings it back."
+            self.dm_output = f'{win.name()} is invisible.  WI {win.name()} brings it back.'
 
     # -------------------------------------------------------------- going round and popping
     def _round(self, wanted) -> None:
@@ -324,13 +344,13 @@ class WindowManager:
         for k in range(1, n + 1):
             win = self.windows[(i + k) % n]
             if wanted(win):
-                if win is not self.cur or self.focus != "pad":
+                if win is not self.cur or self.focus != 'pad':
                     self.show(win)
                 return
 
     def cmd_tn(self, cmd: Command) -> None:
         if len([w for w in self.windows if w.on_screen]) == 1 and self.cur and self.cur.on_screen:
-            if isinstance(self.cur, MailWindow):       # with one window, go round its panes
+            if isinstance(self.cur, MailWindow):  # with one window, go round its panes
                 self.go_view(self.cur.next_pane())
             elif isinstance(self.cur, ShellWindow):
                 self.go_view(self.cur.out if self.cur.active is self.cur.inp else self.cur.inp)
@@ -339,9 +359,9 @@ class WindowManager:
 
     def cmd_tni(self, cmd: Command) -> None:
         if not any(w.icon and not w.hidden for w in self.windows):
-            raise DMError("There are no icons.  ICON (Ctrl+I) makes one.")
+            raise DMError('There are no icons.  ICON (Ctrl+I) makes one.')
         self._round(lambda w: w.icon and not w.hidden)
-        self.dm_output = f"{self.cur.title()}   Return opens it."
+        self.dm_output = f'{self.cur.title()}   Return opens it.'
 
     def cmd_tlw(self, cmd: Command) -> None:
         if self.last in self.windows and not self.last.hidden:
@@ -349,27 +369,31 @@ class WindowManager:
 
     def cmd_wp(self, cmd: Command) -> None:
         """WP [name] [-T|-B]: to the top of the pile; from the top, to the bottom."""
-        if self.key_held:                      # once for each press, or it would go up and down
+        if self.key_held:  # once for each press, or it would go up and down
             return
         win = self.named(cmd)
         if win.hidden:
-            raise DMError(f"{win.name()} is invisible.  WI {win.name()} brings it back.")
-        if "-T" in cmd.options or ("-B" not in cmd.options and self.covered(win)):
+            raise DMError(f'{win.name()} is invisible.  WI {win.name()} brings it back.')
+        if '-T' in cmd.options or ('-B' not in cmd.options and self.covered(win)):
             self.pop(win)
             if cmd.args:
                 self.show(win)
             return
         if win is self.just_raised and not cmd.options:
-            return                             # Ctrl+Tab had to bring it up already: that is what was wanted
-        self.through_pile = True               # the next POP is for the next window, raised or not
+            return  # Ctrl+Tab had to bring it up already: that is what was wanted
+        self.through_pile = True  # the next POP is for the next window, raised or not
         at = self.cursor_xy()
         self.stack.remove(win)
         self.stack.insert(0, win)
         self.dirty = True
-        if win is self.cur and not self.desk:      # the cursor stays put, so it is in what was behind
+        if win is self.cur and not self.desk:  # the cursor stays put, so it is in what was behind
             under = self.window_at(*at)
-            if under is None or under is win:      # nothing there: what now covers the rest of it
-                over = [w for w in self.stack[1:] if not w.hidden and self.box(w).colliderect(self.box(win))]
+            if under is None or under is win:  # nothing there: what now covers the rest of it
+                over = [
+                    w
+                    for w in self.stack[1:]
+                    if not w.hidden and self.box(w).colliderect(self.box(win))
+                ]
                 under = over[-1] if over else None
             if under is not None:
                 self.show(under)
@@ -379,13 +403,15 @@ class WindowManager:
         """The window that rang first, its alarm turned off."""
         rang = [w for w in self.windows if isinstance(w, ShellWindow) and w.alarm]
         if not rang:
-            raise DMError("There is no alarm.")
+            raise DMError('There is no alarm.')
         win = min(rang, key=lambda w: w.alarm)
         win.alarm = 0
         self.dirty = True
         left = len(rang) - 1
-        more = f"  {left} more window{'s have' if left > 1 else ' has'} something new." if left else ""
-        self.dm_output = f"The alarm was for {win.name()}.{more}"
+        more = (
+            f'  {left} more window{"s have" if left > 1 else " has"} something new.' if left else ''
+        )
+        self.dm_output = f'The alarm was for {win.name()}.{more}'
         return win
 
     def cmd_aa(self, cmd: Command) -> None:
@@ -403,24 +429,28 @@ class WindowManager:
 
     # -------------------------------------------------------------- growing and moving
     def nearest_corner(self, rect: pygame.Rect, p: tuple[float, float]) -> tuple[int, int]:
-        return (-1 if p[0] - rect.x < rect.right - p[0] else 1,
-                -1 if p[1] - rect.y < rect.bottom - p[1] else 1)
+        return (
+            -1 if p[0] - rect.x < rect.right - p[0] else 1,
+            -1 if p[1] - rect.y < rect.bottom - p[1] else 1,
+        )
 
-    def stretched(self, win: Window, rect: pygame.Rect, h: int, v: int, dx: float, dy: float) -> pygame.Rect:
+    def stretched(
+        self, win: Window, rect: pygame.Rect, h: int, v: int, dx: float, dy: float
+    ) -> pygame.Rect:
         """``rect`` with one side or corner moved, no smaller than a window can
         be and no further than the edge of the screen."""
         a = self.win
         mw, mh = self.smallest(win)
-        l, t, r, b = rect.left, rect.top, rect.right, rect.bottom
+        left, top, right, bottom = rect.left, rect.top, rect.right, rect.bottom
         if h < 0:
-            l = max(a.left, min(l + dx, r - mw))
+            left = max(a.left, min(left + dx, right - mw))
         elif h > 0:
-            r = min(a.right, max(r + dx, l + mw))
+            right = min(a.right, max(right + dx, left + mw))
         if v < 0:
-            t = max(a.top, min(t + dy, b - mh))
+            top = max(a.top, min(top + dy, bottom - mh))
         elif v > 0:
-            b = min(a.bottom, max(b + dy, t + mh))
-        return pygame.Rect(round(l), round(t), round(r - l), round(b - t))
+            bottom = min(a.bottom, max(bottom + dy, top + mh))
+        return pygame.Rect(round(left), round(top), round(right - left), round(bottom - top))
 
     def _moved(self, rect: pygame.Rect, dx: float, dy: float) -> pygame.Rect:
         return rect.move(round(dx), round(dy)).clamp(self.win)
@@ -429,17 +459,20 @@ class WindowManager:
         """[region] WG: the side or corner nearest the mark goes to the cursor."""
         p1, p2 = self.points(cmd)
         if p1 is None or p2 is None:
-            raise DMError("WG needs a mark on the edge to move.  GROW (F4) does it with an outline")
+            raise DMError('WG needs a mark on the edge to move.  GROW (F4) does it with an outline')
         win = self.window_at(*p1) or self.cur
         if win is None or win.icon:
-            raise DMError("There is no window there.")
+            raise DMError('There is no window there.')
         self.used_mark()
         h, v = self.nearest_corner(win.rect, p1)
         if p1[1] == p2[1]:
             v = 0
         if p1[0] == p2[0]:
             h = 0
-        side = (win.rect.left if h < 0 else win.rect.right, win.rect.top if v < 0 else win.rect.bottom)
+        side = (
+            win.rect.left if h < 0 else win.rect.right,
+            win.rect.top if v < 0 else win.rect.bottom,
+        )
         self.set_rect(win, self.stretched(win, win.rect, h, v, p2[0] - side[0], p2[1] - side[1]))
         self.desk = None
 
@@ -448,7 +481,7 @@ class WindowManager:
         p1, p2 = self.points(cmd)
         win = (self.window_at(*p1) if p1 else None) or self.cur
         if win is None or p2 is None:
-            raise DMError("There is no window to move.")
+            raise DMError('There is no window to move.')
         if p1 is not None:
             self.used_mark()
         box = self.box(win)
@@ -465,35 +498,40 @@ class WindowManager:
             self.set_rect(win, box)
         self.dirty = True
 
-    def start_band(self, kind: str, win: Window, h: int = 1, v: int = 1, button: bool = False) -> None:
+    def start_band(
+        self, kind: str, win: Window, h: int = 1, v: int = 1, button: bool = False
+    ) -> None:
         self.band = Band(kind, win, self.box(win).copy(), h, v, button=button)
         self.say_band()
 
     def cmd_wge(self, cmd: Command) -> None:
         if self.cur is None:
-            raise DMError("There is no window to grow.")
+            raise DMError('There is no window to grow.')
         if self.cur.icon:
-            raise DMError("An icon has only one size.  Return opens it.")
-        self.start_band("grow", self.cur)
+            raise DMError('An icon has only one size.  Return opens it.')
+        self.start_band('grow', self.cur)
 
     def cmd_wme(self, cmd: Command) -> None:
         if self.cur is None:
-            raise DMError("There is no window to move.")
-        self.start_band("move", self.cur)
+            raise DMError('There is no window to move.')
+        self.start_band('move', self.cur)
 
     def say_band(self) -> None:
         b = self.band
-        if b.kind == "move":
-            self.dm_output = "Move: arrows, Return to finish, Esc to cancel"
+        if b.kind == 'move':
+            self.dm_output = 'Move: arrows, Return to finish, Esc to cancel'
         else:
             cols, rows = self.size_in_text(b.win, b.rect)
-            self.dm_output = f"Grow: {cols}x{rows}   arrows, Tab: other corner, Return, Esc"
+            self.dm_output = f'Grow: {cols}x{rows}   arrows, Tab: other corner, Return, Esc'
 
     def band_by(self, dx: float, dy: float) -> None:
         b = self.band
-        b.rect = (self._moved(b.rect, dx, dy) if b.kind == "move"
-                  else self.stretched(b.win, b.rect, b.h, b.v, dx, dy))
-        b.press = None                             # the mouse takes hold afresh
+        b.rect = (
+            self._moved(b.rect, dx, dy)
+            if b.kind == 'move'
+            else self.stretched(b.win, b.rect, b.h, b.v, dx, dy)
+        )
+        b.press = None  # the mouse takes hold afresh
         self.say_band()
 
     def band_to_pointer(self) -> None:
@@ -503,18 +541,21 @@ class WindowManager:
             b.press, b.origin = (x, y), b.rect.copy()
             return
         dx, dy = x - b.press[0], y - b.press[1]
-        b.rect = (self._moved(b.origin, dx, dy) if b.kind == "move"
-                  else self.stretched(b.win, b.origin, b.h, b.v, dx, dy))
+        b.rect = (
+            self._moved(b.origin, dx, dy)
+            if b.kind == 'move'
+            else self.stretched(b.win, b.origin, b.h, b.v, dx, dy)
+        )
         self.say_band()
 
     def finish_band(self) -> None:
         b, self.band = self.band, None
         self.put(b.win, b.rect)
-        self.dm_output = ""
+        self.dm_output = ''
 
     def cancel_band(self) -> None:
         self.band = None
-        self.dm_output = "Nothing done."
+        self.dm_output = 'Nothing done.'
         self.dirty = True
 
     def band_command(self, cmd: Command) -> bool:
@@ -523,29 +564,38 @@ class WindowManager:
         cw, ch = self.font.w, self.font.h
         b, name = self.band, cmd.name
         far = 2 * max(self.win.size)
-        steps = {"AL": (-cw, 0), "AR": (cw, 0), "AU": (0, -ch), "AD": (0, ch),
-                 "TL": (-far, 0), "TR": (far, 0), "TT": (0, -far), "TB": (0, far),
-                 "PT": (0, -far), "PB": (0, far)}
+        steps = {
+            'AL': (-cw, 0),
+            'AR': (cw, 0),
+            'AU': (0, -ch),
+            'AD': (0, ch),
+            'TL': (-far, 0),
+            'TR': (far, 0),
+            'TT': (0, -far),
+            'TB': (0, far),
+            'PT': (0, -far),
+            'PB': (0, far),
+        }
         if name in steps:
             self.band_by(*steps[name])
-        elif name == "PV":                         # Shift+arrows: bigger steps
+        elif name == 'PV':  # Shift+arrows: bigger steps
             self.band_by(0, 5 * ch * (1 if self._number(cmd, 1) > 0 else -1))
-        elif name == "PH":
+        elif name == 'PH':
             self.band_by(10 * cw * (1 if self._number(cmd, 1) > 0 else -1), 0)
-        elif name == "PP":                         # PgUp, PgDn: to the edge of the screen
+        elif name == 'PP':  # PgUp, PgDn: to the edge of the screen
             self.band_by(0, far if self._number(cmd, 1) > 0 else -far)
-        elif name in ("TH", "THL"):
-            if b.kind == "grow":
+        elif name in ('TH', 'THL'):
+            if b.kind == 'grow':
                 round_ = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
                 at = round_.index((b.h, b.v)) if (b.h, b.v) in round_ else -1
-                b.h, b.v = round_[(at + (1 if name == "TH" else -1)) % 4]
-        elif name in ("DR", "EN") or name == {"grow": "WGE", "move": "WME"}[b.kind]:
+                b.h, b.v = round_[(at + (1 if name == 'TH' else -1)) % 4]
+        elif name in ('DR', 'EN') or name == {'grow': 'WGE', 'move': 'WME'}[b.kind]:
             self.finish_band()
-        elif name in ("ABRT", "SQ", "TI"):
+        elif name in ('ABRT', 'SQ', 'TI'):
             self.cancel_band()
         else:
             self.cancel_band()
-            self.dm_output = ""
+            self.dm_output = ''
             return False
         return True
 
@@ -557,18 +607,18 @@ class WindowManager:
             for w in self.windows:
                 w.slot = 0
             return
-        if cmd.args[0] not in "12345" or len(cmd.args[0]) != 1:
-            raise DMError("WDF takes a number from 1 to 5")
+        if cmd.args[0] not in '12345' or len(cmd.args[0]) != 1:
+            raise DMError('WDF takes a number from 1 to 5')
         first, second = self.points(cmd)
         if first is None or second is None:
-            raise DMError("WDF needs a region: (0,0)dr;(600,400) wdf 1")
+            raise DMError('WDF needs a region: (0,0)dr;(600,400) wdf 1')
         self.used_mark()
         self.desk = None
         n = int(cmd.args[0])
         there = [w for w in self.windows if w.slot == n and self.in_slot(w)]
         self.own_slots[n] = self.region_rect(first, second)
-        if self.starting:                      # startup_dm places the first shell too, and at once:
-            for w in there:                    # the next window must find its position taken
+        if self.starting:  # startup_dm places the first shell too, and at once:
+            for w in there:  # the next window must find its position taken
                 self.set_rect(w, self.slot_rect(n))
 
     # -------------------------------------------------------------- help
@@ -577,36 +627,48 @@ class WindowManager:
         its text over in a file (-FILE name title)."""
         from ..aegis.commands import help as pages
 
-        if "-FILE" in cmd.options and cmd.args:
-            path, title = cmd.args[0], " ".join(cmd.args[1:])
+        if '-FILE' in cmd.options and cmd.args:
+            path, title = cmd.args[0], ' '.join(cmd.args[1:])
             if not pages.is_handover(path):
                 raise DMError("HELP -FILE is for the shell's HELP command")
-            with open(path, encoding="utf-8", errors="replace") as f:
+            with open(path, encoding='utf-8', errors='replace') as f:
                 text = f.read()
             os.unlink(path)
-        elif "-SEARCH" in cmd.options or "-S" in cmd.options:
+        elif '-SEARCH' in cmd.options or '-S' in cmd.options:
             if not cmd.args:
-                raise DMError("say what to look for: HELP -SEARCH rename files")
-            title, text = "SEARCH", pages.search_text(" ".join(cmd.args))
+                raise DMError('say what to look for: HELP -SEARCH rename files')
+            title, text = 'SEARCH', pages.search_text(' '.join(cmd.args))
         else:
-            topics = cmd.args or ["HELP"]
-            title = " ".join(topics).upper()
+            topics = cmd.args or ['HELP']
+            title = ' '.join(topics).upper()
             text, missing = pages.help_text(topics)
             if missing:
                 raise DMError(f'no help for "{missing[0]}"')
-        pad = Pad("edit", [s for s in text.rstrip("\n").split("\n")], readonly=True, title=pages.legend(title))
+        pad = Pad(
+            'edit',
+            text.rstrip('\n').split('\n'),
+            readonly=True,
+            title=pages.legend(title),
+        )
         pad.help = True
-        old = next((w for w in self.windows if isinstance(w, EditWindow) and getattr(w.pad, "help", False)), None)
+        old = next(
+            (
+                w
+                for w in self.windows
+                if isinstance(w, EditWindow) and getattr(w.pad, 'help', False)
+            ),
+            None,
+        )
         if old is None:
             self.add_window(EditWindow(pad))
-        else:                                      # one help window, turned to the new page
+        else:  # one help window, turned to the new page
             self.drop_marks(old)
             old.active.close()
             old.active = View(pad, old)
             old.panes = [old.active]
             self.fit(old)
             self.open_window(old)
-        self.dm_output = "EXIT (F11) closes help."
+        self.dm_output = 'EXIT (F11) closes help.'
 
     def drop_marks(self, win: Window) -> None:
         for m in [m for m in self.marks if any(m.pad is v.pad for v in win.panes)]:
@@ -640,10 +702,9 @@ class WindowManager:
         elif v and not h:
             h = -1 if x < r.left + corner else 1 if x >= r.right - corner else 0
         if h or v:
-            return "grow", h, v
-        if isinstance(win, ClockWindow):       # it has no legend: hold it anywhere
-            return "move", 0, 0
+            return 'grow', h, v
+        if isinstance(win, ClockWindow):  # it has no legend: hold it anywhere
+            return 'move', 0, 0
         if y < r.top + 2 + self.legend_h:
-            return "move", 0, 0
+            return 'move', 0, 0
         return None
-

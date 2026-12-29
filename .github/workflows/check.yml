@@ -1,0 +1,48 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  style:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install "$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["optional-dependencies"]["lint"][0])')"
+      - run: ruff check --output-format=github .
+      - run: ruff format --check .
+
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Python that IdaiOS supports.  ASK is optional, and its mcp package
+          # needs 3.11, so this also tests IdaiOS without it.
+          - { python: "3.10", extras: "display,test" }
+          # Ubuntu 24.04's and 26.04's
+          - { python: "3.12", extras: "display,ask,test" }
+          - { python: "3.14", extras: "display,ask,test" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e '.[${{ matrix.extras }}]'
+      - run: pytest

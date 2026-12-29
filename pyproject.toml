@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "idaios"
-version = "0.31.0"
+version = "0.31.1"
 description = "A Domain/OS-style environment (Display Manager, pads, Aegis shell) for Linux"
 readme = "README.md"
 license = "MIT"
@@ -17,9 +17,11 @@ dependencies = []
 # whose SDL has the kmsdrm driver; on a desktop pygame-ce from pip is fine.
 # NVIDIA graphics need SDL 2.32, so there install.sh adds pygame-ce if Ubuntu's is older.
 display = ["pygame-ce>=2.4"]
-# ASK and the MCP server.  install.sh puts these in.
+# ASK and the MCP server.  install.sh puts these in.  They need Python 3.11.
 ask = ["anthropic>=2.25,<3", "mcp>=2.4,<3"]
 test = ["pytest>=7"]
+# The coding standard; CONTRIBUTING.md has the commands.
+lint = ["ruff==0.16.9"]
 
 [project.urls]
 Homepage = "https://github.com/grantcv1/idaios"
@@ -35,3 +37,33 @@ include = ["idaios*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "C90", "SIM", "RET", "PIE", "PLE", "PLW", "RUF"]
+ignore = [
+    "E501",     # the formatter sets the line length; only long messages are left over it
+    "B905",     # zip() is used on lists of different lengths on purpose
+    "PLW1510",  # subprocess.run() without check: the callers look at returncode
+    "PLW2901",  # "for line in f: line = line.strip()" is fine
+    "RUF001",   # the right single quotation mark, which phones type for an apostrophe
+    "SIM905",   # a long word list reads better as one string with split()
+    "SIM105",   # try/except/pass, which most of the code uses, over contextlib.suppress
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Short lambdas used on the spot keep a test, or a drawing, readable.
+"tests/*" = ["B023", "E731"]
+"docs/keymaps/*" = ["E731", "E741"]
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 100
+
+[tool.ruff.lint.mccabe]
+max-complexity = 20

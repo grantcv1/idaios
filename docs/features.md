@@ -46,9 +46,9 @@ else than they did in Aegis.
 
 ## Pads
 
-![An edit pad with a marked range](phase2-edit.png)
+![An edit pad with a marked range](edit-pad.png)
 
-Everything is now a pad, and the same keys work in all of them:
+Everything is a pad, and the same keys work in all of them:
 
 * **Edit and read files**: EDIT (F10) or `ce name`, READ (F9) or `cv name`.
   SAVE, EXIT and ABORT; the file as it was is kept as `name.bak`. IdaiOS asks
@@ -78,7 +78,7 @@ Everything is now a pad, and the same keys work in all of them:
 
 ## Windows
 
-![Shells, a file and help on one screen](phase3-windows.png)
+![Shells, a file and help on one screen](windows.png)
 
 * **The first shell opens at the lower left**, with a flashing blue cursor, a
   line on the node's disk and a short `Command:` window, as on a film of an HP
@@ -107,7 +107,7 @@ Everything is now a pad, and the same keys work in all of them:
 
 ## The Domain network
 
-![A shell on another node, then in a container there](phase4-network.png)
+![A shell on another node, then in a container there](network.png)
 
 * **`//node_9e00/etc/hosts`** is a file on node 9E00, by the same name from every
   node, in the shell, in pads and in the arguments of Linux programs.

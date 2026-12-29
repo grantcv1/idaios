@@ -1,8 +1,8 @@
 """IdaiOS screen settings that stick: ``~/user_data/dm/settings``.
 
-A plain text file of ``name = value`` lines, written when you use the DM's
-SCALE, FONT, STATUS or SAVER commands or the shell's SCRTO, and read when ``dm`` starts.  Command-line options
-and the IDAIOS_SCALE / IDAIOS_FONT environment variables win over it.
+A plain text file of ``name = value`` lines, written when you use the DM's SCALE, FONT,
+STATUS or SAVER commands or the shell's SCRTO, and read when ``dm`` starts.  Command-line
+options and the IDAIOS_SCALE / IDAIOS_FONT environment variables win over it.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ SAVER = 10
 
 
 def path() -> Path:
-    return Path(os.path.expanduser("~")) / "user_data" / "dm" / "settings"
+    return Path(os.path.expanduser('~')) / 'user_data' / 'dm' / 'settings'
 
 
 def load(screen: str | None = None) -> dict[str, str]:
@@ -27,30 +27,30 @@ def load(screen: str | None = None) -> dict[str, str]:
     raw = _read()
     if screen is None:
         return raw
-    tail = "@" + screen.lower()
+    tail = '@' + screen.lower()
     return {k[: -len(tail)]: v for k, v in raw.items() if k.endswith(tail)}
 
 
 def save(screen: str | None = None, **values: str) -> None:
     cur = _read()
-    suffix = "@" + screen.lower() if screen else ""
+    suffix = '@' + screen.lower() if screen else ''
     cur.update({k + suffix: str(v) for k, v in values.items()})
     _write(cur)
 
 
 def timeout() -> int:
     """Minutes without input until the display is turned off; 0 is never."""
-    return _minutes("timeout", TIMEOUT)
+    return _minutes('timeout', TIMEOUT)
 
 
 def saver() -> int:
     """Minutes without input until the screen saver starts; 0 is never."""
-    return _minutes("saver", SAVER)
+    return _minutes('saver', SAVER)
 
 
 def _minutes(name: str, usual: int) -> int:
-    said = _read().get(name, "")
-    if said == "none":
+    said = _read().get(name, '')
+    if said == 'none':
         return 0
     return int(said) if said.isdecimal() and int(said) else usual
 
@@ -62,9 +62,9 @@ def _read() -> dict[str, str]:
     except OSError:
         return out
     for line in text.splitlines():
-        line = line.split("#", 1)[0]
-        if "=" in line:
-            k, v = line.split("=", 1)
+        line = line.split('#', 1)[0]
+        if '=' in line:
+            k, v = line.split('=', 1)
             out[k.strip().lower()] = v.strip()
     return out
 
@@ -73,7 +73,9 @@ def _write(cur: dict[str, str]) -> None:
     p = path()
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("# IdaiOS screen settings (SCALE, FONT, STATUS, SAVER and SCRTO write this)\n"
-                     + "".join(f"{k} = {v}\n" for k, v in sorted(cur.items())))
+        p.write_text(
+            '# IdaiOS screen settings (SCALE, FONT, STATUS, SAVER and SCRTO write this)\n'
+            + ''.join(f'{k} = {v}\n' for k, v in sorted(cur.items()))
+        )
     except OSError:
-        pass
+        pass  # a full or read-only disk: the setting holds until dm ends

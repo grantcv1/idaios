@@ -25,36 +25,35 @@ import os
 import socket
 from pathlib import Path
 
-
 #: The root half, put there by ``install.sh --apps``.
-HELPER = "/usr/local/sbin/idaios-app-root"
+HELPER = '/usr/local/sbin/idaios-app-root'
 
 
 def runtime() -> Path:
-    base = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
-    d = Path(base) / "idaios"
+    base = os.environ.get('XDG_RUNTIME_DIR') or f'/run/user/{os.getuid()}'
+    d = Path(base) / 'idaios'
     d.mkdir(mode=0o700, exist_ok=True)
     return d
 
 
-def request() -> Path:       # what to run: written by the client
-    return runtime() / "app.json"
+def request() -> Path:  # what to run: written by the client
+    return runtime() / 'app.json'
 
 
-def screen() -> Path:        # the display and how IdaiOS was using it: written by the DM
-    return runtime() / "screen.json"
+def screen() -> Path:  # the display and how IdaiOS was using it: written by the DM
+    return runtime() / 'screen.json'
 
 
-def refusal() -> Path:       # why the DM could not lend the display
-    return runtime() / "refused"
+def refusal() -> Path:  # why the DM could not lend the display
+    return runtime() / 'refused'
 
 
-def socket_path() -> Path:   # there while a program is running
-    return runtime() / "app.sock"
+def socket_path() -> Path:  # there while a program is running
+    return runtime() / 'app.sock'
 
 
 def write_json(path: Path, value: object) -> None:
-    tmp = path.with_name(path.name + ".new")
+    tmp = path.with_name(path.name + '.new')
     tmp.write_text(json.dumps(value))
     tmp.chmod(0o600)
     tmp.replace(path)
@@ -66,16 +65,16 @@ def close_program(why: str) -> str:
     from . import programs
 
     try:
-        name = programs.prompt_name(json.loads(request().read_text())["argv"][0])
+        name = programs.prompt_name(json.loads(request().read_text())['argv'][0])
     except (OSError, ValueError, LookupError):
-        name = "The program"
+        name = 'The program'
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
             s.settimeout(5)
             s.connect(str(socket_path()))
-            s.sendall(json.dumps({"quit": True, "force": True, "why": why}).encode() + b"\n")
+            s.sendall(json.dumps({'quit': True, 'force': True, 'why': why}).encode() + b'\n')
     except OSError:
-        pass                         # it has ended already
+        pass  # it has ended already
     return name
 
 

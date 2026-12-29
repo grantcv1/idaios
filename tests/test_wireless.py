@@ -15,16 +15,16 @@ class Typed(io.StringIO):
 
 
 def program(path, text):
-    path.write_text("#!/bin/sh\n" + text)
+    path.write_text('#!/bin/sh\n' + text)
     path.chmod(0o755)
 
 
 @pytest.fixture
 def bin(tmp_path, monkeypatch):
-    d = tmp_path / "bin"
+    d = tmp_path / 'bin'
     d.mkdir()
-    monkeypatch.setenv("PATH", f"{d}:{os.environ['PATH']}")
-    monkeypatch.setenv("LOG", str(tmp_path / "log"))
+    monkeypatch.setenv('PATH', f'{d}:{os.environ["PATH"]}')
+    monkeypatch.setenv('LOG', str(tmp_path / 'log'))
     return d
 
 
@@ -45,49 +45,52 @@ esac
 
 @pytest.fixture
 def wifi(sh, bin):
-    program(bin / "nmcli", NMCLI)
+    program(bin / 'nmcli', NMCLI)
     return sh
 
 
 def test_the_list(wifi):
-    out = wifi("wifi -l").splitlines()
+    out = wifi('wifi -l').splitlines()
     assert [s.split(None, 2)[2] for s in out[2:]] == [
-        "open              Cafe  (connected)", "WPA2              Home: Net", "WPA2 802.1X       Work",
-        "WPA2              Known  (known)"]
-    assert wifi("wifi") == "\n".join(out) + "\n"        # nobody to ask: only the list
+        'open              Cafe  (connected)',
+        'WPA2              Home: Net',
+        'WPA2 802.1X       Work',
+        'WPA2              Known  (known)',
+    ]
+    assert wifi('wifi') == '\n'.join(out) + '\n'  # nobody to ask: only the list
 
 
 def test_joining_by_number_keeps_the_password_off_the_command_line(wifi, tmp_path, monkeypatch):
-    wifi.shell.tty_in = Typed("7\n2\n")
-    monkeypatch.setattr(wireless.getpass, "getpass", lambda prompt: "right one")
-    out = wifi("wifi")
-    assert "Type a number from the list." in out
-    assert out.endswith("Connected to Home: Net.  This node is 10.0.0.7.\n")
-    log = (tmp_path / "log").read_text()
-    assert "device wifi connect Home: Net" in log and "right one" not in log
+    wifi.shell.tty_in = Typed('7\n2\n')
+    monkeypatch.setattr(wireless.getpass, 'getpass', lambda prompt: 'right one')
+    out = wifi('wifi')
+    assert 'Type a number from the list.' in out
+    assert out.endswith('Connected to Home: Net.  This node is 10.0.0.7.\n')
+    log = (tmp_path / 'log').read_text()
+    assert 'device wifi connect Home: Net' in log and 'right one' not in log
 
 
 def test_a_wrong_password(wifi, monkeypatch):
-    wifi.shell.tty_in = Typed("")
-    monkeypatch.setattr(wireless.getpass, "getpass", lambda prompt: "wrong one")
+    wifi.shell.tty_in = Typed('')
+    monkeypatch.setattr(wireless.getpass, 'getpass', lambda prompt: 'wrong one')
     wifi('wifi "home: net"')
-    assert "the password was not accepted.  Not joined" in wifi.errors
-    monkeypatch.setattr(wireless.getpass, "getpass", lambda prompt: "short")
+    assert 'the password was not accepted.  Not joined' in wifi.errors
+    monkeypatch.setattr(wireless.getpass, 'getpass', lambda prompt: 'short')
     wifi('wifi "home: net"')
-    assert "8 to 63" in wifi.errors
+    assert '8 to 63' in wifi.errors
 
 
 def test_a_known_network_and_the_rest(wifi, tmp_path):
-    assert "Connected to Known" in wifi("wifi known")
-    assert "connection up uuid u1" in (tmp_path / "log").read_text()
-    assert wifi("wifi -forget Known") == "Forgot Known.\n"
-    assert wifi("wifi cafe").endswith("Already connected to Cafe.\n")
-    wifi("wifi work")
-    assert "user name" in wifi.errors
-    wifi("wifi nowhere")
-    assert "no such network" in wifi.errors
-    wifi("wifi -on -off")
-    assert "Usage" in wifi.errors
+    assert 'Connected to Known' in wifi('wifi known')
+    assert 'connection up uuid u1' in (tmp_path / 'log').read_text()
+    assert wifi('wifi -forget Known') == 'Forgot Known.\n'
+    assert wifi('wifi cafe').endswith('Already connected to Cafe.\n')
+    wifi('wifi work')
+    assert 'user name' in wifi.errors
+    wifi('wifi nowhere')
+    assert 'no such network' in wifi.errors
+    wifi('wifi -on -off')
+    assert 'Usage' in wifi.errors
 
 
 # Asks and tells as bluetoothctl 5.72 does.
@@ -123,64 +126,75 @@ esac
 
 @pytest.fixture
 def bluetooth(sh, bin, monkeypatch):
-    program(bin / "bluetoothctl", BTCTL)
-    monkeypatch.setattr(wireless, "SCAN", 0)
+    program(bin / 'bluetoothctl', BTCTL)
+    monkeypatch.setattr(wireless, 'SCAN', 0)
     return sh
 
 
 def test_a_keyboard_with_a_code(bluetooth):
-    bluetooth.shell.tty_in = Typed("1\n")
-    out = bluetooth("bluetooth")
-    assert "    1  keyboard   Keys\n" in out and "1 more did not give a name." in out
-    assert out.count("On the device, type  012345  and press Enter.") == 1
-    assert out.endswith("Keys is connected, and will connect by itself from now on.\n")
+    bluetooth.shell.tty_in = Typed('1\n')
+    out = bluetooth('bluetooth')
+    assert '    1  keyboard   Keys\n' in out and '1 more did not give a name.' in out
+    assert out.count('On the device, type  012345  and press Enter.') == 1
+    assert out.endswith('Keys is connected, and will connect by itself from now on.\n')
 
 
-@pytest.mark.parametrize("answer, status", [("y", 0), ("n", 3)])
+@pytest.mark.parametrize('answer, status', [('y', 0), ('n', 3)])
 def test_a_phone_that_shows_a_code(bluetooth, answer, status):
-    bluetooth.shell.tty_in = Typed(answer + "\n")
-    bluetooth("bluetooth phone")
-    assert bluetooth.errors.count("Does the device show 004711?") == 1
+    bluetooth.shell.tty_in = Typed(answer + '\n')
+    bluetooth('bluetooth phone')
+    assert bluetooth.errors.count('Does the device show 004711?') == 1
     assert bluetooth.status == status
 
 
 def test_one_connected_already_is_trusted_too(bluetooth, tmp_path):
-    (tmp_path / "log.AA:BB:CC:DD:EE:01.old").touch()
-    assert "Keys  (connected, not trusted)" in bluetooth("bluetooth -l")
-    assert bluetooth("bluetooth keys") == "Keys is connected already, and will connect by itself from now on.\n"
-    assert (tmp_path / "log.AA:BB:CC:DD:EE:01.trusted").exists()
-    assert "Keys  (connected)" in bluetooth("bluetooth -l")
+    (tmp_path / 'log.AA:BB:CC:DD:EE:01.old').touch()
+    assert 'Keys  (connected, not trusted)' in bluetooth('bluetooth -l')
+    assert (
+        bluetooth('bluetooth keys')
+        == 'Keys is connected already, and will connect by itself from now on.\n'
+    )
+    assert (tmp_path / 'log.AA:BB:CC:DD:EE:01.trusted').exists()
+    assert 'Keys  (connected)' in bluetooth('bluetooth -l')
 
 
-@pytest.mark.parametrize("mark, said", [("AA:BB:CC:DD:EE:01.lost", "pairing was not saved"),
-                                        ("stuck", "could not be trusted")])
+@pytest.mark.parametrize(
+    'mark, said',
+    [('AA:BB:CC:DD:EE:01.lost', 'pairing was not saved'), ('stuck', 'could not be trusted')],
+)
 def test_it_says_when_a_device_will_not_come_back(bluetooth, tmp_path, mark, said):
-    (tmp_path / f"log.{mark}").touch()
-    out = bluetooth("bluetooth keys")
+    (tmp_path / f'log.{mark}').touch()
+    out = bluetooth('bluetooth keys')
     assert "won't connect by itself" in out and said in out
     assert bluetooth.status == wireless.WARNING
 
 
 def test_two_with_one_name_show_their_addresses():
     out = io.StringIO()
-    ctx = type("C", (), {"stdout": out})
-    wireless._show_devices(ctx, [wireless.Device("AA:01", "Pad", paired=True), wireless.Device("AA:02", "Pad"),
-                                 wireless.Device("AA:03", "Mouse")])
-    assert "Pad  AA:01  (paired)\n" in out.getvalue() and "Pad  AA:02\n" in out.getvalue()
-    assert "Mouse\n" in out.getvalue()
+    ctx = type('C', (), {'stdout': out})
+    wireless._show_devices(
+        ctx,
+        [
+            wireless.Device('AA:01', 'Pad', paired=True),
+            wireless.Device('AA:02', 'Pad'),
+            wireless.Device('AA:03', 'Mouse'),
+        ],
+    )
+    assert 'Pad  AA:01  (paired)\n' in out.getvalue() and 'Pad  AA:02\n' in out.getvalue()
+    assert 'Mouse\n' in out.getvalue()
 
 
 def test_no_bluetooth(sh, bin):
-    program(bin / "bluetoothctl", "exit 0\n")
-    sh("bluetooth")
-    assert "no Bluetooth" in sh.errors
+    program(bin / 'bluetoothctl', 'exit 0\n')
+    sh('bluetooth')
+    assert 'no Bluetooth' in sh.errors
 
 
 def test_names_from_the_air_are_made_plain():
-    assert wireless._plain("a\x1b]0;x\x07b") == "a?]0;x?b"
+    assert wireless._plain('a\x1b]0;x\x07b') == 'a?]0;x?b'
 
 
 def test_a_model_asks_every_time():
-    for line in ("wifi", "bluetooth"):
-        v = gate.check(line, "/")
+    for line in ('wifi', 'bluetooth'):
+        v = gate.check(line, '/')
         assert v.ask and not v.may_repeat

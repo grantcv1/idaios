@@ -25,49 +25,54 @@ import time
 
 from . import peers
 
-SERVICE = "_idaios._tcp"
+SERVICE = '_idaios._tcp'
 FRESH = 600
-SILENT = 30                     # seconds before a node that was not found is looked for everywhere again
+SILENT = 30  # seconds before a node that was not found is looked for everywhere again
 
 
 def _split(line: str) -> list[str]:
     """avahi-browse -p: fields between semicolons, odd characters as \\DDD."""
-    return [re.sub(r"\\(\d{3})", lambda m: chr(int(m.group(1))), f) for f in line.split(";", 9)]
+    return [re.sub(r'\\(\d{3})', lambda m: chr(int(m.group(1))), f) for f in line.split(';', 9)]
 
 
 def parse_browse(text: str) -> dict[str, dict]:
     found: dict[str, dict] = {}
     for line in text.splitlines():
         f = _split(line)
-        if len(f) < 10 or f[0] != "=":
+        if len(f) < 10 or f[0] != '=':
             continue
         m = re.search(r'"id=([0-9a-f]{1,8})"', f[9])
-        if not m or f[7].lower().startswith(("fe80:", "127.", "::1")):
+        if not m or f[7].lower().startswith(('fe80:', '127.', '::1')):
             continue
-        rec = found.setdefault(m.group(1), {"host": f[6], "addresses": []})
+        rec = found.setdefault(m.group(1), {'host': f[6], 'addresses': []})
         a = [f[7], int(f[8])]
-        if a not in rec["addresses"]:
-            rec["addresses"].append(a)
+        if a not in rec['addresses']:
+            rec['addresses'].append(a)
     for rec in found.values():
-        rec["addresses"].sort(key=lambda a: ":" in a[0])       # IPv4 first
+        rec['addresses'].sort(key=lambda a: ':' in a[0])  # IPv4 first
     return found
 
 
 def browse() -> dict[str, dict]:
     """Every IdaiOS node that mDNS can see: ``{id: {host, addresses}}``."""
     try:
-        out = subprocess.run(["avahi-browse", "-rpt", SERVICE], stdin=subprocess.DEVNULL,
-                             capture_output=True, text=True, timeout=5).stdout
+        out = subprocess.run(
+            ['avahi-browse', '-rpt', SERVICE],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        ).stdout
     except subprocess.TimeoutExpired as exc:
-        out = exc.stdout or b""
-        out = out.decode(errors="replace") if isinstance(out, bytes) else out
+        out = exc.stdout or b''
+        out = out.decode(errors='replace') if isinstance(out, bytes) else out
     except OSError:
         return {}
     return parse_browse(out)
 
 
 def _addresses_file():
-    return peers.ssh_dir() / "addresses.json"
+    return peers.ssh_dir() / 'addresses.json'
 
 
 def _remembered() -> dict:
@@ -83,7 +88,7 @@ def remember(node_id: str, address: str, port: int) -> None:
     try:
         peers._write(_addresses_file(), json.dumps(known))
     except OSError:
-        pass
+        pass  # only a shortcut for next time
 
 
 def _look_up(names: list[str], wait: float = 2) -> list[str]:
@@ -95,7 +100,7 @@ def _look_up(names: list[str], wait: float = 2) -> list[str]:
         try:
             found[name] = [a[4][0] for a in socket.getaddrinfo(name, 22, type=socket.SOCK_STREAM)]
         except OSError:
-            pass
+            pass  # no such name on this network
 
     threads = [threading.Thread(target=one, args=(n,), daemon=True) for n in names]
     for t in threads:
@@ -103,7 +108,7 @@ def _look_up(names: list[str], wait: float = 2) -> list[str]:
     end = time.monotonic() + wait
     for t in threads:
         t.join(max(0, end - time.monotonic()))
-    return [a for n in names for a in found.get(n, []) if not a.startswith("127.")]
+    return [a for n in names for a in found.get(n, []) if not a.startswith('127.')]
 
 
 def addresses() -> dict:
@@ -116,16 +121,22 @@ def heard(places: object) -> None:
     Kept as old news, so that anything seen directly comes first."""
     known = _remembered()
     for nid, a in (places if isinstance(places, dict) else {}).items():
-        if nid not in known and isinstance(a, list) and len(a) == 2 and isinstance(a[0], str) and isinstance(a[1], int):
+        if (
+            nid not in known
+            and isinstance(a, list)
+            and len(a) == 2
+            and isinstance(a[0], str)
+            and isinstance(a[1], int)
+        ):
             known[nid] = [*a, 0]
     try:
         peers._write(_addresses_file(), json.dumps(known))
     except OSError:
-        pass
+        pass  # only a shortcut for next time
 
 
 def _silence_file():
-    return peers.ssh_dir() / "silent.json"
+    return peers.ssh_dir() / 'silent.json'
 
 
 def _silences() -> dict:
@@ -147,32 +158,37 @@ def _silent(node_id: str) -> None:
     try:
         peers._write(_silence_file(), json.dumps(_silences() | {node_id: time.time()}))
     except OSError:
-        pass
+        pass  # only a shortcut for next time
 
 
 def own_address() -> str:
     """This node's address on the local network ("" when it is offline)."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         try:
-            s.connect(("192.0.2.1", 9))            # sends nothing; picks the way out
+            s.connect(('192.0.2.1', 9))  # sends nothing; picks the way out
             return s.getsockname()[0]
         except OSError:
-            return ""
+            return ''
 
 
 def own_network() -> str:
     """The local network this node is on, as 192.168.1.0/24 ("" if that isn't known)."""
     me = own_address()
     try:
-        r = subprocess.run(["ip", "-j", "-4", "addr", "show"], stdin=subprocess.DEVNULL,
-                           capture_output=True, text=True, timeout=5)
+        r = subprocess.run(
+            ['ip', '-j', '-4', 'addr', 'show'],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
         for link in json.loads(r.stdout):
-            for a in link.get("addr_info", []):
-                if me and a.get("local") == me:
-                    return str(ipaddress.ip_network(f"{me}/{a['prefixlen']}", strict=False))
+            for a in link.get('addr_info', []):
+                if me and a.get('local') == me:
+                    return str(ipaddress.ip_network(f'{me}/{a["prefixlen"]}', strict=False))
     except (OSError, subprocess.TimeoutExpired, ValueError, KeyError):
         pass
-    return ""
+    return ''
 
 
 def candidates(node_id: str):
@@ -180,9 +196,12 @@ def candidates(node_id: str):
     last = _remembered().get(node_id)
     if last and time.time() - last[2] < FRESH:
         yield last[0], last[1]
-    yield from (tuple(a) for a in browse().get(node_id, {}).get("addresses", []))
-    host = peers.load()["nodes"].get(node_id, {}).get("host", "")
-    yield from ((a, 22) for a in _look_up([peers.alias(node_id), *([host, f"{host}.local"] if host else [])]))
+    yield from (tuple(a) for a in browse().get(node_id, {}).get('addresses', []))
+    host = peers.load()['nodes'].get(node_id, {}).get('host', '')
+    yield from (
+        (a, 22)
+        for a in _look_up([peers.alias(node_id), *([host, f'{host}.local'] if host else [])])
+    )
     if last:
         yield last[0], last[1]
 
@@ -218,8 +237,16 @@ def alive(node_id: str) -> bool:
     ok = False
     if last:
         try:
-            ok = subprocess.run(["ping", "-n", "-q", "-c", "1", "-W", "2", last[0]], stdin=subprocess.DEVNULL,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4).returncode == 0
+            ok = (
+                subprocess.run(
+                    ['ping', '-n', '-q', '-c', '1', '-W', '2', last[0]],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=4,
+                ).returncode
+                == 0
+            )
         except (OSError, subprocess.TimeoutExpired):
             pass
     if not ok:
@@ -235,16 +262,16 @@ def alive(node_id: str) -> bool:
 
 
 def main() -> int:
-    node_id = sys.argv[1].removeprefix("node-")
+    node_id = sys.argv[1].removeprefix('node-')
     s = connect(node_id)
     if s is None:
-        sys.stderr.write(f"//node_{node_id} does not answer\n")
+        sys.stderr.write(f'//node_{node_id} does not answer\n')
         return 1
     # ssh's end of standard output is a socket that takes the connection itself.
     with socket.socket(fileno=os.dup(1)) as ssh:
-        socket.send_fds(ssh, [b"\0"], [s.fileno()])
+        socket.send_fds(ssh, [b'\0'], [s.fileno()])
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

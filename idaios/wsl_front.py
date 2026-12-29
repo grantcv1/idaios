@@ -11,8 +11,8 @@ IdaiOS and lifts them, each twice at most.  It runs in Windows, in PowerShell, a
 changes no setting.  It says what it saw, for ``~/user_data/dm/windows``.
 """
 
-SECONDS = 30          # a first start can take this long
-SETTLED = 3           # in front this long, a window is left alone: going back to IdaiOS is then a choice
+SECONDS = 30  # a first start can take this long
+SETTLED = 3  # in front this long, a window is left alone: going back to IdaiOS is then a choice
 
 #: C# 5, which is what the PowerShell that comes with Windows compiles.
 CODE = r"""
@@ -131,6 +131,6 @@ public static class IdaiOSFront {
 """
 
 
-def script(host: str = "msrdc", title: str = "IdaiOS") -> str:
+def script(host: str = 'msrdc', title: str = 'IdaiOS') -> str:
     """What PowerShell runs.  ``host`` is the Windows program that shows WSL's windows."""
     return f"Add-Type -TypeDefinition @'\n{CODE.strip()}\n'@\n[IdaiOSFront]::Watch('{host}', '{title}', {SECONDS}, {SETTLED})"

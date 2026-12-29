@@ -7,9 +7,9 @@ import random
 
 import pygame
 
-LINES = 34                 # that show at once
-STEP = 1 / 15              # seconds from one to the next
-_SLOW, _FAST = 0.012, 0.024     # of the longer side of the screen, in a step
+LINES = 34  # that show at once
+STEP = 1 / 15  # seconds from one to the next
+_SLOW, _FAST = 0.012, 0.024  # of the longer side of the screen, in a step
 
 
 class TrailingLine:
@@ -28,12 +28,15 @@ class TrailingLine:
         for i in range(4):
             far = self.size[i % 2] - 1
             self.at[i] += self.by[i]
-            if not 0 <= self.at[i] <= far:     # back in, at another speed, so that no two rounds are alike
+            # back in, at another speed, so that no two rounds are alike
+            if not 0 <= self.at[i] <= far:
                 self.at[i] = min(max(0.0, self.at[i]), far)
                 self.by[i] = self._speed() if self.by[i] < 0 else -self._speed()
-        self.trail = [*self.trail[1 - LINES:], tuple(self.at)]
+        self.trail = [*self.trail[1 - LINES :], tuple(self.at)]
 
     def draw(self, surface: pygame.Surface) -> None:
         surface.fill((0, 0, 0))
         for x1, y1, x2, y2 in self.trail:
-            pygame.draw.line(surface, (255, 255, 255), (round(x1), round(y1)), (round(x2), round(y2)))
+            pygame.draw.line(
+                surface, (255, 255, 255), (round(x1), round(y1)), (round(x2), round(y2))
+            )

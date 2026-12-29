@@ -19,30 +19,34 @@ from .tape import Tape
 
 def part_of(entry: dict, name: str) -> str | None:
     """Where in the tree called ``name`` this is: "" for its top.  None if it isn't in it."""
-    n = entry["n"]
+    n = entry['n']
     if n == name:
-        return ""
-    top = name.rstrip("/") + "/"
-    return n[len(top) - 1:] if n.startswith(top) and ".." not in n.split("/") else None
+        return ''
+    top = name.rstrip('/') + '/'
+    return n[len(top) - 1 :] if n.startswith(top) and '..' not in n.split('/') else None
 
 
 def from_tape(tape: Tape, entries: Iterable[dict]) -> Iterator[tuple[dict, Iterator[bytes]]]:
     """The entries with their contents: directories and links first, then the
     files in the order in which they are on the tape."""
     entries = list(entries)
-    yield from ((e, iter(())) for e in entries if e["t"] != "f")
+    yield from ((e, iter(())) for e in entries if e['t'] != 'f')
     reader, at = None, 0
     try:
-        for e in sorted((e for e in entries if e["t"] == "f"), key=lambda e: (e["b"][0], e["b"][3])):
-            if reader is None or at != e["b"][0]:
+        for e in sorted(
+            (e for e in entries if e['t'] == 'f'), key=lambda e: (e['b'][0], e['b'][3])
+        ):
+            if reader is None or at != e['b'][0]:
                 if reader:
                     reader.close()
                     reader = None
-                at = e["b"][0]
+                at = e['b'][0]
                 try:
-                    reader = Reader(tape.file(at, "tar"))
+                    reader = Reader(tape.file(at, 'tar'))
                 except FileNotFoundError:
-                    raise BackupError(f"backup {at}, which holds part of this, is gone from the tape") from None
+                    raise BackupError(
+                        f'backup {at}, which holds part of this, is gone from the tape'
+                    ) from None
             yield e, _found(reader, e)
     finally:
         if reader:
@@ -53,7 +57,7 @@ def _found(reader: Reader, entry: dict) -> Iterator[bytes]:
     def read(n: int) -> bytes:
         nonlocal there
         if not there:
-            reader.seek(entry["b"])
+            reader.seek(entry['b'])
             there = True
         return reader.read(n)
 
@@ -66,12 +70,19 @@ class Restorer:
     leaves it alone and says so, ``md`` leaves it alone, ``ms`` replaces it.
     ``md`` and ``ms`` go on into directories that are there."""
 
-    def __init__(self, mode: str, dates: bool, rights: bool, done: Callable[[dict, str], None],
-                 err: Callable[[str], None], show: Callable[[str], str]) -> None:
+    def __init__(
+        self,
+        mode: str,
+        dates: bool,
+        rights: bool,
+        done: Callable[[dict, str], None],
+        err: Callable[[str], None],
+        show: Callable[[str], str],
+    ) -> None:
         self.mode, self.dates, self.rights = mode, dates, rights
         self.done, self.err, self.show = done, err, show
-        self.closed: set[str] = set()              # directories that are not to be gone into
-        self.made: list[tuple[str, dict]] = []      # their rights and dates come last
+        self.closed: set[str] = set()  # directories that are not to be gone into
+        self.made: list[tuple[str, dict]] = []  # their rights and dates come last
         self.restored = self.kept = self.failed = 0
 
     def put(self, entry: dict, dest: str, top: str, data: Iterator[bytes]) -> None:
@@ -80,9 +91,9 @@ class Restorer:
             self._put(entry, dest, top, data)
         except (OSError, BackupError) as exc:
             self.failed += 1
-            if entry["t"] == "d":
+            if entry['t'] == 'd':
                 self.closed.add(dest)
-            why = getattr(exc, "strerror", None)
+            why = getattr(exc, 'strerror', None)
             self.err(f'"{self.show(dest)}" - {why}' if why else str(exc))
 
     def _put(self, entry: dict, dest: str, top: str, data: Iterator[bytes]) -> None:
@@ -96,10 +107,10 @@ class Restorer:
         except FileNotFoundError:
             now = None
         here = now is not None and stat.S_ISDIR(now.st_mode)
-        if entry["t"] == "d":
-            if here and self.mode != "cr":
-                return                             # merge
-            if now is not None and self.mode != "ms":
+        if entry['t'] == 'd':
+            if here and self.mode != 'cr':
+                return  # merge
+            if now is not None and self.mode != 'ms':
                 self._keep(dest, top)
                 self.closed.add(dest)
                 return
@@ -108,11 +119,13 @@ class Restorer:
             os.mkdir(dest, 0o700)
             self.made.append((dest, entry))
         else:
-            if now is not None and self.mode != "ms":
+            if now is not None and self.mode != 'ms':
                 self._keep(dest, top)
                 return
             if here:
-                raise BackupError(f'"{self.show(dest)}" - a directory is there now: move it away first')
+                raise BackupError(
+                    f'"{self.show(dest)}" - a directory is there now: move it away first'
+                )
             self._write(entry, dest, data)
         self.restored += 1
         self.done(entry, dest)
@@ -132,19 +145,21 @@ class Restorer:
 
     def _keep(self, dest: str, top: str) -> None:
         self.kept += 1
-        if self.mode == "cr":
+        if self.mode == 'cr':
             self.failed += 1
-            self.err(f'"{self.show(dest)}" - already exists.  -R replaces it, -AS gives the restored one another name')
+            self.err(
+                f'"{self.show(dest)}" - already exists.  -R replaces it, -AS gives the restored one another name'
+            )
 
     def _write(self, entry: dict, dest: str, data: Iterator[bytes]) -> None:
-        new = os.path.join(os.path.dirname(dest), f".{os.path.basename(dest)[:200]}.rbak-new")
+        new = os.path.join(os.path.dirname(dest), f'.{os.path.basename(dest)[:200]}.rbak-new')
         if os.path.lexists(new):
             os.unlink(new)
         try:
-            if entry["t"] == "l":
-                os.symlink(entry["l"], new)
+            if entry['t'] == 'l':
+                os.symlink(entry['l'], new)
             else:
-                with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+                with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as f:
                     for piece in data:
                         f.write(piece)
                 self._finish(new, entry)
@@ -156,13 +171,13 @@ class Restorer:
 
     def _finish(self, path: str, entry: dict) -> None:
         if self.rights:
-            os.chmod(path, entry["p"] & 0o1777)
+            os.chmod(path, entry['p'] & 0o1777)
         else:
             mask = os.umask(0)
             os.umask(mask)
-            os.chmod(path, (0o777 if entry["t"] == "d" else 0o666) & ~mask)
+            os.chmod(path, (0o777 if entry['t'] == 'd' else 0o666) & ~mask)
         if self.dates:
-            os.utime(path, ns=(entry["m"], entry["m"]))
+            os.utime(path, ns=(entry['m'], entry['m']))
 
     def finish(self) -> None:
         """Give the directories their rights and dates, now that all is in them."""
@@ -177,7 +192,7 @@ class Restorer:
 
 def swap(new: str, dest: str) -> None:
     """Put ``new`` in the place of ``dest``, which goes only when that has worked."""
-    old = f"{new}.old"
+    old = f'{new}.old'
     os.rename(dest, old)
     try:
         os.rename(new, dest)

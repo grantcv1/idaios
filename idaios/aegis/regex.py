@@ -33,12 +33,12 @@ import re
 from dataclasses import dataclass
 
 __all__ = [
-    "AegisRegexError",
-    "translate",
-    "compile",
-    "AegisPattern",
-    "expand_replacement",
-    "check_replacement",
+    'AegisPattern',
+    'AegisRegexError',
+    'check_replacement',
+    'compile',
+    'expand_replacement',
+    'translate',
 ]
 
 
@@ -46,36 +46,36 @@ class AegisRegexError(ValueError):
     """Raised for a pattern Aegis would reject (bad class, unbalanced tag...)."""
 
 
-_ESCAPES = {"n": "\n", "t": "\t", "f": "\f"}
+_ESCAPES = {'n': '\n', 't': '\t', 'f': '\f'}
 _MAX_TAGS = 9
 
 
 def _class_char_kind(c: str) -> str:
     if c.isdigit():
-        return "digit"
+        return 'digit'
     if c.islower():
-        return "lower"
+        return 'lower'
     if c.isupper():
-        return "upper"
-    return "other"
+        return 'upper'
+    return 'other'
 
 
 def _escape_in_class(c: str) -> str:
-    if c in "\\]^-[":
-        return "\\" + c
-    if c == "\n":
-        return "\\n"
-    if c == "\t":
-        return "\\t"
-    if c == "\f":
-        return "\\f"
+    if c in '\\]^-[':
+        return '\\' + c
+    if c == '\n':
+        return '\\n'
+    if c == '\t':
+        return '\\t'
+    if c == '\f':
+        return '\\f'
     return c
 
 
 def _parse_class(pat: str, i: int) -> tuple[str, int]:
     """Parse a class starting just after ``[``. Return (python, next index)."""
     negate = False
-    if i < len(pat) and pat[i] == "~":
+    if i < len(pat) and pat[i] == '~':
         negate = True
         i += 1
     items: list[str] = []
@@ -84,13 +84,13 @@ def _parse_class(pat: str, i: int) -> tuple[str, int]:
     closed = False
     while i < len(pat):
         c = pat[i]
-        if c == "]":
+        if c == ']':
             closed = True
             i += 1
             break
-        if c == "@":
+        if c == '@':
             if i + 1 >= len(pat):
-                raise AegisRegexError("pattern ends with an escape character")
+                raise AegisRegexError('pattern ends with an escape character')
             e = pat[i + 1]
             chars.append((_ESCAPES.get(e, e), True))
             i += 2
@@ -98,31 +98,28 @@ def _parse_class(pat: str, i: int) -> tuple[str, int]:
         chars.append((c, False))
         i += 1
     if not closed:
-        raise AegisRegexError("character class has no closing ]")
+        raise AegisRegexError('character class has no closing ]')
     if not chars:
-        raise AegisRegexError("empty character class")
+        raise AegisRegexError('empty character class')
     k = 0
     while k < len(chars):
-        c, esc = chars[k]
-        is_range = (
-            k + 2 < len(chars)
-            and chars[k + 1] == ("-", False)
-        )
+        c, _esc = chars[k]
+        is_range = k + 2 < len(chars) and chars[k + 1] == ('-', False)
         if is_range:
             hi, _ = chars[k + 2]
-            if _class_char_kind(c) != _class_char_kind(hi) or _class_char_kind(c) == "other":
-                raise AegisRegexError(f"bad range in character class: {c}-{hi}")
+            if _class_char_kind(c) != _class_char_kind(hi) or _class_char_kind(c) == 'other':
+                raise AegisRegexError(f'bad range in character class: {c}-{hi}')
             if ord(hi) < ord(c):
-                raise AegisRegexError(f"backwards range in character class: {c}-{hi}")
-            items.append(_escape_in_class(c) + "-" + _escape_in_class(hi))
+                raise AegisRegexError(f'backwards range in character class: {c}-{hi}')
+            items.append(_escape_in_class(c) + '-' + _escape_in_class(hi))
             k += 3
             continue
         items.append(_escape_in_class(c))
         k += 1
-    body = "".join(items)
+    body = ''.join(items)
     if negate:
-        return "[^" + body + "\\n]", i
-    return "[" + body + "]", i
+        return '[^' + body + '\\n]', i
+    return '[' + body + ']', i
 
 
 def translate(pattern: str) -> str:
@@ -131,8 +128,8 @@ def translate(pattern: str) -> str:
     Tagged groups ``{...}`` become numbered capture groups in the same order,
     so ``@1`` in a replacement is ``group(1)``.
     """
-    if pattern == "":
-        raise AegisRegexError("empty pattern")
+    if pattern == '':
+        raise AegisRegexError('empty pattern')
     out: list[str] = []
     # ``atoms`` holds the index in ``out`` where each closable item starts,
     # or None for items a following ``*`` may not apply to.
@@ -142,61 +139,61 @@ def translate(pattern: str) -> str:
     i = 0
     n = len(pattern)
 
-    if pattern[0] == "%":
-        out.append("^")
+    if pattern[0] == '%':
+        out.append('^')
         i = 1
 
     while i < n:
         c = pattern[i]
-        if c == "$" and i == n - 1:
-            out.append(r"(?=\n|\Z)")
+        if c == '$' and i == n - 1:
+            out.append(r'(?=\n|\Z)')
             last_atom = None
             i += 1
             continue
-        if c == "?":
+        if c == '?':
             last_atom = len(out)
-            out.append(r"[^\n]")
+            out.append(r'[^\n]')
             i += 1
             continue
-        if c == "*":
+        if c == '*':
             if last_atom is None:
                 last_atom = len(out)
-                out.append(re.escape("*"))
+                out.append(re.escape('*'))
             else:
                 # Wrap a multi-piece atom (a closed group) so * applies to all of it.
                 if last_atom < len(out) - 1:
-                    piece = "".join(out[last_atom:])
+                    piece = ''.join(out[last_atom:])
                     del out[last_atom:]
                     out.append(piece)
-                out.append("*")
+                out.append('*')
                 last_atom = None
             i += 1
             continue
-        if c == "[":
+        if c == '[':
             cls, i = _parse_class(pattern, i + 1)
             last_atom = len(out)
             out.append(cls)
             continue
-        if c == "{":
+        if c == '{':
             tag_count += 1
             if tag_count > _MAX_TAGS:
-                raise AegisRegexError("more than 9 tagged expressions")
+                raise AegisRegexError('more than 9 tagged expressions')
             open_tags.append(len(out))
-            out.append("(")
+            out.append('(')
             last_atom = None
             i += 1
             continue
-        if c == "}":
+        if c == '}':
             if not open_tags:
-                raise AegisRegexError("} without a matching {")
+                raise AegisRegexError('} without a matching {')
             start = open_tags.pop()
-            out.append(")")
+            out.append(')')
             last_atom = start
             i += 1
             continue
-        if c == "@":
+        if c == '@':
             if i + 1 >= n:
-                raise AegisRegexError("pattern ends with an escape character")
+                raise AegisRegexError('pattern ends with an escape character')
             e = pattern[i + 1]
             last_atom = len(out)
             out.append(re.escape(_ESCAPES.get(e, e)))
@@ -207,8 +204,8 @@ def translate(pattern: str) -> str:
         i += 1
 
     if open_tags:
-        raise AegisRegexError("{ without a matching }")
-    return "".join(out)
+        raise AegisRegexError('{ without a matching }')
+    return ''.join(out)
 
 
 def expand_replacement(repl: str, m: re.Match[str]) -> str:
@@ -218,23 +215,23 @@ def expand_replacement(repl: str, m: re.Match[str]) -> str:
     n = len(repl)
     while i < n:
         c = repl[i]
-        if c == "&":
+        if c == '&':
             out.append(m.group(0))
             i += 1
-        elif c == "@" and i + 1 < n:
+        elif c == '@' and i + 1 < n:
             e = repl[i + 1]
-            if e.isdigit() and e != "0":
+            if e.isdigit() and e != '0':
                 g = int(e)
                 if g > (m.re.groups or 0):
-                    raise AegisRegexError(f"@{g} refers to a tag the pattern does not have")
-                out.append(m.group(g) or "")
+                    raise AegisRegexError(f'@{g} refers to a tag the pattern does not have')
+                out.append(m.group(g) or '')
             else:
                 out.append(_ESCAPES.get(e, e))
             i += 2
         else:
             out.append(c)
             i += 1
-    return "".join(out)
+    return ''.join(out)
 
 
 @dataclass
@@ -257,7 +254,7 @@ class AegisPattern:
         return self.regex.subn(lambda m: expand_replacement(repl, m), text, count=count)
 
 
-def check_replacement(repl: str, pattern: "AegisPattern") -> None:
+def check_replacement(repl: str, pattern: AegisPattern) -> None:
     """Raise if ``repl`` uses a tag the pattern does not have."""
     _check_replacement(repl, pattern.regex.groups)
 
@@ -265,16 +262,16 @@ def check_replacement(repl: str, pattern: "AegisPattern") -> None:
 def _check_replacement(repl: str, groups: int) -> None:
     i = 0
     while i < len(repl):
-        if repl[i] == "@" and i + 1 < len(repl):
+        if repl[i] == '@' and i + 1 < len(repl):
             e = repl[i + 1]
-            if e.isdigit() and e != "0" and int(e) > groups:
-                raise AegisRegexError(f"@{e} refers to a tag the pattern does not have")
+            if e.isdigit() and e != '0' and int(e) > groups:
+                raise AegisRegexError(f'@{e} refers to a tag the pattern does not have')
             i += 2
         else:
             i += 1
 
 
-def compile(pattern: str, ignore_case: bool = False) -> AegisPattern:  # noqa: A001
+def compile(pattern: str, ignore_case: bool = False) -> AegisPattern:
     """Compile an Aegis pattern.
 
     Shell commands (FPAT, CHPAT) are case-sensitive unless asked otherwise;

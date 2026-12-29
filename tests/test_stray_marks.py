@@ -1,11 +1,8 @@
 """Clicking and typing never select text by accident; dragging does."""
 
+import pygame
 import pytest
-
-pygame = pytest.importorskip("pygame")
-
-from test_pads import F, d, make  # noqa: E402,F401
-from test_windows import uc  # noqa: E402,F401
+from driver import F
 
 
 class Hand:
@@ -35,20 +32,20 @@ class Hand:
 
 
 @pytest.fixture
-def hand(uc):  # noqa: F811
+def hand(uc):
     assert uc.prompt()
     return Hand(uc)
 
 
 def test_an_unsteady_click_does_not_mark(hand):
-    d, dm = hand.d, hand.dm                                   # noqa: F811
+    d, dm = hand.d, hand.dm
     hand.on_input(40)
     hand.down()
     hand.move(1)
     hand.up()
     assert not dm.marks and dm.echo is None and d.at == (0, 0)
-    d.type("grep")
-    assert not dm.marks and dm.echo is None and d.lines == ["grep"]
+    d.type('grep')
+    assert not dm.marks and dm.echo is None and d.lines == ['grep']
 
 
 def test_a_release_that_never_came_does_not_mark(hand):
@@ -59,16 +56,16 @@ def test_a_release_that_never_came_does_not_mark(hand):
 
 
 def test_a_drag_stays_in_the_text_and_goes_when_you_type(hand):
-    d, dm = hand.d, hand.dm                                   # noqa: F811
-    d.type("one two")
+    d, dm = hand.d, hand.dm
+    d.type('one two')
     hand.on_input(4)
     hand.down()
     hand.move(200)
     hand.up()
     assert d.at == (0, 7) and dm.echo
     d.key(F[2])
-    assert dm.buffers[""] == "two" and not dm.marks
-    for undo in (lambda: d.type("x"), lambda: (hand.on_input(1), hand.down(), hand.up())):
+    assert dm.buffers[''] == 'two' and not dm.marks
+    for undo in (lambda: d.type('x'), lambda: (hand.on_input(1), hand.down(), hand.up())):
         hand.on_input(4)
         hand.down()
         hand.move(200)
@@ -80,6 +77,6 @@ def test_a_drag_stays_in_the_text_and_goes_when_you_type(hand):
 
 def test_the_mark_key_still_lasts_while_typing(hand):
     hand.d.key(F[5])
-    hand.d.type("abc")
+    hand.d.type('abc')
     hand.d.key(F[2])
-    assert hand.dm.buffers[""] == "abc"
+    assert hand.dm.buffers[''] == 'abc'

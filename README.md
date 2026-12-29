@@ -37,7 +37,7 @@ as below.
 ## Try it in a window
 
 The quickest look, on the Linux desktop you have. IdaiOS stays in its own folder, and keeps
-your settings in `~/user_data`. You need Python 3.10 or later. For Windows, see
+your settings in `~/user_data`. You need Python 3.10 or later (3.11 for `ask`). For Windows, see
 [Installing](docs/installing.md#windows).
 On Ubuntu:
 
@@ -151,8 +151,8 @@ docs/manual/      source of the manual, docs/getting-started.pdf
 tests/            pytest suite; two_nodes/nodes.sh simulates nodes on one machine
 ```
 
-To run the tests: `pip install -e '.[display,ask,test]'`, then `pytest`. To make the
-manual's PDF again after changing `docs/manual/text`:
+[CONTRIBUTING.md](CONTRIBUTING.md) has the coding standard and how to run the tests. To make
+the manual's PDF again after changing `docs/manual/text`:
 
 ```sh
 sudo apt install fonts-urw-base35 fonts-texgyre fonts-liberation

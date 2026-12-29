@@ -16,15 +16,15 @@ from ..opts import parse
 from ..shell import OK, Ctx, ShellError, command
 
 
-@command("NETMAP", "NETWORK_MAP", "show a map of the nodes and their containers")
+@command('NETMAP', 'NETWORK_MAP', 'show a map of the nodes and their containers')
 def cmd_netmap(ctx: Ctx) -> int:
-    usage = "NETMAP [-Rn]"
-    p = parse(ctx, {"-R": "num"}, usage)
+    usage = 'NETMAP [-Rn]'
+    p = parse(ctx, {'-R': 'num'}, usage)
     if p.rest:
         raise ShellError(f'"{p.rest[0]}" - not an option.  Usage: {usage}')
-    every = p.int("R", 30)
+    every = p.int('R', 30)
     if not 5 <= every <= 3600:
-        raise ShellError("-R takes 5 to 3600 seconds")
+        raise ShellError('-R takes 5 to 3600 seconds')
     try:
         pad = ctx.shell.under_dm and ctx.stdout.isatty()
     except ValueError:
@@ -34,17 +34,17 @@ def cmd_netmap(ctx: Ctx) -> int:
         if not pad:
             ctx.stdout.write(as_text(mapper.look()))
             return OK
-        ctx.stdout.write("Asking the nodes ...\n")
+        ctx.stdout.write('Asking the nodes ...\n')
         ctx.stdout.flush()
         while True:
-            ctx.shell.dm_note("netmap", json.dumps({"every": every, "map": mapper.look()}))
+            ctx.shell.dm_note('netmap', json.dumps({'every': every, 'map': mapper.look()}))
             time.sleep(every)
     except NetError as exc:
         raise ShellError(str(exc)) from None
     except KeyboardInterrupt:
         if pad:
-            ctx.stdout.write("\r  \r")             # over the terminal's ^C, so the prompt is on a clean line
+            ctx.stdout.write('\r  \r')  # over the terminal's ^C, so the prompt is on a clean line
         return OK
     finally:
         if pad:
-            ctx.shell.dm_note("netmap", "")
+            ctx.shell.dm_note('netmap', '')

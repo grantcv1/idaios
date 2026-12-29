@@ -18,19 +18,19 @@ from pathlib import Path
 
 from . import wsl_front
 
-OSRELEASE = Path("/proc/sys/kernel/osrelease")
-WINDOWS = Path("/mnt/c/Windows")
-OLD = 24 * 3600         # a name that isn't in a list older than this is looked up again
+OSRELEASE = Path('/proc/sys/kernel/osrelease')
+WINDOWS = Path('/mnt/c/Windows')
+OLD = 24 * 3600  # a name that isn't in a list older than this is looked up again
 
 #: What people call programs whose Start menu name is another.
 SHORT = {
-    "chrome": ("Google Chrome",),
-    "code": ("Visual Studio Code",),
-    "edge": ("Microsoft Edge",),
-    "gitkraken": ("GitKraken Desktop", "GitKraken"),
+    'chrome': ('Google Chrome',),
+    'code': ('Visual Studio Code',),
+    'edge': ('Microsoft Edge',),
+    'gitkraken': ('GitKraken Desktop', 'GitKraken'),
 }
 #: Those that open an address or a file, by the name Windows runs them under.
-TAKES_FILES = {"Google Chrome": "chrome", "Microsoft Edge": "msedge"}
+TAKES_FILES = {'Google Chrome': 'chrome', 'Microsoft Edge': 'msedge'}
 
 
 class WindowsError(Exception):
@@ -39,7 +39,7 @@ class WindowsError(Exception):
 
 def here() -> bool:
     try:
-        return "microsoft" in OSRELEASE.read_text().lower()
+        return 'microsoft' in OSRELEASE.read_text().lower()
     except OSError:
         return False
 
@@ -52,22 +52,36 @@ def _program(name: str, usual: str) -> str:
 
 def _run(argv: list[str], timeout: int = 30) -> str:
     try:
-        r = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout,
-                           cwd=WINDOWS if WINDOWS.is_dir() else None)     # Windows can't start in a Linux folder
+        r = subprocess.run(
+            argv,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=timeout,
+            # Windows can't start in a Linux folder
+            cwd=WINDOWS if WINDOWS.is_dir() else None,
+        )
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise WindowsError(f"Windows does not answer ({exc})") from None
+        raise WindowsError(f'Windows does not answer ({exc})') from None
     if r.returncode:
-        said = r.stderr.decode(errors="replace").strip().splitlines()
-        raise WindowsError(said[0] if said else "Windows could not do that")
-    return r.stdout.decode(errors="replace")
+        said = r.stderr.decode(errors='replace').strip().splitlines()
+        raise WindowsError(said[0] if said else 'Windows could not do that')
+    return r.stdout.decode(errors='replace')
 
 
 def _powershell(script: str) -> list[str]:
-    script = ("$ProgressPreference='SilentlyContinue'; $ErrorActionPreference='Stop'; "
-              "[Console]::OutputEncoding=[Text.Encoding]::UTF8; " + script)
-    return [_program("powershell.exe", "System32/WindowsPowerShell/v1.0/powershell.exe"),
-            "-NoProfile", "-NonInteractive", "-OutputFormat", "Text",
-            "-EncodedCommand", base64.b64encode(script.encode("utf-16-le")).decode()]
+    script = (
+        "$ProgressPreference='SilentlyContinue'; $ErrorActionPreference='Stop'; "
+        '[Console]::OutputEncoding=[Text.Encoding]::UTF8; ' + script
+    )
+    return [
+        _program('powershell.exe', 'System32/WindowsPowerShell/v1.0/powershell.exe'),
+        '-NoProfile',
+        '-NonInteractive',
+        '-OutputFormat',
+        'Text',
+        '-EncodedCommand',
+        base64.b64encode(script.encode('utf-16-le')).decode(),
+    ]
 
 
 def powershell(script: str) -> str:
@@ -76,40 +90,45 @@ def powershell(script: str) -> str:
 
 def _quoted(text: str) -> str:
     # PowerShell takes the curly quotes for quotes too
-    return "'" + re.sub("(['\u2018\u2019\u201a\u201b])", r"\1\1", text) + "'"
+    return "'" + re.sub("(['\u2018\u2019\u201a\u201b])", r'\1\1', text) + "'"
 
 
 def screen_width_cm() -> float | None:
     """How wide the picture is, if there is one screen and it says."""
     try:
-        said = powershell("Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorBasicDisplayParams | "
-                          "Where-Object Active | ForEach-Object { $_.MaxHorizontalImageSize }").split()
+        said = powershell(
+            'Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorBasicDisplayParams | '
+            'Where-Object Active | ForEach-Object { $_.MaxHorizontalImageSize }'
+        ).split()
     except WindowsError:
         return None
-    return float(said[0]) if len(said) == 1 and said[0].isdigit() and said[0] != "0" else None
+    return float(said[0]) if len(said) == 1 and said[0].isdigit() and said[0] != '0' else None
 
 
 # ------------------------------------------------------------------ programs
 def _list_file() -> Path:
-    base = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
-    return Path(base) / "idaios" / "windows-programs.json"
+    base = os.environ.get('XDG_CACHE_HOME') or os.path.expanduser('~/.cache')
+    return Path(base) / 'idaios' / 'windows-programs.json'
 
 
 def ask_programs() -> dict[str, str]:
     """The Start menu as it is now: ``{name: what Windows knows it by}``."""
     try:
-        rows = json.loads(powershell("ConvertTo-Json -Compress @(Get-StartApps | Select-Object Name, AppID)") or "[]")
-        if isinstance(rows, dict):              # how Windows's own PowerShell sometimes wraps a list
-            rows = rows["value"]
-        found = {r["Name"].strip(): r["AppID"] for r in rows}
+        rows = json.loads(
+            powershell('ConvertTo-Json -Compress @(Get-StartApps | Select-Object Name, AppID)')
+            or '[]'
+        )
+        if isinstance(rows, dict):  # how Windows's own PowerShell sometimes wraps a list
+            rows = rows['value']
+        found = {r['Name'].strip(): r['AppID'] for r in rows}
     except (ValueError, TypeError, KeyError, AttributeError):
-        raise WindowsError("Windows did not give its list of programs") from None
+        raise WindowsError('Windows did not give its list of programs') from None
     try:
         f = _list_file()
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(found))
     except OSError:
-        pass
+        pass  # only a copy, to be quicker next time
     return found
 
 
@@ -123,7 +142,7 @@ def _kept() -> tuple[dict[str, str] | None, float]:
 
 
 def _plain(name: str) -> str:
-    return re.sub(r"[\W_]+", "", name).lower()
+    return re.sub(r'[\W_]+', '', name).lower()
 
 
 def match(typed: str, programs: dict[str, str]) -> str | None:
@@ -156,23 +175,28 @@ def start(name: str, app_id: str, args: list[str], cwd: str) -> None:
     if not args:
         # Explorer ends with 1 even when all is well.
         try:
-            subprocess.Popen([_program("explorer.exe", "explorer.exe"), f"shell:AppsFolder\\{app_id}"],
-                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                             cwd=WINDOWS if WINDOWS.is_dir() else None, start_new_session=True)
+            subprocess.Popen(
+                [_program('explorer.exe', 'explorer.exe'), f'shell:AppsFolder\\{app_id}'],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                cwd=WINDOWS if WINDOWS.is_dir() else None,
+                start_new_session=True,
+            )
         except OSError as exc:
-            raise WindowsError(f"Windows does not answer ({exc})") from None
+            raise WindowsError(f'Windows does not answer ({exc})') from None
         _keep_in_front(name)
         return
     exe = TAKES_FILES.get(name)
     if exe is None:
-        raise WindowsError(f"{name} can only be opened by itself from here, without arguments")
-    words = " ".join(f'"{w}"' for w in (_for_windows(a, cwd) for a in args))
-    powershell(f"Start-Process -FilePath {_quoted(exe)} -ArgumentList {_quoted(words)}")
+        raise WindowsError(f'{name} can only be opened by itself from here, without arguments')
+    words = ' '.join(f'"{w}"' for w in (_for_windows(a, cwd) for a in args))
+    powershell(f'Start-Process -FilePath {_quoted(exe)} -ArgumentList {_quoted(words)}')
     _keep_in_front(name)
 
 
 def seen_file() -> Path:
-    return Path(os.path.expanduser("~/user_data/dm/windows"))
+    return Path(os.path.expanduser('~/user_data/dm/windows'))
 
 
 def _keep_in_front(name: str) -> None:
@@ -180,11 +204,17 @@ def _keep_in_front(name: str) -> None:
     try:
         f = seen_file()
         f.parent.mkdir(parents=True, exist_ok=True)
-        with open(f, "a" if f.exists() and f.stat().st_size < 50_000 else "w") as out:
-            out.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}  {name}\n")
+        with open(f, 'a' if f.exists() and f.stat().st_size < 50_000 else 'w') as out:
+            out.write(f'{time.strftime("%Y-%m-%d %H:%M:%S")}  {name}\n')
             out.flush()
-            subprocess.Popen(_powershell(wsl_front.script()), stdin=subprocess.DEVNULL, stdout=out, stderr=out,
-                             cwd=WINDOWS if WINDOWS.is_dir() else None, start_new_session=True)
+            subprocess.Popen(
+                _powershell(wsl_front.script()),
+                stdin=subprocess.DEVNULL,
+                stdout=out,
+                stderr=out,
+                cwd=WINDOWS if WINDOWS.is_dir() else None,
+                start_new_session=True,
+            )
     except OSError:
         pass
 
@@ -192,8 +222,8 @@ def _keep_in_front(name: str) -> None:
 def _for_windows(arg: str, cwd: str) -> str:
     """A file by the name Windows knows it by; anything else as typed."""
     if '"' in arg:
-        raise WindowsError("a name or address with \" in it can't be passed to Windows")
+        raise WindowsError('a name or address with " in it can\'t be passed to Windows')
     path = os.path.join(cwd, arg)
-    if arg.startswith("-") or not os.path.exists(path):
+    if arg.startswith('-') or not os.path.exists(path):
         return arg
-    return _run(["wslpath", "-w", path]).strip()
+    return _run(['wslpath', '-w', path]).strip()

@@ -15,6 +15,7 @@ mail it is IdaiOS's own.
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 
@@ -24,58 +25,67 @@ from ..aegis.commands.help import is_handover
 from .editpad import Pad
 from .window import ShellWindow, View
 
-BOXES = ("next", "reply", "write", "forward", "delete", "find", "list", "quit")     # Ctrl+F1 to Ctrl+F8
-ABOUT = ("read", "reply", "forward", "delete", "undelete")      # these are about a message
+# Ctrl+F1 to Ctrl+F8
+BOXES = ('next', 'reply', 'write', 'forward', 'delete', 'find', 'list', 'quit')
+ABOUT = ('read', 'reply', 'forward', 'delete', 'undelete')  # these are about a message
 
 
 class MailWindow(ShellWindow):
     def __init__(self, number: int, command: list[str]) -> None:
-        super().__init__(number, "MAIL", command)
+        super().__init__(number, 'MAIL', command)
         self.for_command()
-        self.text_pad = Pad("message", [""], readonly=True)
+        self.text_pad = Pad('message', [''], readonly=True)
         self.text = View(self.text_pad, self)
-        self.panes = [self.text, self.out, self.inp]       # the first is what the scroll keys move
-        self.head = ""
+        self.panes = [self.text, self.out, self.inp]  # the first is what the scroll keys move
+        self.head = ''
         self.rows: list[tuple[int, str]] = []
-        self.at = 0                    # which row is selected
-        self.top = 0                   # the first row in view
-        self.lines = 1                 # how many rows are
+        self.at = 0  # which row is selected
+        self.top = 0  # the first row in view
+        self.lines = 1  # how many rows are
         self.new = 0
-        self.what = "all"
-        self.user = ""
+        self.what = 'all'
+        self.user = ''
         self.ch, self.small = 13, False
 
     def title(self) -> str:
-        return "MAIL" if self.session else "MAIL   (ended)"
+        return 'MAIL' if self.session else 'MAIL   (ended)'
 
     def icon_label(self) -> str:
-        return "MAIL"
+        return 'MAIL'
 
     # ------------------------------------------------------------------ what the program says
     def take_note(self, kind: str, what: str) -> None:
-        if kind != "mailmenu":
+        if kind != 'mailmenu':
             super().take_note(kind, what)
             return
         try:
             if not is_handover(what):
                 return
-            with open(what, encoding="utf-8") as f:
+            with open(what, encoding='utf-8') as f:
                 d = json.load(f)
             os.unlink(what)
-            rows = [(int(n), str(line)) for n, line in d["rows"]]
-            head, new, kind_, user, at, text = (str(d["head"]), int(d["new"]), str(d["what"]), str(d["user"]),
-                                                d["at"], d.get("text"))
+            rows = [(int(n), str(line)) for n, line in d['rows']]
+            head, new, kind_, user, at, text = (
+                str(d['head']),
+                int(d['new']),
+                str(d['what']),
+                str(d['user']),
+                d['at'],
+                d.get('text'),
+            )
         except (OSError, ValueError, KeyError, TypeError):
             return
-        was = self.at if at is None else next((i for i, r in enumerate(rows) if r[0] == at), self.at)
-        if at is None and self.selected is not None:       # the list has moved under the selection
+        was = (
+            self.at if at is None else next((i for i, r in enumerate(rows) if r[0] == at), self.at)
+        )
+        if at is None and self.selected is not None:  # the list has moved under the selection
             was = next((i for i, r in enumerate(rows) if r[0] <= self.selected), len(rows) - 1)
         self.head, self.rows, self.new, self.what, self.user = head, rows, new, kind_, user
         self.select(was)
         if self.text_size[1]:
-            self.layout(*self.text_size)       # a longer list gets more room
+            self.layout(*self.text_size)  # a longer list gets more room
         if text is not None:
-            self.text_pad.lines[:] = str(text).rstrip("\n").split("\n")
+            self.text_pad.lines[:] = str(text).rstrip('\n').split('\n')
             self.text.top = self.text.left = 0
             self.text.go(0, 0)
         if not self.arrived:
@@ -110,39 +120,43 @@ class MailWindow(ShellWindow):
             return
         words = lines[-2].split()
         if not words:
-            lines[-2] = f"read {self.selected}"
+            lines[-2] = f'read {self.selected}'
         elif words[0].lower() in ABOUT and not (len(words) > 1 and words[1].isdecimal()):
-            lines[-2] = " ".join([words[0], str(self.selected), *words[1:]])
+            lines[-2] = ' '.join([words[0], str(self.selected), *words[1:]])
 
     def pick(self, box: str) -> None:
         """A box, or its soft key."""
-        if box == "find":                      # it needs a word: that has to be typed
+        if box == 'find':  # it needs a word: that has to be typed
             last = self.in_pad.count - 1
-            self.in_pad.lines[last] = "find "
+            self.in_pad.lines[last] = 'find '
             self.inp.go(last, 5)
             return
         n = self.selected
-        if box == "write":
-            box = f"write {self.user}"
-        elif box == "list":
-            box = "list -all" if self.what != "all" else "list -new"
+        if box == 'write':
+            box = f'write {self.user}'
+        elif box == 'list':
+            box = 'list -all' if self.what != 'all' else 'list -new'
         elif box in ABOUT:
             if n is None:
                 return
-            box = f"forward {n} {self.user}" if box == "forward" else f"{box} {n}"
+            box = f'forward {n} {self.user}' if box == 'forward' else f'{box} {n}'
         self.enter(box)
-        if box.startswith("delete"):
-            self.select(self.at + 1)           # on to the next, as the finger is on the key
+        if box.startswith('delete'):
+            self.select(self.at + 1)  # on to the next, as the finger is on the key
 
     def next_pane(self) -> View:
-        return self.panes[(self.panes.index(self.active) + 1) % 3] if self.active in self.panes else self.inp
+        return (
+            self.panes[(self.panes.index(self.active) + 1) % 3]
+            if self.active in self.panes
+            else self.inp
+        )
 
     def key(self, name: str) -> bool:
         """The keys this window has of its own.  True if this was one."""
-        if name in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"):
+        if name in ('F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'):
             self.pick(BOXES[int(name[1]) - 1])
-        elif name in ("L8", "LE") and self.active is self.inp and not self.waiting:
-            self.select(self.at + (1 if name == "LE" else -1))
+        elif name in ('L8', 'LE') and self.active is self.inp and not self.waiting:
+            self.select(self.at + (1 if name == 'LE' else -1))
         else:
             return False
         return True
@@ -162,7 +176,8 @@ class MailWindow(ShellWindow):
 
     def layout(self, cols: int, rows: int) -> None:
         ch = self.ch
-        room = rows - -(-(self.list_y + 16) // ch)         # lines, without the boxes, the heading and the rules
+        # lines, without the boxes, the heading and the rules
+        room = rows - -(-(self.list_y + 16) // ch)
         for v in self.panes:
             v.cols = cols
         said = 1 if self.small or room < 14 else 3
@@ -179,14 +194,19 @@ class MailWindow(ShellWindow):
         grown = (self.inp.rows - 1) * ch
         bottom = area.bottom - grown
         top = bottom - self.out.rows * ch - 7
-        return [(self.text, pygame.Rect(area.x, y, area.w, top - y)),
-                (self.out, pygame.Rect(area.x, top, area.w, bottom - top)),
-                (self.inp, pygame.Rect(inp.x, inp.y - grown, inp.w, inp.h + grown))]
+        return [
+            (self.text, pygame.Rect(area.x, y, area.w, top - y)),
+            (self.out, pygame.Rect(area.x, top, area.w, bottom - top)),
+            (self.inp, pygame.Rect(inp.x, inp.y - grown, inp.w, inp.h + grown)),
+        ]
 
     def box_rects(self, area: pygame.Rect) -> list[pygame.Rect]:
         n = len(BOXES)
         edges = [area.x + 3 + (area.w - 3) * i // n for i in range(n + 1)]
-        return [pygame.Rect(a, area.y + 3, b - a - 3, self.box_h - 3) for a, b in zip(edges, edges[1:])]
+        return [
+            pygame.Rect(a, area.y + 3, b - a - 3, self.box_h - 3)
+            for a, b in itertools.pairwise(edges)
+        ]
 
     def click(self, area: pygame.Rect, x: float, y: float) -> bool:
         """M1 on a box or in the list.  False if it was somewhere else."""
@@ -199,7 +219,7 @@ class MailWindow(ShellWindow):
             return False
         if row >= 0 and self.top + row < len(self.rows):
             if self.top + row == self.at:
-                self.enter(f"read {self.selected}")
+                self.enter(f'read {self.selected}')
             else:
                 self.select(self.top + row)
         return True
@@ -213,28 +233,34 @@ class MailWindow(ShellWindow):
 
     # ------------------------------------------------------------------ drawing
     def look(self) -> tuple:
-        return self.head, self.at, self.top, self.lines, tuple(self.rows[self.top:self.top + self.lines])
+        return (
+            self.head,
+            self.at,
+            self.top,
+            self.lines,
+            tuple(self.rows[self.top : self.top + self.lines]),
+        )
 
     def draw(self, dm, area: pygame.Rect, ink: tuple, paper: tuple) -> None:
         """The boxes, the list and the rules between the panes."""
         s, f, cw, ch = dm.screen, dm.font, dm.font.w, dm.font.h
         for name, r in zip(BOXES, self.box_rects(area)):
             pygame.draw.rect(s, ink, r, 1)
-            word = name[:max(1, (r.w - 2) // cw)]
+            word = name[: max(1, (r.w - 2) // cw)]
             dm.bold.draw(s, r.x + (r.w - len(word) * cw) // 2, r.y + (r.h - ch) // 2 + 1, word, ink)
         x, y = area.x + dm.pad_x, area.y + self.box_h + 5
         cols = max(1, (area.w - 2 * dm.pad_x) // cw)
         f.draw(s, x, y, self.head[:cols], ink)
         pygame.draw.line(s, ink, (x, y + ch + 1), (area.right - dm.pad_x - 1, y + ch + 1))
         y = area.y + self.list_y
-        for i, (_, line) in enumerate(self.rows[self.top:self.top + self.lines], self.top):
+        for i, (_, line) in enumerate(self.rows[self.top : self.top + self.lines], self.top):
             if i == self.at:
                 pygame.draw.rect(s, ink, (x - 1, y, area.right - dm.pad_x - x + 1, ch))
             f.draw(s, x, y, line[:cols], paper if i == self.at else ink)
             y += ch
         if not self.rows and self.head:
-            f.draw(s, x, y, "    No mail."[:cols], ink)
-        for view, r in self.places(area, area)[:2]:
+            f.draw(s, x, y, '    No mail.'[:cols], ink)
+        for _view, r in self.places(area, area)[:2]:
             pygame.draw.line(s, ink, (r.x, r.y - 1), (r.right - 1, r.y - 1))
 
 
@@ -248,9 +274,23 @@ def draw_mail_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple, up: bool) -
     y = area.y + max(0, (area.h - h - post - flag) // 2) + flag
     r = x + w - 1
     b = y + h - 1
-    c = 3 if small else 6              # how far the round top comes down
-    pygame.draw.lines(s, ink, False, [(x, b), (x, y + c), (x + c // 2, y + c // 3), (x + c, y), (r - c, y),
-                                      (r - c // 2, y + c // 3), (r, y + c), (r, b)], 1 if small else 2)
+    c = 3 if small else 6  # how far the round top comes down
+    pygame.draw.lines(
+        s,
+        ink,
+        False,
+        [
+            (x, b),
+            (x, y + c),
+            (x + c // 2, y + c // 3),
+            (x + c, y),
+            (r - c, y),
+            (r - c // 2, y + c // 3),
+            (r, y + c),
+            (r, b),
+        ],
+        1 if small else 2,
+    )
     pygame.draw.line(s, ink, (x, b), (r, b), 1 if small else 2)
     door = x + (8 if small else 12)
     pygame.draw.lines(s, ink, False, [(x + c, y), (door - 2, y + c // 3), (door, y + c), (door, b)])

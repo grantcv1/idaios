@@ -31,20 +31,20 @@ class Mapper:
     that stops answering is shown missing from its place."""
 
     def __init__(self) -> None:
-        self.places: dict[str, tuple[bool, str]] = {}      # node: (with this node?, the network's name)
+        self.places: dict[str, tuple[bool, str]] = {}  # node: (with this node?, the network's name)
 
     def _place(self, nid: str, name: str, mine: str, address: str) -> tuple[bool, str]:
         """Two networks can have the same numbers (a home and an office, say),
         so the name alone won't do: a node is on this node's network if that
         is where it was reached."""
         here = _inside(address, mine) if mine else False
-        if here is None:                               # by IPv6, or not known how
+        if here is None:  # by IPv6, or not known how
             here = name == mine
         return (True, mine) if here else (False, name)
 
     def make(self, found: dict, seen: dict, addresses: dict) -> dict:
-        me = next(iter(found))                         # a survey starts with this node
-        mine = found[me].get("net", "")
+        me = next(iter(found))  # a survey starts with this node
+        mine = found[me].get('net', '')
         boxes: dict[str, list] = {}
         for c in info.containers_in(found):
             boxes.setdefault(c.node, []).append([c.name, c.label])
@@ -55,17 +55,27 @@ class Mapper:
             if nid == me:
                 self.places[nid] = (True, mine)
             elif up:
-                self.places[nid] = self._place(nid, str(found[nid].get("net", "")), mine,
-                                               addresses.get(nid, [""])[0])
+                self.places[nid] = self._place(
+                    nid, str(found[nid].get('net', '')), mine, addresses.get(nid, [''])[0]
+                )
             if nid not in self.places:
                 silent.append(nid)
                 continue
             lines.setdefault(self.places[nid], []).append(
-                {"id": nid, "state": "here" if nid == me else "up" if up else "silent",
-                 "containers": boxes.get(nid, [])})
-        known = set(found) | set(peers.load()["nodes"])
-        return {"networks": [{"name": name, "nodes": nodes} for (_, name), nodes in lines.items() if nodes],
-                "silent": silent, "new": sorted(set(seen) - known, key=lambda n: int(n, 16))}
+                {
+                    'id': nid,
+                    'state': 'here' if nid == me else 'up' if up else 'silent',
+                    'containers': boxes.get(nid, []),
+                }
+            )
+        known = set(found) | set(peers.load()['nodes'])
+        return {
+            'networks': [
+                {'name': name, 'nodes': nodes} for (_, name), nodes in lines.items() if nodes
+            ],
+            'silent': silent,
+            'new': sorted(set(seen) - known, key=lambda n: int(n, 16)),
+        }
 
     def look(self) -> dict:
         """Ask every node, and look round for ones not catalogued yet."""
@@ -77,20 +87,20 @@ class Mapper:
 
 
 def network_name(name: str) -> str:
-    return name or "network not known"
+    return name or 'network not known'
 
 
 def as_text(m: dict) -> str:
     out = []
-    for net in m["networks"]:
-        out.append(network_name(net["name"]))
-        for n in net["nodes"]:
-            note = {"here": "  (this node)", "silent": "  (does not answer)"}.get(n["state"], "")
-            out.append(f"  //node_{n['id']}{note}")
-            out += [f"    //{name}  {label}" for name, label in n["containers"]]
-        out.append("")
-    if m["silent"]:
-        out += ["Not answering", *(f"  //node_{n}" for n in m["silent"]), ""]
-    if m["new"]:
-        out += ["Not in the catalogue (CTNODE adds them)", *(f"  //node_{n}" for n in m["new"]), ""]
-    return "\n".join(out)
+    for net in m['networks']:
+        out.append(network_name(net['name']))
+        for n in net['nodes']:
+            note = {'here': '  (this node)', 'silent': '  (does not answer)'}.get(n['state'], '')
+            out.append(f'  //node_{n["id"]}{note}')
+            out += [f'    //{name}  {label}' for name, label in n['containers']]
+        out.append('')
+    if m['silent']:
+        out += ['Not answering', *(f'  //node_{n}' for n in m['silent']), '']
+    if m['new']:
+        out += ['Not in the catalogue (CTNODE adds them)', *(f'  //node_{n}' for n in m['new']), '']
+    return '\n'.join(out)

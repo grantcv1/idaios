@@ -28,20 +28,20 @@ class AskError(Exception):
 
 
 def folder() -> Path:
-    return Path(os.path.expanduser("~/user_data/ask"))
+    return Path(os.path.expanduser('~/user_data/ask'))
 
 
 def key_file() -> Path:
-    return folder() / "key"
+    return folder() / 'key'
 
 
 def private_write(path: Path, text: str) -> None:
     """Write a file that only its owner can read, never leaving half of one."""
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.new")
+    tmp = path.with_name(f'.{path.name}.new')
     tmp.unlink(missing_ok=True)
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape") as f:
+    with os.fdopen(fd, 'w', encoding='utf-8', errors='surrogateescape') as f:
         f.write(text)
     os.replace(tmp, path)
 
@@ -54,22 +54,22 @@ def api_key() -> str:
             path.chmod(0o600)
         return path.read_text().strip()
     except (OSError, UnicodeDecodeError):
-        return os.environ.get("ANTHROPIC_API_KEY", "").strip()
+        return os.environ.get('ANTHROPIC_API_KEY', '').strip()
 
 
 def load_settings() -> dict[str, str]:
     out: dict[str, str] = {}
     try:
-        text = (folder() / "settings").read_text(encoding="utf-8", errors="replace")
+        text = (folder() / 'settings').read_text(encoding='utf-8', errors='replace')
     except OSError:
         return out
     for line in text.splitlines():
-        name, eq, value = line.partition("=")
-        if eq and not name.lstrip().startswith("#"):
+        name, eq, value = line.partition('=')
+        if eq and not name.lstrip().startswith('#'):
             out[name.strip().lower()] = value.strip()
     return out
 
 
 def save_setting(name: str, value: str) -> None:
     now = load_settings() | {name: value}
-    private_write(folder() / "settings", "".join(f"{k} = {v}\n" for k, v in now.items()))
+    private_write(folder() / 'settings', ''.join(f'{k} = {v}\n' for k, v in now.items()))
