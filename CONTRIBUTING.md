@@ -1,6 +1,6 @@
 # Working on IdaiOS
 
-You need Python 3.10 or later, and Linux. The tests also use `ssh` and `git`. They need no
+You need Python 3.11 or later, and Linux. (Without ASK, IdaiOS runs on 3.10.) The tests also use `ssh` and `git`. They need no
 screen, no second node and no network.
 
 ```sh

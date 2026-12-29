@@ -30,8 +30,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest Python that IdaiOS supports, and Ubuntu 24.04's and 26.04's.
-        python: ["3.10", "3.12", "3.14"]
+        include:
+          # The oldest Python that IdaiOS supports.  ASK is optional, and its mcp package
+          # needs 3.11, so this also tests IdaiOS without it.
+          - { python: "3.10", extras: "display,test" }
+          # Ubuntu 24.04's and 26.04's
+          - { python: "3.12", extras: "display,ask,test" }
+          - { python: "3.14", extras: "display,ask,test" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -39,5 +44,5 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: pyproject.toml
-      - run: pip install -e '.[display,ask,test]'
+      - run: pip install -e '.[${{ matrix.extras }}]'
       - run: pytest

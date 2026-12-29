@@ -17,7 +17,7 @@ dependencies = []
 # whose SDL has the kmsdrm driver; on a desktop pygame-ce from pip is fine.
 # NVIDIA graphics need SDL 2.32, so there install.sh adds pygame-ce if Ubuntu's is older.
 display = ["pygame-ce>=2.4"]
-# ASK and the MCP server.  install.sh puts these in.
+# ASK and the MCP server.  install.sh puts these in.  They need Python 3.11.
 ask = ["anthropic>=2.25,<3", "mcp>=2.4,<3"]
 test = ["pytest>=7"]
 # The coding standard; CONTRIBUTING.md has the commands.

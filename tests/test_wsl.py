@@ -34,7 +34,12 @@ def windows(tmp_path, monkeypatch):
     ):
         f = tmp_path / 'bin' / name
         f.parent.mkdir(exist_ok=True)
-        f.write_text(f"""#!/bin/sh\nprintf '%s\\n' "{name} $*" >> "{tmp_path}/asked"\n{does}\n""")
+        # Two of them run at once.  The lock keeps one's line out of the middle of the other's.
+        f.write_text(
+            '#!/bin/sh\n'
+            f"""flock "{tmp_path}/lock" printf '%s\\n' "{name} $*" >> "{tmp_path}/asked"\n"""
+            f'{does}\n'
+        )
         f.chmod(0o755)
     monkeypatch.setenv('PATH', f'{tmp_path}/bin:{os.environ["PATH"]}')
     monkeypatch.setenv('XDG_CACHE_HOME', str(tmp_path / 'cache'))
