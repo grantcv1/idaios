@@ -5,7 +5,8 @@ the input line with the ``Mail>`` prompt.  The program behind it is
 ``mail/menu.py``: it does what is typed and sends the list and the message
 here.  A box, a soft key or an arrow never does anything by itself.  It types
 a command, which goes the way of any line in an input pad, so that the
-transcript is the whole story.
+transcript is the whole story.  It has each command in full, however little of
+it was typed.
 
 The boxes, the list and what is selected are in the colour of the window's
 edge; the message, the transcript and the prompt are black, as in a shell.
@@ -22,6 +23,7 @@ import os
 import pygame
 
 from ..aegis.commands.help import is_handover
+from ..mail.words import COMMANDS, in_full, meant, trouble
 from .editpad import Pad
 from .window import ShellWindow, View
 
@@ -121,8 +123,28 @@ class MailWindow(ShellWindow):
         words = lines[-2].split()
         if not words:
             lines[-2] = f'read {self.selected}'
-        elif words[0].lower() in ABOUT and not (len(words) > 1 and words[1].isdecimal()):
+        elif meant(words[0], COMMANDS) in ([w] for w in ABOUT) and not (
+            len(words) > 1 and words[1].isdecimal()
+        ):
             lines[-2] = ' '.join([words[0], str(self.selected), *words[1:]])
+
+    def send_waiting(self) -> bool:
+        if self.waiting:
+            self.in_pad.lines[0] = in_full(self.in_pad.lines[0])
+        return super().send_waiting()
+
+    def write_out(self) -> str:
+        """Ctrl+Shift: put the command that is half typed in full, to see what it
+        is before Return.  What is wrong with it, if that can't be done."""
+        v = self.inp
+        if self.active is not v:
+            return ''
+        line = self.in_pad.line(v.line)
+        full = in_full(line)
+        if full != line:
+            self.in_pad.lines[v.line] = full
+            v.go(v.line, max(0, v.col + len(full) - len(line)))
+        return trouble(line)
 
     def pick(self, box: str) -> None:
         """A box, or its soft key."""

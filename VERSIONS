@@ -33,3 +33,4 @@
 0.33 KEYCARD: which keys bring the key card up, or have it stay; the numeric keypad on it (HELP KEYCARD)
 0.34 CPSCR, INV, BGC, EDSTR, SEND_ALARM, ED and STCODE: a picture of the screen, line editors for scripts, alarms on other screens (HELP CPSCR)
 0.35 A cable between nodes: a switch without a router will do, with Wi-Fi when it is pulled (HELP WIRE)
+0.36 Short commands at the Mail> prompt, written out in the transcript; Ctrl+Shift writes them out before Return (HELP MAIL)

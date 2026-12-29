@@ -166,6 +166,11 @@ The eight boxes are Ctrl+F1 to Ctrl+F8, and each one only types a command at the
 transcript has everything you did, and `do cleanup.do` can do it again from a file. As an icon it is a
 mailbox, with its flag up while there is unread mail.
 
+You type only as much of a command as tells it from the others. `rep 12` will do, and the transcript shows
+`REPly 12`: the letters that are needed are the capitals, so you learn them as you go. Ctrl+Shift writes
+out what you have typed before you press Return. Both are extensions, after the programs that Mentor
+Graphics made for the Apollo.
+
 MAIL is not in the 1987 manuals. Apollo sold mail as a product of its own, DPSS/Mail, whose manual we haven't
 seen; its 1988 index lists a mail command. The options, the numbered files, drafts, waiting mail and the
 sign for unread mail are extensions, and so is the whole mail window: that index says Apollo's mail had

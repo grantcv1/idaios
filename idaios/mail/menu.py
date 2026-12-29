@@ -21,6 +21,7 @@ from ..aegis.commands.help import write_handover
 from ..aegis.node import local_node
 from ..aegis.shell import Ctx
 from . import MailError, box, post, watch
+from .words import in_full, trouble
 
 PROMPT = 'Mail> '
 MOST = 1000  # messages in the list
@@ -272,7 +273,7 @@ class Menu:
         try:
             for line in lines:
                 if line.strip() and not line.lstrip().startswith('#'):
-                    self.say(PROMPT + line)
+                    self.say(PROMPT + in_full(line))
                     if not self.command(line):
                         raise MailError(f'{" ".join(words)} stopped there')
         finally:
@@ -294,19 +295,19 @@ class Menu:
 
     def command(self, line: str) -> bool:
         """Do one line.  False if it didn't work."""
-        name, *words = line.split() or ['']
+        name, *words = in_full(line).split() or ['']
         if not name:
             return True
-        do = getattr(self, 'do_' + name.lower(), None)
+        name = name.lower()
         try:
-            if do is None:
-                raise MailError(f'"{name}" - not a mail command.  HELP lists them')
+            if wrong := trouble(line):
+                raise MailError(wrong)
             with self.lock:
-                do(words)
+                getattr(self, f'do_{name}')(words)
                 try:
                     self.tell()
                 except Away:
-                    if name.lower() not in ('write', 'help'):  # those work without the list
+                    if name not in ('write', 'help'):  # those work without the list
                         raise
             return True
         except MailError as exc:

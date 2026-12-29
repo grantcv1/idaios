@@ -25,7 +25,7 @@ f{fkeys} shows Apollo's DM keys as they are on the function keys. x{} i{keys!tab
 | F11 | k{EXIT} | `pw; wc -q` | k{ABORT} | `wc -q` |
 | F12 | k{HOLD} | `wh` | k{HELP} | `help dm_keys` |
 
-Apollo's own F1 to F8 are CTRL/F1 to CTRL/F8. They are free for you, except in the mail window, where they pick its boxes.
+Apollo's own F1 to F8 are CTRL/F1 to CTRL/F8. They are free for you, except in the mail window, where they pick its boxes. There, CTRL and SHIFT pressed together write out a short command. x{}
 
 Hold down Ctrl or Shift by itself to see all of this on the screen, as a key card. x{} It shows your own definitions too. SHIFT/F6 has it stay, and `keycard -pad` puts the numeric keypad on it. x{} i{key card}
 

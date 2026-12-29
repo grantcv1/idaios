@@ -113,7 +113,7 @@ These aren't ours, but the 1987 manuals don't have them. We know them from later
 * Bringing back a command with its output, and copying the last output to the input pad. John Yates, who worked at Apollo, remembers keys for both that people made with DM commands.
 * HELP COMMANDS, which was there by 1990.
 * The `sh/login` file, from the manuals of 1988.
-* The layout of the mail window, from the debugger in a brochure of 1988. Boxes that only type a command, and DO, from the programs of Mentor Graphics.
+* The layout of the mail window, from the debugger in a brochure of 1988. Boxes that only type a command, DO, short commands that the transcript writes out, and CTRL with SHIFT to write them out, from the programs of Mentor Graphics.
 * A mail command, from Apollo's index of manuals of 1988, for a product called DPSS/Mail. A user name as the address, and writing in the text editor, as an Apollo user remembers. The mailbox picture follows the MAIL icon in a brochure of 1988, but the drawing is ours.
 * In PRF: -CHECK, -LIST_PRINTERS, job numbers and the file `startup.prf`, from the manuals of 1988.
 * -TID in WBAK and RBAK, from the manuals of 1988. A nightly backup, in full once a week, as an Apollo user remembers an operator making it.

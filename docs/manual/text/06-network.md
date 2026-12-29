@@ -288,6 +288,16 @@ Use the up and down arrows to choose a message, and press k{RETURN} to read it. 
 | CTRL/F8 | `quit` | Deletes what is marked `D`, and closes the window |
 | | `do cleanup.do` | Does the commands in a file, one to a line |
 
+You need to type only as much of a command as tells it from the others. x{} i{mail!short commands} The transcript writes it out, with the letters that are needed in capitals, so that you learn them as you go. If you type this:
+
+```
+Mail> «rep 12»
+```
+
+the transcript shows `REPly 12`. The commands are `REAd`, `Next`, `REPly`, `Write`, `FOrward`, `DElete`, `Undelete`, `FInd`, `List`, `DO`, `Help` and `Quit`. Their switches can be short too: `l -n` is `List -New`.
+
+To see what a short command is before you press k{RETURN}, press CTRL and SHIFT together. x{} i{CTRL/SHIFT} It is written out on the input line, and nothing is done yet. If it can be more than one command, the DM says which ones.
+
 k{TAB} moves the cursor to the message, then to the transcript, and back to the prompt, so that you can search and copy as in any window. k{EXIT} is the same as `quit`. k{ABORT} closes the window and deletes nothing.
 
 When you make the window an icon, it is a mailbox. Its flag is up while you have mail that you haven't read.
@@ -523,7 +533,7 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 * EDIT, READ and HELP opening on your own screen while you work on another node.
 * CHHDIR changing a link and telling every node. In Aegis it changed your home in a registry that the nodes shared.
 * mDNS, ssh, sshfs and `/net` underneath.
-* In MAIL, all of the options, the numbered files, the questions at k{EXIT}, drafts, mail that waits for a node, and the mailbox as a sign of unread mail. The mail window too, all of it.
+* In MAIL, all of the options, the numbered files, the questions at k{EXIT}, drafts, mail that waits for a node, and the mailbox as a sign of unread mail. The mail window too, all of it. Its short commands, and CTRL with SHIFT to write them out, are as in the programs of Mentor Graphics.
 * CPSCR making PNG files, naming them itself, -R, and CPSCR as a DM command with keys. In Aegis it wrote files called GMF and GPR, which only Apollo's programs could read, and you typed CPO /COM/CPSCR on the DM line. WIN -COPY.
 * BACKUP, all of it. In Aegis, somebody typed WBAK every night.
 * In WBAK and RBAK, a folder as the tape, finding the right backup without its number, -BEF and lists of versions in RBAK, incremental backups that go by what is on the tape, and tar as the format. In Aegis a file `backup_history` in each directory said when it was last saved, and RBAK needed the number of the backup.
