@@ -373,9 +373,11 @@ def cut_off(me, tmp_path, monkeypatch):  # noqa: F811
         monkeypatch.setenv('IDAIOS_USER_ROOT', str(tmp_path / 'user'))
         monkeypatch.setenv('IDAIOS_NET', str(tmp_path / 'net'))
         monkeypatch.setenv('PATH', f'{tmp_path}/bin:{os.environ["PATH"]}')
-        browse = tmp_path / 'bin/avahi-browse'
-        browse.write_text(f'#!/bin/sh\nsleep {seconds}\n')
-        browse.chmod(0o755)
+        # A real sshfs would look for the node too.  It is missing on some machines.
+        for name in ('avahi-browse', 'sshfs'):
+            program = tmp_path / 'bin' / name
+            program.write_text(f'#!/bin/sh\nsleep {seconds} >&- 2>&-\nexit 1\n')
+            program.chmod(0o755)
         with peers.changing() as data:
             data['nodes']['9e00'] = {
                 'user': user,

@@ -201,7 +201,7 @@ def test_derived_tags(sh, tmp_path, files):
 
 def test_delete_asks_about_wildcards(tmp_path, monkeypatch):
     import io
-    from tests.conftest import Run
+    from conftest import Run
 
     monkeypatch.chdir(tmp_path)
     for n in ('x1', 'x2', 'x3'):
