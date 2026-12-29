@@ -252,3 +252,22 @@ def test_a_started_program_is_kept_in_front(windows, tmp_path, args):
     assert "[IdaiOSFront]::Watch('msrdc', 'IdaiOS', " in said[-1]
     assert 'Google Chrome\n' in wsl.seen_file().read_text()  # and then what the watching said
     assert max(map(len, windows().splitlines())) < 32_000  # the most Windows takes on one line
+
+
+def test_win_copy_puts_pictures_where_windows_programs_look(tmp_path, monkeypatch, windows):
+    pictures = tmp_path / 'Pictures'
+    (tmp_path / 'bin' / 'powershell.exe').write_text('#!/bin/sh\necho "C:\\Users\\me\\Pictures"\n')
+    (tmp_path / 'bin' / 'wslpath').write_text(f'#!/bin/sh\necho "{pictures}"\n')
+    a = tmp_path / 'a.png'
+    a.write_text('first')
+    names = wsl.copy_to_pictures([str(a)])
+    assert names == ['C:\\Users\\me\\Pictures\\IdaiOS\\a.png']
+    assert (pictures / 'IdaiOS' / 'a.png').read_text() == 'first'
+    assert '/select,C:' in windows('/select')
+    wsl.copy_to_pictures([str(a)])  # the same again: nothing new
+    a.write_text('second')
+    wsl.copy_to_pictures([str(a)])  # another picture by that name: the old one stays
+    assert {f.name: f.read_text() for f in (pictures / 'IdaiOS').iterdir()} == {
+        'a.png': 'first',
+        'a_2.png': 'second',
+    }

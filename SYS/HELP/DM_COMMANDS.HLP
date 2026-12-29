@@ -196,6 +196,16 @@ Keys, files of commands and the rest
       Black and white, or colors again; alone it changes from one to the
       other. Colors come back when you log in. For black and white every
       time, put mono -on in ~/user_data/startup_dm.
+  INV [-ON | -OFF]
+      After MONO: windows black on white (-ON, as they start), or white on
+      black (-OFF). Alone it changes from one to the other.
+  BGC [-ON | -OFF]
+      After MONO: the desktop grey (-ON), or black (-OFF, as it starts; in
+      Aegis it started grey). Alone it changes from one to the other.
+  CPSCR [name] [-INV] [-R]
+      [ext] Copy the screen to a file, as a picture. Without a name it goes
+      to ~/screens. HELP CPSCR has the rest. Keys: Shift+Print Screen,
+      Ctrl+Print Screen.
   RS
       Draw the screen again. Key: Ctrl+F.
   HELP [name]
@@ -224,11 +234,12 @@ Keys, files of commands and the rest
       [ext] Lend the screen to a program. The shell's BORROW does this.
 
 Extensions to Aegis
-  TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD, ASIDE, BORROW
+  TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD, ASIDE, BORROW,
+  CPSCR on the DM line (in Aegis it was a shell command only)
   and SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line: in
   Aegis it could only show a variable there, and set one in a start-up file.
 
-Not here from the 1987 DM: commands for font files, color maps, printing
-the screen and process priorities.
+Not here from the 1987 DM: commands for font files, color maps and process
+priorities.
 
 See also: DM, DM_EDIT, DM_KEYS, DM_WINDOWS, XDMC

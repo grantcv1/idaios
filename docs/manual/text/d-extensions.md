@@ -23,7 +23,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | STATUS | Controls the pictures at the lower right |
 | VERSION | Shows the version. The program `idaios-update` changes it. |
 | WIFI | Joins a Wi-Fi network, picked from a list |
-| WIN | Starts a Windows program, where IdaiOS runs inside Windows |
+| WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 
 Two smaller DM commands are ours too: TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options.
 
@@ -52,11 +52,14 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 | CHHDIR | Changes a link in `/user`, on every node |
 | CHPAT | -I, and -OUT = to change a file in place |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
+| CPSCR | PNG files; a name with the node and the time; -R; the DM command and its keys |
 | CRP | Containers; a `//` name without -ON; LO to come back; windows opening on your own screen |
 | CSR | `/SYS/COM` and the Linux PATH |
 | CTNODE | -AT, -LOGIN, network codes, telling the other nodes |
 | DATE | -UTC |
 | DSPST | Figures as text outside a pad; its own rows for the network; its icon |
+| ED | The reason after the `?`; a status for scripts; files of any size |
+| EDSTR | A pattern in front of a command meaning every line that matches; several W for one file |
 | EQS | -I |
 | EXPORT | *name*`=`*value*; names keep their case |
 | HELP | Linux manual pages, your own pages, TOPICS, EXTENSIONS, -SEARCH, one window for all pages |
@@ -70,7 +73,9 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 | PST | -ALL, -U and -LONG |
 | SALVOL | A check before it asks about repairs; files that hold the image of a disk |
 | SCRTO | Half an hour where Aegis had 15 minutes; the setting is remembered; the key that lights the screen does nothing else; works with a borrowed screen |
+| SEND_ALARM | Works without an alarm server; the sender and the time; longer text; -USER and -ME reach every screen of that user |
 | SIGP | -PAUSE and -C; process numbers |
+| STCODE | -LINUX |
 | TZ | Changes one shell and not the node |
 | UCTNODE | Takes the node out on every node |
 | WBAK | A folder as the tape, on which nothing is written over; incremental backups that go by the tape; several names in one backup; full names; tar as the format |
@@ -80,7 +85,7 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 * F1 to F12 as the DM keys, and Apollo's F1 to F8 on CTRL/F1 to CTRL/F8.
 * The key card, which shows the function keys while Ctrl or Shift is held down, and SHIFT/F6, which has it stay.
 * A numeric keypad as the left-hand keys, and the names F13 to F24, Print Screen and Pause.
-* ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S.
+* ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S. SHIFT/Print Screen and CTRL/Print Screen.
 * With the mouse: marking text by dragging, moving a window by its legend, bringing it up with a click there, marking out a new window on the bare desktop, opening an icon with a click, and the wheel.
 * Shell windows that close when the shell ends. In Aegis that was a choice, WC -A; the usual way was WC -S.
 * TAB, HOME, END, PGUP and PGDN while growing and moving.

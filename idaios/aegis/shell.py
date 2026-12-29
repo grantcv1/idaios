@@ -229,14 +229,17 @@ class Shell:
     ) -> None:
         # Import the command modules so they register themselves.
         from .commands import (  # noqa: F401
+            alarm,
             ask,
             backup,
             builtins,
             calc,
             compare,
+            cpscr,
             files,
             format,
             help,
+            lineed,
             locks,
             mail,
             netmap,
@@ -246,6 +249,7 @@ class Shell:
             process,
             salvol,
             stats,
+            stcode,
             text,
             wireless,
         )

@@ -15,7 +15,7 @@ import shutil
 import sys
 from collections.abc import Callable
 
-from .. import borrow, wsl
+from .. import borrow, screens, wsl
 from ..aegis import names, regex
 from ..mail import MailError, post
 from . import editpad, script, settings
@@ -58,6 +58,13 @@ def _seconds(word: str) -> str:
     if not 0.1 <= n <= 10:
         raise DMError('-WAIT takes seconds, from .1 to 10')
     return f'{n:g}'
+
+
+def _on_or_off(cmd: Command, now: bool) -> bool:
+    """What MONO, INV and BGC take.  Alone they change from one to the other."""
+    if cmd.args or cmd.options not in ([], ['-ON'], ['-OFF']):
+        raise DMError(f'say {cmd.name}, {cmd.name} -ON or {cmd.name} -OFF')
+    return cmd.options == ['-ON'] if cmd.options else not now
 
 
 def _card_says(card) -> str:
@@ -1544,13 +1551,52 @@ class Commands:
 
     def cmd_mono(self, cmd: Command) -> None:
         """MONO [-ON|-OFF]: the whole screen in black and white, until you log off."""
-        from .look import COLOR, MONO
-
-        if cmd.args or cmd.options not in ([], ['-ON'], ['-OFF']):
-            raise DMError('say MONO, MONO -ON or MONO -OFF')
-        on = cmd.options == ['-ON'] if cmd.options else self.pal is not MONO
-        self.pal = MONO if on else COLOR
+        self.mono = _on_or_off(cmd, self.mono)
+        self.take_colors()
         self.dm_output = ''
+
+    def cmd_inv(self, cmd: Command) -> None:
+        """INV [-ON|-OFF]: windows black on white, or white on black."""
+        self.needs_mono('INV')
+        self.inv = _on_or_off(cmd, self.inv)
+        self.take_colors()
+        self.dm_output = ''
+
+    def cmd_bgc(self, cmd: Command) -> None:
+        """BGC [-ON|-OFF]: a grey desktop, or a black one."""
+        self.needs_mono('BGC')
+        self.bgc = _on_or_off(cmd, self.bgc)
+        self.take_colors()
+        self.dm_output = ''
+
+    def needs_mono(self, name: str) -> None:
+        if not self.mono:
+            raise DMError(f'{name} is for a black and white screen.  MONO -ON makes it one')
+
+    def take_colors(self) -> None:
+        from .look import COLOR, black_and_white
+
+        self.pal = black_and_white(self.inv, self.bgc) if self.mono else COLOR
+
+    def cmd_cpscr(self, cmd: Command) -> None:
+        """CPSCR [name] [-INV] [-R]: the screen in a file, as a PNG picture."""
+        from . import cpscr
+
+        if len(cmd.args) > 1 or set(cmd.options) - {'-INV', '-R'}:
+            raise DMError('say CPSCR and a name, with -INV or -R if you like')
+        inverse = '-INV' in cmd.options
+        if inverse and not self.mono:
+            raise DMError('CPSCR -INV is for a black and white screen.  MONO -ON makes it one')
+        if cmd.args:
+            path = screens.with_type(self.path(cmd.args[0]))
+        else:
+            path = screens.own_name()
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+        name = screens.short(path)
+        if os.path.exists(path) and '-R' not in cmd.options:
+            raise DMError(f'{name} already exists.  CPSCR -R replaces it')
+        cpscr.save(cpscr.picture(self, inverse), path)
+        self.dm_output = f'Screen copied to {name}'
 
     def cmd_scale(self, cmd: Command) -> None:
         """SCALE [1|2|3|4|+|-|AUTO]: change the text size now and remember it

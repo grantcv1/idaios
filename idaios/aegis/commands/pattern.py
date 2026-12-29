@@ -52,14 +52,14 @@ def _output_for(ctx: Ctx, out_raw: str | None, m: wild.Match | None) -> str | No
     return ctx.path(name)
 
 
-class _SafeWriter:
+class SafeWriter:
     """Write to a temporary file, then rename over the target (safe in place)."""
 
     def __init__(self, target: str):
         self.target = target
         d = os.path.dirname(target) or '.'
         fd, self.tmp = tempfile.mkstemp(prefix='.idaios-', dir=d)
-        self.f = os.fdopen(fd, 'w', encoding='utf-8', newline='')
+        self.f = os.fdopen(fd, 'w', encoding='utf-8', errors='surrogateescape', newline='')
 
     def write(self, s: str) -> None:
         self.f.write(s)
@@ -200,11 +200,11 @@ def cmd_chpat(ctx: Ctx) -> int:
     for m, f in _inputs(ctx, names):
         shown = m.shown if m else None
         target = _output_for(ctx, out_raw, m)
-        writer: _SafeWriter | None = None
-        out: TextIO | _SafeWriter
+        writer: SafeWriter | None = None
+        out: TextIO | SafeWriter
         if target:
             try:
-                writer = _SafeWriter(target)
+                writer = SafeWriter(target)
             except OSError as exc:
                 ctx.err(f'"{target}" - {exc.strerror.lower()}')
                 st = ERROR

@@ -23,7 +23,7 @@ from contextlib import contextmanager
 import pygame
 import pygame.freetype
 
-from .. import DN_HOME, __version__, borrow
+from .. import DN_HOME, __version__, alarm, borrow
 from ..aegis.node import local_node
 from ..mail.watch import Watch
 from . import dark, editpad, keys, login, settings, status, tryout
@@ -31,14 +31,14 @@ from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, D
 from .draw import Drawing
 from .editpad import Mark, Pad, PadError
 from .keycard import CTRL, SHIFT, KeyCard
-from .look import COLOR, MONO, BitmapFont
+from .look import BitmapFont
 from .mailwin import MailWindow
 from .mouse import Mouse
 from .pictures import (
     ClockWindow,
 )
 from .session import ShellSession
-from .window import EditWindow, ShellWindow, View, Window
+from .window import AlarmWindow, EditWindow, ShellWindow, View, Window
 from .wm import Band, WindowManager
 
 FONT_DIR = DN_HOME / 'fonts'
@@ -79,7 +79,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         # own and present() puts it on the real one.
         self.rotation = rotation % 360
         self.mono_at_login = mono
-        self.pal = MONO if mono else COLOR
+        self.usual_colors()
         self.env: dict[str, str] = {}  # what ENV has set, for the shells to come
         self.font_setting = font_name
         self.fullscreen_hint = fullscreen  # a small full screen is a dense panel
@@ -129,6 +129,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.dm_prompt = 'Command: '
         self.status = status.Status()  # the indicators at the lower right
         self.mail = Watch()  # mail as it arrives
+        self.alarms = alarm.Listener(lambda: self.state == 'session', self._wake)
         self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
         self.asking: tuple[Ask, Callable[[], object]] | None = None
         self.waiting_commands: list[tuple[Window, str]] = []
@@ -209,6 +210,29 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
             return
         self.dm_output = self.mail.news.get_nowait()
         self.dirty = True
+
+    def show_alarms(self) -> None:
+        """SEND_ALARM's messages, in a small window at the top left.  You go on
+        typing where you were."""
+        while not self.alarms.waiting.empty() and self.state == 'session':
+            a = self.alarms.waiting.get_nowait()
+            win = next((w for w in self.windows if isinstance(w, AlarmWindow)), None)
+            if win is None:
+                win = AlarmWindow()
+                self.windows.append(win)
+                self.stack.append(win)
+                win.color = self.colors
+                self.colors += 1
+                w = win.COLS * self.font.w + 4 + 2 * self.pad_x
+                h = win.ROWS * self.font.h + 12 + self.legend_h
+                at = self.win.x + self.margin, self.win.y + self.margin
+                self.place(win, pygame.Rect(*at, w, h))
+                self.fit(win)
+            win.icon = win.hidden = False
+            self.pop(win)
+            win.add(f'{alarm.now()}  from {a.by} on {a.node}', a.text)
+            self.timeout.stir()  # it is no use on a dark screen
+            self.dirty = True
 
     # ------------------------------------------------------------------ size
     def landscape_size(self) -> tuple[int, int]:
@@ -382,9 +406,14 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
             f'{free:>11}{total:>12}{100 * free // max(total, 1):>9}{node:>12}  /\n\n'
         )
 
+    def usual_colors(self) -> None:
+        """As at log-in: what MONO, INV and BGC changed is for one session."""
+        self.mono, self.inv, self.bgc = self.mono_at_login, True, False
+        self.take_colors()
+
     def begin_session(self) -> None:
         self.state = 'session'
-        self.pal = MONO if self.mono_at_login else COLOR
+        self.usual_colors()
         self.dm_prompt = 'Command: '
         self.mask_dm = False
         self.clear_dm_line()
@@ -611,6 +640,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.step_aside()
         self.let_messages_go()
         self.tell_news()
+        self.show_alarms()
         self.status.mail = self.mail.unread
         if (
             self.status.changed()
@@ -1004,11 +1034,13 @@ def run(
     started = time.monotonic()
     dm.status.start()
     dm.mail.start()
+    dm.alarms.start()
     try:
         loop(dm, screenshot, screenshot_after, started)
     finally:
         if dm.timeout.dark:  # leave a lit screen behind, whatever happened
             dm.timeout.wake()
+        dm.alarms.stop()
     dm.end_session()
     return dm.exit_action
 

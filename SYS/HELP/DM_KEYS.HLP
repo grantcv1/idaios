@@ -59,6 +59,8 @@ Moving
 Windows (HELP DM_WINDOWS says more)
   Ctrl+P   POP: bring the window to the top, or send it to the bottom
   Ctrl+I   turn the window into an icon, and back
+  Shift+Print Screen, Ctrl+Print Screen   a picture of the screen, in the
+           folder ~/screens (HELP CPSCR)
   GROW and MOVE show an outline. Arrows steer it, with Shift in bigger
   steps; Home, End, PgUp and PgDn take it to the edge of the screen. Tab
   takes another corner. Return keeps it, Esc doesn't.
@@ -116,6 +118,7 @@ Extensions to Aegis
     Ctrl+J, Ctrl+W (F6 deleted a word), Ctrl+Up and Ctrl+Down
     Ctrl+G (it was WG, grow a window) and Ctrl+S (it was WS, scroll mode)
     the numeric keypad as the left-hand keys, F13 to F24, Print Screen, Pause
+    Shift+Print Screen and Ctrl+Print Screen for CPSCR
     with the mouse: dragging to mark text or move a window, clicking a legend
     or an icon, and the wheel
   Not in the 1987 manuals, but not ours either: Ctrl+I for icons (in a 1990

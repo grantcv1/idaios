@@ -5,6 +5,7 @@ Start a Windows program, on a PC where IdaiOS runs inside Windows.
   slack
   WIN name [address or file]
   WIN -L [text]
+  WIN -COPY [pathname ...]
 
 At the $ prompt a Windows program's name is enough, if no command or
 Linux program is called the same: slack, code, gitkraken, chrome. It
@@ -27,6 +28,19 @@ know a part of. WIN paint starts it if just one name has "paint" in it.
              names. IdaiOS looks for new programs once a day; WIN looks
              again each time, so use it after you install one.
 
+  -COPY      Copy files to the folder IdaiOS among the Pictures in Windows,
+             and show the last one there. Without a name: the newest picture
+             that CPSCR has put in ~/screens, whichever node it is of. A
+             file that is there already is never written over.
+
+To put a picture of the uConsole's screen on a web page such as Facebook:
+type cpscr on the uConsole's DM line, then here, on the PC:
+
+  $ win -copy
+  C:\Users\tom\Pictures\IdaiOS\screen_7ffa_20261229_081500.png
+
+and pick that file on the page, or drag it there from the window that opens.
+
 CHROME and EDGE take an address or a file:
 
   $ chrome wikipedia.org
@@ -42,4 +56,4 @@ they are installed; they don't borrow the screen here (HELP BORROW).
 Extensions to Aegis
   All of it.
 
-See also: ASIDE, BORROW, DM
+See also: ASIDE, BORROW, CPSCR, DM

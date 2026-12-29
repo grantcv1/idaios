@@ -43,6 +43,8 @@ kd ^I   icon ke                             # into an icon, and back
 kd PAUSE  icon ke
 kd PAUSES tni ke                             # next icon
 kd ^F   rs ke
+kd PRTSCS  cpscr ke                         # a picture of the screen in ~/screens
+kd ^PRTSC  cpscr ke
 
 # --- moving the cursor and the pad
 kd L8   au ke

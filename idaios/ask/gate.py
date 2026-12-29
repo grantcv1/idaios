@@ -50,6 +50,7 @@ LOOKS = {
     'PST',
     'REVL',
     'SRF',
+    'STCODE',
     'TLC',
     'VERSION',
 }

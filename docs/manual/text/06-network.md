@@ -343,6 +343,27 @@ $ «prf -read»
 
 `prf -cancel 12` calls job 12 back. x{}
 
+## Copying the Screen to a File
+
+CPSCR, for COPY_SCREEN, makes a picture of the screen. i{CPSCR command} i{screen!picture of} i{pictures of the screen} Give it on the DM line, so that the command isn't in the picture. Press k{CMD} and type:
+
+```
+Command: «cpscr»
+```
+
+The picture is a PNG file x{} in the directory `screens` in your home, with the node and the time in its name. x{} SHIFT/Print Screen and CTRL/Print Screen do the same. x{} You can also give a name: `cpscr ~/desk`. At the `$` prompt CPSCR works too, and then you see the command in the picture.
+
+Your home is the same from every node, so a picture of one node's screen is there on all the others at once. Print it with PRF, or send it to somebody.
+
+To put a picture on a web page, go to a node with a browser. On a PC with Windows, WIN -COPY x{} takes the newest picture from `screens`, puts it in the folder IdaiOS among your Pictures in Windows, and shows it there: i{Windows PC as a node!pictures for}
+
+```
+$ «win -copy»
+C:\Users\tom\Pictures\IdaiOS\screen_7ffa_20261229_081500.png
+```
+
+Pick that file on the page, or drag it there.
+
 ## Backing Up Your Home
 
 Disks fail, nodes get lost, and people delete the wrong file. A copy of your home on another node helps with all three. i{backups}
@@ -480,6 +501,7 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 * CHHDIR changing a link and telling every node. In Aegis it changed your home in a registry that the nodes shared.
 * mDNS, ssh, sshfs and `/net` underneath.
 * In MAIL, all of the options, the numbered files, the questions at k{EXIT}, drafts, mail that waits for a node, and the mailbox as a sign of unread mail. The mail window too, all of it.
+* CPSCR making PNG files, naming them itself, -R, and CPSCR as a DM command with keys. In Aegis it wrote files called GMF and GPR, which only Apollo's programs could read, and you typed CPO /COM/CPSCR on the DM line. WIN -COPY.
 * BACKUP, all of it. In Aegis, somebody typed WBAK every night.
 * In WBAK and RBAK, a folder as the tape, finding the right backup without its number, -BEF and lists of versions in RBAK, incremental backups that go by what is on the tape, and tar as the format. In Aegis a file `backup_history` in each directory said when it was last saved, and RBAK needed the number of the backup.
 * In PRF, finding printers by itself, printing through another node without being told, part of a printer's name, PDF files and pictures, -SIDES, and -READ and -CANCEL outside the `PRF>` prompt. In Aegis a print server ran on a node with a printer, and you named the printer unless it was called P. The name `startup.prf` is from the manuals of 1988.

@@ -1,0 +1,53 @@
+EDSTR (EDIT_STREAM)                                         IdaiOS help
+
+Edit text on its way through. For scripts, and with | between commands.
+
+  EDSTR [-N] {command | -E command | -F cmdfile ...} [pathname ...]
+
+EDSTR reads the files, or its standard input, and writes the changed text to
+its standard output. The files themselves are not changed. Give one command,
+or several with -E and -F, which are done in the order they stand.
+
+  -E command   An editing command.
+  -F cmdfile   A file of them, one to a line. A line with # is a comment.
+  -N           Write only what the commands P and = show.
+
+The commands. Put quotes round one with blanks, $ or \ in it.
+
+  S/pat/new/GP Put new for the first pat in the line. G: for every one. P:
+               show the line if it changed. & in new is what pat matched.
+  D            Delete the line.
+  P            Show the line, also with -N.
+  =            Show the line's number. =P shows the line too.
+  R file       Put the file in after the line.
+  W file       Write the lines to a file.
+  A, C, I      Text after the line, in place of it, or before it. The text is
+               on the lines that follow, up to one with only a period; so
+               these work only in a file, with -F.
+
+Without an address a command is for every line. In front of it you can say
+which ones:
+
+  17d          line 17                  $d          the last line
+  /pat/d       every line with pat      3,9d        lines 3 to 9
+  /a/,/b/d     from each line with a to the next with b
+  /pat/+1d     the line after each one with pat; -1 the line before
+
+$1, $2 and so on in place of a file name are places to keep lines for a
+later command: W $1 and then R $1.
+
+Patterns are those of FPAT and CHPAT (HELP PATTERNS). @n in new splits a
+line; s/@n/ / joins a line with the next. S// uses the pattern before.
+
+Examples
+  $ edstr s/colour/color/g letter > letter.us
+  $ edstr -e s/joe/mary/g -e '20r add_stuff' infile > outfile
+  $ ld -c | edstr /%old/d
+  $ edstr -n /error/=p build.log
+
+Extensions to Aegis
+  Several commands may add to one file with W. The 1987 manual doesn't say
+  whether /pat/ is the next line with pat or every one; here it is every one.
+  Its limits on the length of lines and commands are gone.
+
+See also: ED, CHPAT, FPAT, PATTERNS, SCRIPTS

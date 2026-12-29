@@ -49,13 +49,16 @@ Additions to Aegis commands
   CHN          -L
   CHPAT        -I, and -OUT = to change a file in place
   CPF          -L
+  CPSCR        PNG files, a name of its own, -R; also a DM command, with keys
   CRP          Docker containers; //node without -ON; LO comes back
   CSR          /SYS/COM and the Linux PATH in the default list
   CTNODE       -AT, -LOGIN, network codes, telling the other nodes
   CV           at the $ prompt, with wildcards and several names
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
+  ED           the reason after the ?; a status for scripts
   EDACL        rights are Linux permissions, for three entries
+  EDSTR        /pat/ is every line with pat; several W to one file
   EQS          -I
   EXPORT       name=value; names keep their case
   HELP         Linux manual pages, your own pages, TOPICS, -SEARCH
@@ -70,7 +73,9 @@ Additions to Aegis commands
   RBAK         a folder as the tape; finds the backup itself; -BEF; versions
   SALVOL       checks before it asks; images of disks
   SCRTO        30 minutes, not 15, and kept; the waking key is lost
+  SEND_ALARM   needs no alarm server; -USER reaches every screen of a user
   SIGP         -PAUSE, -C, process numbers
+  STCODE       -LINUX
   TZ           changes this shell, not the node
   UCTNODE      takes the node out on every node
   WBAK         a folder as the tape; incremental backups go by the tape

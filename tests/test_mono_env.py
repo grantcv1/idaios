@@ -35,7 +35,7 @@ def test_mono(start):
     d.cmd('cp')  # the first window is only copied from its picture now
     assert coloured(d.dm)
     d.cmd('mono')
-    assert d.dm.pal is look.MONO and not coloured(d.dm)
+    assert d.dm.pal == look.MONO and not coloured(d.dm)
     d.cmd('mono -on')
     assert not coloured(d.dm)
     d.cmd('mono')
@@ -52,6 +52,47 @@ def test_mono(start):
 
 def test_mono_from_the_start(start):
     assert not coloured(start('mono -on\n').dm)
+
+
+def share(dm, color):
+    dm.draw()
+    data = pygame.image.tobytes(dm.screen, 'RGB')
+    dots = [data[i : i + 3] for i in range(0, len(data), 3 * 97)]
+    return dots.count(bytes(color)) / len(dots)
+
+
+def test_inv_turns_windows_white_on_black(start):
+    d = start('mono -on\n')
+    assert share(d.dm, look.WHITE) > 0.2
+    d.cmd('inv -off; clock')
+    assert share(d.dm, look.BLACK) > 0.9 and not coloured(d.dm)
+    d.cmd('inv')
+    assert share(d.dm, look.WHITE) > 0.2
+
+
+def test_bgc_gives_a_grey_desktop(start):
+    d = start('mono -on\n')
+    d.cmd('wc -q')
+    assert share(d.dm, look.GREY) < 0.01
+    d.cmd('bgc -on')
+    assert share(d.dm, look.GREY) > 0.5 and not coloured(d.dm)
+    d.cmd('mono -off; mono -on')  # kept
+    assert share(d.dm, look.GREY) > 0.5
+    d.cmd('bgc -off')
+    assert share(d.dm, look.GREY) < 0.01
+
+
+def test_inv_and_bgc_say_so_in_color_and_end_with_the_session(start):
+    d = start()
+    for name in ('inv', 'bgc'):
+        d.cmd(name)
+        assert 'MONO -ON' in d.dm.dm_output
+    d.cmd('mono; inv -off; bgc -on')
+    d.dm.end_session()
+    d.dm.begin_session()
+    assert d.dm.pal is look.COLOR
+    d.cmd('mono')
+    assert d.dm.pal == look.MONO
 
 
 def test_env_in_startup_dm_reaches_the_first_shell(start):

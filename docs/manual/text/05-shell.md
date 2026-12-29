@@ -71,6 +71,7 @@ t{tools} lists the commands that are most useful in pipes. Each has a help page.
 |---|---|
 | FPAT | Finds the lines that match a pattern i{FPAT command} |
 | CHPAT | Changes text that matches a pattern i{CHPAT command} |
+| EDSTR | Edits lines: deletes some, puts others in, changes the rest i{EDSTR command} |
 | SRF | Sorts lines |
 | DLDUPL | Deletes repeated lines |
 | FLEN | Counts lines, words and characters |
@@ -279,6 +280,36 @@ Copying to //node_4e0/tmp/backup
 "todo.txt" copied to "//node_4e0/tmp/backup/todo.txt".
 ```
 
+### Editing Files in a Script
+
+EDSTR edits text as it goes by. This deletes the lines with DRAFT in them, and changes every `Tom` to `Ann`: i{EDSTR command} i{editing!in scripts}
+
+```
+$ «edstr -e /DRAFT/d -e s/Tom/Ann/g letter > letter.new»
+```
+
+ED is a line editor. It changes the file itself, and a script can type to it. The lines up to the `!` are commands for ED: find a line and change it, write the file, and quit. i{ED command} i{line editor}
+
+```
+ed -n setup <<!
+/%messages/s/on/off/
+w
+q
+!
+```
+
+`help edstr` and `help ed` list their commands.
+
+### Saying That It Is Done
+
+SEND_ALARM puts a line of text on a screen. Put it at the end of something that takes long: i{SEND_ALARM command} i{alarms!sending}
+
+```
+$ «greet Ann Tom; send_alarm 'All greeted.' -me»
+```
+
+A small window comes up at the top left of every screen where you are logged in, and your cursor stays where it is. `wc alarm` on the DM line closes it. With `-node 9e00` in place of `-me` the text goes to whoever is at that node. An alarm that nobody sees isn't kept; for that there is MAIL.
+
 `help scripts` describes the rest: WHILE, READ, expressions, and how a script can say whether it succeeded.
 
 !ext
@@ -286,5 +317,7 @@ Copying to //node_4e0/tmp/backup
 * Linux programs, `/bin/sh`, and the Linux PATH at the end of the places the shell searches. An Apollo with the DOMAIN/IX software had Unix programs too.
 * CHPAT -OUT = to change a file in place, and CHPAT -I to ignore case.
 * In LLKOB, the process that holds each lock. ULKOB -F ending that process; in Aegis it took the lock away and let the process run on.
+* The DM showing alarms by itself, with the sender and the time. In Aegis you first started a program called the alarm server. SEND_ALARM -ME reaching all of your screens, and not one.
+* In ED, the reason after the `?`, and the status it gives a script.
 * In SIGP, naming a process by its number, and the options -PAUSE and -C.
 * CTRL/G, and the command RECALL -O behind it. No such key is in the 1987 manuals, but John Yates, who worked at Apollo, remembers that most people had made themselves one.
