@@ -27,7 +27,7 @@ The key card
   the bottom of the screen: after half a second with Ctrl, a little later
   with Shift. The line for the key you hold stands out. Let go and it is
   gone. The card is for the window the cursor is in: it has that window's
-  colors, its name on the tab, and its keys. The mail window's has the mail
+  colors, and its keys. The mail window's has the mail
   boxes on Ctrl+F1 to F8. The lowest line is the key alone, the lines above
   it are with Shift and with Ctrl. A key that you changed with KD shows your
   own commands.

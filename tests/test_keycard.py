@@ -121,7 +121,6 @@ def test_legends_follow_the_definitions(dm):
 def test_mail_has_its_own_card(dm):
     win = MailWindow(9, ['mail'])
     dm.add_window(win, None)
-    assert dm.card.application(dm) == 'MAIL'
     assert legends(dm)['Ctrl'][:8] == [
         'NEXT',
         'REPLY',
@@ -133,7 +132,7 @@ def test_mail_has_its_own_card(dm):
         'QUIT',
     ]
     dm.focus = 'dm'
-    assert dm.card.application(dm) == 'DM' and 'Ctrl' not in legends(dm)
+    assert 'Ctrl' not in legends(dm)
 
 
 def test_every_name_fits_the_smallest_screen_and_is_a_key(dm):
@@ -280,6 +279,13 @@ def test_a_card_that_stays_never_hides_the_cursor(dm, size, pad):
             dm.draw()
             assert not any(r.collidepoint(x, y) for r in dm.card.rects)
             assert all(dm.screen.get_rect().contains(r) for r in dm.card.rects)
+
+
+def test_the_card_takes_no_line_more_than_its_own(dm):
+    rows = dm.card.rows(dm)
+    low, high = (dict(dm.card.spots(dm, rows))[top, 0][0] for top in (0, 1))
+    assert high.y == 0 and low.bottom == dm.cmd_rect.y
+    assert low.h == high.h == (len(rows) + 1) * (dm.font.h + 1) + 4
 
 
 def test_a_click_on_a_card_that_stays_only_sends_it_away(dm):
