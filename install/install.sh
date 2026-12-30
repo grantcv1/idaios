@@ -233,7 +233,7 @@ fi
 if [ $APPS = 1 ]; then
     # Sway without the wallpaper, menus and terminal it recommends.
     say "Installing the borrowed screen for desktop programs"
-    apt-get install -y -qq --no-install-recommends sway swayidle
+    apt-get install -y -qq --no-install-recommends sway swayidle wl-clipboard
     if ! sudo -u "$OWNER" env "PATH=$PATH:/snap/bin" sh -c \
         'command -v firefox || command -v chromium || command -v chromium-browser || command -v epiphany' >/dev/null; then
         echo "There is no web browser yet; installing Firefox (this takes a while)."

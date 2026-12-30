@@ -117,7 +117,7 @@ $ «chrome wikipedia.org»
 $ «win -l»
 ```
 
-The program opens over IdaiOS, which goes on running. Hold ALT and press TAB to come back. ASIDE puts IdaiOS aside until you click its icon on the taskbar. WIN -L lists the Windows programs.
+The program opens over IdaiOS, which goes on running. Hold ALT and press TAB to come back. ASIDE puts IdaiOS aside until you click its icon on the taskbar. WIN -L lists the Windows programs. Text you copy in one of them can be pasted in a pad, and the other way round (Chapter 3).
 
 WSL starts with a private network of its own, so give an address when you catalog another node from the PC:
 

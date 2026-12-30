@@ -131,6 +131,7 @@ i{commands!lists of}
 | `dr; echo` | Marks, and shows the range |
 | `xc`, `xd`, `xp` | Copy, cut, paste |
 | `undo` | Takes back a change |
+| `redo` x{} | Makes the change again that `undo` took back |
 | `case` | Changes capitals and small letters in the range |
 | `=` | Tells where the cursor is |
 | `kd` *key commands* `ke` | Defines a key |

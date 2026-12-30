@@ -18,7 +18,7 @@ from collections.abc import Callable
 from .. import borrow, screens, wsl
 from ..aegis import names, regex
 from ..mail import MailError, post
-from . import editpad, script, settings
+from . import clipboard, editpad, script, settings
 from .editpad import Mark, Pad, PadError
 from .mailwin import MailWindow
 from .script import Command, Point, ScriptError
@@ -520,6 +520,13 @@ class Commands:
             raise DMError('Nothing to undo.')
         v.go(*where)
 
+    def cmd_redo(self, cmd: Command) -> None:
+        v = self.writable()
+        where = v.pad.redo()
+        if where is None:
+            raise DMError('Nothing to redo.')
+        v.go(*where)
+
     def cmd_case(self, cmd: Command) -> None:
         l1, c1, l2, c2 = self.region()
         self.writable()
@@ -594,8 +601,42 @@ class Commands:
             editpad.write_text(
                 self.path(cmd.args[0]), text if text.endswith('\n') or not text else text + '\n'
             )
+        elif cmd.args:
+            self.buffers[cmd.args[0].lower()] = text
         else:
-            self.buffers[cmd.args[0].lower() if cmd.args else ''] = text
+            self.buffers[''] = text
+            self.from_outside = False
+            if text and '-HERE' not in cmd.options:
+                self.clipboard.put(text)
+            else:
+                self.clipboard.pass_over()
+
+    def _last_copied(self) -> str:
+        """The paste buffer without a name, or what another program has copied since."""
+        try:
+            text = self.clipboard.newer()
+        except clipboard.TooLong:
+            raise DMError(
+                f'What was copied is over {clipboard.LIMIT >> 20} MB.  Save it as a file instead.'
+            ) from None
+        if text is not None:
+            self.buffers[''] = text
+            self.from_outside = True
+        if '' not in self.buffers:
+            raise DMError('the paste buffer is empty')
+        return self.buffers['']
+
+    def _not_yet(self, text: str) -> str:
+        """Text from another program, on its way to a shell.  A web page can put more
+        in what it has you copy than it shows, so nothing of it runs before you
+        have seen it here."""
+        if text.count('\n') == text.endswith('\n'):
+            return text.rstrip('\n')
+        win = self.v.win
+        if not win.hold:
+            win.set_hold(True)
+        self.dm_output = 'On hold.  HOLD runs the lines.'
+        return text
 
     def _copy(self, cmd: Command, cut: bool) -> None:
         v = self.v
@@ -633,11 +674,11 @@ class Commands:
             text = editpad.read_text(self.path(cmd.args[0]))
         else:
             name = cmd.args[0].lower() if cmd.args else ''
-            if name not in self.buffers:
-                raise DMError(
-                    f'paste buffer "{name}" is empty' if name else 'the paste buffer is empty'
-                )
-            text = self.buffers[name]
+            if name and name not in self.buffers:
+                raise DMError(f'paste buffer "{name}" is empty')
+            text = self.buffers[name] if name else self._last_copied()
+            if not name and self.from_outside and isinstance(v.win, ShellWindow):
+                text = self._not_yet(text)
         if '-R' in cmd.options and v is not self.dm_view:
             rows = text.split('\n')
             pad, col = v.pad, v.col
@@ -1517,23 +1558,34 @@ class Commands:
         self.dm_output = ''
 
     def cmd_saver(self, cmd: Command) -> None:
-        """SAVER [n | OFF | -S]: the moving line, now; or when it starts."""
+        """SAVER [n | OFF | -LOCK | -NOLOCK | -S]: the moving line, now; or when it
+        starts, and whether it takes the password to get the screen back."""
         words = [w.upper() for w in cmd.args + cmd.options]
         val = words[0] if words else ''
         if len(words) > 1 or not (
-            val in ('', 'OFF', '-OFF', '-S') or (val.isdecimal() and 0 < int(val) < 100000)
+            val in ('', 'OFF', '-OFF', '-LOCK', '-NOLOCK', '-S')
+            or (val.isdecimal() and 0 < int(val) < 100000)
         ):
-            raise DMError('say SAVER, SAVER n (minutes), SAVER OFF or SAVER -S')
+            raise DMError('say SAVER, SAVER n (minutes), SAVER OFF, -LOCK, -NOLOCK or -S')
         self.dm_output = ''
         if not val:
             self.timeout.start_saver()
             return
-        if val != '-S':
+        if val in ('-LOCK', '-NOLOCK'):
+            settings.save(lock='on' if val == '-LOCK' else 'off')
+        elif val != '-S':
             settings.save(saver=str(int(val)) if val.isdecimal() else 'none')
         n = settings.saver()
-        self.dm_output = (
+        when = (
             f'Screen saver after {n} minute{"s" * (n != 1)}.' if n else 'The screen saver is off.'
         )
+        if not settings.lock():
+            asks = 'No password.'
+        elif self.proved:
+            asks = 'Your password brings the screen back.'
+        else:
+            asks = 'No password: there was no log-in.'
+        self.dm_output = f'{when}  {asks}'
 
     def cmd_keycard(self, cmd: Command) -> None:
         """KEYCARD [-HOLD keys] [-ON|-OFF] [-WAIT n] [-PAD [K0]|-NPAD] [-S]: how the

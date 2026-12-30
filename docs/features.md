@@ -54,7 +54,10 @@ Everything is a pad, and the same keys work in all of them:
   SAVE, EXIT and ABORT; the file as it was is kept as `name.bak`. IdaiOS asks
   before dropping changes or writing over a file someone else changed.
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
-  and rectangles (`-R`).
+  and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
+* **Copy and paste with other programs** (extension): what you copy in a pad can be pasted in the
+  browser, and on a PC with Windows in any program there, and the other way round. Several lines
+  from elsewhere wait on hold in a shell until you have seen them. Text only.
 * **Search and substitute** with Aegis patterns: `/text/`, `\text\`,
   `s/old/new/`, `so/old/new/`, over the marked range.
 * **Shell pads**: the cursor goes up into the transcript to search and copy;
@@ -217,7 +220,8 @@ an entry among the desktop's applications works the same way, and `BORROW progra
 one that doesn't have one. `HELP BORROW` has the details.
 
 It is set up once with `./install/install.sh --apps`, which adds Sway (a small Wayland
-window system that shows just the one program) and Firefox if there is no browser. The
+window system that shows just the one program), wl-clipboard (for copy and paste between it and the
+pads) and Firefox if there is no browser. The
 program runs as you, on a console and in a log-in session of its own; a sudo rule
 lets you do two things without a password, show that console and go back.
 
@@ -314,12 +318,18 @@ plug that the node is on power without charging. All of it is an extension of Ae
 
 After 10 minutes without a key or the mouse, a line wanders over a black screen with its trail
 behind it (extension; not in the 1987 manuals, but a user remembers moving lines on the Apollo).
-`saver` starts it now, `saver 5` after five minutes, `saver off` keeps it away. Any key brings the
-screen back as it was, and does nothing else.
+`saver` starts it now, `saver 5` after five minutes, `saver off` keeps it away. Any key ends it,
+and does nothing else.
+
+Then the DM line asks for your password, and the screen comes back as it was (extension; the
+manuals have nothing like it). It asks only if you typed a password to log in, so `dm --no-login`
+never does. `saver -nolock` does without it, and `saver -lock` has it again. It guards this screen
+and keyboard, not a Linux console where you are logged in, not Windows underneath on a PC, and
+not a memory card that somebody takes out.
 
 After half an hour the display is turned off: the light behind a built-in panel, or a monitor's
 signal, so that it goes to sleep. `scrto` is the Aegis command for that; `scrto 15` is Aegis's own
-setting, and `scrto -none` leaves the display on. Our half hour, remembering the setting, and
+setting, and `scrto -none` leaves the display on. Our half hour, remembering the setting, the password, and
 turning the display off while a browser has it are extensions. `HELP SAVER` and `HELP SCRTO` have
 the details.
 
@@ -363,7 +373,7 @@ asks before it repairs. Checking first, and checking the image of a disk in a fi
 ## Keys
 
 F1 to F12 carry the low-profile Apollo keyboard's legends, plain / shifted:
-CMD/SHELL, COPY/CUT, PASTE/UNDO, GROW/MOVE, MARK/INS, LINE DEL, CHAR DEL,
+CMD/SHELL, COPY/CUT, PASTE/UNDO, GROW/MOVE, MARK/INS, LINE DEL, CHAR DEL/REDO (REDO is an extension),
 AGAIN/recall, READ, EDIT/SAVE, EXIT/ABORT, HOLD/HELP. Having them on F1 to F12 is an
 extension: the Apollo had separate keys for them, and its own F1 to F8 are Ctrl+F1 to
 Ctrl+F8 here. Esc goes back to the input line from anywhere (extension). `SYS/HELP/DM_KEYS.HLP` lists the rest.

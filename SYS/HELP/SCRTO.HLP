@@ -6,16 +6,18 @@ Show or set how long the screen stays on when nobody uses it.
 
 The screen goes dark n minutes after the last key or mouse movement: 30,
 unless you say otherwise. Before that, after 10 minutes, the screen saver
-comes (HELP SAVER). Any key, or the mouse, lights it again.
+comes (HELP SAVER). Any key, or the mouse, lights it again,
+and then your password is asked for (HELP SAVER, -LOCK).
 Everything goes on running meanwhile.
 
   n          Minutes to wait. Without it, SCRTO shows the setting.
   -NONE      Never turn the screen off.
 
 A window that is opened, popped, moved or grown lights the screen too,
-so a script can call you. What a program writes in its window doesn't.
-That comes from the manual of 1988; the 1987 one has only the keyboard
-and mouse.
+so a script can call you. (While the password is asked for, the window
+waits, and only the first one lights the screen.) What a program writes in
+its window doesn't. That comes from the manual of 1988; the 1987 one has
+only the keyboard and mouse.
 
 Examples
   $ scrto
@@ -36,6 +38,7 @@ Extensions to Aegis
   SCRTO 15 gives you that. The setting is kept for next time. The key or
   button that lights the screen does nothing else; the manuals don't say
   what Aegis did.
+  The password. SAVER -NOLOCK does without it.
   With a browser or other desktop program on the borrowed screen it
   works too, but not while a film is playing there. That needs swayidle,
   which install/install.sh --apps adds.

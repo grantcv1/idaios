@@ -160,7 +160,7 @@ FROW = (
     ('F4', 'MOVE', 'GROW'),
     ('F5', 'INS', 'MARK'),
     ('F6', 'key card', 'LINE DEL'),
-    ('F7', '', 'CHAR DEL'),
+    ('F7', 'REDO', 'CHAR DEL'),
     ('F8', 'earlier', 'AGAIN'),
     ('F9', 'this name', 'READ'),
     ('F10', 'SAVE', 'EDIT'),
@@ -197,7 +197,7 @@ def keypad():
         (2, 3, 1, 1, 'bottom line', 'page down', '3'),
         (3, 3, 1, 2, 'UNDO', 'PASTE', 'Enter'),
         (0, 4, 2, 1, 'INS', 'MARK', '0'),
-        (2, 4, 1, 1, '', 'CHAR DEL', '.'),
+        (2, 4, 1, 1, 'REDO', 'CHAR DEL', '.'),
     ]
     for x, y, w, h, up, low, cap in keys:
         X, Y, W, H = 12 + x * u, 12 + y * u, w * u - 4, h * u - 4

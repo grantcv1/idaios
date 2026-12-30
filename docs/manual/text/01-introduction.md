@@ -77,7 +77,7 @@ The Apollo keyboard had a set of keys with names such as k{READ}, k{EDIT} and k{
 | F4 | k{GROW} Change a window's size | k{MOVE} Move a window |
 | F5 | k{MARK} Mark a place | k{INS} Insert, or type over |
 | F6 | k{LINE DEL} Delete the line | Show the key card, to stay x{} |
-| F7 | k{CHAR DEL} Delete the character | |
+| F7 | k{CHAR DEL} Delete the character | k{REDO} Make it again, after k{UNDO} x{} |
 | F8 | k{AGAIN} Use this line again | Bring back an earlier line |
 | F9 | k{READ} Read a file | Read the file named here |
 | F10 | k{EDIT} Edit a file | k{SAVE} Save the file |

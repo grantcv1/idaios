@@ -108,7 +108,7 @@ def test_legends_follow_the_definitions(dm):
         'EXIT',
         'HOLD',
     ]
-    assert rows['Shift'][5:8] == ['KEY CARD', '', 'LAST CMD']
+    assert rows['Shift'][5:8] == ['KEY CARD', 'REDO', 'LAST CMD']
     dm.keys.define('R2', 'wp', keep=False)  # another key's work
     dm.keys.define('R3', '', keep=False)  # taken away
     dm.keys.define('F1', "es 'ld -a'; en", keep=False)

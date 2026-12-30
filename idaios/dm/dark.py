@@ -92,6 +92,8 @@ def signal(output, on: bool) -> bool:
 
 
 # ------------------------------------------------------------------ the DM's side
+GRACE = 5.0  # seconds in which a key brings the picture back without a password
+LOCKED_FOR = 1  # minutes that the question for it stays on the screen
 SETTLE = 0.5  # seconds after SAVER is typed, for the hand to leave the keyboard
 _INPUT = (
     pygame.KEYDOWN,
@@ -111,6 +113,7 @@ class ScreenTimeout:
         self.line: TrailingLine | None = None  # the screen saver, while it runs
         self.since = self.drawn = time.monotonic()  # the last input, or change to the windows
         self.asked = 0.0  # when SAVER was typed
+        self.hidden_at = 0.0  # when the DM's picture went
         self.look()
         self.no_signal = False  # we stopped the monitor's signal
         self.woke_by: int | None = None  # the key that did, until another is pressed
@@ -120,6 +123,7 @@ class ScreenTimeout:
         """SCRTO in any shell, here or over the network, writes the settings."""
         self.looked = time.monotonic()
         self.minutes, self.saver = settings.timeout(), settings.saver()
+        self.locks = settings.lock()
 
     @property
     def hides(self) -> bool:
@@ -179,8 +183,10 @@ class ScreenTimeout:
                 self.stir()
         elif self.minutes and idle >= self.minutes:
             self.sleep()
-        elif self.line is None and self.saver and idle >= self.saver:
-            self.line = TrailingLine(pygame.display.get_surface().get_size())
+        elif self.line is None and self.saver and idle >= self.until_saver():
+            self.start_line()
+        if self.hides and self.locks and dm.proved and now - self.hidden_at >= GRACE:
+            dm.lock()
         if self.line and now - self.drawn >= STEP:
             self.drawn = now
             self.line.step()
@@ -188,14 +194,32 @@ class ScreenTimeout:
             pygame.display.flip()
 
     def start_saver(self) -> None:
-        self.asked = time.monotonic()
+        self.look()
+        self.start_line()
+        self.asked = self.hidden_at
+        self.hidden_at -= GRACE  # whoever types SAVER is leaving
+
+    def start_line(self) -> None:
+        self.hidden_at = time.monotonic()
         self.line = TrailingLine(pygame.display.get_surface().get_size())
+        self.forget_password()
+
+    def until_saver(self) -> int:
+        return min(self.saver, LOCKED_FOR) if self.dm.state == 'locked' else self.saver
+
+    def forget_password(self) -> None:
+        """Half of one, left behind, would spoil the next."""
+        if self.dm.state == 'locked':
+            self.dm.clear_dm_line()
 
     def until_step(self) -> float:
         """Seconds until the line moves on."""
         return max(0.0, self.drawn + STEP - time.monotonic()) if self.line else 1.0
 
     def sleep(self) -> None:
+        if not self.hides:
+            self.hidden_at = time.monotonic()
+        self.forget_password()
         self.dark, self.line = True, None
         surface = pygame.display.get_surface()
         for _ in range(2):  # both of the display's buffers

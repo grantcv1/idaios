@@ -187,7 +187,9 @@ def test_signal_sets_dpms(monkeypatch, tmp_path):
 
 def test_a_borrowed_screen_goes_dark_too(monkeypatch, tmp_path):
     r = runner.Runner.__new__(runner.Runner)
+    monkeypatch.setattr(runner, 'locked', lambda: tmp_path / 'locked')
     r.dir, r.dark, said, light = tmp_path, False, [], []
+    r.front, r.idle, r.idle_after, r.want = True, None, 0, {}
     r.sway = types.SimpleNamespace(
         command=said.append,
         outputs=lambda: [
@@ -203,6 +205,9 @@ def test_a_borrowed_screen_goes_dark_too(monkeypatch, tmp_path):
     r.follow_idle()
     assert said == light == []  # IdaiOS is in front, and in use
     front[0] = True
+    r.follow_idle()
+    assert said == light == []  # that was counted while nobody could see it
+    (tmp_path / 'dark').touch()
     r.follow_idle()
     r.follow_idle()
     (tmp_path / 'dark').unlink()
@@ -257,10 +262,11 @@ def test_saver_now_and_the_key_that_ends_it(dm):
 
 def test_saver_settings(dm):
     usual(dm)
+    none = '  No password: there was no log-in.'
     for said, minutes, answer in (
-        ('saver -s', 10, 'Screen saver after 10 minutes.'),
-        ('saver 1', 1, 'Screen saver after 1 minute.'),
-        ('saver off', 0, 'The screen saver is off.'),
+        ('saver -s', 10, 'Screen saver after 10 minutes.' + none),
+        ('saver 1', 1, 'Screen saver after 1 minute.' + none),
+        ('saver off', 0, 'The screen saver is off.' + none),
     ):
         dm.execute(said)
         assert (settings.saver(), dm.dm_output) == (minutes, answer)

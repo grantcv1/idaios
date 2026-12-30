@@ -349,6 +349,7 @@ def test_lends_and_takes_back(dm):
         'rotation': 90,
         'scale': 1.5,
         'timeout': 30,
+        'lock': False,  # started without a log-in
     }
 
 

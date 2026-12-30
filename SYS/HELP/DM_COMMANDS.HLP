@@ -127,11 +127,13 @@ Copying, cutting and pasting
   XC [name | -F file] [-R]
       Copy the marked range, or the rest of the line, to the paste buffer.
       A name uses a buffer of that name, -F a file, -R a rectangle. Key:
-      COPY.
-  XD [name | -F file] [-R]
-      The same, and delete it. Key: CUT.
+      COPY. [ext] Without a name, other programs can paste it too.
+  XD [name | -F file] [-R] [-HERE]
+      The same, and delete it. Key: CUT. [ext] -HERE keeps it from other
+      programs. Keys: LINE DEL, Ctrl+W.
   XP [name | -F file] [-R]
-      Paste. Key: PASTE.
+      Paste. Key: PASTE. [ext] Without a name, also what another program has
+      copied since. HELP DM_EDIT says more.
 
 Changing text
   ES 'text'
@@ -148,6 +150,9 @@ Changing text
       Insert or overstrike. Key: INS.
   UNDO
       Take back the last change; again for the one before. Key: UNDO.
+  REDO
+      [ext] Make the change again that UNDO took back; again for the next. A
+      new change leaves nothing to redo. Key: Shift+F7.
   S/old/new/
       Change every match in the marked range, or in the rest of the line.
       S alone does the last one again.
@@ -222,8 +227,9 @@ Keys, files of commands and the rest
       [ext] A clock in a small window. -S shows the seconds.
   STATUS [-ON | -OFF] [-12 | -24]
       [ext] Wi-Fi, Bluetooth, battery and the time at the lower right.
-  SAVER [n | OFF | -S]
-      [ext] The screen saver, now or after n minutes.
+  SAVER [n | OFF | -LOCK | -NOLOCK | -S]
+      [ext] The screen saver, now or after n minutes; and whether it takes
+      your password to get the screen back.
   KEYCARD [-HOLD keys | -ON | -OFF] [-WAIT [n]] [-PAD [K0] | -NPAD] [-S]
       [ext] The key card. Alone: show it to stay, or send it away. The
       options say which held keys bring it up, after how many seconds, and
@@ -234,7 +240,8 @@ Keys, files of commands and the rest
       [ext] Lend the screen to a program. The shell's BORROW does this.
 
 Extensions to Aegis
-  TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD, ASIDE, BORROW,
+  REDO, TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD, ASIDE, BORROW,
+  XD -HERE, other programs' text in XC, XD and XP,
   CPSCR on the DM line (in Aegis it was a shell command only)
   and SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line: in
   Aegis it could only show a variable there, and set one in a start-up file.

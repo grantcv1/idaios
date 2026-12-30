@@ -11,7 +11,7 @@ i{problems} i{troubleshooting}
 | A Linux prompt, and no IdaiOS | Type `dm`. |
 | A black monitor | Type `dm --mode current`. |
 | Squashed strips that you can't read, on a Jetson or another computer with NVIDIA graphics | See *A Screen You Can't Read*, below. i{garbled screen} i{NVIDIA graphics!garbled screen} |
-| A line wanders over the screen, or the screen is dark | Press any key. `saver -s` and `scrto` show when that happens. |
+| A line wanders over the screen, or the screen is dark | Press any key, then type your password if the DM line asks for it. `saver -s` and `scrto` show when that happens. |
 | The screen turns black, but the uConsole's light stays on | Run `./install/install.sh` once more. It allows IdaiOS to turn the light off. |
 | The picture is upside down | Start with `dm --rotate 270`. |
 | The picture is on the wrong screen | Start with `dm --display panel` or `dm --display external`. |

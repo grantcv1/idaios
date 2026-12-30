@@ -157,7 +157,11 @@ If you don't touch the keyboard or the mouse for 10 minutes, the **screen saver*
 
 After half an hour, the system turns the display off altogether. i{screen timeout} i{SCRTO command}
 
-Nothing is lost, and your programs go on. Press any key, or move the mouse, and the screen is as you left it. That key does nothing else, so you can't spoil anything by pressing it. x{} This isn't a lock, though: anybody can press a key. To keep others out, log off with LO.
+Nothing is lost, and your programs go on. Press any key, or move the mouse. That key does nothing else, so you can't spoil anything by pressing it. x{} The DM line then asks for the password that you log in with, and the screen is as you left it. x{} i{password!after the screen saver} i{locked screen}
+
+If you come back within five seconds, the system doesn't ask. Nor does it if IdaiOS was started without a log-in.
+
+The password keeps others from this screen and keyboard. It doesn't close other ways in, such as a Linux console where you are logged in. On a PC with Windows, lock Windows as well.
 
 !table(idle | The Screen Saver and the Screen Timeout)
 
@@ -166,11 +170,13 @@ Nothing is lost, and your programs go on. Press any key, or move the mouse, and 
 | `saver` x{} | Start the screen saver now |
 | `saver 5` x{} | Have it start after 5 minutes |
 | `saver off` x{} | Keep it from starting by itself |
+| `saver -nolock` x{} | Have any key bring the screen back, without a password |
+| `saver -lock` x{} | Ask for the password again |
 | `scrto` | Show when the display is turned off |
 | `scrto 15` | Turn it off after 15 minutes |
 | `scrto -none` | Never turn it off |
 
-SCRTO, for SCREEN_TIMEOUT, is a shell command. SAVER works in a shell and on the DM line. The node remembers both settings. x{}
+SCRTO, for SCREEN_TIMEOUT, is a shell command. SAVER works in a shell and on the DM line. The node remembers these settings. x{}
 
 ## Using the Mouse
 
@@ -221,5 +227,6 @@ Appendix C lists the DM commands you are most likely to need. `help dm_commands`
 * The indicators, and the STATUS command.
 * The SCALE and FONT commands.
 * The SAVER command. The 1987 manuals have no screen saver, but somebody who used an Apollo remembers moving lines.
+* The password after the screen saver, or after the display was turned off.
 * In SCRTO, half an hour as the usual time, where Aegis had 15 minutes, and a setting that is still there after a restart. The Apollo manuals don't say what became of the key that lit the screen; ours does nothing else.
 * Icons that are small pictures of their windows, the ones of their own for DSPST, NETMAP, MAIL and ASK, and the node's ID under a shell on another node. Aegis drew a character from an icon font. CTRL/I for icons is not in the 1987 manuals; it is in a guide from 1990.

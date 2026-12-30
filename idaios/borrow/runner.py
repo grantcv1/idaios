@@ -24,7 +24,20 @@ import time
 from pathlib import Path
 
 from ..dm import displays
-from . import HELPER, programs, refusal, request, runtime, screen, socket_path
+from . import (
+    CLIP_LIMIT,
+    HELPER,
+    can_copy,
+    clip_for_program,
+    clip_from_program,
+    locked,
+    programs,
+    refusal,
+    request,
+    runtime,
+    screen,
+    socket_path,
+)
 
 LINGER = 3.0  # a program may hand over to another process before its window opens
 
@@ -40,6 +53,15 @@ bindsym --inhibited --no-repeat Ctrl+e exec sudo -n {helper} hide
 bindsym --inhibited --no-repeat Lock+Ctrl+e exec sudo -n {helper} hide
 bindsym --no-repeat Alt+Tab focus next
 exec echo "$WAYLAND_DISPLAY $DISPLAY" > {up}.new && mv {up}.new {up}
+"""
+
+#: Run each time something is copied, with it as input.  $1 is the file for the
+#: DM, $2 what the DM copied last: that comes by here too, and is no news to it.
+#: One byte over the limit is kept, so that the DM can say that it is too long.
+KEEP = f"""\
+umask 077
+head -c {CLIP_LIMIT + 1} > "$1.$$"
+if [ -s "$1.$$" ] && ! cmp -s "$1.$$" "$2"; then mv "$1.$$" "$1"; else rm "$1.$$"; fi
 """
 
 
@@ -123,6 +145,15 @@ def in_front() -> bool:
         return True
 
 
+def hide() -> bool:
+    """Give the screen back to the DM, as Ctrl+E does."""
+    try:
+        r = subprocess.run(['sudo', '-n', HELPER, 'hide'], stdin=subprocess.DEVNULL, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0
+
+
 def drop_ambient() -> None:
     """A log-in at the machine may be given a capability (setting alarms) that
     its programs inherit, and browsers' sandboxes refuse to start with one."""
@@ -140,9 +171,12 @@ class Runner:
         self.sway_proc: subprocess.Popen | None = None
         self.screen_time = 0.0
         self.want: dict = {}
+        self.clip_watch: subprocess.Popen | None = None
+        self.clip_time = 0  # of what the DM copied last
         self.idle: subprocess.Popen | None = None
         self.idle_after = 0  # minutes
         self.dark = False
+        self.front = True
         self.empty_since: float | None = None
         self.quitting: float | None = None
         self.owner: socket.socket | None = None
@@ -187,6 +221,7 @@ class Runner:
         if x11:
             self.env['DISPLAY'] = x11
         self.log.write_text('')
+        self.share_clipboard()
         self.run(self.req['argv'])
 
     def run(self, argv: list[str]) -> None:
@@ -218,6 +253,57 @@ class Runner:
         self.want = want
         if want.get('timeout', 0) != self.idle_after:
             self.watch_idle(want.get('timeout', 0))
+
+    def share_clipboard(self) -> None:
+        """What is copied in the program is for the pads too.  Sway lets a
+        program without a window watch for that."""
+        if not can_copy():
+            return
+        try:
+            # the last program's: what was copied in it can be pasted in this one
+            if clip_from_program().stat().st_mtime_ns > self.dm_copied():
+                os.replace(clip_from_program(), clip_for_program())
+        except OSError:
+            pass  # nothing has been copied yet
+        self.clip_watch = subprocess.Popen(
+            [
+                *('wl-paste', '--type', 'text', '--watch', 'sh', '-c', KEEP, 'sh'),
+                *(clip_from_program(), clip_for_program()),
+            ],
+            env=self.idle_env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+    @staticmethod
+    def dm_copied() -> int:
+        """When something was last copied in a pad."""
+        try:
+            return clip_for_program().stat().st_mtime_ns
+        except OSError:
+            return 0
+
+    def follow_clipboard(self) -> None:
+        """Offer the program what was copied in a pad."""
+        when = self.dm_copied()
+        if self.clip_watch is None or when == self.clip_time:
+            return
+        self.clip_time = when
+        try:
+            with clip_for_program().open('rb') as f:
+                # it stays behind, to hand the text out, until something else is copied
+                subprocess.run(
+                    ['wl-copy', '--type', 'text/plain;charset=utf-8'],
+                    env=self.idle_env,
+                    stdin=f,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                    check=False,
+                )
+        except (OSError, subprocess.TimeoutExpired):
+            pass  # logged off meanwhile, or sway is on its way out
 
     def watch_idle(self, minutes: int) -> None:
         """The screen timeout (SCRTO) while the program has the display.  Only
@@ -253,7 +339,18 @@ class Runner:
 
     def follow_idle(self) -> None:
         # Behind IdaiOS there is never any input; the screen is not ours then.
-        self.darken((self.dir / 'dark').exists() and in_front())
+        front, before = in_front(), self.front
+        self.front = front
+        if front and not before:
+            self.watch_idle(self.idle_after)  # it has counted the time back there
+        idle = front and (self.dir / 'dark').exists()
+        if idle and self.want.get('lock'):
+            locked().touch()
+        if front and locked().exists():
+            if hide():
+                return  # the DM turns the display off, and asks for the password
+            locked().unlink(missing_ok=True)
+        self.darken(idle)
 
     def darken(self, dark: bool) -> None:
         """A panel loses its light, a monitor its signal, as in dm/dark.py."""
@@ -304,6 +401,7 @@ class Runner:
                 raise RuntimeError('the window system (sway) stopped')
             self.fit_screen()
             self.follow_idle()
+            self.follow_clipboard()
             self.look()
 
     def take(self, s: socket.socket, msg: dict) -> None:
@@ -349,6 +447,9 @@ class Runner:
     # ------------------------------------------------------------------ end
     def finish(self, problem: str = '') -> None:
         self.end_idle()
+        if self.clip_watch:
+            self.clip_watch.terminate()
+            self.clip_watch.wait()
         for p in self.children:
             p.terminate()
         end = time.monotonic() + 3  # it may have things to save

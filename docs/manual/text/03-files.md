@@ -65,6 +65,8 @@ Use k{BACKSPACE}, k{CHAR DEL} (F7) and k{LINE DEL} (F6), as you did on the comma
 
 Press k{UNDO} (SHIFT/F3). Each time you press it, one more change is taken back, all the way to how the pad was when you opened it. i{UNDO key}
 
+If you went back too far, press k{REDO} (SHIFT/F7). x{} Each time you press it, one change that k{UNDO} took back is made again. Once you change something else, there is nothing left to redo. i{REDO key}
+
 ## Moving and Copying Text
 
 To work with a piece of text, you first **mark** it. The marked text is called a **range**. i{marking text} i{range} i{MARK key}
@@ -85,6 +87,20 @@ All of this works between windows. You can copy a line out of a shell's transcri
 If you press k{COPY} or k{CUT} when nothing is marked, you get the rest of the line, from the cursor to its end.
 
 > **NOTE:** A mark stays where you put it until you use it. If one is left over when you open a new window, the DM takes it as a corner for that window. If a window opens in a surprising shape, that is why. CTRL/X clears the mark.
+
+### Copying to and from Other Programs {.ext}
+
+COPY and PASTE also work with programs outside IdaiOS: a browser that has borrowed the screen, and on a PC with Windows, every program there. x{} i{copying text!to and from other programs} i{clipboard}
+
+1. In the other program, copy some text in the way you usually do, which is mostly CTRL/C.
+2. Come back to IdaiOS, with CTRL/E from a borrowed screen or ALT/TAB from a Windows program.
+3. Put the cursor where the text should go and press k{PASTE} (F3).
+
+It works the other way too. Press k{COPY} here, and paste there with CTRL/V. k{PASTE} always gives you what was copied last, wherever that was. Only text is copied, not pictures.
+
+If you paste several lines at the `$` prompt that came from another program, they wait on hold. Look them over, and press k{HOLD} (F12) to run them. A web page can put more in what you copy than it shows you.
+
+> **NOTE:** What you delete with k{LINE DEL} or CTRL/W goes in the paste buffer too, but only in IdaiOS. If k{PASTE} brings back a line that you deleted in place of the text you copied elsewhere, copy that text again.
 
 ### Copying a Rectangle
 
@@ -209,5 +225,7 @@ Aegis kept a list of rights as long as you liked for each file. These are Linux 
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
+* k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
+* Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.
 * Rights that come from Linux permissions.

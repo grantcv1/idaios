@@ -18,7 +18,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | FONT | Picks the font for all text |
 | KEYCARD | Shows the key card to stay, or sets which keys bring it up and whether the numeric keypad is on it |
 | NETMAP | Draws a map of the nodes and their containers |
-| SAVER | Starts the screen saver, a moving line, or sets when it starts |
+| SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
 | SCALE | Makes the text larger or smaller |
 | STATUS | Controls the pictures at the lower right |
 | VERSION | Shows the version. The program `idaios-update` changes it. |
@@ -73,7 +73,7 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 | RBAK | A folder as the tape; finding the backup that has the file; -BEF; -INDEX without a name, and for the versions of a file. Files keep their rights without -SACL, and -R deletes nothing until the saved copy is there. |
 | PST | -ALL, -U and -LONG |
 | SALVOL | A check before it asks about repairs; files that hold the image of a disk |
-| SCRTO | Half an hour where Aegis had 15 minutes; the setting is remembered; the key that lights the screen does nothing else; works with a borrowed screen |
+| SCRTO | Half an hour where Aegis had 15 minutes; the setting is remembered; the key that lights the screen does nothing else; your password; works with a borrowed screen |
 | SEND_ALARM | Works without an alarm server; the sender and the time; longer text; -USER and -ME reach every screen of that user |
 | SIGP | -PAUSE and -C; process numbers |
 | STCODE | -LINUX |
@@ -84,7 +84,9 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 ## Extensions in the Display Manager
 
 * F1 to F12 as the DM keys, and Apollo's F1 to F8 on CTRL/F1 to CTRL/F8.
+* Copying and pasting between pads and other programs, and XD -HERE, which keeps a deletion from them.
 * The key card, which shows the function keys while Ctrl or Shift is held down, and SHIFT/F6, which has it stay.
+* REDO, and SHIFT/F7 for it.
 * A numeric keypad as the left-hand keys, and the names F13 to F24, Print Screen and Pause.
 * ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S. SHIFT/Print Screen and CTRL/Print Screen.
 * With the mouse: marking text by dragging, moving a window by its legend, bringing it up with a click there, marking out a new window on the bare desktop, opening an icon with a click, and the wheel.

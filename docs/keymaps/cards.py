@@ -3,7 +3,7 @@
 
 Writes function-key-cards.pdf (US Letter, landscape) and a .png beside itself.
 
-Sizes are in mm. The legends follow /SYS/HELP/DM_KEYS.HLP, version 0.30.
+Sizes are in mm. The legends follow /SYS/HELP/DM_KEYS.HLP, version 0.39.
 Needs Node with Playwright (Chromium) to write the PDF.
 """
 
@@ -22,7 +22,7 @@ KEYS = [
     ('F4', '4', 'MOVE', 'GROW'),
     ('F5', '5', 'INS', 'MARK'),
     ('F6', '6', 'KEY|CARD', 'LINE|DEL'),
-    ('F7', '7', '', 'CHAR|DEL'),
+    ('F7', '7', 'REDO', 'CHAR|DEL'),
     ('F8', '8', 'LAST|CMD', 'AGAIN'),
     ('F9', '9', 'AT|CURSOR', 'READ'),
     ('F10', '0', 'SAVE', 'EDIT'),
@@ -164,7 +164,7 @@ def page():
     text(
         left,
         76.5,
-        'Extensions of Aegis: these names on F1 to F12 (the Apollo had keys of their own for them), Ctrl+Tab and '
+        'Extensions of Aegis: REDO, these names on F1 to F12 (the Apollo had keys of their own for them), Ctrl+Tab and '
         'Shift+Ctrl+Tab.',
         2.0,
         400,
