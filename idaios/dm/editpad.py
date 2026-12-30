@@ -1,7 +1,7 @@
 """Pads: the text the Display Manager's windows look into.
 
 A :class:`Pad` is a list of lines with one way to change it, ``replace``.
-Everything else (typing, cut, paste, substitute, undo) is built on that, so
+Everything else (typing, cut, paste, substitute, undo, redo) is built on that, so
 undo, marks and other windows on the same pad always stay right.
 
 Kinds of pad:
@@ -94,6 +94,8 @@ class Pad:
     def __post_init__(self) -> None:
         self.followers: list = []  # Marks and Views: anything with .line and .col
         self.changes: list[_Change] = []
+        # what UNDO took back, each with the pad's version after it, for REDO
+        self.undone: list[tuple[_Change, int]] = []
         self.version = 0
         self.saved_version = 0
         self._next_version = 1
@@ -145,6 +147,7 @@ class Pad:
         old = self.text(l1, c1, l2, c2)
         if old == new:
             return self._end_of(l1, c1, new)
+        self.undone.clear()
         self.changes.append(_Change(group, l1, c1, old, new, self.version, cursor or (l1, c1)))
         limit = UNDO_ENTRIES.get(self.kind, 0)
         while len(self.changes) > limit:  # forget whole sets, oldest first
@@ -207,23 +210,43 @@ class Pad:
             ch = self.changes.pop()
             el, ec = self._end_of(ch.line, ch.col, ch.new)
             self._splice(ch.line, ch.col, el, ec, ch.old)
+            self.undone.append((ch, self.version))
             self.version = ch.version
             where = ch.cursor
         self._typing_at = None
         return where
 
+    def redo(self) -> tuple[int, int] | None:
+        """Make the last set that UNDO took back again; return where it ends."""
+        if not self.undone:
+            return None
+        g = self.undone[-1][0].group
+        where = None
+        while self.undone and self.undone[-1][0].group == g:
+            ch, version = self.undone.pop()
+            el, ec = self._end_of(ch.line, ch.col, ch.old)
+            where = self._splice(ch.line, ch.col, el, ec, ch.new)
+            self.changes.append(ch)
+            self.version = version
+        self._typing_at = None
+        return where
+
+    def forget_changes(self) -> None:
+        """Leave nothing for UNDO or REDO."""
+        self.changes.clear()
+        self.undone.clear()
+        self._typing_at = None
+
     def drop_first_line(self) -> None:
         """The program has read the first line of this input pad."""
         self._splice(0, 0, 1, 0, '')
-        self.changes.clear()
-        self._typing_at = None
+        self.forget_changes()
 
     def clear(self) -> None:
-        """Empty this input pad, with nothing for UNDO to bring back."""
+        """Empty this input pad, with nothing for UNDO or REDO to bring back."""
         last = self.count - 1
         self._splice(0, 0, last, len(self.line(last)), '')
-        self.changes.clear()
-        self._typing_at = None
+        self.forget_changes()
 
     def shift_up(self, n: int) -> None:
         """``n`` lines have gone from the top (a transcript at its size limit)."""

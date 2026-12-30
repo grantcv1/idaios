@@ -3,7 +3,7 @@
 
 Writes keychron-k0-k1-max.pdf (US Letter, landscape) beside itself and ../keychron-map.png.
 Key positions come from Keychron's own QMK files (LAYOUT_tenkey_27, LAYOUT_ansi_87);
-the legends follow HELP KEYPAD and HELP DM_KEYS, IdaiOS version 0.33.
+the legends follow HELP KEYPAD and HELP DM_KEYS, IdaiOS version 0.39.
 Needs Node with Playwright (Chromium).
 """
 
@@ -97,7 +97,7 @@ def keypad(x0, y0):
     k(3.25, 4.25, '3', 'page ▼', 'bottom', A)
     k(4.25, 4.25, 'Enter', 'PASTE', 'UNDO', A, h=2)
     k(1.25, 5.25, '0', 'MARK', 'INS', A, w=2)
-    k(3.25, 5.25, '.', 'CHAR|DEL', '', A)
+    k(3.25, 5.25, '.', 'CHAR|DEL', 'REDO', A)
     # the 12 keys that match the Apollo's block, position for position
     out.append(
         f'<rect x="{x0 + 1.25 * U - 3}" y="{y0 + 1.25 * U - 3}" width="{3 * U + 3}" height="{4 * U + 3}" '
@@ -112,7 +112,7 @@ F = [
     ('GROW', 'MOVE'),
     ('MARK', 'INS'),
     ('LINE|DEL', 'key card'),
-    ('CHAR|DEL', ''),
+    ('CHAR|DEL', 'REDO'),
     ('AGAIN', 'last cmd'),
     ('READ', 'at cursor'),
     ('EDIT', 'SAVE'),
@@ -213,7 +213,7 @@ def page():
     text(
         40,
         77,
-        'Using a keypad and F1 to F12 as DM keys is an extension of Aegis; so are the keys marked [ext].',
+        'Using a keypad and F1 to F12 as DM keys is an extension of Aegis; so are REDO and the keys marked [ext].',
         10.5,
     )
     py = 114
@@ -297,7 +297,7 @@ def page():
     mouse(862, top + 14)
     text(862, top + 184, 'Dragging to mark and', 9, fill='#555')
     text(862, top + 196, 'the wheel are extensions.', 9, fill='#555')
-    text(W - 40, H - 22, 'IdaiOS 0.33 · HELP KEYPAD · HELP DM_KEYS', 8.5, 500, 'end', '#777')
+    text(W - 40, H - 22, 'IdaiOS 0.39 · HELP KEYPAD · HELP DM_KEYS', 8.5, 500, 'end', '#777')
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'font-family="Inter, Arial, sans-serif" xml:space="preserve">{"".join(out)}</svg>'

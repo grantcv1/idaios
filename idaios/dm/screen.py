@@ -371,7 +371,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing, Lock):
     def clear_dm_line(self) -> None:
         pad = self.dm_view.pad
         pad.lines[:] = ['']
-        pad.changes.clear()
+        pad.forget_changes()
         self.dm_view.go(0, 0)
         self.dm_view.left = 0
         self.dm_view.hist_pos = len(self.dm_view.history)

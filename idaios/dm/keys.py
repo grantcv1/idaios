@@ -111,6 +111,7 @@ LEGENDS = {
     'CUT': 'L1AS',
     'PASTE': 'L2A',
     'UNDO': 'L2AS',
+    'REDO': 'L3S',
     'GROW': 'L3A',
     'MOVE': 'L3AS',
     'MARK': 'L1',

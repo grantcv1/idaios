@@ -357,6 +357,56 @@ def test_undo_sets(d, edit):
     assert 'Nothing to undo' in d.dm.dm_output
 
 
+def test_redo_goes_forward_again_a_set_at_a_time(d, edit):
+    edit('one\ntwo\nto\n')
+    d.type('abc')
+    d.cmd('1 dr; $; tr; s/t/T/')  # changes on two lines are one set
+    assert d.lines == ['abcone', 'Two', 'To']
+    d.key(F[3], SHIFT, times=2)
+    assert d.lines == ['one', 'two', 'to'] and not d.dm.cur.pad.modified
+    d.key(F[7], SHIFT)
+    assert d.lines == ['abcone', 'two', 'to'] and d.at == (0, 3)
+    assert d.dm.cur.pad.modified
+    d.key(F[7], SHIFT)
+    assert d.lines == ['abcone', 'Two', 'To']
+    d.key(F[7], SHIFT)
+    assert 'Nothing to redo' in d.dm.dm_output and d.lines == ['abcone', 'Two', 'To']
+    d.key(F[3], SHIFT, times=2)
+    assert d.lines == ['one', 'two', 'to']
+
+
+def test_a_new_change_leaves_nothing_to_redo(d, edit):
+    edit('one\n')
+    d.type('a')
+    d.key(F[3], SHIFT)
+    d.type('b')
+    d.key(F[7], SHIFT)
+    assert d.lines == ['bone'] and 'Nothing to redo' in d.dm.dm_output
+
+
+def test_redo_back_to_what_was_saved_is_not_modified(d, edit):
+    edit('one\n')
+    d.type('a')
+    d.key(F[10], SHIFT)
+    d.key(F[3], SHIFT)
+    assert d.dm.cur.pad.modified
+    d.key(F[7], SHIFT)
+    assert d.lines == ['aone'] and not d.dm.cur.pad.modified
+
+
+def test_redo_does_not_bring_back_a_line_the_shell_has_read(d):
+    assert d.prompt()
+    d.type('args x')
+    d.key(F[3], SHIFT)
+    d.key(F[7], SHIFT)
+    assert d.lines == ['args x']
+    d.key(F[3], SHIFT)
+    d.cmd('en')  # an empty line goes to the shell
+    assert d.prompt()
+    d.key(F[7], SHIFT)
+    assert 'Nothing to redo' in d.dm.dm_output and d.lines == ['']
+
+
 def test_undo_past_a_save_counts_as_modified(d, edit):
     edit('one\n')
     d.type('a')

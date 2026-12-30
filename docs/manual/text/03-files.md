@@ -65,6 +65,8 @@ Use k{BACKSPACE}, k{CHAR DEL} (F7) and k{LINE DEL} (F6), as you did on the comma
 
 Press k{UNDO} (SHIFT/F3). Each time you press it, one more change is taken back, all the way to how the pad was when you opened it. i{UNDO key}
 
+If you went back too far, press k{REDO} (SHIFT/F7). x{} Each time you press it, one change that k{UNDO} took back is made again. Once you change something else, there is nothing left to redo. i{REDO key}
+
 ## Moving and Copying Text
 
 To work with a piece of text, you first **mark** it. The marked text is called a **range**. i{marking text} i{range} i{MARK key}
@@ -209,5 +211,6 @@ Aegis kept a list of rights as long as you liked for each file. These are Linux 
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
+* k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * CTRL/W to delete a word, and dragging the mouse to mark text.
 * Rights that come from Linux permissions.

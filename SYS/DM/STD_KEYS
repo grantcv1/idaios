@@ -86,6 +86,7 @@ kd L1A  xc ke                               # COPY
 kd L1AS xd ke                               # CUT
 kd L2A  xp ke                               # PASTE
 kd L2AS undo ke                             # UNDO
+kd L3S  redo ke                             #   what UNDO took back, again (ours)
 kd ^C   xc ke
 kd ^O   xp ke
 kd ^M   ro ke

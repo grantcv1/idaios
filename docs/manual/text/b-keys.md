@@ -18,7 +18,7 @@ f{fkeys} shows Apollo's DM keys as they are on the function keys. x{} i{keys!tab
 | F4 | k{GROW} | `wge` | k{MOVE} | `wme` |
 | F5 | k{MARK} | `dr; echo` | k{INS} | `ei` |
 | F6 | k{LINE DEL} | `cms; tl; xd` | the key card x{} | `keycard` |
-| F7 | k{CHAR DEL} | `ed` | | |
+| F7 | k{CHAR DEL} | `ed` | k{REDO} x{} | `redo` |
 | F8 | k{AGAIN} | copies the rest of the line to the input pad | earlier line x{} | `recall` |
 | F9 | k{READ} | `cv` | read the name here | `cv -here` |
 | F10 | k{EDIT} | `ce` | k{SAVE} | `pw` |

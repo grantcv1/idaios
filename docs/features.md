@@ -54,7 +54,7 @@ Everything is a pad, and the same keys work in all of them:
   SAVE, EXIT and ABORT; the file as it was is kept as `name.bak`. IdaiOS asks
   before dropping changes or writing over a file someone else changed.
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
-  and rectangles (`-R`).
+  and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
 * **Search and substitute** with Aegis patterns: `/text/`, `\text\`,
   `s/old/new/`, `so/old/new/`, over the marked range.
 * **Shell pads**: the cursor goes up into the transcript to search and copy;
@@ -369,7 +369,7 @@ asks before it repairs. Checking first, and checking the image of a disk in a fi
 ## Keys
 
 F1 to F12 carry the low-profile Apollo keyboard's legends, plain / shifted:
-CMD/SHELL, COPY/CUT, PASTE/UNDO, GROW/MOVE, MARK/INS, LINE DEL, CHAR DEL,
+CMD/SHELL, COPY/CUT, PASTE/UNDO, GROW/MOVE, MARK/INS, LINE DEL, CHAR DEL/REDO (REDO is an extension),
 AGAIN/recall, READ, EDIT/SAVE, EXIT/ABORT, HOLD/HELP. Having them on F1 to F12 is an
 extension: the Apollo had separate keys for them, and its own F1 to F8 are Ctrl+F1 to
 Ctrl+F8 here. Esc goes back to the input line from anywhere (extension). `SYS/HELP/DM_KEYS.HLP` lists the rest.

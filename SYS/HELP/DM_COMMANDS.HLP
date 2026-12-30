@@ -148,6 +148,9 @@ Changing text
       Insert or overstrike. Key: INS.
   UNDO
       Take back the last change; again for the one before. Key: UNDO.
+  REDO
+      [ext] Make the change again that UNDO took back; again for the next. A
+      new change leaves nothing to redo. Key: Shift+F7.
   S/old/new/
       Change every match in the marked range, or in the rest of the line.
       S alone does the last one again.
@@ -235,7 +238,7 @@ Keys, files of commands and the rest
       [ext] Lend the screen to a program. The shell's BORROW does this.
 
 Extensions to Aegis
-  TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD, ASIDE, BORROW,
+  REDO, TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD, ASIDE, BORROW,
   CPSCR on the DM line (in Aegis it was a shell command only)
   and SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line: in
   Aegis it could only show a variable there, and set one in a start-up file.

@@ -9,7 +9,7 @@ What the keys do, and how to change them.
   F4     GROW a window               MOVE a window
   F5     MARK                        INS: insert or overstrike
   F6     LINE DEL                    KEYCARD: the key card, to stay
-  F7     CHAR DEL
+  F7     CHAR DEL                    REDO: what UNDO took back, again
   F8     AGAIN: copy the rest of     bring back the line typed before,
          this line to the input      with its output; again for earlier
   F9     READ a file                 read the file under the cursor
@@ -114,7 +114,8 @@ Extensions to Aegis
     the key card on the screen, while Ctrl or Shift is held. Apollo's were of
     paper, in a holder on the keyboard; the DM had none
     Ctrl+Shift in the mail window (HELP MAIL), as in Mentor Graphics' programs
-    Shift+F6 for the key card to stay; the Apollo had nothing on Shift there
+    Shift+F6 for the key card to stay, and Shift+F7 for REDO; the Apollo had
+    nothing on Shift there
     Ctrl+Tab and Shift+Ctrl+Tab; Shift+Tab (Ctrl+Tab was tab left)
     Ctrl+J, Ctrl+W (F6 deleted a word), Ctrl+Up and Ctrl+Down
     Ctrl+G (it was WG, grow a window) and Ctrl+S (it was WS, scroll mode)
