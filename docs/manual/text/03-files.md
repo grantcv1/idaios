@@ -86,6 +86,20 @@ If you press k{COPY} or k{CUT} when nothing is marked, you get the rest of the l
 
 > **NOTE:** A mark stays where you put it until you use it. If one is left over when you open a new window, the DM takes it as a corner for that window. If a window opens in a surprising shape, that is why. CTRL/X clears the mark.
 
+### Copying to and from Other Programs {.ext}
+
+COPY and PASTE also work with programs outside IdaiOS: a browser that has borrowed the screen, and on a PC with Windows, every program there. x{} i{copying text!to and from other programs} i{clipboard}
+
+1. In the other program, copy some text in the way you usually do, which is mostly CTRL/C.
+2. Come back to IdaiOS, with CTRL/E from a borrowed screen or ALT/TAB from a Windows program.
+3. Put the cursor where the text should go and press k{PASTE} (F3).
+
+It works the other way too. Press k{COPY} here, and paste there with CTRL/V. k{PASTE} always gives you what was copied last, wherever that was. Only text is copied, not pictures.
+
+If you paste several lines at the `$` prompt that came from another program, they wait on hold. Look them over, and press k{HOLD} (F12) to run them. A web page can put more in what you copy than it shows you.
+
+> **NOTE:** What you delete with k{LINE DEL} or CTRL/W goes in the paste buffer too, but only in IdaiOS. If k{PASTE} brings back a line that you deleted in place of the text you copied elsewhere, copy that text again.
+
 ### Copying a Rectangle
 
 To copy a column out of a table, put the cursor at one corner and mark it with this command in place of k{MARK}: i{rectangle, copying}
@@ -209,5 +223,6 @@ Aegis kept a list of rights as long as you liked for each file. These are Linux 
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
+* Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.
 * Rights that come from Linux permissions.

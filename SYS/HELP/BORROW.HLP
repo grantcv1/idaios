@@ -24,6 +24,10 @@ Leaving the program in its own way (Ctrl+Q in Firefox) ends it too. So
 does closing the pad it was started from. In the program, Alt+Tab goes
 to its next window.
 
+What you copy in the program, PASTE (F3) puts in a pad, and what you COPY in
+a pad you can paste in the program (HELP DM_EDIT). If the pad says that this
+isn't set up yet, run install/install.sh --apps once more.
+
 The screen goes dark when nobody uses it, as in IdaiOS (HELP SCRTO), but
 not while a film is playing.
 

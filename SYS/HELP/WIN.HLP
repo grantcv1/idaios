@@ -14,6 +14,9 @@ opens in a window of its own, over IdaiOS, which goes on running.
   Alt+Tab      goes back to IdaiOS, or to any other window
   ASIDE        puts IdaiOS aside; its icon on the taskbar brings it back
 
+Text goes both ways: copy it in Slack and press PASTE (F3) here, or COPY (F2)
+here and press Ctrl+V there (HELP DM_EDIT).
+
 If its window comes up behind IdaiOS in the first half minute, IdaiOS
 brings it to the front. What it saw of that is in ~/user_data/dm/windows.
 
@@ -56,4 +59,4 @@ they are installed; they don't borrow the screen here (HELP BORROW).
 Extensions to Aegis
   All of it.
 
-See also: ASIDE, BORROW, CPSCR, DM
+See also: ASIDE, BORROW, CPSCR, DM, DM_EDIT

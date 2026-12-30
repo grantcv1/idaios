@@ -19,11 +19,25 @@ import time
 from .. import DN_HOME
 from ..aegis import names
 from ..aegis.shell import PAD_ENV, dm_note
-from . import installed, programs, refusal, request, runtime, screen, socket_path, write_json
+from . import (
+    can_copy,
+    installed,
+    programs,
+    refusal,
+    request,
+    runtime,
+    screen,
+    socket_path,
+    write_json,
+)
 
 START_TIME = 45.0  # a snap's first start is slow
 QUIT_TIME = 10.0
 NOT_SET_UP = f"needs the whole screen, which isn't set up here.  Run this once:\n  {DN_HOME}/install/install.sh --apps"
+NO_COPYING = (
+    "Copy and paste between it and IdaiOS isn't set up yet.  Run this once:\n"
+    f'  {DN_HOME}/install/install.sh --apps'
+)
 
 #: The pad's own settings, and the console session's, are not the program's.
 _LEAVE_OUT = {
@@ -120,6 +134,8 @@ class Client:
         write_json(request(), {'argv': [self.path, *self.args], 'cwd': os.getcwd(), 'env': env})
         refusal().unlink(missing_ok=True)
         print(f'Ctrl+E comes back here.  Then Return goes to {self.name} again, and QUIT ends it.')
+        if not can_copy():
+            print(NO_COPYING)
         self.ask_dm()
         end = time.monotonic() + START_TIME
         while not self.connect():
