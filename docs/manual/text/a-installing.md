@@ -90,7 +90,7 @@ At a `$` prompt or a Linux prompt: i{updating} i{idaios-update} i{VERSION comman
 | `idaios-update -list` | See which versions there are |
 | `idaios-update 0.30` | Move to that one |
 
-Then type SHUT, and start again with `dm`. The version on the screen doesn't change until you do. If the update says that the installer has changed too, run it once more. Update all your nodes on the same day, so that they agree with each other.
+Then type SHUT, and start again with `dm`. The version on the screen doesn't change until you do. If the update says that the installer has changed, run it once more on that node, with the command the update shows. It goes on saying so until you have. Update all your nodes on the same day, so that they agree with each other.
 
 ## Using a uConsole
 
@@ -125,7 +125,7 @@ WSL starts with a private network of its own, so give an address when you catalo
 $ «ctnode node_7ffa -at 192.168.1.20»
 ```
 
-For the other nodes to reach the PC, Windows 11 needs a setting called *mirrored networking* for WSL, and its firewall has to let port 22 through. The file `docs/installing.md` in the IdaiOS folder gives both, and how to undo them. The PC answers while IdaiOS is open on it.
+The other nodes reach the PC too, without any setting in Windows. Windows lets nobody in to Ubuntu, so the PC calls each node it knows, and they come back through that call. That takes up to a minute after IdaiOS has opened, and lasts while IdaiOS is open and the PC is awake.
 
 ## Quirks of WSL {.ext}
 
@@ -134,8 +134,8 @@ A node inside Windows is a guest there, and a few things are different from a no
 * **The node sleeps.** Windows stops an Ubuntu soon after its last window closes. When you leave IdaiOS, the node is gone: other nodes can't reach it, and mail that waits there isn't sent until you start it again.
 * **There can be several Ubuntus.** Docker Desktop has a Linux of its own in WSL, and you may have an older Ubuntu. Plain `wsl` in PowerShell opens the default one, which may be the wrong one. `wsl -l -v` lists them, and `wsl -d` with a name opens the one you mean. It is best to give IdaiOS an Ubuntu of its own, as `docs/installing.md` shows.
 * **There are two entries in the Start menu.** *IdaiOS Display Manager* is the one to use. The one with the name of your Ubuntu, which may be just *IdaiOS*, is only a Linux terminal.
-* **Nodes don't find each other.** On WSL's private network, LCNODE doesn't discover new nodes and CTNODE needs `-at`. A node that you have cataloged works as usual from the PC, but it can't reach the PC until you change the two Windows settings above.
-* **Your home may end up on the PC.** If the first CTNODE of a new network is typed on the PC, your home directory is there, where the other nodes can't reach it. Move it to a node that is always on, right after that first CTNODE: i{CHHDIR command}
+* **Nodes don't find each other.** On WSL's private network, LCNODE doesn't discover new nodes and CTNODE needs `-at`. A node that you have cataloged works as usual from the PC, and it reaches the PC through the call that the PC makes to it.
+* **Your home may end up on the PC.** If the first CTNODE of a new network is typed on the PC, your home directory is there, where the other nodes reach it only while the PC is on. Move it to a node that is always on, right after that first CTNODE: i{CHHDIR command}
 
 ```
 $ «chhdir //node_7ffa/local_user/grant»

@@ -81,10 +81,11 @@ def test_own_network(monkeypatch):
 
 def test_as_text(net, answers, monkeypatch):
     monkeypatch.setattr(connect, 'own_network', lambda: HOME)
+    monkeypatch.setattr(connect, 'own_kind', lambda: 'wifi')
     monkeypatch.setattr(connect, 'browse', lambda: {'32d8': {}, '9e00': {}})
     monkeypatch.setattr(connect, 'addresses', lambda: {'9e00': ['192.168.1.9', 22]})
     assert net('netmap') == (
-        f'{HOME}\n  //node_7ffa  (this node)\n  //node_9e00\n    //docker_5dc4  web\n\n'
+        f'Wi-Fi, {HOME}\n  //node_7ffa  (this node)\n  //node_9e00\n    //docker_5dc4  web\n\n'
         'Not in the catalogue (CTNODE adds them)\n  //node_32d8\n'
     )
     net('netmap -r2')
@@ -255,3 +256,118 @@ def test_the_icon(tmp_path, monkeypatch, size):
     finally:
         drv.dm.end_session()
         pygame.quit()
+
+
+def test_the_cable_is_a_line_of_its_own(net, monkeypatch):
+    monkeypatch.setattr(netmap.wire, 'ports', lambda: ['eth0'])
+    off = peers.NetError('//node_32d8 does not answer')
+    old = peers.NetError('//node_c1d needs IdaiOS 0.5 or later')
+    found = {
+        '7ffa': node(HOME),
+        '9e00': node(HOME, ('5dc4', 'web')),
+        '32d8': off,
+        'c1d': old,
+        '4e0': off,
+    }
+    reached = {'9e00': 'wire', '32d8': 'wire', 'c1d': 'other'}
+    m = netmap.Mapper().make(found, {}, {'32d8': ['192.168.1.32', 22]}, reached)
+    assert where(m) == [
+        (netmap.CABLE, [('32d8', 'up'), ('7ffa', 'here'), ('9e00', 'up')]),
+        (HOME, [('c1d', 'up'), ('7ffa', 'here'), ('9e00', 'up')]),
+    ]
+    cable, other = m['networks']
+    assert cable['nodes'][2]['containers'] and not other['nodes'][2]['containers']
+    assert m['silent'] == ['4e0']
+    text = netmap.as_text(m)
+    assert '//node_32d8  gave no answer in time' in text
+    assert '//node_c1d  //node_c1d needs' not in text and 'needs IdaiOS 0.5 or later' in text
+
+
+def test_only_a_cable(net, monkeypatch):
+    monkeypatch.setattr(netmap.wire, 'ports', lambda: ['eth0'])
+    m = netmap.Mapper().make({'7ffa': node(netmap.wire.NETWORK)}, {}, {}, {})
+    assert where(m) == [(netmap.CABLE, [('7ffa', 'here')])]
+
+
+def test_the_picture_says_why(tmp_path, monkeypatch):
+    drv = make(tmp_path, monkeypatch, size=(640, 360))
+    try:
+        dm, win = drv.dm, drv.dm.cur
+        note = json.loads(json.dumps(NOTE))
+        note['map']['mute'] = [['32d8', 'gave no answer in time ' * 10]]
+        win.take_note('netmap', json.dumps(note))
+        dm.draw()
+        assert '//node_32d8  gave no answer' in win.figures.text()
+        bare = json.loads(json.dumps(NOTE))
+        tall = win.figures.lay_out(None, dm.fonts('6x10'), win.rect, (0, 0, 0), (0, 0, 0))
+        win.take_note('netmap', json.dumps(bare))
+        assert win.figures.lay_out(None, dm.fonts('6x10'), win.rect, (0, 0, 0), (0, 0, 0)) < tall
+    finally:
+        dm.end_session()
+        pygame.quit()
+
+
+def test_a_slow_node_that_is_there_gets_more_time(net, monkeypatch):
+    waits = []
+
+    def ask(nid, argv, timeout=10):
+        waits.append(timeout)
+        if timeout < 10:
+            raise peers.NetError(f'//node_{nid} does not answer')
+        return node(HOME)
+
+    monkeypatch.setattr(netmap.info, 'this', lambda: node(HOME) | {'id': '7ffa'})
+    monkeypatch.setattr(netmap.remote, 'ask', ask)
+    monkeypatch.setattr(netmap, 'ways', lambda ids: {'9e00': 'wire'})
+    m = netmap.Mapper().look()
+    assert waits == [8, netmap.PATIENT] and not m['mute']
+    monkeypatch.setattr(netmap, 'ways', lambda ids: {})  # nothing says that it is there
+    waits.clear()
+    assert netmap.Mapper().look()['silent'] == ['9e00'] and waits == [8]
+
+
+def test_what_a_network_is(net):
+    private = '172.30.96.0/20'
+    pc = node(private) | {'kind': 'windows'}
+    wifi, wired = node(HOME) | {'kind': 'wifi'}, node(HOME) | {'kind': 'wired'}
+    reached = {'7ffa': 'wire', '32d8': 'wire', 'c1d': 'wire'}
+
+    def titles(found):
+        me = next(iter(found))
+        ways = {k: v for k, v in reached.items() if k != me}
+        return where(netmap.Mapper().make(found, {}, {}, ways))[1:]
+
+    others = [('32d8', 'up'), ('7ffa', 'up')]
+    assert titles({'c1d': pc, '7ffa': wifi, '32d8': wifi}) == [
+        (f'Inside Windows only, {private}', [('c1d', 'here')]),
+        (f'Wi-Fi, {HOME}', others),
+    ]
+    here = [('32d8', 'up'), ('7ffa', 'here')]
+    assert titles({'7ffa': wifi, '32d8': wifi, 'c1d': pc}) == [(f'Wi-Fi, {HOME}', here)]
+    assert titles({'7ffa': wifi, '32d8': wired}) == [(f'Local network, {HOME}', here)]
+    assert titles({'7ffa': node(HOME), '32d8': node(HOME)}) == [(HOME, here)]  # before 0.37.3
+
+
+def test_a_node_says_what_its_network_is(monkeypatch, tmp_path):
+    monkeypatch.setattr(connect.wsl, 'here', lambda: False)
+    monkeypatch.setattr(netmap.wire, 'SYS', tmp_path)
+    monkeypatch.setattr(connect, '_own_link', lambda: ('wlan0', HOME))
+    assert connect.own_kind() == 'wired'
+    (tmp_path / 'class/net/wlan0/phy80211').mkdir(parents=True)
+    assert connect.own_kind() == 'wifi'
+    monkeypatch.setattr(connect, '_own_link', lambda: ('', ''))
+    assert connect.own_kind() == ''
+
+
+@pytest.mark.parametrize(
+    'mode, kind', [('nat\n', 'windows'), ('mirrored\n', ''), (None, 'windows')]
+)
+def test_the_network_windows_made(monkeypatch, mode, kind):
+    def run(argv, **more):
+        if mode is None:
+            raise FileNotFoundError
+        return type('R', (), {'stdout': mode})
+
+    monkeypatch.setattr(connect.wsl, 'here', lambda: True)
+    monkeypatch.setattr(connect.wsl.subprocess, 'run', run)
+    assert connect.own_kind() == kind

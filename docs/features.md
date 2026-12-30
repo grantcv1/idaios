@@ -132,7 +132,7 @@ Everything is a pad, and the same keys work in all of them:
 
 * **`netmap`** (extension) draws the network: a line for each network, the nodes on it by their
   hex IDs, and their containers. Yours is the filled box, and one that stops answering turns
-  dashed. `cp netmap` on the DM line gives it a window of its own.
+  dashed. The cable, if you have one, is a line of its own. `cp netmap` on the DM line gives it a window of its own.
 
 ![The network map: three nodes, one of them switched off, and two containers](netmap.png)
 
@@ -224,7 +224,8 @@ lets you do two things without a password, show that console and go back.
 In WSL, the Ubuntu that Windows can run, IdaiOS takes the whole screen from an icon in the
 Windows Start menu. Type `slack`, `code`, `gitkraken`, `chrome` or any other name from the Start
 menu and the Windows program opens; Alt+Tab comes back. `WIN` lists them and starts one whose
-name you only half know, `WIN -COPY` hands files to Windows, and `ASIDE` puts IdaiOS aside. `HELP WIN` has the details, and
+name you only half know, `WIN -COPY` hands files to Windows, and `ASIDE` puts IdaiOS aside. The other
+nodes reach the PC like any node while IdaiOS is open there, with no setting in Windows. `HELP WIN` has the details, and
 [Installing](installing.md#windows) the steps.
 
 ## ASK: a language model at the $ prompt (extension)

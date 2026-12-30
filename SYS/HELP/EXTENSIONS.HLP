@@ -87,7 +87,7 @@ The shell, the DM and the network
   DM_EDIT      TOW, RECALL
   DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves
   DM_WINDOWS   shells that close by themselves, GROW and MOVE keys
-  NETWORK      containers as nodes, codes, passwords, ssh, cable or Wi-Fi
+  NETWORK      containers as nodes, codes, passwords, ssh, cable or Wi-Fi, PCs
   SHELL        Linux programs, /bin/sh, /SYS, ~name as a user's home,
                questions without ASK
 

@@ -103,6 +103,7 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 * `/SYS` for IdaiOS's own folder, and `~`*name* for a person's home.
 * Docker containers as nodes.
 * Going by cable where there is one and by Wi-Fi where there isn't, and addresses on the cable that follow from node IDs.
+* Reaching a node that runs inside Windows, through a call that it makes to the others.
 * mDNS, ssh, sshfs and `/net` underneath the network, and CUPS underneath PRF.
 
 ## Not in the 1987 Manuals

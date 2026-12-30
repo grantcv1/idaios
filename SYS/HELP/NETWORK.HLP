@@ -66,6 +66,12 @@ How it works
   [ext] A cable goes before Wi-Fi. Nodes on one switch need no router and
   no setting up, and go back to Wi-Fi when the cable is pulled: HELP WIRE.
 
+  [ext] Windows lets nobody in to a node that runs inside it. So a PC calls
+  each node it knows, and they come back to it through that call. It takes
+  up to a minute after IdaiOS opens on the PC, and ends when the PC sleeps
+  or IdaiOS closes there. Both ends need IdaiOS 0.37. To turn it off, on
+  the PC:  sudo systemctl disable --now idaios-doors
+
   When a node is switched off, names on it fail after some ten seconds, and
   work again when it is back. If it goes just while a file on it is being
   read, that can take half a minute, and Ctrl+Q has to wait too.
@@ -73,7 +79,7 @@ How it works
 Extensions to Aegis
   The idea of // and one set of names is Aegis's. These are ours: Docker
   containers as nodes, the map (NETMAP), network codes and passwords to add a
-  node, telling the other nodes, choosing cable or Wi-Fi, and mDNS, ssh and /net underneath.
+  node, telling the other nodes, choosing cable or Wi-Fi, reaching a PC, and mDNS, ssh and /net underneath.
   /local_user and the links in /user are not in the 1987 manuals; they are a
   custom that an Apollo user remembers. In the manuals a home could be any
   directory on any node, as in //node/name. Here /local_user is Linux's

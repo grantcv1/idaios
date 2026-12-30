@@ -83,6 +83,8 @@ $ «netmap»
 
 !fig(netmap | A Map of the Network, With One Node Switched Off | f_netmap.png | 4.7in)
 
+If your nodes are joined by cable, as the next section describes, the cable is a line of its own at the top of the map. A node that is on Wi-Fi too hangs from both lines. In front of each network's numbers the map says what it is, such as *Wi-Fi*. On a PC there is also *Inside Windows only*, the network that Windows makes for the Ubuntu inside it.
+
 The horizontal line is your local network. The filled box is the node you are on. A node that stops answering turns dashed, and stays in its place. Containers hang from the node they run on. The map asks again every 30 seconds. Press k{EXIT} (F11) to end it.
 
 To keep a map on the screen, give it a window of its own:
@@ -508,6 +510,7 @@ You can use the network without knowing this, but it isn't a secret. All of it i
 
 * Nodes find each other by **mDNS**, the way computers find printers.
 * On a cable, a node's address follows from its node ID, so any node can work out where another is. If it answers there, the cable is used.
+* A node inside Windows can't be connected to, so it keeps a line open to each of the others, and they reach it through that.
 * Everything between them goes over **ssh**, so it is encrypted. IdaiOS makes keys of its own, in `~/.ssh/idaios`.
 * The files of another node appear under `/net` the first time you use them, by way of **sshfs**. When you type `//node_32d8/etc`, IdaiOS looks in `/net/node-32d8/etc`.
 * There is no IdaiOS server running, and none to look after.
@@ -526,6 +529,7 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 * Docker containers as nodes.
 * NETMAP. The 1987 command reference has no command that draws a map.
 * WIRE, and the choice between cable and Wi-Fi. An Apollo had one network, a ring of cable from node to node.
+* Reaching a node inside Windows through a call that it makes.
 * The network code, the password, -AT and -LOGIN in CTNODE, and telling the other nodes. In Aegis you gave a name and a node ID, and the nodes on a ring trusted each other.
 * UCTNODE taking a node out everywhere. In Aegis it removed the name from one node's list.
 * LCNODE's lists of containers, silent nodes, and nodes not added yet, and what LCNODE -ME shows.

@@ -46,6 +46,23 @@ def here() -> bool:
         return False
 
 
+def hidden() -> bool:
+    """Is this Ubuntu on a network that only this PC has, as it is at first?"""
+    if not here():
+        return False
+    try:
+        mode = subprocess.run(
+            ['wslinfo', '--networking-mode'],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        ).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return True  # an older WSL has no other kind
+    return mode.strip() != 'mirrored'
+
+
 # ------------------------------------------------------------------ asking Windows
 def _program(name: str, usual: str) -> str:
     """A Windows program's path; not every way into WSL has Windows on its PATH."""

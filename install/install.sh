@@ -58,6 +58,21 @@ while [ $# -gt 0 ]; do
     shift
 done
 
+# At home on another node, ~/idaios is that node's, and root can't even read it.
+case "$(cd "$DN_HOME" && pwd -P)" in
+    /net/node-*)
+        there="$(cd "$DN_HOME" && pwd -P)"; there="${there#/net/node-}"
+        own="$(readlink /usr/local/bin/dm || readlink /usr/local/bin/aegis || true)"
+        echo "install.sh: this copy of IdaiOS is on //node_${there%%/*}, and an installer sets up only the" >&2
+        echo "  node it is on.  Nothing has been changed.  This node's own is" >&2
+        if [ -n "$own" ]; then
+            echo "    ${own%/.venv/*}/install/install.sh" >&2
+        else
+            echo "    in the folder that you cloned IdaiOS to here" >&2
+        fi
+        exit 1 ;;
+esac
+
 if [ "$(id -u)" -ne 0 ]; then
     exec sudo "$0" "${ORIG_ARGS[@]}" --user "${OWNER:-$USER}"
 fi
@@ -94,6 +109,7 @@ APP_SUDOERS=/etc/sudoers.d/idaios-app
 APP_UNIT=/etc/systemd/system/idaios-app.service
 APP_ROOT=/usr/local/sbin/idaios-app-root
 MAIL_UNIT=/etc/systemd/system/idaios-mail.service
+DOORS_UNIT=/etc/systemd/system/idaios-doors.service
 BACKUP_UNIT=/etc/systemd/system/idaios-backup
 PROFILE="$OWNER_HOME/.profile"
 [ -f "$OWNER_HOME/.bash_profile" ] && PROFILE="$OWNER_HOME/.bash_profile"
@@ -116,6 +132,11 @@ remove_mail() {
     rm -f "$MAIL_UNIT"
 }
 
+remove_doors() {
+    [ ! -f "$DOORS_UNIT" ] || systemctl disable -q --now idaios-doors.service 2>/dev/null || true
+    rm -f "$DOORS_UNIT"
+}
+
 remove_backup() {
     [ ! -f "$BACKUP_UNIT.timer" ] || systemctl disable -q --now idaios-backup.timer 2>/dev/null || true
     rm -f "$BACKUP_UNIT.timer" "$BACKUP_UNIT.service"
@@ -134,6 +155,7 @@ if [ $UNINSTALL = 1 ]; then
     remove_switch
     remove_apps
     remove_mail
+    remove_doors
     remove_backup
     if [ -f "$QUIET" ]; then
         rm -f "$QUIET"
@@ -307,6 +329,19 @@ if [ $NETWORK = 1 ]; then
     if [ $WSL = 0 ]; then
         "$DN_HOME/install/wire.sh" on "$WIRE" || echo "install.sh: the cable is not set up; run install.sh again to retry" >&2
     fi
+    # Windows lets nobody in to Ubuntu, so a PC calls the other nodes instead.
+    # Whoever turned that off (systemctl disable) has it stay off.
+    if [ $WSL = 1 ]; then
+        DOORS=on
+        [ ! -f "$DOORS_UNIT" ] || systemctl is-enabled -q idaios-doors.service || DOORS=off
+        sed "s|@OWNER@|$OWNER|; s|@AEGIS@|$VENV/bin/aegis|" "$DN_HOME/install/idaios-doors.service.in" > "$DOORS_UNIT"
+        chmod 644 "$DOORS_UNIT"
+        systemctl daemon-reload || true
+        if [ $DOORS = on ]; then
+            systemctl enable -q idaios-doors.service || true
+            systemctl restart idaios-doors.service || true
+        fi
+    fi
     CODE="$(sudo -u "$OWNER" -H "$VENV/bin/aegis" -c "lcnode -me")" || CODE="LCNODE -ME will show this node's network code."
     NETWORK_NOTE="$CODE
 This node now has an ssh server, so $OWNER can log in to it over the network.
@@ -315,8 +350,8 @@ With a cable to a switch it is $WIRE there, also without a router: HELP WIRE."
     if [ $WSL = 1 ] && [ "$(wslinfo --networking-mode 2>/dev/null)" != mirrored ]; then
         NETWORK_NOTE="$CODE
 From here you can reach the other nodes: CTNODE node_<its id> -AT <its address>.
-They can't reach this PC until two Windows settings are made, which this installer
-leaves to you: see \"Windows\" in $DN_HOME/docs/installing.md."
+Within a minute or so they can reach this PC too, while IdaiOS is open here.
+Those nodes need IdaiOS 0.37 or later for that.  Windows is not changed."
     fi
     if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -q '^Status: active'; then
         NETWORK_NOTE="$NETWORK_NOTE
@@ -327,6 +362,7 @@ else
     rm -f "$AVAHI"
     "$DN_HOME/install/wire.sh" off
     remove_mail
+    remove_doors
 fi
 
 # ---------------------------------------------------------------- backup
@@ -488,6 +524,12 @@ else
     remove_apps
 fi
 
+# For idaios-update, which says when a newer installer has to run.
+if RAN="$(sudo -u "$OWNER" git -C "$DN_HOME" rev-parse HEAD 2>/dev/null)"; then
+    echo "$RAN" > /etc/idaios/installed
+else
+    rm -f /etc/idaios/installed
+fi
 say "Done"
 if [ $HEADLESS = 1 ]; then
     echo "Type 'aegis' for the Aegis shell."

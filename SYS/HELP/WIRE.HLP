@@ -43,7 +43,9 @@ If a node isn't on the cable
   They are left alone. IdaiOS goes by those, and WIRE knows nothing of it.
 
 On a PC with Windows, the cable is in the care of Windows. A PC only looks
-for the cable every five minutes, or when you type WIRE.
+for the cable every five minutes, or when you type WIRE. The other nodes
+reach a PC through a call that it makes to each of them (HELP NETWORK), so
+WIRE there shows which way that call came, and no time or address.
 
 Example
   $ wire

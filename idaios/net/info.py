@@ -83,6 +83,7 @@ def this() -> dict:
         'docker': docker,
         'containers': running,
         'net': connect.own_network(),
+        'kind': connect.own_kind(),
     }
 
 
