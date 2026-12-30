@@ -25,7 +25,8 @@ does closing the pad it was started from. In the program, Alt+Tab goes
 to its next window.
 
 The screen goes dark when nobody uses it, as in IdaiOS (HELP SCRTO), but
-not while a film is playing.
+not while a film is playing. If IdaiOS asks for your password then (HELP
+SAVER), it does so here too, and the program comes back after it.
 
 One program at a time can borrow the screen. Your shells and pads go on
 meanwhile. Programs that need Ctrl+E for themselves don't get it.

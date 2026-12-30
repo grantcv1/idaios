@@ -1517,23 +1517,34 @@ class Commands:
         self.dm_output = ''
 
     def cmd_saver(self, cmd: Command) -> None:
-        """SAVER [n | OFF | -S]: the moving line, now; or when it starts."""
+        """SAVER [n | OFF | -LOCK | -NOLOCK | -S]: the moving line, now; or when it
+        starts, and whether it takes the password to get the screen back."""
         words = [w.upper() for w in cmd.args + cmd.options]
         val = words[0] if words else ''
         if len(words) > 1 or not (
-            val in ('', 'OFF', '-OFF', '-S') or (val.isdecimal() and 0 < int(val) < 100000)
+            val in ('', 'OFF', '-OFF', '-LOCK', '-NOLOCK', '-S')
+            or (val.isdecimal() and 0 < int(val) < 100000)
         ):
-            raise DMError('say SAVER, SAVER n (minutes), SAVER OFF or SAVER -S')
+            raise DMError('say SAVER, SAVER n (minutes), SAVER OFF, -LOCK, -NOLOCK or -S')
         self.dm_output = ''
         if not val:
             self.timeout.start_saver()
             return
-        if val != '-S':
+        if val in ('-LOCK', '-NOLOCK'):
+            settings.save(lock='on' if val == '-LOCK' else 'off')
+        elif val != '-S':
             settings.save(saver=str(int(val)) if val.isdecimal() else 'none')
         n = settings.saver()
-        self.dm_output = (
+        when = (
             f'Screen saver after {n} minute{"s" * (n != 1)}.' if n else 'The screen saver is off.'
         )
+        if not settings.lock():
+            asks = 'No password.'
+        elif self.proved:
+            asks = 'Your password brings the screen back.'
+        else:
+            asks = 'No password: there was no log-in.'
+        self.dm_output = f'{when}  {asks}'
 
     def cmd_keycard(self, cmd: Command) -> None:
         """KEYCARD [-HOLD keys] [-ON|-OFF] [-WAIT n] [-PAD [K0]|-NPAD] [-S]: how the

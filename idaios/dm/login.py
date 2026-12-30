@@ -10,6 +10,7 @@ own password without root.
 from __future__ import annotations
 
 import getpass
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -17,6 +18,17 @@ import subprocess
 
 def current_user() -> str:
     return getpass.getuser()
+
+
+def _helper() -> str | None:
+    return shutil.which('unix_chkpwd') or next(
+        (p for p in ('/usr/sbin/unix_chkpwd', '/sbin/unix_chkpwd') if os.access(p, os.X_OK)), None
+    )
+
+
+def can_check() -> bool:
+    """Is there anything here to check a password with?"""
+    return importlib.util.find_spec('pam') is not None or _helper() is not None
 
 
 def check_password(user: str, password: str) -> tuple[bool, str]:
@@ -32,9 +44,7 @@ def check_password(user: str, password: str) -> tuple[bool, str]:
         if p.authenticate(user, password, service='login'):
             return True, ''
         return False, 'wrong name or password'
-    helper = shutil.which('unix_chkpwd') or next(
-        (p for p in ('/usr/sbin/unix_chkpwd', '/sbin/unix_chkpwd') if os.path.exists(p)), None
-    )
+    helper = _helper()
     if helper is None:
         return (
             False,

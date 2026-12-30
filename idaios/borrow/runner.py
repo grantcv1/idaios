@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 
 from ..dm import displays
-from . import HELPER, programs, refusal, request, runtime, screen, socket_path
+from . import HELPER, locked, programs, refusal, request, runtime, screen, socket_path
 
 LINGER = 3.0  # a program may hand over to another process before its window opens
 
@@ -123,6 +123,15 @@ def in_front() -> bool:
         return True
 
 
+def hide() -> bool:
+    """Give the screen back to the DM, as Ctrl+E does."""
+    try:
+        r = subprocess.run(['sudo', '-n', HELPER, 'hide'], stdin=subprocess.DEVNULL, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0
+
+
 def drop_ambient() -> None:
     """A log-in at the machine may be given a capability (setting alarms) that
     its programs inherit, and browsers' sandboxes refuse to start with one."""
@@ -143,6 +152,7 @@ class Runner:
         self.idle: subprocess.Popen | None = None
         self.idle_after = 0  # minutes
         self.dark = False
+        self.front = True
         self.empty_since: float | None = None
         self.quitting: float | None = None
         self.owner: socket.socket | None = None
@@ -253,7 +263,18 @@ class Runner:
 
     def follow_idle(self) -> None:
         # Behind IdaiOS there is never any input; the screen is not ours then.
-        self.darken((self.dir / 'dark').exists() and in_front())
+        front, before = in_front(), self.front
+        self.front = front
+        if front and not before:
+            self.watch_idle(self.idle_after)  # it has counted the time back there
+        idle = front and (self.dir / 'dark').exists()
+        if idle and self.want.get('lock'):
+            locked().touch()
+        if front and locked().exists():
+            if hide():
+                return  # the DM turns the display off, and asks for the password
+            locked().unlink(missing_ok=True)
+        self.darken(idle)
 
     def darken(self, dark: bool) -> None:
         """A panel loses its light, a monitor its signal, as in dm/dark.py."""

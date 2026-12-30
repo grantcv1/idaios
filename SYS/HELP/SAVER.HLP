@@ -2,7 +2,7 @@ SAVER                                                   Aegis extension
 
 The screen saver: a line that wanders over a black screen, with a trail.
 
-  SAVER [n | OFF | -S]
+  SAVER [n | OFF | -LOCK | -NOLOCK | -S]
 
 It starts by itself when nobody has touched the keyboard or the mouse for
 10 minutes. SAVER alone starts it now. It is a DM command: on the DM line
@@ -10,30 +10,54 @@ It starts by itself when nobody has touched the keyboard or the mouse for
 
   n       Start after n minutes.
   OFF     Don't start by itself. SAVER alone still works.
-  -S      Show the setting.
+  -LOCK   Ask for your password before the screen comes back. This is so
+          unless you change it.
+  -NOLOCK Any key brings the screen back.
+  -S      Show the settings.
 
-Any key, or the mouse, brings the screen back as it was. That key or click
-does nothing else. So does a window that is opened, popped, moved or
-grown. Your programs go on meanwhile.
+Any key, or the mouse, ends the line. That key or click does nothing else,
+so begin your password after it. The DM line then asks for the password
+that you log in with, and the screen comes back as it was. In the first
+five seconds of the line a key is enough, unless you typed SAVER.
+
+Your programs go on meanwhile. What they ask of the DM, such as a new
+window, waits for your password, and so does an alarm (SEND_ALARM). The
+first of them lights the screen. With -NOLOCK a window that is opened,
+popped, moved or grown brings the screen back.
 
 After half an hour without a key or the mouse the display is turned off,
 line and all. SCRTO sets that time. If it is the shorter of the two, the
 line doesn't come at all.
 
-It is not a lock: anyone can press a key. LO logs you off.
+When it doesn't ask
+  It asks only if you typed a password to log in. If dm was started with
+  --no-login, any key brings the screen back. SAVER -S says so.
+
+What it doesn't protect
+  The password keeps people from this screen and keyboard. It doesn't
+  stop somebody who
+    - uses another way in that is open: a Linux console where you are
+      logged in, or another node that is allowed on this one
+    - is at a PC where IdaiOS runs in a window or in Windows. Windows is
+      still there underneath; lock it too, with the Windows key and L
+    - takes the disk or the memory card out. It isn't encrypted by this
+  Restarting the node closes your programs, and it asks for your password
+  again. After SHUT, Linux is open to anybody.
 
 Examples
   $ saver
   $ saver 5
+  $ saver -nolock
 
-The setting is kept for next time. In a window on a Linux or Windows
+The settings are kept for next time. In a window on a Linux or Windows
 desktop the line comes only when you type SAVER. A browser or other
-program on the borrowed screen has no line, but SCRTO works there.
+program on the borrowed screen has no line, but SCRTO works there, and
+then it takes your password too.
 
 Extensions to Aegis
   All of it. Moving lines on an idle Apollo are not in the 1987 manuals;
   somebody who used one remembers them, and this is drawn after that
   memory. The command is ours. The manuals have only SCRTO, which turns
-  the display off.
+  the display off. They have no password for either.
 
 See also: SCRTO, STATUS, LO

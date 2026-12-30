@@ -48,6 +48,11 @@ def saver() -> int:
     return _minutes('saver', SAVER)
 
 
+def lock() -> bool:
+    """Does it take the password to get the screen back?"""
+    return _read().get('lock') != 'off'
+
+
 def cable_messages() -> bool:
     """Does the DM say who leaves the cable, and who joins it?"""
     return _read().get('cable') != 'off'

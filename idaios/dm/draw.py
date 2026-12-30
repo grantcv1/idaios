@@ -33,7 +33,7 @@ class Drawing:
         s.fill(p.desktop)
         self.cursor_was_lit = self.cursor_lit
 
-        for i, win in enumerate(self.stack):
+        for i, win in enumerate(self.stack if self.state != 'locked' else ()):
             if win.hidden:
                 continue
             box = self.box(win)
@@ -52,8 +52,9 @@ class Drawing:
                 else:
                     s.blit(win.picture[1], box)
             s.set_clip(None)
-        self.draw_desk()
-        self.draw_band()
+        if self.state != 'locked':
+            self.draw_desk()
+            self.draw_band()
         self.draw_strip()
         self.card.draw(self)
         self.draw_pointer()

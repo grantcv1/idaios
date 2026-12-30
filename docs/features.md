@@ -314,12 +314,18 @@ plug that the node is on power without charging. All of it is an extension of Ae
 
 After 10 minutes without a key or the mouse, a line wanders over a black screen with its trail
 behind it (extension; not in the 1987 manuals, but a user remembers moving lines on the Apollo).
-`saver` starts it now, `saver 5` after five minutes, `saver off` keeps it away. Any key brings the
-screen back as it was, and does nothing else.
+`saver` starts it now, `saver 5` after five minutes, `saver off` keeps it away. Any key ends it,
+and does nothing else.
+
+Then the DM line asks for your password, and the screen comes back as it was (extension; the
+manuals have nothing like it). It asks only if you typed a password to log in, so `dm --no-login`
+never does. `saver -nolock` does without it, and `saver -lock` has it again. It guards this screen
+and keyboard, not a Linux console where you are logged in, not Windows underneath on a PC, and
+not a memory card that somebody takes out.
 
 After half an hour the display is turned off: the light behind a built-in panel, or a monitor's
 signal, so that it goes to sleep. `scrto` is the Aegis command for that; `scrto 15` is Aegis's own
-setting, and `scrto -none` leaves the display on. Our half hour, remembering the setting, and
+setting, and `scrto -none` leaves the display on. Our half hour, remembering the setting, the password, and
 turning the display off while a browser has it are extensions. `HELP SAVER` and `HELP SCRTO` have
 the details.
 

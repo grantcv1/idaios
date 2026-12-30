@@ -222,8 +222,9 @@ Keys, files of commands and the rest
       [ext] A clock in a small window. -S shows the seconds.
   STATUS [-ON | -OFF] [-12 | -24]
       [ext] Wi-Fi, Bluetooth, battery and the time at the lower right.
-  SAVER [n | OFF | -S]
-      [ext] The screen saver, now or after n minutes.
+  SAVER [n | OFF | -LOCK | -NOLOCK | -S]
+      [ext] The screen saver, now or after n minutes; and whether it takes
+      your password to get the screen back.
   KEYCARD [-HOLD keys | -ON | -OFF] [-WAIT [n]] [-PAD [K0] | -NPAD] [-S]
       [ext] The key card. Alone: show it to stay, or send it away. The
       options say which held keys bring it up, after how many seconds, and

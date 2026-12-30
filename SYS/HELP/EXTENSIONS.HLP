@@ -29,7 +29,7 @@ Commands that are all ours
   LOCAL        a language model on one of your own nodes, for ASK
   MCP          the tools IdaiOS offers to other programs
   NETMAP       a map of the nodes and their containers
-  SAVER        the screen saver, a line that wanders about
+  SAVER        the screen saver, a moving line, and the password after it
   SCALE        make the text bigger or smaller
   STATUS       Wi-Fi, Bluetooth, battery and the time at the lower right
   VERSION      show the version; idaios-update moves to another
@@ -73,7 +73,7 @@ Additions to Aegis commands
   PST          -ALL, -U, -LONG
   RBAK         a folder as the tape; finds the backup itself; -BEF; versions
   SALVOL       checks before it asks; images of disks
-  SCRTO        30 minutes, not 15, and kept; the waking key is lost
+  SCRTO        30 minutes, not 15, and kept; the waking key is lost; password
   SEND_ALARM   needs no alarm server; -USER reaches every screen of a user
   SIGP         -PAUSE, -C, process numbers
   STCODE       -LINUX

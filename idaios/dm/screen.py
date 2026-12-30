@@ -32,6 +32,7 @@ from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, D
 from .draw import Drawing
 from .editpad import Mark, Pad, PadError
 from .keycard import CTRL, SHIFT, KeyCard
+from .lock import Lock
 from .look import BitmapFont
 from .mailwin import MailWindow
 from .mouse import Mouse
@@ -58,7 +59,7 @@ RESIZED = (
 )
 
 
-class DisplayManager(WindowManager, Commands, Mouse, Drawing):
+class DisplayManager(WindowManager, Commands, Mouse, Drawing, Lock):
     def __init__(
         self,
         screen: pygame.Surface,
@@ -131,7 +132,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.status = status.Status()  # the indicators at the lower right
         self.mail = Watch()  # mail as it arrives
         self.cable = Roll()  # who leaves the cable
-        self.alarms = alarm.Listener(lambda: self.state == 'session', self._wake)
+        self.alarms = alarm.Listener(lambda: self.state != 'login', self._wake)
         self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
         self.asking: tuple[Ask, Callable[[], object]] | None = None
         self.waiting_commands: list[tuple[Window, str]] = []
@@ -156,6 +157,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
 
         self.state = 'login' if require_login else 'session'
         self.login_user = ''
+        self.usual_lock()
         self.shown = None  # main.Shown: the display and how we use it
         self.reopen: Callable[[], object] | None = None  # takes the display again; None in a window
         self.fits: Callable[[], bool] = lambda: True  # is there memory to take it again?
@@ -382,6 +384,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.clear_dm_line()
         self.mask_dm = False
         self.login_user = ''
+        self.proved = False
         self.dirty = True
 
     def greet(self) -> None:
@@ -416,6 +419,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
 
     def begin_session(self) -> None:
         self.state = 'session'
+        borrow.keep_back(False)  # a DM that was killed may have left it
         self.usual_colors()
         self.dm_prompt = 'Command: '
         self.mask_dm = False
@@ -645,6 +649,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.cable.resting = self.away or self.timeout.hides or self.state != 'session'
         self.tell_news()
         self.show_alarms()
+        self.call_user()
         self.status.mail = self.mail.unread
         if (
             self.status.changed()
@@ -678,7 +683,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
                 win.session = None
                 if close:
                     ended.append(win)
-                elif win is self.cur:
+                elif win is self.cur and self.state == 'session':
                     self.dm_output = (
                         'Shell ended.  SHELL (Shift+F1) starts a new one, EXIT closes the window.'
                     )
@@ -796,7 +801,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
             self.swallow_text = False
         elif ev.type == pygame.TEXTINPUT:
             self.on_text(ev.text)
-        elif ev.type == pygame.MOUSEWHEEL:
+        elif ev.type == pygame.MOUSEWHEEL and self.state == 'session':
             self.wheel(-3 * ev.y)
         elif ev.type == pygame.MOUSEMOTION:
             self.on_motion(ev)
@@ -995,6 +1000,9 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.focus = 'dm'
 
     def dm_line_entered(self, line: str) -> None:
+        if self.state == 'locked':
+            self.password_entered(line)
+            return
         if self.state == 'login':
             if not self.login_user:
                 name = line.strip().split('.')[0].split()[0] if line.strip() else ''
@@ -1008,6 +1016,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
             if ok:
                 self.dm_output = f'Welcome to IdaiOS {__version__}'
                 self.begin_session()
+                self.proved = True
                 self.greet()
             else:
                 self.dm_output = f'?(login) {msg}'
@@ -1150,6 +1159,7 @@ def lend(dm: DisplayManager) -> None:
             'rotation': dm.rotation,
             'scale': scale,
             'timeout': settings.timeout(),
+            'lock': dm.locks,
         },
     )
     trouble = ''
@@ -1196,6 +1206,9 @@ def lend(dm: DisplayManager) -> None:
     dm.take_display(shown)
     dark.lights(True)  # the program may have ended in the dark
     dm.timeout.stir()
+    if borrow.locked().exists():  # nobody was there: the program's side gave the screen back
+        dm.lock(back_to_program=True)
+        dm.timeout.sleep()
     if closed:
         dm.dm_output = f'{closed} was closed: out of screen memory'
 

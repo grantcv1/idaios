@@ -36,3 +36,4 @@
 0.36 Short commands at the Mail> prompt, written out in the transcript; Ctrl+Shift writes them out before Return (HELP MAIL)
 0.37 A PC with Windows can be reached from the other nodes; NETMAP shows the cable
 0.38 The DM says when a node leaves the cable, and when it is back (HELP WIRE)
+0.41 Your password brings the screen back after the screen saver (HELP SAVER)

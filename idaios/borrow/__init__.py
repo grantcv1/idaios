@@ -52,6 +52,28 @@ def socket_path() -> Path:  # there while a program is running
     return runtime() / 'app.sock'
 
 
+def locked() -> Path:  # there while the password is asked for: the program must not show
+    return runtime() / 'locked'
+
+
+def is_running() -> bool:
+    try:
+        return socket_path().exists()
+    except OSError:  # no runtime directory, so no borrowed screen either
+        return False
+
+
+def keep_back(on: bool) -> None:
+    """Keep the program's console from the front, or let it come again."""
+    try:
+        if on:
+            locked().touch()
+        else:
+            locked().unlink(missing_ok=True)
+    except OSError:
+        pass  # as above
+
+
 def write_json(path: Path, value: object) -> None:
     tmp = path.with_name(path.name + '.new')
     tmp.write_text(json.dumps(value))
