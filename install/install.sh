@@ -195,7 +195,7 @@ fi
 say "Installing packages"
 export DEBIAN_FRONTEND=noninteractive
 PKGS="python3 python3-venv"
-[ $HEADLESS = 0 ] && PKGS="$PKGS python3-pygame"
+[ $HEADLESS = 0 ] && PKGS="$PKGS python3-pygame poppler-utils"     # Poppler draws PDFs, for CV
 # What --apps set up before stays, unless --no-apps says otherwise.
 if [ -z "$APPS" ]; then if [ -f "$APP_UNIT" ]; then APPS=1; else APPS=0; fi; fi
 [ $HEADLESS = 1 ] || [ $WSL = 1 ] && APPS=0        # in WSL desktop programs have windows of their own

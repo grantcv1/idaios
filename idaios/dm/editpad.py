@@ -271,7 +271,7 @@ class Pad:
         if not os.path.isfile(path):
             raise PadError('is not an ordinary file')
         text = read_text(path)
-        pad.stamp = _stamp(path)
+        pad.stamp = stamp_of(path)
         if text.count('\r\n') and text.count('\r\n') == text.count('\n'):
             pad.newline = '\r\n'
             text = text.replace('\r\n', '\n')
@@ -289,7 +289,7 @@ class Pad:
         return text.replace('\n', self.newline) if self.newline != '\n' else text
 
     def changed_on_disk(self) -> bool:
-        return self.path is not None and _stamp(self.path) != self.stamp
+        return self.path is not None and stamp_of(self.path) != self.stamp
 
     def save(self) -> str:
         """Write the pad to its file.  The first time, the file as it was is
@@ -304,12 +304,12 @@ class Pad:
         write_text(self.path, self.contents())
         self.backed_up = True
         self.new_file = False
-        self.stamp = _stamp(self.path)
+        self.stamp = stamp_of(self.path)
         self.saved_version = self.version
         return note
 
 
-def _stamp(path: str) -> tuple[int, int] | None:
+def stamp_of(path: str) -> tuple[int, int] | None:
     try:
         st = os.stat(path)
     except OSError:

@@ -10,16 +10,15 @@ import os
 
 import pygame
 
+from .viewer import enlarged
+
 
 def picture(dm, inverse: bool = False) -> pygame.Surface:
     """The screen as it is seen: upright, whatever way the panel is built in, and
     as large as on the screen, dot for dot."""
     dm.draw()
     dm.dirty = True  # the display itself still has the picture from before
-    pic = dm.screen
-    if dm.scale > 1:
-        w, h = pic.get_size()
-        pic = pygame.transform.scale(pic, (w * dm.scale, h * dm.scale))
+    pic = enlarged(dm)
     if inverse:
         turned = pygame.Surface(pic.get_size())
         turned.fill((255, 255, 255))

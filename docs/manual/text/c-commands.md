@@ -114,7 +114,8 @@ i{commands!lists of}
 | Command | What it does |
 |---|---|
 | `ce` *name* | Edits a file |
-| `cv` *name* | Reads a file |
+| `cv` *name* | Reads a file, or shows a picture or a PDF x{} |
+| `zoom`, `turn` x{} | Change how a picture or a PDF is seen |
 | `cp` [*program*] | Opens a window with a program, or a shell |
 | `cc` | Opens a second window on the same pad |
 | `pw` | Saves the pad |

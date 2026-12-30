@@ -19,8 +19,10 @@ from .. import borrow, screens, wsl
 from ..aegis import names, regex
 from ..mail import MailError, post
 from . import clipboard, editpad, script, settings
+from .document import kind_of
 from .editpad import Mark, Pad, PadError
 from .mailwin import MailWindow
+from .picturewin import PictureWindow
 from .script import Command, Point, ScriptError
 from .window import EditWindow, ShellWindow, View
 
@@ -187,6 +189,8 @@ class Commands:
             cmd.name, number = wdf
             cmd.args.insert(0, number)
         if cmd.point is not None and cmd.point.kind == 'screen' and self.at_screen_point(cmd):
+            return
+        if self.picture_command(cmd):
             return
         if cmd.name == '':
             if (
@@ -1061,6 +1065,10 @@ class Commands:
         else:
             raise DMError(f'{cmd.name} needs a pathname')
         path = self.path(name)
+        kind = kind_of(path)
+        if kind and not readonly:
+            what = 'a PDF' if kind == 'pdf' else 'a picture'
+            raise DMError(f'"{name}" - is {what}.  READ (CV) shows it')
         for w in self.windows:
             if (
                 isinstance(w, EditWindow)
@@ -1070,8 +1078,13 @@ class Commands:
                 self.open_window(w)
                 if not readonly and w.pad.readonly:
                     w.pad.readonly = False
-                self.dm_output = 'This file was already open.'
+                again = isinstance(w, PictureWindow) and w.read_again()
+                self.dm_output = '' if again else 'This file was already open.'
                 return
+        here = '-HERE' in cmd.options
+        if kind:
+            self.open_picture(path, kind, name, None if here else self.region_for(cmd))
+            return
         try:
             pad = Pad.open(path, readonly)
         except PadError as exc:
@@ -1080,7 +1093,7 @@ class Commands:
         if not readonly and not pad.new_file and not os.access(path, os.W_OK):
             pad.readonly = True
             note = "You can't write to this file, so it is open read-only."
-        self.add_window(EditWindow(pad), None if '-HERE' in cmd.options else self.region_for(cmd))
+        self.add_window(EditWindow(pad), None if here else self.region_for(cmd))
         self.dm_output = note
 
     def cmd_ce(self, cmd: Command) -> None:

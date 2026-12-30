@@ -6,7 +6,7 @@ Copy the screen to a file, as a picture.
 
 The picture is a PNG file, so other programs can show it, PRF can print it
 and Facebook takes it. It is upright and dot for dot the size of the screen,
-also on the uConsole. If the name doesn't end in .png, CPSCR adds that.
+also on the uConsole. CV shows it (HELP PICTURES). If the name doesn't end in .png, CPSCR adds that.
 
   pathname   [ext] Without it, the picture gets a name with the node and the
              time in it, in ~/screens. CPSCR says which.

@@ -21,6 +21,7 @@ from .commands import DMError
 from .editpad import Mark, Pad
 from .mailwin import MailWindow
 from .pictures import ClockWindow
+from .picturewin import PictureWindow
 from .script import Command
 from .window import EditWindow, ShellWindow, View, Window
 
@@ -74,7 +75,7 @@ class WindowManager:
     def fit(self, win: Window) -> None:
         """Lay out a window's panes for its size, and tell its program."""
         cols, rows = self.size_in_text(win)
-        if isinstance(win, MailWindow):
+        if isinstance(win, (MailWindow, PictureWindow)):
             win.measure(self)
         win.layout(cols, rows)
         if isinstance(win, ShellWindow) and win.session and win.text_size != (cols, rows):
