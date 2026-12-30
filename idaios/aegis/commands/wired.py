@@ -5,6 +5,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 
 from ... import wsl
+from ...dm import settings
 from ...net import connect, doors, peers, wire
 from ..node import local_node
 from ..opts import parse
@@ -45,9 +46,14 @@ def _way(node_id: str, cable: bool) -> tuple[str, str, str]:
 
 @command('WIRE', 'WIRE', 'show which nodes are reached by cable')
 def cmd_wire(ctx: Ctx) -> int:
-    p = parse(ctx, {}, 'WIRE')
-    if p.rest:
-        raise ShellError('Usage: WIRE')
+    usage = 'WIRE [-MSG ON | OFF]'
+    p = parse(ctx, {'-MSG': 'value'}, usage)
+    say = (p.get('MSG') or '').upper()
+    if p.rest or ('MSG' in p.values and say not in ('ON', 'OFF')):
+        raise ShellError(f'Usage: {usage}')
+    if say:
+        settings.save(cable=say.lower())
+        return OK
     cable = _cable(ctx, local_node())
     ids = sorted(peers.load()['nodes'], key=lambda n: int(n, 16))
     if not ids:
@@ -59,4 +65,8 @@ def cmd_wire(ctx: Ctx) -> int:
     for nid, (way, took, there) in zip(ids, ways):
         row = f'  {"//node_" + nid:<16}  {way:<15}  {took:>7}  {there}'
         ctx.stdout.write(row.rstrip() + '\n')
+    if not settings.cable_messages():
+        ctx.stdout.write(
+            '\nThe DM does not say who leaves the cable.  WIRE -MSG ON changes that.\n'
+        )
     return OK if cable else WARNING

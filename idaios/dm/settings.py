@@ -1,8 +1,8 @@
 """IdaiOS screen settings that stick: ``~/user_data/dm/settings``.
 
 A plain text file of ``name = value`` lines, written when you use the DM's SCALE, FONT,
-STATUS, SAVER or KEYCARD commands or the shell's SCRTO, and read when ``dm`` starts.  Command-line
-options and the IDAIOS_SCALE / IDAIOS_FONT environment variables win over it.
+STATUS, SAVER or KEYCARD commands or the shell's SCRTO and WIRE, and read when ``dm`` starts.
+Command-line options and the IDAIOS_SCALE / IDAIOS_FONT environment variables win over it.
 """
 
 from __future__ import annotations
@@ -46,6 +46,11 @@ def timeout() -> int:
 def saver() -> int:
     """Minutes without input until the screen saver starts; 0 is never."""
     return _minutes('saver', SAVER)
+
+
+def cable_messages() -> bool:
+    """Does the DM say who leaves the cable, and who joins it?"""
+    return _read().get('cable') != 'off'
 
 
 def key_card() -> tuple[tuple[str, ...], float, str]:
@@ -92,7 +97,7 @@ def _write(cur: dict[str, str]) -> None:
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(
-            '# IdaiOS screen settings (SCALE, FONT, STATUS, SAVER, KEYCARD and SCRTO write this)\n'
+            '# IdaiOS screen settings (SCALE, FONT, STATUS, SAVER, KEYCARD, SCRTO and WIRE write this)\n'
             + ''.join(f'{k} = {v}\n' for k, v in sorted(cur.items()))
         )
     except OSError:
