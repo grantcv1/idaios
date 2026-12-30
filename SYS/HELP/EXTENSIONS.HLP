@@ -84,7 +84,7 @@ Additions to Aegis commands
 The shell, the DM and the network
   DM           the dm program and its options, two screens, rescued pads
   DM_COMMANDS  the DM commands that are ours
-  DM_EDIT      TOW, RECALL
+  DM_EDIT      REDO, TOW, RECALL
   DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves
   DM_WINDOWS   shells that close by themselves, GROW and MOVE keys
   NETWORK      containers as nodes, codes, passwords, ssh, cable or Wi-Fi, PCs

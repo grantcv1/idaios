@@ -39,6 +39,8 @@ Marking and moving text
   ABRT         forget the mark        CMS       forget all marks
   GM           go to the mark, leaving a mark here
   UNDO         take back the last change; repeat to go further back
+  REDO         [ext] make the change again that UNDO took back; repeat for
+               the next. A new change leaves nothing to redo
 
 Changing text
   S/old/new/   change every match in the marked range, or in the rest of
@@ -76,6 +78,7 @@ Turn a listing into commands
   HOLD (F12) runs them. A line that was half typed waits below them.
 
 Extensions to Aegis
+  REDO: UNDO could go back, but nothing went forward again.
   TOW, and RECALL, which is behind Ctrl+Up, Ctrl+Down and Ctrl+G. The Aegis
   shell kept no list of earlier lines. AGAIN (F8), which was on the keyboard,
   copied one from the transcript. The 1987 manuals have no more than that, but

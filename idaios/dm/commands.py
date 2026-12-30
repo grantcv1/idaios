@@ -520,6 +520,13 @@ class Commands:
             raise DMError('Nothing to undo.')
         v.go(*where)
 
+    def cmd_redo(self, cmd: Command) -> None:
+        v = self.writable()
+        where = v.pad.redo()
+        if where is None:
+            raise DMError('Nothing to redo.')
+        v.go(*where)
+
     def cmd_case(self, cmd: Command) -> None:
         l1, c1, l2, c2 = self.region()
         self.writable()

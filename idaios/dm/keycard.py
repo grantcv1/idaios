@@ -54,6 +54,7 @@ NAMES = {
     'L2': 'LINE DEL',
     'L2S': 'KEY CARD',
     'L3': 'CHAR DEL',
+    'L3S': 'REDO',
     'R2': 'AGAIN',
     'R2S': 'LAST CMD',
     'R3': 'READ',
