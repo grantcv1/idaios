@@ -30,7 +30,6 @@ def here(sh, files, tmp_path):
         notes='',
         november='',
         Readme='',
-        __hidden='',
         work__plan='',
         **{'My Documents__a b.txt': '', "it's": '', 'n[1]': ''},
     )
