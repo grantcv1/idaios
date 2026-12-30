@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IdaiOS</title>
+<meta name="claude:search" content="Home page of IdaiOS, laid out like a 1980s magazine advertisement: a beige workstation on black, four colored stripes, a large serif headline and three short columns, with links to the source on GitHub and to the author's blog.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The look and feel of a 1980s Apollo workstation, on a Raspberry Pi, a uConsole, a Jetson or a PC. Free, with the source.">
+<meta property="og:title" content="Introducing the most advanced operating system of the 1980s.">
+<meta property="og:description" content="IdaiOS. Ahead of its time. Again!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://idaios.org/">
+<meta property="og:image" content="https://idaios.org/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
+<style>
+@font-face{font-family:'Ad Condensed';src:url(text.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Ad Condensed';src:url(bold.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Ad Condensed';src:url(italic.woff2) format('woff2');font-style:italic;font-display:swap}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+/* --s is the width of one stripe, --edge the space to the right of them, --w the width of the computer */
+body{--s:15px;--edge:max(28px,calc((100vw - 1180px)/2));--left:max(48px,calc((100vw - 1180px)/2));--w:min(62vw,calc(66svh*.924),560px);
+ margin:0;position:relative;overflow-x:clip;color-scheme:light;background:#fff;color:#161412;font:20px/1.2 'Ad Condensed',Garamond,'Times New Roman',serif}
+.photo{background:#0b0a0c;padding:clamp(18px,4svh,40px) 0 2px}
+.computer{position:relative;z-index:2;width:max(var(--w),270px);margin:0 auto}
+.computer img{display:block;width:100%;height:auto}
+.computer .screen{position:absolute;left:9.33%;top:7.24%;width:81.34%;border-radius:1%}
+/* the stripes: in from the left, behind the computer, then down the page */
+.stripes{position:absolute;z-index:1;inset:clamp(110px,24svh,190px) var(--edge) 0 0;overflow:hidden;pointer-events:none}
+.stripes i{position:absolute;left:0;bottom:0;top:calc(var(--n)*var(--s));right:calc(var(--n)*var(--s));
+ border:0 solid var(--c);border-top-width:calc(var(--s) + .4px);border-right-width:calc(var(--s) + .4px);border-top-right-radius:calc(var(--s)*(7 - var(--n)))}
+main,footer{position:relative;z-index:2;margin:0 calc(var(--edge) + var(--s)*4 + 40px) 0 var(--left)}
+h1{margin:0;padding-top:22px;font-weight:400;font-size:clamp(38px,6.6vw,82px);line-height:.95;letter-spacing:-.017em;text-wrap:balance}
+.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 30px;margin-top:26px}
+p{margin:0 0 9px;text-wrap:pretty}
+.lead{font-size:1.2em}
+.close{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 30px;margin-top:10px;font-size:1.1em}
+.signed{font-style:italic}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 30px;margin-top:22px;padding-top:18px;border-top:1.5px solid #161412}
+.links a{display:block;color:inherit;text-decoration:none;padding:3px 0;font-size:18px}
+.links b{display:block;font-size:29px;line-height:1.15;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.links a:hover b{color:#7c2529}
+a:focus-visible{outline:3px solid #2f948f;outline-offset:4px}
+footer{padding:34px 0 26px}
+.sign{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+.logo{height:72px;max-width:100%;overflow:visible}
+.tag{font-size:30px;font-style:italic}
+small{display:block;margin-top:18px;font-size:17px;line-height:1.2;color:#2b2724}
+@media(max-width:860px){.links{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:repeat(2,minmax(0,1fr))}.lead{grid-column:1/-1}}
+@media(max-width:600px){
+ body{--s:7px;--edge:10px;--left:20px;--w:calc(100vw - 66px);font-size:21px}
+ .photo{padding-top:18px}
+ .computer{margin:0 0 0 12px;width:min(var(--w),420px)}
+ .stripes{top:84px}
+ main,footer{margin-right:calc(var(--edge) + var(--s)*4 + 16px)}
+ .columns{display:block;margin-top:18px}
+ p{margin-bottom:12px}
+ .links{display:block}
+ .links a+a{margin-top:14px}
+}
+</style>
+</head>
+<body>
+<div class="stripes" aria-hidden="true"><i style="--n:0;--c:#b7d08f"></i><i style="--n:1;--c:#2f948f"></i><i style="--n:2;--c:#d07a22"></i><i style="--n:3;--c:#7d60c4"></i></div>
+<div class="photo"><div class="computer">
+<img src="computer.svg" width="536" height="580" alt="A beige computer monitor with a low keyboard">
+<img class="screen" src="screen.png" width="1280" height="1024" alt="A real IdaiOS screen with overlapping windows: two files, a map of the network, a shell and a clock">
+</div></div>
+<main>
+<h1>Introducing the most advanced operating system of the 1980s.</h1>
+<div class="columns">
+<div class="lead">
+<p>I started using Apollo workstations in 1985. Everything fit together and it just made sense. What came later was prettier, but harder.</p>
+<p>So, I brought it back, with some help from AI.</p>
+</div>
+<div>
+<p><b>Any machine was your machine.</b> You logged in and your files were there. You didn’t need to worry about where they were kept. That was what made it special.</p>
+<p><b>Plug in a cable.*</b> The machines find each other. It’s not token ring, but it just works.</p>
+</div>
+<div>
+<p><b>Your hands stay on the keys.</b> You type what you want. There’s a mouse if you’d like one.</p>
+<p><b>I went back to the basics, with a plan to get to the future.*</b> Linux programs. Docker containers. An AI you can ask, right at the prompt.</p>
+</div>
+</div>
+<div class="close">
+<p>It runs on a Raspberry Pi, a uConsole, a Jetson or a PC. It’s free, and so is the source.</p>
+<p class="signed">Grant Vergottini</p>
+</div>
+<div class="links">
+<a href="https://github.com/grantcv1/idaios"><b>Get IdaiOS on GitHub</b>The source, the manual and how to install it</a>
+<a href="https://grantvergottini.com"><b>Read Grant’s blog</b>By Grant Vergottini, who made IdaiOS</a>
+</div>
+</main>
+<footer>
+<div class="sign"><svg class="logo" viewBox="-87.27 -120.00 461.38 120.00" role="img" aria-label="IdaiOS"><path fill="#2a7a7a" d="M0.00 -120.00L-87.27 0.00L87.27 0.00Z"></path><path fill="#dbe8c9" d="M0.00 -109.80L-75.49 -6.00L75.49 -6.00Z"></path><path fill="#9a5412" d="M-13.00 -72.00L-65.36 0.00L39.36 0.00Z"></path><path fill="#f2ead0" d="M-13.00 -61.80L-53.58 -6.00L27.58 -6.00Z"></path><path fill="#5f4596" d="M29.00 -46.00L-4.45 0.00L62.45 0.00Z"></path><path fill="#e6e1ee" d="M29.00 -35.80L7.33 -6.00L50.67 -6.00Z"></path><g transform="translate(101.49 0)"><path fill="#161412" d="M6.18 0H18.64V-67.2H6.18ZM25.01 -25.28C25.01 -10.37 36.01 1.18 50.29 1.18C57.11 1.18 62.11 -1.09 66.93 -6.55V0H78.02V-67.2H65.93V-45.92C62.38 -49.83 56.56 -52.2 50.2 -52.2C36.1 -52.2 25.01 -40.37 25.01 -25.28ZM37.19 -25.83C37.19 -34.37 43.65 -41.1 51.92 -41.1C60.38 -41.1 66.84 -34.28 66.84 -25.46C66.84 -16.73 60.38 -9.91 52.2 -9.91C43.74 -9.91 37.19 -16.91 37.19 -25.83ZM81.84 -25.01C81.84 -9.82 92.48 1.18 107.21 1.18C114.3 1.18 119.12 -1.09 123.94 -6.55V0H135.04V-50.38H123.94V-43.65C119.76 -49.2 114.76 -51.56 107.48 -51.56C92.57 -51.56 81.84 -40.37 81.84 -25.01ZM94.03 -24.73C94.03 -33.92 100.12 -40.47 108.76 -40.47C117.4 -40.47 123.58 -34.01 123.58 -24.82C123.58 -16.46 118.12 -9.91 108.94 -9.91C100.12 -9.91 94.03 -15.91 94.03 -24.73ZM140.86 0H152.95V-50.38H140.86ZM140.95 -57.65H153.04V-69.75H140.95ZM157.32 -33.55C157.32 -14.19 172.96 1.18 192.69 1.18C212.24 1.18 227.33 -14 227.33 -33.65C227.33 -52.83 211.97 -68.38 192.78 -68.38C172.77 -68.38 157.32 -53.2 157.32 -33.55ZM169.86 -33.55C169.86 -46.56 179.68 -56.38 192.6 -56.38C205.06 -56.38 214.79 -46.38 214.79 -33.46C214.79 -20.55 205.33 -10.82 192.6 -10.82C179.87 -10.82 169.86 -20.82 169.86 -33.55ZM229.06 -19.19C230.15 -6.46 239.34 1.18 251.16 1.18C263.25 1.18 272.62 -8.18 272.62 -20.37C272.62 -29.46 268.89 -35.37 255.25 -40.47C248.89 -42.83 248.7 -42.92 247.79 -43.47C245.34 -45.01 244.07 -47.1 244.07 -49.56C244.07 -53.56 246.88 -56.38 250.98 -56.38C255.16 -56.38 257.71 -53.83 258.07 -49.29H270.98C270.35 -61.11 261.89 -68.38 251.07 -68.38C240.25 -68.38 231.52 -59.93 231.52 -49.29C231.52 -40.83 236.52 -34.37 245.52 -31.01C254.43 -27.64 255.16 -27.37 257.16 -25.83C259.16 -24.28 260.25 -21.73 260.25 -19.01C260.25 -14.19 256.52 -10.82 251.16 -10.82C245.61 -10.82 242.61 -13.55 242.07 -19.19Z"></path></g><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTplNjExZTMzNi1lYzA2LTQxMGMtYjI0YS1hOTQwYjgxYzEyZTMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLI7S3JZQSEyuG7HsL/yGdUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiMDg5MGVmZi1iZjZjLTRmNjktOGE3Ni03YmE3MmMzNTVmMWZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoMiU4wF2VpzLl2vJuo+hwPgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggb+2GO2F9TEBLwEcuAonmiDpfbVJjc7I99fWCTgktSPCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKS9O09HK/9GvvZHkBJlp6EAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIA53XRjdqdlWe+eBOCiGKcOyJYTkqqfTuIkKhBupJvd3ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQlZZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmU2MTFlMzM2LWVjMDYtNDEwYy1iMjRhLWE5NDBiODFjMTJlMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjg4N2ZlMWVlLTAzN2MtNDRlOS1hYjI1LWU0Y2Q0MDAwZDc1N3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBv7YY7YX1MQEvARy4CieaIOl9tUmNzsj319YJOCS1I8KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggzwvKHjjxvKJFr8VJS9yQzw0/AsKC8auL+Zgnam24s4qiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggzZLYEVLtGUgBqC/yQVe83ad/Q7XLLGfq43BbmTs7acJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQDvHezr3/VE7I4Nwt2z2PynITHLhRNBKSzCXKnzpHWjOA7oJzUOB3AqMUYxkBkwLtfiAz/E6RkZSG76RBO370Lg=</c2pa:manifest></metadata></svg><span class="tag">Ahead of its time. Again!</span></div>
+<small>IdaiOS is an independent work with no connection to Apollo or HP. *Extensions to Aegis, Apollo’s operating system, whose 1987 manuals IdaiOS follows: the cable network, Linux programs, Docker containers and the AI. The picture on the screen is real; the computer around it is drawn.</small>
+</footer>
+</body>
+</html>
