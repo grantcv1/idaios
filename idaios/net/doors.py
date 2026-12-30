@@ -29,6 +29,8 @@ EVERY = 15  # seconds between looks at the lines
 AGAIN = 60  # seconds before a node that didn't take the call is called again
 GOOD = 10.0  # seconds for which a door that was open is taken to be open still
 PURPOSE = 'doors'
+UNIX = Path('/proc/net/unix')
+ACCEPTS = 0x10000  # the kernel's flag for a socket that listens
 _NAME = re.compile(r'([0-9a-f]{1,8})-(wire|other)')
 
 
@@ -59,6 +61,24 @@ def _doors(node_id: str) -> list[Path]:
         except OSError:
             continue  # it closed just now
     return [p for *_, p in sorted(found)]
+
+
+def waiting() -> list[str]:
+    """The names of the doors that somebody keeps open, those by cable last.  The
+    kernel's list says so, and nobody has to go in."""
+    try:
+        rows = [r.split(None, 7) for r in UNIX.read_text(errors='replace').splitlines()[1:]]
+    except OSError:
+        return []
+    listening = {os.path.basename(r[7]) for r in rows if len(r) == 8 and int(r[3], 16) & ACCEPTS}
+    found = []
+    for p in _folder().glob('*-*-*'):
+        try:
+            if p.name in listening and not _mute(p):
+                found.append(p.name)
+        except OSError:
+            continue  # it closed just now
+    return sorted(found, key=lambda name: (name.split('-')[1] == 'wire', name))
 
 
 def _mute(path: Path) -> bool:

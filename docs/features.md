@@ -139,7 +139,9 @@ Everything is a pad, and the same keys work in all of them:
 * **A cable goes before Wi-Fi** (extension). Nodes plugged into one network switch find each other
   there without a router and with nothing to set up, because each one's address follows from its node
   ID. Pull the cable out, and the next command goes by Wi-Fi. **`wire`** (extension) shows which
-  nodes are reached which way.
+  nodes are reached which way. When a node leaves the cable, the others say so on the DM line,
+  `//node_32d8 has left the cable.`, and again when it is back (extension). Apollo's ring had
+  something like it: the node behind a break told the rest where to look. `wire -msg off` stops it.
 
 There is no IdaiOS daemon: everything goes over ssh, with keys kept in
 `~/.ssh/idaios`, and files over sshfs under `/net`. Plain `ssh node-9e00`, `scp` and

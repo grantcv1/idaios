@@ -24,7 +24,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | VERSION | Shows the version. The program `idaios-update` changes it. |
 | WIFI | Joins a Wi-Fi network, picked from a list |
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
-| WIRE | Shows which nodes are reached by cable |
+| WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
 Two smaller DM commands are ours too: TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options.
 

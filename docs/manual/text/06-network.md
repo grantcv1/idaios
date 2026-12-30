@@ -112,6 +112,14 @@ This node is //node_7ffa, 169.254.127.250 on the cable (eth0, 1000 Mb/s).
 
 Nodes that are both on the cable use it. For the others, and for the internet, there is still Wi-Fi. When you pull the cable out to take a node with you, the next command goes by Wi-Fi. A copy that is under way at that moment stops with an error, so let it finish first.
 
+When a node leaves the cable, because it was unplugged or switched off, the DM of each of the others says so at the lower right, and also when it is back: i{messages!about the cable}
+
+```
+//node_32d8 has left the cable.
+```
+
+The message takes about a quarter of a minute to come, and goes by itself. If the cable that came out is your own node's, it says `This node is off the cable.` If you would rather not be told, type `wire -msg off`.
+
 > **NOTE:** If a node was installed with a version before 0.35, run the installer on it once more, as Appendix A explains. That gives it an address on the cable.
 
 ## Using Files on Other Nodes
@@ -528,7 +536,7 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 
 * Docker containers as nodes.
 * NETMAP. The 1987 command reference has no command that draws a map.
-* WIRE, and the choice between cable and Wi-Fi. An Apollo had one network, a ring of cable from node to node.
+* WIRE, the choice between cable and Wi-Fi, and the messages about who leaves the cable. An Apollo had one network, a ring of cable from node to node. When it broke, the node behind the break told the others.
 * Reaching a node inside Windows through a call that it makes.
 * The network code, the password, -AT and -LOGIN in CTNODE, and telling the other nodes. In Aegis you gave a name and a node ID, and the nodes on a ring trusted each other.
 * UCTNODE taking a node out everywhere. In Aegis it removed the name from one node's list.
