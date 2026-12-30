@@ -9,7 +9,7 @@ from test_dark import key, shown
 
 from idaios import borrow
 from idaios.borrow import runner
-from idaios.dm import dark, lock, login, screen, settings
+from idaios.dm import clipboard, dark, lock, login, screen, settings
 
 
 @pytest.fixture
@@ -334,3 +334,40 @@ def test_lend_ends_locked(d, monkeypatch, tmp_path):
     borrow.socket_path().touch()
     screen.lend(dm)
     assert dm.state == 'locked' and dm.timeout.dark and dm.back_to_program
+
+
+def test_no_copied_text_gets_past_the_password(d):
+    """PASTE, on every key that has it, and what other programs copy meanwhile."""
+    dm = d.dm
+    borrow.write_private(borrow.clip_from_program(), b'before')
+    dm.clipboard = clipboard.Borrowed()
+    dm.buffers[''] = 'apollo'
+    d.leave()
+    touch(d)
+    borrow.write_private(borrow.clip_from_program(), b'ls\nls\n')
+    dm.handle(pygame.event.Event(pygame.CLIPBOARDUPDATE))
+    for k, mod in ((F[3], 0), (F[7], pygame.KMOD_SHIFT), (pygame.K_INSERT, pygame.KMOD_SHIFT)):
+        d.key(k, mod)
+    d.ctrl('o')
+    d.ctrl('v')
+    assert dm.dm_input == '' and dm.cur.in_pad.lines == ['']
+    d.type('apo')
+    for k in (F[2], F[6]):  # COPY; LINE DEL, which fills the paste buffer elsewhere
+        d.key(k)
+    assert dm.dm_input == '' and dm.buffers[''] == 'apollo'
+    assert not borrow.clip_for_program().exists()
+    d.type('apollo\n')
+    d.key(F[3])
+    assert dm.state == 'session' and dm.cur.hold and 'ls' in dm.cur.in_pad.lines
+
+
+def test_redo_still_has_what_undo_took_back_before(d):
+    dm = d.dm
+    d.type('one')
+    dm.execute('undo')
+    left = dm.cur.in_pad.line(0)
+    d.leave()
+    touch(d)
+    d.type('sesame\napollo\n')
+    dm.execute('redo')
+    assert dm.cur.in_pad.line(0) == 'one' != left

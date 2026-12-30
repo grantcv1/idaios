@@ -55,6 +55,9 @@ Everything is a pad, and the same keys work in all of them:
   before dropping changes or writing over a file someone else changed.
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
+* **Copy and paste with other programs** (extension): what you copy in a pad can be pasted in the
+  browser, and on a PC with Windows in any program there, and the other way round. Several lines
+  from elsewhere wait on hold in a shell until you have seen them. Text only.
 * **Search and substitute** with Aegis patterns: `/text/`, `\text\`,
   `s/old/new/`, `so/old/new/`, over the marked range.
 * **Shell pads**: the cursor goes up into the transcript to search and copy;
@@ -217,7 +220,8 @@ an entry among the desktop's applications works the same way, and `BORROW progra
 one that doesn't have one. `HELP BORROW` has the details.
 
 It is set up once with `./install/install.sh --apps`, which adds Sway (a small Wayland
-window system that shows just the one program) and Firefox if there is no browser. The
+window system that shows just the one program), wl-clipboard (for copy and paste between it and the
+pads) and Firefox if there is no browser. The
 program runs as you, on a console and in a log-in session of its own; a sudo rule
 lets you do two things without a password, show that console and go back.
 

@@ -27,7 +27,7 @@ from .. import DN_HOME, __version__, alarm, borrow
 from ..aegis.node import local_node
 from ..mail.watch import Watch
 from ..net.roll import Roll
-from . import dark, editpad, keys, login, settings, status, tryout
+from . import clipboard, dark, editpad, keys, login, settings, status, tryout
 from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, DMError
 from .draw import Drawing
 from .editpad import Mark, Pad, PadError
@@ -147,6 +147,8 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing, Lock):
         self.drag_from = (0.0, 0.0)  # where the button went down
         self.drag_mark: Mark | None = None  # made by dragging: typing or a click drops it
         self.buffers: dict[str, str] = {}
+        self.clipboard = clipboard.find()  # what other programs copy and paste
+        self.from_outside = False  # what is in the paste buffer was copied there
         self.group = 0  # one number for each step UNDO takes back
         self.last_search: str | None = None
         self.last_sub: tuple[str, str] | None = None
@@ -529,6 +531,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing, Lock):
         self.cmd_cms(None)
         self.old_mark = self.echo = self.flash = self.drag = None
         self.buffers.clear()
+        self.clipboard.forget()
         self.env.clear()
         self.waiting_commands.clear()
 
@@ -811,6 +814,8 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing, Lock):
             self.on_release()
         elif ev.type in RESIZED:
             self.on_resize()
+        elif ev.type == pygame.CLIPBOARDUPDATE:
+            self.clipboard.changed()
         elif ev.type == pygame.QUIT:
             self.on_close()
         self.settle()

@@ -77,7 +77,8 @@ Getting a key
   1. In a browser on any machine, sign in at platform.claude.com.
   2. Under Billing, buy some credit.
   3. Under API keys, create a key and copy it. It is shown only once.
-  4. In a shell here type ASK -KEY and give it. It won't show.
+  4. In a shell here type ASK -KEY and give it. It won't show. If the
+     browser is on this node, copy the key there and press PASTE (F3).
   To paste it from another machine, log in to this node from there with
   ssh and type:  aegis -c "ask -key"
   The key is kept in ~/user_data/ask/key, which only you can read, and

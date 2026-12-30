@@ -84,6 +84,7 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 ## Extensions in the Display Manager
 
 * F1 to F12 as the DM keys, and Apollo's F1 to F8 on CTRL/F1 to CTRL/F8.
+* Copying and pasting between pads and other programs, and XD -HERE, which keeps a deletion from them.
 * The key card, which shows the function keys while Ctrl or Shift is held down, and SHIFT/F6, which has it stay.
 * REDO, and SHIFT/F7 for it.
 * A numeric keypad as the left-hand keys, and the names F13 to F24, Print Screen and Pause.

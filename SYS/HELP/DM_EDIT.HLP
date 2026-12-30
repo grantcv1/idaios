@@ -42,6 +42,21 @@ Marking and moving text
   REDO         [ext] make the change again that UNDO took back; repeat for
                the next. A new change leaves nothing to redo
 
+[ext] Copying to and from other programs
+  COPY in a pad, and paste in a browser or a Windows program with its own
+  key, mostly Ctrl+V. Copy there, and PASTE (F3 or Ctrl+O) puts it in a
+  pad. The last copy counts, wherever you made it. This works
+    on a PC with Windows, with every program that is open there
+    on other nodes, with a program that has borrowed the screen (HELP
+    BORROW), but not with the Linux desktop that ASIDE goes to
+  Only text is copied. Named paste buffers, and what LINE DEL and Ctrl+W
+  delete, stay in IdaiOS. PASTE does take a line you have deleted before
+  something you copied elsewhere earlier: copy that again to have it back.
+
+  Several lines from another program, pasted in a shell, wait on hold:
+  look at them, then press HOLD to run them. One line waits for Return.
+  A web page can have you copy more than it shows.
+
 Changing text
   S/old/new/   change every match in the marked range, or in the rest of
                the line. SO changes the first match on each line
@@ -79,6 +94,8 @@ Turn a listing into commands
 
 Extensions to Aegis
   REDO: UNDO could go back, but nothing went forward again.
+  Copying to and from other programs, and XD -HERE, which keeps what it
+  deletes in IdaiOS. On the Apollo every program was in the DM's own windows.
   TOW, and RECALL, which is behind Ctrl+Up, Ctrl+Down and Ctrl+G. The Aegis
   shell kept no list of earlier lines. AGAIN (F8), which was on the keyboard,
   copied one from the transcript. The 1987 manuals have no more than that, but

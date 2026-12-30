@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import socket
 from pathlib import Path
 
@@ -74,11 +75,28 @@ def keep_back(on: bool) -> None:
         pass  # as above
 
 
-def write_json(path: Path, value: object) -> None:
+#: As much text as is passed on between the DM and the program, in bytes.
+CLIP_LIMIT = 4 << 20
+
+
+def clip_for_program() -> Path:  # what was copied in a pad: written by the DM
+    return runtime() / 'clip.dm'
+
+
+def clip_from_program() -> Path:  # what was copied in the program: written by the runner
+    return runtime() / 'clip.program'
+
+
+def write_private(path: Path, data: bytes) -> None:
     tmp = path.with_name(path.name + '.new')
-    tmp.write_text(json.dumps(value))
-    tmp.chmod(0o600)
+    tmp.unlink(missing_ok=True)
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as f:
+        f.write(data)
     tmp.replace(path)
+
+
+def write_json(path: Path, value: object) -> None:
+    write_private(path, json.dumps(value).encode())
 
 
 def close_program(why: str) -> str:
@@ -102,6 +120,11 @@ def close_program(why: str) -> str:
 
 def installed() -> bool:
     return os.access(HELPER, os.X_OK)
+
+
+def can_copy() -> bool:
+    """Is there what it takes to copy and paste between the program and the pads?"""
+    return bool(shutil.which('wl-copy') and shutil.which('wl-paste'))
 
 
 #: DM text size -> how much a desktop program is enlarged.  Web pages need more

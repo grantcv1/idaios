@@ -15,6 +15,7 @@ The browser fills the screen, and you use it as you would anywhere. Your shells 
 * **CTRL/E** brings you back to IdaiOS. The browser goes on running. i{CTRL/E}
 * The window you started it from now has the prompt `Firefox>`. Press k{RETURN} there to go to the browser again.
 * Type an address at that prompt to open it, `scale 1.5` to make the pages larger, or `quit` to end the browser.
+* Text you copy in the browser can be pasted in a pad, and the other way round. See Chapter 3.
 
 Other desktop programs work the same way. If the shell doesn't know that a program needs the screen, say so: `borrow` *program*. One program at a time can borrow it.
 

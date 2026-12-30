@@ -76,7 +76,9 @@ kd BS   ee ke
 kd BSS  ee ke
 kd DEL  ed ke
 kd L3   ed ke                               # CHAR DEL
-kd L2   cms; tl; xd ke                      # LINE DEL
+# With -HERE, what LINE DEL and Ctrl+W delete is for PASTE here only: other
+# programs go on pasting what was last copied.
+kd L2   cms; tl; xd -here ke                # LINE DEL
 kd L2S  keycard ke                          #   the key card, to stay; again: away
 kd L1   dr; echo ke                         # MARK
 kd ^L1  dr; echo -r ke                      #   a rectangle: Ctrl+0 on the keypad (Ctrl+F5 is F5)
@@ -95,7 +97,7 @@ kd ^R   // ke
 kd ^U   \\ ke
 kd ^J   er 09 ke                            # a real tab character
 # delete to the end of the word (the class is every character that ends one)
-kd ^W   dr; /[@@n@@t !"@#%&'()*+,@@-.@@/:;<=>?@@@@@@[@@]\^`{|}~]/ xd ke
+kd ^W   dr; /[@@n@@t !"@#%&'()*+,@@-.@@/:;<=>?@@@@@@[@@]\^`{|}~]/ xd -here ke
 
 # --- shells
 kd ^Z   eef ke
