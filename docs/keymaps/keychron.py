@@ -11,6 +11,8 @@ import os
 import subprocess
 from html import escape
 
+from logo import logo
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 1056, 816  # US Letter at 96 dpi
 U = 40.5  # one key
@@ -199,6 +201,7 @@ def mouse(x, y):
 
 
 def page():
+    out.append(logo(W - 40, 26, 40))
     text(40, 44, 'IdaiOS on a Keychron K0 Max and K1 Max', 19, 700)
     text(
         40,

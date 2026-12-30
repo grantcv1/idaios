@@ -198,8 +198,8 @@ def cover():
     art = svg(600, 82, *p, gray=False)
     (HERE / 'drawn/cover.svg').write_text(art)
     today = date.today()
-    return f"""<section class="cover"><div class="title">Getting Started<br>With<br>IdaiOS</div>
-<div class="nos">Revision 00<br>Software Version {VERSION}</div><img src="drawn/cover.svg" alt=""></section>
+    return f"""<section class="cover"><img class="logo" src="../logo/symbol.svg" alt="The IdaiOS logo: a mountain with two peaks in front"><div class="title">Getting Started<br>With<br>IdaiOS</div>
+<div class="nos">Revision 00<br>Software Version {VERSION}</div><img class="cable" src="drawn/cover.svg" alt=""></section>
 <section class="legal"><p>Copyright © {today.year} Grant Vergottini.</p>
 <p>First printing: {today:%B %Y}</p>
 <p>IdaiOS and this manual are distributed under the MIT License. The file <code>LICENSE</code> in the IdaiOS folder has its

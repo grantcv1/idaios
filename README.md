@@ -1,4 +1,9 @@
-# IdaiOS
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-on-black.svg">
+    <img src="docs/logo/logo-on-white.svg" alt="IdaiOS" width="360">
+  </picture>
+</h1>
 
 **The look and feel of a 1980s Apollo workstation, on small Linux computers.**
 
@@ -29,7 +34,8 @@ The Raspberry Pi, the uConsole and the Jetson all run on ARM processors, so Idai
 brings the Apollo's way of working to descendants of a chip that was designed on one.
 
 **The name** is Greek for "of Mount Ida", and said *ih-DYE-oss*. It was a title of Zeus,
-who carried the aegis, and the raspberry is *Rubus idaeus* after the same name.
+who carried the aegis, and the raspberry is *Rubus idaeus* after the same name. The logo is
+the mountain, in peaks that overlap as windows do, in the colors of IdaiOS windows.
 
 **The address** of the project is [idaios.org](https://idaios.org). The program itself comes from GitHub,
 as below.
