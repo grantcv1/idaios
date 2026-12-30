@@ -1,6 +1,7 @@
 """Phase 2: pads, the DM command language and the standard keys, driven the way
 a person does: key presses and typed text."""
 
+import io
 import os
 import stat
 import subprocess
@@ -12,7 +13,7 @@ import pygame.freetype
 import pytest
 from driver import CTRL, SHIFT, F, make
 
-from idaios.dm import editpad, keys, script
+from idaios.dm import editpad, keys, script, session
 from idaios.dm.session import _ended
 
 
@@ -780,6 +781,13 @@ def test_a_program_the_shell_has_not_waited_for_yet_has_ended():
     assert _ended(p.pid)  # its process ID is still taken
     p.wait()
     assert _ended(p.pid) and not _ended(os.getpid())
+
+
+@pytest.mark.parametrize(('flags', 'ending'), [(0x400004, True), (0x400000, False)])
+def test_a_program_that_is_just_ending_has_ended(monkeypatch, flags, ending):
+    stat = f'7 (a (b) S) S 1 7 1 0 7 {flags} 0'
+    monkeypatch.setattr(session, 'open', lambda path: io.StringIO(stat), raising=False)
+    assert _ended(7) is ending
 
 
 def test_program_reading_the_pad(d):

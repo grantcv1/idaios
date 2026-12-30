@@ -35,11 +35,16 @@ def _child_setup() -> None:  # runs in the child between fork and exec
     fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 
 
+_EXITING = 0x4  # PF_EXITING, in the flags of /proc/N/stat
+
+
 def _ended(pid: int) -> bool:
-    """Has it ended, even if the shell hasn't taken note of that yet?"""
+    """Has it ended, or is it just ending, even if the shell hasn't taken note of
+    that yet?"""
     try:
         with open(f'/proc/{pid}/stat') as f:
-            return f.read().rsplit(')', 1)[1].split()[0] in 'ZX'
+            stat = f.read().rsplit(')', 1)[1].split()
+        return stat[0] in 'ZX' or bool(int(stat[6]) & _EXITING)
     except (OSError, IndexError):
         return True
 
