@@ -1,0 +1,15 @@
+# Written by IdaiOS's installer, on a PC with Windows: call the other nodes, so
+# that they can reach this one through the call.  To turn it off for good:
+#   sudo systemctl disable --now idaios-doors
+[Unit]
+Description=IdaiOS calls to the other nodes
+
+[Service]
+User=@OWNER@
+WorkingDirectory=~
+ExecStart=@AEGIS@ --net-doors
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

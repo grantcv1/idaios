@@ -240,49 +240,21 @@ installer changes no Windows setting: WSL itself puts Ubuntu's programs in the S
 
 ### 3. The network
 
-From the PC you can reach the other nodes at once. WSL has a private network of its own at
-first, so give an address: `ctnode node_7ffa -at 192.168.1.20`. A cable in the PC, or in an adapter on
-its USB, should do without any setting in Windows, but we haven't tried it yet. `wire` shows if it is
-used (extension).
+From the PC you can reach the other nodes at once. WSL has a private network of its own, so give an
+address: `ctnode node_7ffa -at 192.168.1.20`. A cable in the PC, or in an adapter on its USB, works
+without any setting in Windows. `wire` shows if it is used (extension).
 
-For the others to reach the PC, Windows needs two settings.
+The others reach the PC as well, also without any setting in Windows (extension). Windows lets nobody
+in to Ubuntu, so the PC calls each node it knows, over ssh, and they come back through that call. It
+takes up to a minute after IdaiOS has opened. Both ends need IdaiOS 0.37 or later, and on the PC the
+installer has to have run once since: it sets up the service `idaios-doors`, which makes the calls.
+*To turn it off:* `sudo systemctl disable --now idaios-doors`, and it stays off after an update.
 
-> **If you use Docker Desktop, know this first:** the first setting is for all of WSL, so for
-> Docker Desktop and any other Ubuntu too. People have reported that containers then couldn't
-> publish some ports ([report, last seen open](https://github.com/microsoft/WSL/issues/40984)), and that
-> Windows reached published ports as `localhost` but not by its own address until
-> `hostAddressLoopback=true` stood under `[experimental]` ([report](https://github.com/microsoft/WSL/issues/41284)).
-> Try your containers afterward, and undo it if they don't work.
-
-The first gives Ubuntu the PC's own
-place on the network. Put these lines in the file `.wslconfig` in your Windows user folder
-(`notepad $env:USERPROFILE\.wslconfig`); if it has a `[wsl2]` section already, add only the second line:
-
-```ini
-[wsl2]
-networkingMode=mirrored
-```
-
-Then type `wsl --shutdown` in PowerShell, which **stops everything that runs in WSL** (Docker
-Desktop too), and start IdaiOS again. *Undo:* delete the line, and `wsl --shutdown` again.
-
-The second lets ssh, and nothing else, through to Ubuntu, and only on networks that you told Windows are
-private. In PowerShell, opened with "Run as administrator":
-
-```powershell
-New-NetFirewallHyperVRule -Name IdaiOS-ssh -DisplayName "IdaiOS ssh" -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 22 -Profiles Private
-```
-
-*Undo:* `Remove-NetFirewallHyperVRule -Name IdaiOS-ssh`. `Get-NetConnectionProfile` shows whether
-Windows takes your network for private or public. Microsoft describes both settings
-[here](https://learn.microsoft.com/windows/wsl/networking).
+Join the PC to the network by typing `ctnode` on the PC, not on the other node, which can't find it yet.
 
 If the first `ctnode` of a new network is typed on the PC, your home (`/user/<name>`) is on the PC, where
-the others can't reach it without these settings. Move it to a node that is always on:
+the others reach it only while the PC is on. Move it to a node that is always on:
 `chhdir //node_7ffa/local_user/<name>`.
-
-From another node, the PC's Windows name is an address that stays right when the number changes:
-`ctnode node_4e0 -at mypc.local`.
 
 The PC is there for the others **while IdaiOS is open**: Windows stops Ubuntu soon after its last
 window closes, and a sleeping PC doesn't answer. If Windows has an ssh server of its own, or another Ubuntu in WSL

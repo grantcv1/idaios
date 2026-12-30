@@ -15,13 +15,22 @@ name, which CRP takes, is what Docker calls it.
                  up, it stays in its place; if not, it is under "Not
                  answering", since nothing says which network it is on.
 
+The cable (HELP WIRE) is a line of its own, at the top. A node that is on
+the cable and on your other network too hangs from both lines, and its
+containers from the first.
+
+A node can be there and still not say what is on it: too busy, say, or
+with an older IdaiOS. It is in its place, and the reason is at the end of
+the map.
+
 A node is on your line if it was reached at an address on your own
 network. The others are on lines of their own. Last come IdaiOS nodes that
 are on your network but not in the catalogue.
 
 Options
   -Rn      Ask again every n seconds, 5 to 3600. Otherwise it is 30. A
-           node that is off can hold the map up for some 8 seconds.
+           node that is off can hold the map up for some 8 seconds. One
+           that is there but slow gets 25 more.
 
 Keys
   arrows, PgUp, PgDn    go through a map too tall for the window

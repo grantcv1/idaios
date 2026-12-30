@@ -3,11 +3,12 @@
 ssh runs this as its ``ProxyCommand``: it works out where the node is right
 now, connects, hands the open connection to ssh and ends.  A node is looked for
 
-1. on the cable (see :mod:`.wire`),
-2. where it answered a few minutes ago,
-3. by mDNS, where every node says ``_idaios._tcp`` with its ID,
-4. by host name: ``node-7ffa`` (in ``/etc/hosts``, say), then its own name,
-5. where it last answered, however long ago.
+1. behind its door, if it keeps one here (see :mod:`.doors`),
+2. on the cable (see :mod:`.wire`),
+3. where it answered a few minutes ago,
+4. by mDNS, where every node says ``_idaios._tcp`` with its ID,
+5. by host name: ``node-7ffa`` (in ``/etc/hosts``, say), then its own name,
+6. where it last answered, however long ago.
 
 Finding the wrong machine does no harm: ssh checks the host key.
 """
@@ -24,7 +25,7 @@ import sys
 import threading
 import time
 
-from . import peers, wire
+from . import doors, peers, wire
 
 SERVICE = '_idaios._tcp'
 FRESH = 600
@@ -131,6 +132,7 @@ def heard(places: object) -> None:
             and isinstance(a[0], str)
             and isinstance(a[1], int)
             and not wire.inside(a[0])
+            and not a[0].startswith(('127.', '::1'))  # it came through a door
         ):
             known[nid] = [*a, 0]
     try:
@@ -215,6 +217,9 @@ def candidates(node_id: str):
 
 
 def connect(node_id: str) -> socket.socket | None:
+    door = doors.enter(node_id)
+    if door:
+        return door[0]
     tried = set()
     for where in candidates(node_id):
         if where in tried:
@@ -239,7 +244,9 @@ def alive(node_id: str) -> bool:
     only if that fails, a look round for it (each try at ssh's own port is a
     visit the other sshd counts).  The look round takes some ten seconds when the
     node is off, so it is not done again right away: then the ping has to do."""
-    if wire.answers(node_id) or time.monotonic() - _answered.get(node_id, -99) < 10:
+    if doors.is_open(node_id) or wire.answers(node_id):
+        return True
+    if time.monotonic() - _answered.get(node_id, -99) < 10:
         return True
     last = _remembered().get(node_id)
     ok = False
@@ -275,7 +282,8 @@ def main() -> int:
     if s is None:
         sys.stderr.write(f'//node_{node_id} does not answer\n')
         return 1
-    wire.connected(node_id, wire.inside(s.getpeername()[0]))
+    by_wire = s.family != socket.AF_UNIX and wire.inside(s.getpeername()[0])
+    wire.connected(node_id, by_wire)
     # ssh's end of standard output is a socket that takes the connection itself.
     with socket.socket(fileno=os.dup(1)) as ssh:
         socket.send_fds(ssh, [b'\0'], [s.fileno()])

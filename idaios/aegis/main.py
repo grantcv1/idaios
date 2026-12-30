@@ -27,11 +27,12 @@ def main(argv: list[str] | None = None) -> int:
         '-n', '--no-startup', action='store_true', help='skip ~/user_data/sh/startup and login'
     )
     ap.add_argument('--login', action='store_true', help='run ~/user_data/sh/login as well')
-    for name in ('--crp', '--net-join'):  # what nodes say to each other
+    for name in ('--crp', '--net-join', '--net-door'):  # what nodes say to each other
         ap.add_argument(name, help=argparse.SUPPRESS)
     for name in (
         '--net-info',
         '--net-leave',
+        '--net-doors',
         '--net-mail',
         '--net-print',
         '--net-alarm',
@@ -50,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
 
         post.wait_and_send()
         return 0
+    if ns.net_doors:
+        from ..net import doors
+
+        doors.keep_calling()
     if ns.backup_tick:
         from ..bak import nightly
 
@@ -63,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
         return _print_here()
     if ns.net_alarm:
         return _alarm_arrives()
-    if ns.crp or ns.net_join or ns.net_info or ns.net_leave:
+    if ns.crp or ns.net_join or ns.net_info or ns.net_leave or ns.net_door:
         return _for_another_node(ns)
     if ns.command is not None:
         sh = Shell(params=['sh', *ns.args])
@@ -95,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _for_another_node(ns) -> int:
-    from ..net import info, join, mount, peers
+    from ..net import doors, info, join, mount, peers
     from ..net.remote import unpack
 
     if ns.crp:
@@ -108,6 +113,8 @@ def _for_another_node(ns) -> int:
                 mount.unmount(nid)
             peers.leave()
             print('{}')
+        elif ns.net_door:
+            print(json.dumps(doors.frame(ns.net_door)))
         else:
             print(
                 json.dumps(

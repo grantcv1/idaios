@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import textwrap
 import time
 
 import pygame
@@ -211,6 +212,7 @@ class NetMap:
             for net in m['networks'][:50]
         ]
         self.silent, self.new = ([str(n)[:8] for n in m[k][:200]] for k in ('silent', 'new'))
+        self.mute = [(str(n)[:8], str(why)[:200]) for n, why in m.get('mute', [])[:200]]
         self.until = time.monotonic() + 3 * min(3600, float(d['every'])) + 30
         self.top = 0  # how far down it is scrolled, in lines of text
         self.shown = 1  # how many lines fit, when last drawn
@@ -224,7 +226,14 @@ class NetMap:
         return (
             self.title
             + '\n\n'
-            + as_text({'networks': self.networks, 'silent': self.silent, 'new': self.new})
+            + as_text(
+                {
+                    'networks': self.networks,
+                    'silent': self.silent,
+                    'mute': self.mute,
+                    'new': self.new,
+                }
+            )
         )
 
     def groups(self) -> list[tuple[str, list[dict], bool]]:
@@ -295,6 +304,14 @@ class NetMap:
                     if s:
                         self.draw_node(s, font, left + cw + k * wide, y, wide, n, on_line, ink, pad)
                 y += box_h + max((len(n['containers']) for n in row), default=0) * (2 * ch + 4) + ch
+        if self.mute:
+            from ..net.map import MUTE
+
+            columns = max(10, (right - left) // cw)
+            for line in (MUTE, *(f'  {n.upper()}  {why}' for n, why in self.mute)):
+                for part in textwrap.wrap(line, columns, subsequent_indent='    '):
+                    text(left, y, part)
+                    y += ch
         return y - view.y
 
     def draw_node(

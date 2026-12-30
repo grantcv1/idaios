@@ -5,7 +5,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 
 from ... import wsl
-from ...net import connect, peers, wire
+from ...net import connect, doors, peers, wire
 from ..node import local_node
 from ..opts import parse
 from ..shell import OK, WARNING, Ctx, ShellError, command
@@ -31,11 +31,16 @@ def _cable(ctx: Ctx, me) -> bool:
     return True
 
 
-def _way(node_id: str, cable: bool) -> tuple[str, str]:
+def _way(node_id: str, cable: bool) -> tuple[str, str, str]:
+    """How a node is reached, the time it took, and its address on the cable."""
+    door = doors.is_open(node_id)
+    if door:  # it called this node, and has an address of Windows's choosing
+        return ('cable' if door == 'wire' else 'Wi-Fi or router'), '', ''
+    there = wire.address(node_id)
     took = wire.ask(node_id) if cable else None
     if took is not None:
-        return 'cable', f'{took:.1f} ms'
-    return ('Wi-Fi or router' if connect.alive(node_id) else 'does not answer'), ''
+        return 'cable', f'{took:.1f} ms', there
+    return ('Wi-Fi or router' if connect.alive(node_id) else 'does not answer'), '', there
 
 
 @command('WIRE', 'WIRE', 'show which nodes are reached by cable')
@@ -51,6 +56,7 @@ def cmd_wire(ctx: Ctx) -> int:
     with ThreadPoolExecutor(len(ids)) as pool:
         ways = list(pool.map(lambda n: _way(n, cable), ids))
     ctx.stdout.write(f'\n  {"Node":<16}  {"Reached by":<15}  {"Time":>7}  On the cable it is\n')
-    for nid, (way, took) in zip(ids, ways):
-        ctx.stdout.write(f'  {"//node_" + nid:<16}  {way:<15}  {took:>7}  {wire.address(nid)}\n')
+    for nid, (way, took, there) in zip(ids, ways):
+        row = f'  {"//node_" + nid:<16}  {way:<15}  {took:>7}  {there}'
+        ctx.stdout.write(row.rstrip() + '\n')
     return OK if cable else WARNING
