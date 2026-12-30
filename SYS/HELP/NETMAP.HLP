@@ -19,9 +19,15 @@ The cable (HELP WIRE) is a line of its own, at the top. A node that is on
 the cable and on another network too hangs from both lines, and its
 containers from the first.
 
-A PC with Windows is only on the cable's line. Which other network it is
-on, Windows doesn't tell. On its own map, without a cable, it is on a line
-of its own called "Inside Windows".
+In front of a network's numbers is what it is:
+
+  Cable                a network switch joins these nodes
+  Wi-Fi                all of them are on it by Wi-Fi
+  Local network        some or all are on it by a cable to the router
+  Inside Windows only  the network that Windows makes on a PC for the
+                       Ubuntu inside it. Nothing else is on it, so only
+                       that PC's own map shows it. Which Wi-Fi the PC is
+                       on, Windows doesn't tell.
 
 A node can be there and still not say what is on it: too busy, say, or
 with an older IdaiOS. It is in its place, and the reason is at the end of

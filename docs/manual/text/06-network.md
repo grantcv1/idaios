@@ -83,7 +83,7 @@ $ «netmap»
 
 !fig(netmap | A Map of the Network, With One Node Switched Off | f_netmap.png | 4.7in)
 
-If your nodes are joined by cable, as the next section describes, the cable is a line of its own at the top of the map. A node that is on Wi-Fi too hangs from both lines.
+If your nodes are joined by cable, as the next section describes, the cable is a line of its own at the top of the map. A node that is on Wi-Fi too hangs from both lines. In front of each network's numbers the map says what it is, such as *Wi-Fi*. On a PC there is also *Inside Windows only*, the network that Windows makes for the Ubuntu inside it.
 
 The horizontal line is your local network. The filled box is the node you are on. A node that stops answering turns dashed, and stays in its place. Containers hang from the node they run on. The map asks again every 30 seconds. Press k{EXIT} (F11) to end it.
 

@@ -19,12 +19,11 @@ from __future__ import annotations
 import ipaddress
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import wsl
 from . import connect, doors, info, peers, remote, wire
 
 PATIENT = 25  # seconds for a node that is there, but slow
 LATE = 'gave no answer in time'
-INSIDE = 'Inside Windows'
+INSIDE = 'Inside Windows only'
 CABLE = f'Cable, {wire.NETWORK}'
 
 
@@ -58,6 +57,7 @@ class Mapper:
 
     def __init__(self) -> None:
         self.places: dict[str, tuple[bool, str]] = {}  # node: (with this node?, the network's name)
+        self.kinds: dict[str, str] = {}  # node: what that network is to it
 
     def _place(self, nid: str, name: str, mine: str, address: str) -> tuple[bool, str]:
         """Two networks can have the same numbers (a home and an office, say),
@@ -67,6 +67,15 @@ class Mapper:
         if here is None:  # by IPv6, or not known how
             here = name == mine
         return (True, mine) if here else (False, name)
+
+    def _title(self, name: str, nodes: list[dict]) -> str:
+        """The network's numbers, with a word for people."""
+        kinds = {self.kinds.get(n['id'], '') for n in nodes} - {''}
+        if not name or not kinds:
+            return name
+        if 'windows' in kinds:
+            return f'{INSIDE}, {name}'
+        return f'{"Wi-Fi" if kinds == {"wifi"} else "Local network"}, {name}'
 
     def make(self, found: dict, seen: dict, addresses: dict, reached: dict | None = None) -> dict:
         """The map, from a survey, what mDNS sees, where nodes were found, and
@@ -86,6 +95,8 @@ class Mapper:
         for nid in sorted(found, key=lambda n: int(n, 16)):
             said = isinstance(found[nid], dict)
             up = said or nid in reached
+            if said:
+                self.kinds[nid] = str(found[nid].get('kind', ''))
             if not said and up:
                 mute.append([nid, _why(nid, found[nid])])
             node = {
@@ -96,7 +107,9 @@ class Mapper:
             if nid in cabled:
                 cable.append(node)
                 net = str(found[nid].get('net', '')) if said else ''
-                if net in ('', wire.NETWORK):
+                # Another PC's network inside Windows is nobody else's business.
+                inside = nid != me and self.kinds.get(nid) == 'windows'
+                if inside or net in ('', wire.NETWORK):
                     self.places.pop(nid, None)  # on the cable is all that is known now
                     continue
                 node = node | {'containers': []}
@@ -118,8 +131,8 @@ class Mapper:
         return {
             'networks': ([{'name': CABLE, 'nodes': cable}] if cable else [])
             + [
-                {'name': name or (INSIDE if here and wsl.here() else ''), 'nodes': nodes}
-                for (here, name), nodes in lines.items()
+                {'name': self._title(name, nodes), 'nodes': nodes}
+                for (_, name), nodes in lines.items()
                 if nodes
             ],
             'silent': silent,

@@ -81,10 +81,11 @@ def test_own_network(monkeypatch):
 
 def test_as_text(net, answers, monkeypatch):
     monkeypatch.setattr(connect, 'own_network', lambda: HOME)
+    monkeypatch.setattr(connect, 'own_kind', lambda: 'wifi')
     monkeypatch.setattr(connect, 'browse', lambda: {'32d8': {}, '9e00': {}})
     monkeypatch.setattr(connect, 'addresses', lambda: {'9e00': ['192.168.1.9', 22]})
     assert net('netmap') == (
-        f'{HOME}\n  //node_7ffa  (this node)\n  //node_9e00\n    //docker_5dc4  web\n\n'
+        f'Wi-Fi, {HOME}\n  //node_7ffa  (this node)\n  //node_9e00\n    //docker_5dc4  web\n\n'
         'Not in the catalogue (CTNODE adds them)\n  //node_32d8\n'
     )
     net('netmap -r2')
@@ -325,29 +326,48 @@ def test_a_slow_node_that_is_there_gets_more_time(net, monkeypatch):
     assert netmap.Mapper().look()['silent'] == ['9e00'] and waits == [8]
 
 
-def test_the_map_on_a_pc(net, monkeypatch):
-    monkeypatch.setattr(netmap.wsl, 'here', lambda: True)
-    found = {'c1d': node(''), '7ffa': node(HOME), '32d8': node(HOME), '4e0': node('')}
-    reached = {'7ffa': 'wire', '32d8': 'wire'}
-    m = netmap.Mapper().make({k: found[k] for k in ('c1d', '7ffa', '32d8')}, {}, {}, reached)
-    assert where(m) == [
-        (netmap.CABLE, [('c1d', 'here'), ('32d8', 'up'), ('7ffa', 'up')]),
-        (HOME, [('32d8', 'up'), ('7ffa', 'up')]),
+def test_what_a_network_is(net):
+    private = '172.30.96.0/20'
+    pc = node(private) | {'kind': 'windows'}
+    wifi, wired = node(HOME) | {'kind': 'wifi'}, node(HOME) | {'kind': 'wired'}
+    reached = {'7ffa': 'wire', '32d8': 'wire', 'c1d': 'wire'}
+
+    def titles(found):
+        me = next(iter(found))
+        ways = {k: v for k, v in reached.items() if k != me}
+        return where(netmap.Mapper().make(found, {}, {}, ways))[1:]
+
+    others = [('32d8', 'up'), ('7ffa', 'up')]
+    assert titles({'c1d': pc, '7ffa': wifi, '32d8': wifi}) == [
+        (f'Inside Windows only, {private}', [('c1d', 'here')]),
+        (f'Wi-Fi, {HOME}', others),
     ]
-    at = {'7ffa': ['192.168.1.7', 22]}
-    m = netmap.Mapper().make({k: found[k] for k in ('c1d', '7ffa')}, {}, at, {})
-    assert where(m) == [(netmap.INSIDE, [('c1d', 'here')]), (HOME, [('7ffa', 'up')])]
+    here = [('32d8', 'up'), ('7ffa', 'here')]
+    assert titles({'7ffa': wifi, '32d8': wifi, 'c1d': pc}) == [(f'Wi-Fi, {HOME}', here)]
+    assert titles({'7ffa': wifi, '32d8': wired}) == [(f'Local network, {HOME}', here)]
+    assert titles({'7ffa': node(HOME), '32d8': node(HOME)}) == [(HOME, here)]  # before 0.37.3
 
 
-@pytest.mark.parametrize('mode, hidden', [('nat\n', True), ('mirrored\n', False), (None, True)])
-def test_a_pc_does_not_name_the_network_windows_made_for_it(monkeypatch, mode, hidden):
+def test_a_node_says_what_its_network_is(monkeypatch, tmp_path):
+    monkeypatch.setattr(connect.wsl, 'here', lambda: False)
+    monkeypatch.setattr(netmap.wire, 'SYS', tmp_path)
+    monkeypatch.setattr(connect, '_own_link', lambda: ('wlan0', HOME))
+    assert connect.own_kind() == 'wired'
+    (tmp_path / 'class/net/wlan0/phy80211').mkdir(parents=True)
+    assert connect.own_kind() == 'wifi'
+    monkeypatch.setattr(connect, '_own_link', lambda: ('', ''))
+    assert connect.own_kind() == ''
+
+
+@pytest.mark.parametrize(
+    'mode, kind', [('nat\n', 'windows'), ('mirrored\n', ''), (None, 'windows')]
+)
+def test_the_network_windows_made(monkeypatch, mode, kind):
     def run(argv, **more):
         if mode is None:
             raise FileNotFoundError
         return type('R', (), {'stdout': mode})
 
-    monkeypatch.setattr(netmap.wsl, 'here', lambda: True)
-    monkeypatch.setattr(netmap.wsl.subprocess, 'run', run)
-    assert netmap.wsl.hidden() == hidden
-    if hidden:
-        assert connect.own_network() == ''
+    monkeypatch.setattr(connect.wsl, 'here', lambda: True)
+    monkeypatch.setattr(connect.wsl.subprocess, 'run', run)
+    assert connect.own_kind() == kind

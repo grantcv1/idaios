@@ -178,14 +178,9 @@ def own_address() -> str:
             return ''
 
 
-def own_network() -> str:
-    """The local network this node is on, as 192.168.1.0/24 ("" if that isn't known).
-    WSL's own means nothing to anybody else, and Windows's isn't seen from inside."""
-    if wsl.hidden():
-        return ''
+def _own_link() -> tuple[str, str]:
+    """The device that holds this node's address, and the network it is on."""
     me = own_address()
-    if not me and wire.ports():
-        return wire.NETWORK
     try:
         r = subprocess.run(
             ['ip', '-j', '-4', 'addr', 'show'],
@@ -197,10 +192,30 @@ def own_network() -> str:
         for link in json.loads(r.stdout):
             for a in link.get('addr_info', []):
                 if me and a.get('local') == me:
-                    return str(ipaddress.ip_network(f'{me}/{a["prefixlen"]}', strict=False))
+                    net = ipaddress.ip_network(f'{me}/{a["prefixlen"]}', strict=False)
+                    return link.get('ifname', ''), str(net)
     except (OSError, subprocess.TimeoutExpired, ValueError, KeyError):
-        pass
-    return ''
+        pass  # then it isn't known
+    return '', ''
+
+
+def own_network() -> str:
+    """The local network this node is on, as 192.168.1.0/24 ("" if that isn't known)."""
+    if not own_address() and wire.ports():
+        return wire.NETWORK
+    return _own_link()[1]
+
+
+def own_kind() -> str:
+    """What that network is to this node: "wifi", "wired", "windows" for the one
+    that Windows makes for the Ubuntu inside it, or "" if that isn't known."""
+    if wsl.here():
+        return 'windows' if wsl.hidden() else ''
+    device = _own_link()[0]
+    if not device:
+        return ''
+    about = wire.SYS / 'class/net' / device
+    return 'wifi' if any((about / w).exists() for w in ('wireless', 'phy80211')) else 'wired'
 
 
 def candidates(node_id: str):
