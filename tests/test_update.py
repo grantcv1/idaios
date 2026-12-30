@@ -21,6 +21,7 @@ def node(tmp_path, monkeypatch):
     }.items():
         monkeypatch.setenv(k, v)
     origin, home = tmp_path / 'origin', tmp_path / 'home'
+    monkeypatch.setenv('IDAIOS_ETC', str(tmp_path))
 
     def git(*args, cwd=origin):
         return subprocess.run(
@@ -129,6 +130,24 @@ def test_released_versions_are_tags_and_latest_is_not_unfinished_work(node):
         '0.10',
     ]
     assert node.update('latest')[0] == 0 and node.note() == 'work-abc'
+
+
+def test_it_says_that_the_installer_has_to_run_until_it_has(node):
+    ran = node.home.parent / 'installed'
+    due = f'{node.home}/install/install.sh\n'
+    assert due in node.update()[1] and due in node.update()[1]  # no word that it ever ran
+    ran.write_text(node.git('rev-parse', 'HEAD', cwd=node.home))
+    assert due not in node.update()[1]
+    node.git('switch', '-q', 'work-abc')
+    assert due not in node.update('0.2')[1]  # newer, with the same installer
+    (node.origin / 'install/install.sh').write_text('new')
+    node.commit('0.2.1', 'installer', 9)
+    assert due in node.update()[1] and due in node.update()[1]
+    ran.write_text(node.git('rev-parse', 'HEAD', cwd=node.home))
+    assert due not in node.update()[1]
+    assert due not in node.update('0.1')[1]  # going back needs no installer
+    ran.write_text('0' * 40)  # the history has been rewritten since
+    assert due in node.update()[1]
 
 
 def test_own_changes_are_not_lost(node):

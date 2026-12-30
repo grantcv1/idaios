@@ -58,6 +58,21 @@ while [ $# -gt 0 ]; do
     shift
 done
 
+# At home on another node, ~/idaios is that node's, and root can't even read it.
+case "$(cd "$DN_HOME" && pwd -P)" in
+    /net/node-*)
+        there="$(cd "$DN_HOME" && pwd -P)"; there="${there#/net/node-}"
+        own="$(readlink /usr/local/bin/dm || readlink /usr/local/bin/aegis || true)"
+        echo "install.sh: this copy of IdaiOS is on //node_${there%%/*}, and an installer sets up only the" >&2
+        echo "  node it is on.  Nothing has been changed.  This node's own is" >&2
+        if [ -n "$own" ]; then
+            echo "    ${own%/.venv/*}/install/install.sh" >&2
+        else
+            echo "    in the folder that you cloned IdaiOS to here" >&2
+        fi
+        exit 1 ;;
+esac
+
 if [ "$(id -u)" -ne 0 ]; then
     exec sudo "$0" "${ORIG_ARGS[@]}" --user "${OWNER:-$USER}"
 fi
@@ -509,6 +524,12 @@ else
     remove_apps
 fi
 
+# For idaios-update, which says when a newer installer has to run.
+if RAN="$(sudo -u "$OWNER" git -C "$DN_HOME" rev-parse HEAD 2>/dev/null)"; then
+    echo "$RAN" > /etc/idaios/installed
+else
+    rm -f /etc/idaios/installed
+fi
 say "Done"
 if [ $HEADLESS = 1 ]; then
     echo "Type 'aegis' for the Aegis shell."

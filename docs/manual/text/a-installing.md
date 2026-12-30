@@ -90,7 +90,7 @@ At a `$` prompt or a Linux prompt: i{updating} i{idaios-update} i{VERSION comman
 | `idaios-update -list` | See which versions there are |
 | `idaios-update 0.30` | Move to that one |
 
-Then type SHUT, and start again with `dm`. The version on the screen doesn't change until you do. If the update says that the installer has changed too, run it once more. Update all your nodes on the same day, so that they agree with each other.
+Then type SHUT, and start again with `dm`. The version on the screen doesn't change until you do. If the update says that the installer has changed, run it once more on that node, with the command the update shows. It goes on saying so until you have. Update all your nodes on the same day, so that they agree with each other.
 
 ## Using a uConsole
 

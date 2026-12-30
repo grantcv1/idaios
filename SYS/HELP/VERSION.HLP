@@ -13,8 +13,11 @@ To change versions, at a Linux prompt or in a shell pad:
   idaios-update 0.30      that version, also one that is still to be tried out
   idaios-update -list     the versions there are
 
-It says which version it is now, such as 0.37.0. Then SHUT and type dm:
+It says which version it is now, such as 0.37.1. Then SHUT and type dm:
 the version on the screen doesn't change until you do.
+
+Sometimes it says that the installer has changed, and shows the command to
+run it. Do that on the same node. It says so each time until you have.
 
 Extensions to Aegis
   All of it. idaios-update is ours too. In Aegis, BLDT told you which

@@ -50,6 +50,13 @@ unfinished() {  # all versions, the newest finished one, the one here
     done
 }
 
+installer_due() {   # is there a newer installer than the one that last ran here?
+    local ran
+    ran="$(cat "${IDAIOS_ETC:-/etc/idaios}/installed" 2>/dev/null)" || return 0
+    if g merge-base --is-ancestor HEAD "$ran" 2>/dev/null; then return 1; fi    # gone back
+    ! g diff --quiet "$ran" HEAD -- install ':!install/update.sh' 2>/dev/null
+}
+
 check_online() {
     local remote host
     remote="$(g remote get-url origin 2>/dev/null || echo https://github.com)"
@@ -66,7 +73,7 @@ check_online() {
 
 # All in a function, so that bash has read the whole script before git replaces it.
 main() {
-    local want="${1:-}" all newest ref branch before have
+    local want="${1:-}" all newest ref branch have
     case "$want" in
         -h|--help) sed -n '2,/^set -e/p' "$0" | sed 's/^# \{0,1\}//; /^set -e/d'; exit 0 ;;
     esac
@@ -87,7 +94,6 @@ main() {
         exit 0
     fi
 
-    before="$(g rev-parse HEAD)"
     case "$want" in
         latest) ref="${newest#* }" ;;
         "") ref="$(g rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)" ||
@@ -117,8 +123,10 @@ main() {
     fi
     echo "This is IdaiOS $(full).  In IdaiOS, SHUT and then type dm to restart."
     echo "It is in $DN_HOME."
-    if g merge-base --is-ancestor "$before" HEAD && ! g diff --quiet "$before" HEAD -- install ':!install/update.sh'; then
-        echo "The installer has changed too: run $DN_HOME/install/install.sh once."
+    if installer_due; then
+        echo "The installer has changed since it last ran on this node.  Run it once, with"
+        echo "the options you gave it then, if any:"
+        echo "  $DN_HOME/install/install.sh"
     fi
     if newer "${newest%% *}" "$(here)"; then
         echo "The newest version is ${newest%% *}: idaios-update latest switches to it."
