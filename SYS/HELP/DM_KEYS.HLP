@@ -51,7 +51,9 @@ Moving
   Shift+arrows        scroll without the cursor leaving its place
   Ctrl+T, Ctrl+B      top and bottom of the pad
   Ctrl+K              start of the next line
-  Tab, Shift+Tab      tab stops (they move, they don't type)
+  Tab                 [ext] finish the name you are typing (HELP DM_EDIT);
+                      with no name there, and in a file, the next tab stop
+  Shift+Tab           the tab stop before
   Ctrl+Tab, Ctrl+L    next window, the window before
   Shift+Ctrl+Tab      next icon; Return opens it
   Ctrl+V              the latest output
@@ -116,6 +118,7 @@ Extensions to Aegis
     Ctrl+Shift in the mail window (HELP MAIL), as in Mentor Graphics' programs
     Shift+F6 for the key card to stay, and Shift+F7 for REDO; the Apollo had
     nothing on Shift there
+    Tab finishing a name; it was only the next tab stop
     Ctrl+Tab and Shift+Ctrl+Tab; Shift+Tab (Ctrl+Tab was tab left)
     Ctrl+J, Ctrl+W (F6 deleted a word), Ctrl+Up and Ctrl+Down
     Ctrl+G (it was WG, grow a window) and Ctrl+S (it was WS, scroll mode)

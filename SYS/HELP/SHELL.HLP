@@ -27,6 +27,8 @@ have them work everywhere, say EON first. ^1, ^2 ... are a script's
 arguments and ^* all of them; they always go in. ((expression)) works out
 arithmetic, comparisons and logic.
 
+[ext] Tab finishes the name you are typing (HELP DM_EDIT).
+
 Names: ~ is the naming directory, \ the parent directory,
 //node_7ffa/... a path on node 7ffa, and /SYS the IdaiOS system folder.
 HELP NETWORK is about other nodes.
@@ -57,6 +59,7 @@ Extensions to Aegis
   differs: here ~grant is that person's home, while in Aegis ~com was the
   directory com under the naming directory (write ~/com).
   A question typed without ASK: Aegis said that it found no such command.
+  Tab finishing a name. The Aegis shell got a line only when it was done.
   Not in the 1987 manuals: the login file. It is in the SR10 ones, of 1988.
 
 See also: ASK, EON, SCRIPTS, PATTERNS, CSR, COMMANDS

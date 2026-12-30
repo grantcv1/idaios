@@ -84,7 +84,7 @@ Moving the cursor
   TB
       The bottom line in the window. Key: Shift+PgDn.
   TH
-      The next tab stop. Key: Tab.
+      The next tab stop. Key: Tab, where there is no name to finish.
   THL
       The tab stop before. Key: Shift+Tab.
   TS [column ...] [-R]
@@ -176,6 +176,10 @@ Shells
       Hold the output, and your lines with it. Key: HOLD.
   WA [-ON | -OFF]
       Hold by itself at every screenful. Key: Ctrl+A.
+  COMPLETE
+      [ext] Finish the name in front of the cursor, in a shell's input pad
+      or on the DM line, or show what it can be. Elsewhere the same as TH.
+      HELP DM_EDIT says more. Key: Tab.
   RECALL [-B | -O]
       [ext] Bring back the line typed before, with its output in view; -B
       the one after. Keys: Ctrl+Up or Shift+F8, and Ctrl+Down. -O copies
@@ -240,8 +244,8 @@ Keys, files of commands and the rest
       [ext] Lend the screen to a program. The shell's BORROW does this.
 
 Extensions to Aegis
-  REDO, TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD, ASIDE, BORROW,
-  XD -HERE, other programs' text in XC, XD and XP,
+  REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD,
+  ASIDE, BORROW, XD -HERE, other programs' text in XC, XD and XP,
   CPSCR on the DM line (in Aegis it was a shell command only)
   and SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line: in
   Aegis it could only show a variable there, and set one in a start-up file.

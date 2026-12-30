@@ -84,12 +84,13 @@ Additions to Aegis commands
 The shell, the DM and the network
   DM           the dm program and its options, two screens, rescued pads
   DM_COMMANDS  the DM commands that are ours
-  DM_EDIT      REDO, TOW, RECALL, copying to and from other programs
+  DM_EDIT      finishing names with Tab, REDO, TOW, RECALL, copying to and from
+               other programs
   DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves
   DM_WINDOWS   shells that close by themselves, GROW and MOVE keys
   NETWORK      containers as nodes, codes, passwords, ssh, cable or Wi-Fi, PCs
   SHELL        Linux programs, /bin/sh, /SYS, ~name as a user's home,
-               questions without ASK
+               questions without ASK, names finished with Tab
 
 HELP COMMANDS shows [ext] beside the commands that are all ours.
 

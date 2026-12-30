@@ -66,6 +66,16 @@ def is_user_name(name: str) -> bool:
     return _in(name, USER_ROOT) or _in(name, LOCAL_ROOT)
 
 
+def is_user_root(path: str) -> bool:
+    """Is this Linux path ``/user``, here or on another node?"""
+    return _split(path)[1] == str(USER_ROOT)
+
+
+def beside_user_root(path: str) -> str:
+    """``/home`` on that node, where what is not in ``/user`` is looked for."""
+    return f'{_split(path)[0]}{HOME_ROOT}'
+
+
 def _split(path: str) -> tuple[str, str]:
     """``/net/node-9e00/etc`` is ``("/net/node-9e00", "/etc")``; a path here is ``("", path)``."""
     if not path.startswith(f'{NET_MOUNTS}/'):

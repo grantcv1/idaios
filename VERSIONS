@@ -39,3 +39,4 @@
 0.39 REDO: make the change again that UNDO took back, on Shift+F7 (HELP DM_EDIT)
 0.40 Copy and paste between IdaiOS and other programs: a browser, Slack, anything in Windows (HELP DM_EDIT)
 0.41 Your password brings the screen back after the screen saver (HELP SAVER)
+0.42 Tab finishes the name you are typing: files, commands, nodes, help topics (HELP DM_EDIT)

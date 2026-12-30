@@ -80,6 +80,24 @@ Change every Tom in a file to Thomas
   Command: 1 dr; $; tr
   Command: s/Tom/Thomas/
 
+[ext] Finish a name
+  $ catf ~/rep            then Tab types the rest: catf ~/report.txt
+  In a shell and on the DM line, Tab finishes the name in front of the
+  cursor, and puts quotes around it if it has blanks. When several names
+  begin that way, it goes as far as they agree and shows them at the lower
+  right; Tab again shows more. UNDO takes the step back.
+    the first word         a command or a program
+    after HELP             a topic
+    after WD and ND        directories only
+    ~gr                    a user's home
+    //no                   a node; //do a container, which can take seconds
+    /, \, ~/, //node/...   files, there; anything else, files here
+  Names with other capitals count only if none fits as you typed it, and
+  names that begin with a period only when you type the period.
+  After a blank, on an empty line and in a file, Tab is a tab stop. To see
+  all that is here, type ./ and Tab. In a container, and for passwords, Tab
+  finishes nothing.
+
 Use a line again
   Ctrl+Up (or Shift+F8) brings back the line typed before, and scrolls the
   transcript to show it with its output. Press it again to go further back,
@@ -93,6 +111,8 @@ Turn a listing into commands
   HOLD (F12) runs them. A line that was half typed waits below them.
 
 Extensions to Aegis
+  COMPLETE, which finishes a name. On the Apollo Tab was the next tab stop
+  everywhere; the DM command kd TAB th ke makes it that again.
   REDO: UNDO could go back, but nothing went forward again.
   Copying to and from other programs, and XD -HERE, which keeps what it
   deletes in IdaiOS. On the Apollo every program was in the DM's own windows.

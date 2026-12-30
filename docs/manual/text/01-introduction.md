@@ -156,6 +156,18 @@ While you are typing a line, you can go anywhere in it and change it. i{errors!c
 
 These keys work the same way in a file, in the DM input window, and everywhere else on the screen. There is only one editor to learn.
 
+## Letting TAB Finish a Name
+
+You don't need to type a name to its end. Type the beginning and press TAB, and the DM types the rest. x{} i{names!finishing} i{TAB key}
+
+```
+$ «catf rep»
+```
+
+If `report.txt` is the only name here that begins with `rep`, the line becomes `catf report.txt`. If there are several, TAB goes as far as they agree and shows them at the lower right. Type another letter or two, and press TAB again. When there are more names than there is room for, each TAB shows the next ones.
+
+It works for commands as the first word of a line, for topics after HELP, and for names on other nodes that begin with `//`. If a name has a space in it, TAB adds the quotation marks. It also works in the DM input window. In a file, after a space and on an empty line, TAB moves to the next tab stop.
+
 ## Using Earlier Lines Again
 
 You don't need to type a line twice. i{recalling commands}
@@ -271,6 +283,7 @@ You can now log in and out, give commands to the shell and the Display Manager, 
 
 !ext
 
+* TAB finishing a name. On the Apollo it was always the next tab stop.
 * The function keys F1 to F12 as the DM keys, the numeric keypad on the left, ESC, PGUP, PGDN and CTRL/TAB. The commands behind them are Aegis's.
 * The key card on the screen while you hold down CTRL or SHIFT, and SHIFT/F6 to have it stay. Apollo's key cards were made of paper.
 * Typing DM to start the Display Manager, and SHUT returning to Linux. In Aegis, SHUT shut the whole node down. SHUT -POWEROFF does that here.

@@ -1028,14 +1028,8 @@ class Commands:
             win.session.eof()
 
     # -------------------------------------------------------------- windows and files
-    def path(self, name: str) -> str:
-        """A pathname typed to the DM, relative to the shell's working directory."""
-        home = os.path.expanduser('~')
-        if name.startswith('~'):
-            try:
-                home = names.account_home()
-            except OSError:
-                pass  # its node is off: the home here, as in a shell
+    def working_directory(self) -> str | None:
+        """That of the shell the DM line goes by."""
         shell = next(
             (
                 w
@@ -1044,8 +1038,17 @@ class Commands:
             ),
             None,
         )
-        cwd = shell.session.cwd() if shell else None
-        p = names.to_linux(name, cwd or home, home)
+        return shell.session.cwd() if shell else None
+
+    def path(self, name: str) -> str:
+        """A pathname typed to the DM, relative to the shell's working directory."""
+        home = os.path.expanduser('~')
+        if name.startswith('~'):
+            try:
+                home = names.account_home()
+            except OSError:
+                pass  # its node is off: the home here, as in a shell
+        p = names.to_linux(name, self.working_directory() or home, home)
         if p == names.NET_ROOT:
             raise DMError('"//" is the network root, not a file')
         return p

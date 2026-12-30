@@ -58,6 +58,10 @@ Everything is a pad, and the same keys work in all of them:
 * **Copy and paste with other programs** (extension): what you copy in a pad can be pasted in the
   browser, and on a PC with Windows in any program there, and the other way round. Several lines
   from elsewhere wait on hold in a shell until you have seen them. Text only.
+* **Tab finishes a name** (extension) at the `$` prompt and on the DM line: files, commands,
+  `HELP` topics, users (`~`), nodes and their files (`//`), and containers. What it can still be is
+  shown at the lower right. In a file, and with no name in front of it, Tab is a tab stop, as on
+  the Apollo.
 * **Search and substitute** with Aegis patterns: `/text/`, `\text\`,
   `s/old/new/`, `so/old/new/`, over the marked range.
 * **Shell pads**: the cursor goes up into the transcript to search and copy;

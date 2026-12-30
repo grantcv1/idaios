@@ -10,6 +10,7 @@ search rules and runs as a Linux program.
 from __future__ import annotations
 
 import io
+import json
 import os
 import signal
 import subprocess
@@ -160,6 +161,36 @@ def lookup_command(name: str) -> CommandInfo | None:
     return COMMANDS.get(name.upper())
 
 
+def load_commands() -> None:
+    """Import the command modules, so that they register themselves."""
+    from .commands import (  # noqa: F401
+        alarm,
+        ask,
+        backup,
+        builtins,
+        calc,
+        compare,
+        cpscr,
+        files,
+        format,
+        help,
+        lineed,
+        locks,
+        mail,
+        netmap,
+        network,
+        pattern,
+        prf,
+        process,
+        salvol,
+        stats,
+        stcode,
+        text,
+        wired,
+        wireless,
+    )
+
+
 # --------------------------------------------------------------------------
 # The context handed to every command
 
@@ -227,34 +258,7 @@ class Shell:
         params: list[str] | None = None,
         interactive: bool = False,
     ) -> None:
-        # Import the command modules so they register themselves.
-        from .commands import (  # noqa: F401
-            alarm,
-            ask,
-            backup,
-            builtins,
-            calc,
-            compare,
-            cpscr,
-            files,
-            format,
-            help,
-            lineed,
-            locks,
-            mail,
-            netmap,
-            network,
-            pattern,
-            prf,
-            process,
-            salvol,
-            stats,
-            stcode,
-            text,
-            wired,
-            wireless,
-        )
-
+        load_commands()
         self.stdin = stdin or sys.stdin
         self.stdout = stdout or sys.stdout
         self.stderr = stderr or sys.stderr
@@ -985,7 +989,8 @@ class Shell:
     def settle_terminal(self) -> None:
         """Before a prompt: put back a terminal that a program left with echo
         off, and tell the DM that the next line is a command (RECALL -O looks
-        for its output); from another node, also where this shell is."""
+        for its output), and what it needs to complete names in it; from another
+        node, also where this shell is."""
         import termios
 
         try:
@@ -995,7 +1000,9 @@ class Shell:
                 termios.tcsetattr(self.stdin.fileno(), termios.TCSADRAIN, self._terminal)
         except (termios.error, OSError, ValueError):
             pass
-        self.dm_note('prompt', '')
+        if self.under_dm:
+            nd = names.for_other_nodes(self.nd) if self.remote else self.nd
+            self.dm_note('prompt', json.dumps({'nd': nd, 'csr': self.csr}))
         if self.remote:
             self.dm_note('where', names.for_other_nodes(self.cwd))
             self.remote.tell()

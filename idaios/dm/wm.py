@@ -584,11 +584,11 @@ class WindowManager:
             self.band_by(10 * cw * (1 if self._number(cmd, 1) > 0 else -1), 0)
         elif name == 'PP':  # PgUp, PgDn: to the edge of the screen
             self.band_by(0, far if self._number(cmd, 1) > 0 else -far)
-        elif name in ('TH', 'THL'):
+        elif name in ('TH', 'THL', 'COMPLETE'):  # Tab and Shift+Tab
             if b.kind == 'grow':
                 round_ = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
                 at = round_.index((b.h, b.v)) if (b.h, b.v) in round_ else -1
-                b.h, b.v = round_[(at + (1 if name == 'TH' else -1)) % 4]
+                b.h, b.v = round_[(at + (-1 if name == 'THL' else 1)) % 4]
         elif name in ('DR', 'EN') or name == {'grow': 'WGE', 'move': 'WME'}[b.kind]:
             self.finish_band()
         elif name in ('ABRT', 'SQ', 'TI'):
