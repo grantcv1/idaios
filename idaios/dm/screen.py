@@ -26,6 +26,7 @@ import pygame.freetype
 from .. import DN_HOME, __version__, alarm, borrow
 from ..aegis.node import local_node
 from ..mail.watch import Watch
+from ..net.roll import Roll
 from . import dark, editpad, keys, login, settings, status, tryout
 from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, DMError
 from .draw import Drawing
@@ -129,6 +130,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.dm_prompt = 'Command: '
         self.status = status.Status()  # the indicators at the lower right
         self.mail = Watch()  # mail as it arrives
+        self.cable = Roll()  # who leaves the cable
         self.alarms = alarm.Listener(lambda: self.state == 'session', self._wake)
         self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
         self.asking: tuple[Ask, Callable[[], object]] | None = None
@@ -194,11 +196,10 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
             self.dirty = True
 
     def tell_news(self) -> None:
-        """Say what the mail has to say, but not in the middle of something, and
-        not before the last message could be read."""
+        """Say what the mail and the cable have to say, but not in the middle of
+        something, and not before the last message could be read."""
         if (
-            self.mail.news.empty()
-            or self.away
+            self.away
             or self.band
             or self.asking
             or self.state != 'session'
@@ -208,8 +209,10 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
             )
         ):
             return
-        self.dm_output = self.mail.news.get_nowait()
-        self.dirty = True
+        news = self.cable.news() if self.mail.news.empty() else self.mail.news.get_nowait()
+        if news:
+            self.dm_output = news
+            self.dirty = True
 
     def show_alarms(self) -> None:
         """SEND_ALARM's messages, in a small window at the top left.  You go on
@@ -639,6 +642,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing):
         self.wake_posted = False
         self.step_aside()
         self.let_messages_go()
+        self.cable.resting = self.away or self.timeout.hides or self.state != 'session'
         self.tell_news()
         self.show_alarms()
         self.status.mail = self.mail.unread
@@ -1047,6 +1051,7 @@ def run(
     started = time.monotonic()
     dm.status.start()
     dm.mail.start()
+    dm.cable.start()
     dm.alarms.start()
     try:
         loop(dm, screenshot, screenshot_after, started)

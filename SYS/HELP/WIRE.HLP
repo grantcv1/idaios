@@ -1,8 +1,8 @@
 WIRE                                                    Aegis extension
 
-Show which nodes are reached by cable.
+Show which nodes are reached by cable, and hear who leaves it.
 
-  WIRE
+  WIRE [-MSG ON | OFF]
 
 A network switch joins nodes by cable, with or without a router. Plug the
 nodes into it, in any port, and that is all. A node that is on the cable
@@ -27,6 +27,23 @@ Going from one to the other
   stops with an error, and a shell that CRP opened ends after a while. Do
   it again.
 
+Who leaves and who joins
+  When a node leaves the cable, the DM of every other node on it says so
+  at the lower right, for ten seconds:
+
+    //node_32d8 has left the cable.
+
+  It was unplugged or switched off, or it has gone to sleep. That takes a
+  quarter of a minute to show, and "has joined the cable" up to half a
+  minute. If it is this node's own cable, it says "This node is off the
+  cable", and nothing of the others. How things are when you log in is no
+  news, and neither is a node that you take out with UCTNODE. While the
+  screen is dark nobody is asked. What has changed is said afterwards.
+
+  -MSG OFF    Don't say it on this node, and don't ask the others. This is
+              kept for next time.
+  -MSG ON     Say it. This is how it is at first.
+
 Addresses
   Each node's address on the cable follows from its node ID, so there is
   nothing to set up when you add a node: 7FFA is 169.254.127.250. If the
@@ -45,7 +62,11 @@ If a node isn't on the cable
 On a PC with Windows, the cable is in the care of Windows. A PC only looks
 for the cable every five minutes, or when you type WIRE. The other nodes
 reach a PC through a call that it makes to each of them (HELP NETWORK), so
-WIRE there shows which way that call came, and no time or address.
+WIRE there shows which way that call came, and no time or address. The
+message that a PC has left comes after a minute and a half, since it needs
+some time to call again when it wakes up. One that only sleeps is not
+noticed, as a rule, and on the PC itself a node that joins can take five
+minutes to show.
 
 Example
   $ wire
@@ -57,6 +78,8 @@ Example
 
 Extensions to Aegis
   All of it. An Apollo's network was a cable from node to node, in a ring,
-  and there was no other way to choose from.
+  and there was no other way to choose from. When the ring broke, the node
+  behind the break told the others, so that people knew where to look. The
+  messages here are in that spirit, but each node finds out for itself.
 
 See also: NETWORK, NETMAP, LCNODE, CTNODE, WIFI

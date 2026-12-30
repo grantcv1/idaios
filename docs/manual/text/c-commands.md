@@ -88,7 +88,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | VERSION x{} | | Shows the version of IdaiOS |
 | WIFI x{} | | Joins a Wi-Fi network |
 | WIN x{} | | Starts a Windows program, or copies files to Windows |
-| WIRE x{} | | Shows which nodes are reached by cable |
+| WIRE x{} | | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 | XDMC | EXECUTE_DM_COMMAND | Gives a command to the DM |
 
 !table(sumscript | Scripts)
