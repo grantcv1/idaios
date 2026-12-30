@@ -323,3 +323,31 @@ def test_a_slow_node_that_is_there_gets_more_time(net, monkeypatch):
     monkeypatch.setattr(netmap, 'ways', lambda ids: {})  # nothing says that it is there
     waits.clear()
     assert netmap.Mapper().look()['silent'] == ['9e00'] and waits == [8]
+
+
+def test_the_map_on_a_pc(net, monkeypatch):
+    monkeypatch.setattr(netmap.wsl, 'here', lambda: True)
+    found = {'c1d': node(''), '7ffa': node(HOME), '32d8': node(HOME), '4e0': node('')}
+    reached = {'7ffa': 'wire', '32d8': 'wire'}
+    m = netmap.Mapper().make({k: found[k] for k in ('c1d', '7ffa', '32d8')}, {}, {}, reached)
+    assert where(m) == [
+        (netmap.CABLE, [('c1d', 'here'), ('32d8', 'up'), ('7ffa', 'up')]),
+        (HOME, [('32d8', 'up'), ('7ffa', 'up')]),
+    ]
+    at = {'7ffa': ['192.168.1.7', 22]}
+    m = netmap.Mapper().make({k: found[k] for k in ('c1d', '7ffa')}, {}, at, {})
+    assert where(m) == [(netmap.INSIDE, [('c1d', 'here')]), (HOME, [('7ffa', 'up')])]
+
+
+@pytest.mark.parametrize('mode, hidden', [('nat\n', True), ('mirrored\n', False), (None, True)])
+def test_a_pc_does_not_name_the_network_windows_made_for_it(monkeypatch, mode, hidden):
+    def run(argv, **more):
+        if mode is None:
+            raise FileNotFoundError
+        return type('R', (), {'stdout': mode})
+
+    monkeypatch.setattr(netmap.wsl, 'here', lambda: True)
+    monkeypatch.setattr(netmap.wsl.subprocess, 'run', run)
+    assert netmap.wsl.hidden() == hidden
+    if hidden:
+        assert connect.own_network() == ''

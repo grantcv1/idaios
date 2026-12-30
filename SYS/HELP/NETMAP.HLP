@@ -16,8 +16,12 @@ name, which CRP takes, is what Docker calls it.
                  answering", since nothing says which network it is on.
 
 The cable (HELP WIRE) is a line of its own, at the top. A node that is on
-the cable and on your other network too hangs from both lines, and its
+the cable and on another network too hangs from both lines, and its
 containers from the first.
+
+A PC with Windows is only on the cable's line. Which other network it is
+on, Windows doesn't tell. On its own map, without a cable, it is on a line
+of its own called "Inside Windows".
 
 A node can be there and still not say what is on it: too busy, say, or
 with an older IdaiOS. It is in its place, and the reason is at the end of

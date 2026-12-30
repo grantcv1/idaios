@@ -19,10 +19,12 @@ from __future__ import annotations
 import ipaddress
 from concurrent.futures import ThreadPoolExecutor
 
+from .. import wsl
 from . import connect, doors, info, peers, remote, wire
 
 PATIENT = 25  # seconds for a node that is there, but slow
 LATE = 'gave no answer in time'
+INSIDE = 'Inside Windows'
 CABLE = f'Cable, {wire.NETWORK}'
 
 
@@ -93,15 +95,16 @@ class Mapper:
             }
             if nid in cabled:
                 cable.append(node)
-                if nid != me and not (said and mine and found[nid].get('net') == mine):
+                net = str(found[nid].get('net', '')) if said else ''
+                if net in ('', wire.NETWORK):
                     self.places.pop(nid, None)  # on the cable is all that is known now
                     continue
                 node = node | {'containers': []}
             if nid == me:
-                if mine == wire.NETWORK:
-                    continue  # it has only the cable
                 self.places[nid] = (True, mine)
-            elif nid in cabled or reached.get(nid) == 'other':
+            elif nid in cabled:
+                self.places[nid] = (net == mine, net)
+            elif reached.get(nid) == 'other':
                 self.places[nid] = (True, mine)
             elif said:
                 self.places[nid] = self._place(
@@ -114,7 +117,11 @@ class Mapper:
         known = set(found) | set(peers.load()['nodes'])
         return {
             'networks': ([{'name': CABLE, 'nodes': cable}] if cable else [])
-            + [{'name': name, 'nodes': nodes} for (_, name), nodes in lines.items() if nodes],
+            + [
+                {'name': name or (INSIDE if here and wsl.here() else ''), 'nodes': nodes}
+                for (here, name), nodes in lines.items()
+                if nodes
+            ],
             'silent': silent,
             'mute': mute,
             'new': sorted(set(seen) - known, key=lambda n: int(n, 16)),

@@ -25,6 +25,7 @@ import sys
 import threading
 import time
 
+from .. import wsl
 from . import doors, peers, wire
 
 SERVICE = '_idaios._tcp'
@@ -178,7 +179,10 @@ def own_address() -> str:
 
 
 def own_network() -> str:
-    """The local network this node is on, as 192.168.1.0/24 ("" if that isn't known)."""
+    """The local network this node is on, as 192.168.1.0/24 ("" if that isn't known).
+    WSL's own means nothing to anybody else, and Windows's isn't seen from inside."""
+    if wsl.hidden():
+        return ''
     me = own_address()
     if not me and wire.ports():
         return wire.NETWORK
