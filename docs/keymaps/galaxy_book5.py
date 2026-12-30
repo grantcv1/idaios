@@ -12,6 +12,8 @@ import os
 import subprocess
 from html import escape
 
+from logo import logo
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 1056, 816  # US Letter at 96 dpi
 APOLLO, OURS, PLAIN, WIN = '#cfdccb', '#f3dfb4', '#fff', '#d9d9d9'
@@ -215,6 +217,7 @@ def table(x, y, rows, gap, step=14.6, size=9.6, fill='#1c1c1c'):
 
 
 def page():
+    out.append(logo(W - 31, 22, 40))
     text(31, 40, 'IdaiOS on a Samsung Galaxy Book5 Pro 14"', 19, 700)
     text(452, 40, 'Windows laptop, model NP940XHA, US keyboard', 11, 500, fill=GRAY)
     text(31, 60, 'Black: the key alone, and above it with Shift.', 10.5)

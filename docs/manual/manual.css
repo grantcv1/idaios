@@ -63,7 +63,8 @@ blockquote strong:first-child { font-family: "Nimbus Sans", "Liberation Sans", s
 .cover { page: cover; position: relative; height: 11in; font-family: "TeX Gyre Adventor", "URW Gothic", sans-serif; }
 .cover .title { position: absolute; top: 1.7in; right: 1in; text-align: right; font-size: 35pt; line-height: 1.16; }
 .cover .nos { position: absolute; top: 3.75in; right: 1in; text-align: right; font-weight: bold; font-size: 10.5pt; line-height: 1.4; }
-.cover img { position: absolute; bottom: 1.25in; left: 1.2in; width: 6.3in; }
+.cover .logo { position: absolute; top: 1.79in; left: 1.15in; width: 2.3in; }
+.cover .cable { position: absolute; bottom: 1.25in; left: 1.2in; width: 6.3in; }
 .legal { page: front; break-before: page; font-size: 9.6pt; }
 .legal p { margin-bottom: 8pt; }
 /* contents and index */

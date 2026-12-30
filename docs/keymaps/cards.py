@@ -10,6 +10,8 @@ Needs Node with Playwright (Chromium) to write the PDF.
 import os
 import subprocess
 
+from logo import logo
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # F-key, uConsole key (with Fn), Shift legend, plain legend; "|" breaks a line
@@ -136,6 +138,7 @@ def page():
     out.clear()
     W, H = 279.4, 215.9
     left = (W - FULL_W) / 2
+    out.append(logo(left + FULL_W, 9.5, 9.5))
     text(left, 18, 'IdaiOS function-key cards', 3.2, 700, 'start')
     text(
         left,
