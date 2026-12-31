@@ -122,7 +122,7 @@ CLOCK x{} puts a small clock on the screen. `wc clock` takes it away. i{CLOCK co
 CALC opens a pocket calculator. i{CALC command} i{calculator} Click its keys, or type the sum and press k{RETURN}. The keys of a numeric keypad type numbers here.
 
 ```
-$ «calc»
+Command: «calc»
 ```
 
 !fig(calc | The Calculator | f_calc.png | 1.7in)

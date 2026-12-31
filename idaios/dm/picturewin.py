@@ -24,7 +24,6 @@ class PictureWindow(EditWindow):
         super().__init__(Pad('edit', [''], path=path, readonly=True))
         self.kind = kind
         self.wake = wake
-        self.folder: object = None  # of a file from the web, which lasts as long as this
         self.page = 0
         self.zoom: str | int = 'fit'  # 'fit', 'width', or percent
         self.turn = 0  # degrees clockwise

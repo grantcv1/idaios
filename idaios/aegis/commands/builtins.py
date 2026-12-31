@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import os
-import re
 from pathlib import Path
-from urllib.parse import quote
 
 from .. import names, wild
 from ..expr import to_text
@@ -22,7 +20,6 @@ from ..shell import (
     ReturnSignal,
     Shell,
     ShellError,
-    ShellQuit,
     command,
 )
 
@@ -52,6 +49,8 @@ def cmd_wd(ctx: Ctx) -> int:
     os.chdir(target)
     sh.cwd = target
     os.environ['PWD'] = target
+    if sh.tree:
+        sh.tree.open_directory(target)  # also if you were in it, and had closed it
     return OK
 
 
@@ -438,98 +437,12 @@ def cmd_sh(ctx: Ctx) -> int:
 def cmd_xdmc(ctx: Ctx) -> int:
     if not ctx.args:
         raise ShellError('needs a DM command')
-    if not ctx.shell.dm_command(' '.join(ctx.args)):
+    sh = ctx.shell
+    if not sh.under_dm:
         raise ShellError('not running under the IdaiOS Display Manager')
-    return OK
-
-
-def _open_pad(ctx: Ctx, name: str) -> int:
-    if not ctx.args:
-        raise ShellError('needs a pathname')
-    st = OK
-    for a in ctx.args:
-        # where a ? isn't a wildcard; that of a file can have a place in the file after a #
-        web = re.match('https?://', a, re.I) or ('#' in a and names.file_name(a))
-        paths = [str(a)] if web else [m.path for m in ctx.expand(a)] if a.wild else [ctx.path(a)]
-        for p in paths:
-            if ctx.shell.remote and web and names.file_name(a):
-                here = names.for_other_nodes(ctx.path(a))
-                p = f'file:{quote(here)}#{a.partition("#")[2]}'
-            elif ctx.shell.remote and not web:  # the DM is on another node
-                p = names.for_other_nodes(p)
-            # quoted for the DM, whose special character is @
-            q = p.replace('@', '@@').replace("'", "@'")
-            if any(ord(c) < 32 for c in p):
-                ctx.err(f'"{a}" - the DM cannot open a name with control characters')
-                st = ERROR
-            elif not ctx.shell.dm_command(f"{name} '{q}'"):
-                raise ShellError('not running under the IdaiOS Display Manager')
-    return st
-
-
-@command('CE', 'CREATE_EDIT', 'open a file in an edit pad (a DM command)')
-def cmd_ce(ctx: Ctx) -> int:
-    return _open_pad(ctx, 'CE')
-
-
-@command('CV', 'CREATE_VIEW', 'open a file to read in a pad (a DM command)')
-def cmd_cv(ctx: Ctx) -> int:
-    return _open_pad(ctx, 'CV')
-
-
-@command('BROWSE', 'BROWSE', 'read a web page after its JavaScript has run (a DM command)')
-def cmd_browse(ctx: Ctx) -> int:
-    if len(ctx.args) != 1 or ctx.args[0].startswith('-'):
-        raise ShellError('needs one web address')
-    address = str(ctx.args[0])
-    if not re.match('https?://', address, re.I):  # a link or a file of that name comes first
-        path = ctx.path(ctx.args[0])
-        address = names.web_link(path) or address
-        if os.path.exists(path):
-            address = names.for_other_nodes(path) if ctx.shell.remote else path
-    address = address.replace('@', '@@').replace("'", "@'")
-    if not ctx.shell.dm_command(f"BROWSE '{address}'"):
-        raise ShellError('not running under the IdaiOS Display Manager')
-    return OK
-
-
-@command('CALC', 'CALCULATOR', 'a calculator in a window, with keys (a DM command)')
-@command('CLOCK', 'CLOCK', 'show a clock in a small window (a DM command)')
-@command('SAVER', 'SCREEN_SAVER', 'the screen saver, a moving line (a DM command)')
-@command('KEYCARD', 'KEY_CARD', 'what the DM keys do, on the screen (a DM command)')
-@command('STATUS', 'STATUS', 'the indicators at the lower right (a DM command)')
-@command('SCALE', 'SCALE', 'change the text size (a DM command)')
-@command('FONT', 'FONT', "change the screen's font (a DM command)")
-def cmd_scale(ctx: Ctx) -> int:
-    if not ctx.shell.dm_command(' '.join([ctx.name, *ctx.args])):
-        raise ShellError('not running under the IdaiOS Display Manager')
-    return OK
-
-
-@command('LO', 'LOG_OFF', 'log off (a DM command)')
-def cmd_lo(ctx: Ctx) -> int:
-    if not ctx.shell.remote and ctx.shell.dm_command(' '.join(['LO', *ctx.args])):
-        return OK
-    raise ShellQuit(OK)
-
-
-@command('SHUT', 'SHUT', 'leave IdaiOS for the Linux shell (a DM command)')
-def cmd_shut(ctx: Ctx) -> int:
-    if ctx.shell.remote and ctx.args:
-        raise ShellError(
-            "only from the node's own screen.  To turn this node off from here: sudo poweroff"
-        )
-    if not ctx.shell.remote and ctx.shell.dm_command(' '.join(['SHUT', *ctx.args])):
-        return OK
-    raise ShellQuit(OK)
-
-
-@command('ASIDE', 'DESKTOP', 'put IdaiOS aside for the Linux desktop or Windows (a DM command)')
-def cmd_aside(ctx: Ctx) -> int:
-    if ctx.shell.remote:
-        raise ShellError("only from the node's own screen")
-    if not ctx.shell.dm_command(' '.join(['ASIDE', *ctx.args])):
-        raise ShellError('not running under the IdaiOS Display Manager')
+    # The DM may come to it only after the shell has gone somewhere else
+    sh.dm_note('from', names.for_other_nodes(sh.cwd) if sh.remote else sh.cwd)
+    sh.dm_command(' '.join(ctx.args))
     return OK
 
 

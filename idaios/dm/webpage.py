@@ -55,7 +55,10 @@ def tidy(tree: Node, address: str = '', ran: bool = False) -> Node:
     main = _main_part(tree)
     if main is None:
         _menus_last(tree)
-        return tree if _headed(tree) or not title else _with_title(title, [tree])
+        if title and not _headed(tree):
+            tree = _with_title(title, [tree])
+        tree.attrs['title'] = title  # LINK names the link by it
+        return tree
     menus = _take_menus(main)
     parts: list[Node | str] = [Node('div', main.attrs, main.children, main.css)]
     main.attrs, main.children, main.css = (
@@ -65,7 +68,9 @@ def tidy(tree: Node, address: str = '', ran: bool = False) -> Node:
     )  # the rest of the page has these in its place
     if tree.text().strip():
         parts += [Node('hr'), tree]
-    return Node('body', {}, parts) if _headed(parts[0]) or not title else _with_title(title, parts)
+    if title and not _headed(parts[0]):
+        parts = _with_title(title, parts).children
+    return Node('body', {'title': title}, parts)
 
 
 def _with_title(title: str, parts: list) -> Node:

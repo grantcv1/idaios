@@ -32,7 +32,7 @@ from .picturewin import PictureWindow
 from .script import Command, Point, ScriptError
 from .session import ShellSession
 from .web import is_address
-from .window import DMError, EditWindow, ShellWindow, View
+from .window import OWN_ENV, DMError, EditWindow, ShellWindow, View
 
 
 def _card_settings(words: list[str]) -> dict[str, str]:
@@ -92,8 +92,11 @@ SHOWN = (PictureWindow, FormattedWindow)
 class Ask(Exception):
     """A command needs an answer on the DM line before it can go on."""
 
-    def __init__(self, prompt: str, then: Callable[[str], None], label: str = '') -> None:
+    def __init__(
+        self, prompt: str, then: Callable[[str], None], label: str = '', said: str = ''
+    ) -> None:
         self.prompt, self.then, self.label = prompt, then, label
+        self.said = said  # an answer to begin with, which can be changed
 
 
 def confirmed(prompt: str, yes: Callable[[], None], no: str, label: str = 'confirm') -> Ask:
@@ -141,11 +144,8 @@ IN_A_WINDOW = {'CRP', 'DSPST', 'NETMAP'}
 #: The mail window's program (MAIL -MENU).
 MENU = [*AEGIS, '-c', 'mail -menu -here']
 
-#: Variables that tell a shell which pad it is in.
-OWN_ENV = {'IDAIOS_DM', 'IDAIOS_PAD'}
-
 #: Commands whose (x,y) point is a place on the screen, not in a pad.
-SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'WDF', 'WG', 'WM'}
+SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'LINKS', 'WDF', 'WG', 'WM'}
 
 
 #: What CP may be given for the Aegis shell.
@@ -262,7 +262,9 @@ class Commands:
             return
         fn = getattr(self, 'cmd_' + (cmd.name.lower() if cmd.name != '=' else 'position'), None)
         if fn is None:
-            raise DMError(f'"{cmd.name}" - not a DM command')
+            from .cpo import not_here  # which needs this module
+
+            raise DMError(not_here(cmd.name))
         back = None
         if cmd.point is not None:
             v = self.v
@@ -1110,6 +1112,8 @@ class Commands:
     # -------------------------------------------------------------- windows and files
     def working_directory(self) -> str | None:
         """That of the shell the DM line goes by."""
+        if self.source_folder:
+            return names.to_linux(self.source_folder, '/', '/')
         session = self.nearest_shell()
         return session.cwd() if session else None
 
@@ -1183,6 +1187,8 @@ class Commands:
         said = address or name
         anchor = said.partition('#')[2] if names.file_name(said) else ''
         self.open_file(name, path, readonly, formatted, region, anchor)
+        if isinstance(before, FormattedWindow):
+            self.share_folder(before, path)
         if self.instead and not here and self.cur is not before:
             new = isinstance(self.cur, EditWindow) and self.cur.pad.new_file
             self.dm_output = f'{"New file: " if new else "This is "}{self.stand_in(path)}'
@@ -1203,10 +1209,15 @@ class Commands:
         if readonly and os.path.isdir(path):
             page = index_in(path) if formatted else ''
             if not page:
-                self.open_directory(path, region)
+                if formatted:
+                    self.show_directory(path, region)
+                else:
+                    self.open_directory(path, region)
                 return
+            run = run and format_of(page) == 'HTML'
             self.open_file(name, page, readonly, formatted, region, anchor, run)
-            self.dm_output = 'The page of this directory.  OPD shows the files in it.'
+            if isinstance(self.cur, FormattedWindow):  # or it says what is missing for that
+                self.dm_output = 'The page of this directory.  OPD shows the files in it.'
             return
         if address := names.web_link(path):
             if not readonly:
@@ -1244,6 +1255,8 @@ class Commands:
         if kind:
             self.open_picture(path, kind, name, region)
             return
+        if readonly and (nowhere := names.leads_nowhere(path)):
+            raise DMError(f'"{name}" - {nowhere}')
         problem = self.open_formatted(path, region, anchor, run) if formatted else ''
         if formatted and not problem:
             self.dm_output = ''
@@ -1900,7 +1913,10 @@ class Commands:
         """CPSCR [name] [-INV] [-R]: the screen in a file, as a PNG picture.  It is the
         screen as it is now, even if the file has to wait for a node."""
         from . import cpscr
+        from .cpo import not_here
 
+        if self.source is None:  # the shell's command sends it
+            raise DMError(not_here('CPSCR'))
         if len(cmd.args) > 1 or set(cmd.options) - {'-INV', '-R'}:
             raise DMError('say CPSCR and a name, with -INV or -R if you like')
         inverse = '-INV' in cmd.options

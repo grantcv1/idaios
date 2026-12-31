@@ -214,7 +214,7 @@ elif has_browser; then
     CHROMIUM=0
 else
     if [ -z "$CHROMIUM" ] && [ ! -f "$CHROMIUM_ANSWER" ] && [ -t 0 ]; then
-        echo "The BROWSE command shows web pages that need JavaScript.  It needs Chromium, a web"
+        echo "BROWSE, on the DM line, shows web pages that need JavaScript.  It needs Chromium, a web"
         echo "browser that takes about 1.1 GB of disk.  Everything else works without it."
         read -r -p "Install Chromium? [y/N] " REPLY || REPLY=""
         case "$REPLY" in [Yy]*) CHROMIUM=1 ;; *) CHROMIUM=0 ;; esac
@@ -269,7 +269,7 @@ if [ "$CHROMIUM" = 1 ]; then
     # Ubuntu has it only as a snap, which needs the user's own D-Bus to start.
     if apt-get install -y -qq snapd dbus-user-session && snap wait system seed.loaded && snap install chromium; then
         rm -f "$CHROMIUM_ANSWER"
-        CHROMIUM_NOTE="BROWSE shows web pages that need JavaScript: HELP BROWSE."
+        CHROMIUM_NOTE="BROWSE, on the DM line, shows web pages that need JavaScript: HELP BROWSE."
     else
         CHROMIUM_NOTE="Chromium did not install, so BROWSE won't work yet.  To retry: install.sh --chromium"
     fi

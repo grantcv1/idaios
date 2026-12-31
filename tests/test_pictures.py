@@ -248,7 +248,7 @@ def test_clock(d, monkeypatch):
 
     assert d.prompt()
     dm, shell = d.dm, d.dm.cur
-    d.type('clock\n')
+    d.type('xdmc clock\n')
     assert d.wait(lambda: len(dm.windows) == 2)
     clock = dm.windows[-1] if dm.windows[0] is shell else dm.windows[0]
     assert (

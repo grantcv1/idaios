@@ -176,7 +176,7 @@ The password keeps others from this screen and keyboard. It doesn't close other 
 | `scrto 15` | Turn it off after 15 minutes |
 | `scrto -none` | Never turn it off |
 
-SCRTO, for SCREEN_TIMEOUT, is a shell command. SAVER works in a shell and on the DM line. The node remembers these settings. x{}
+SCRTO, for SCREEN_TIMEOUT, is a shell command. SAVER is a DM command, for the DM line. The node remembers these settings. x{}
 
 ## Using the Mouse
 
@@ -211,7 +211,7 @@ Command: «wp pad0001»
 
 The first opens the file `letter`. The second marks everything from the word "Total" to the end of the pad, and copies it. The third pops the window `pad0001`.
 
-From a shell, XDMC gives a command to the DM, so a script can arrange the screen too: i{XDMC command}
+The shell works on things, such as files, programs and nodes. The DM works on the screen. Each command belongs to one of the two, as in Aegis. If you type one of the DM's at the `$` prompt, the shell tells you where it is. x{} From a shell, XDMC gives a command to the DM, so a script can arrange the screen too: i{XDMC command}
 
 ```
 $ «xdmc icon pad0000»
@@ -224,6 +224,7 @@ Appendix C lists the DM commands you are most likely to need. `help dm_commands`
 * In windows: Return and a mouse click to open an icon, dragging or clicking a legend, and marking out a new window on the bare desktop. HOME, END, PGUP, PGDN and TAB while growing or moving. CP CRP.
 * The keys CTRL/TAB and SHIFT/CTRL/TAB, dragging to mark text, and the mouse wheel.
 * A shell's window closing by itself when the shell ends. To have it stay, as in Aegis, type `wc -s` in it.
+* What the shell says when you type a DM command at the `$` prompt.
 * The indicators, and the STATUS command.
 * The SCALE and FONT commands.
 * The SAVER command. The 1987 manuals have no screen saver, but somebody who used an Apollo remembers moving lines.

@@ -188,7 +188,7 @@ def test_the_same_place_after_wrapping_anew():
 def test_cv_at_the_prompt_shows_markdown_formatted(start, tmp_path):
     d = start()
     (tmp_path / 'notes.md').write_text(NOTES)
-    d.type('cv notes.md\n')
+    d.type('xdmc cv notes.md\n')
     assert d.wait(lambda: d.dm.formatted_window)
     win = reading(d)
     assert d.lines[0] == 'Notes on nodes' and win.title().endswith('notes.md  (formatted)')
@@ -461,7 +461,7 @@ def test_html(start, tmp_path):
     pygame.image.save(pygame.Surface((90, 60)), tmp_path / 'keys.png')
     (tmp_path / 'more').mkdir()
     (tmp_path / 'more/two.htm').write_text('<p>one<p id=end>The end')
-    d.type('cv test.html\n')
+    d.type('xdmc cv test.html\n')
     assert d.wait(lambda: d.dm.formatted_window)
     win = reading(d)
     assert win.title().endswith('test.html  (formatted)')

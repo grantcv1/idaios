@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterator
 
 from ..net import mount, peers
 from . import names
+from .dirtypes import Registry
 from .node import catalogue, local_node
 
 EVERY = 2.0  # seconds between looks at the disk while you do nothing
@@ -64,6 +65,7 @@ class Tree:
         self._far: dict[str, list[tuple[str, str]]] = {}  # what other nodes' directories had
         self._far_stats: dict[str, os.stat_result] = {}
         self._types: dict[tuple, str] = {}
+        self._kinds = Registry()  # of directories
         self._looked = 0.0
         self._count = 0
 
@@ -152,6 +154,8 @@ class Tree:
             elif not stat.S_ISDIR(st.st_mode):
                 kind, length = 'file', str(st.st_size)
                 what = self._type(path, st, bool(node))
+            elif not node:  # looking into it there could mean waiting
+                what = self._kinds.name_for(path, st.st_mtime_ns) or 'dir'
         full = full or name_of(path)
         if is_open and kind != 'file':
             kind = 'open'
@@ -189,6 +193,7 @@ class Tree:
     def note(self, shell) -> str:
         """The news for the DM, or '' if there is none."""
         name_of = names.for_other_nodes if shell.remote else names.to_aegis
+        self._kinds.refresh()
         self.selected = [s for s in self.selected if names.leads_away(s) or os.path.lexists(s)]
         rows = self.rows(name_of)
         self._looked, self._count = time.monotonic(), len(rows)

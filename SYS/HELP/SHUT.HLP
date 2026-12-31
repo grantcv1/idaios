@@ -4,17 +4,18 @@ Leave IdaiOS for the Linux console.
 
   SHUT [-F] [-POWEROFF]
 
-A DM command. SHUT closes every pad and returns you to the Linux shell
-IdaiOS was started from; type dm to come back. -F skips the check for
+A DM command: type it on the DM line (press CMD, F1). SHUT closes every
+pad and returns you to the Linux shell IdaiOS was started from; type dm
+to come back. -F skips the check for
 programs still running. -POWEROFF [ext] also turns the node off, after
 asking; that is never the default.
 
 Examples
-  $ shut
+  Command: shut
       Back to the Linux shell. The node stays on.
-  $ shut -poweroff
+  Command: shut -poweroff
       Turns the node off.
 
 Extensions to Aegis
-  -POWEROFF, coming back to a Linux shell, and typing SHUT at the $ prompt.
+  -POWEROFF, and coming back to a Linux shell.
   In Aegis SHUT was a DM command that shut the whole node down.

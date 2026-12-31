@@ -27,7 +27,7 @@ from typing import TextIO
 
 from .. import DN_HOME
 from ..net import mount
-from . import names, wild
+from . import dmnames, names, wild
 from .expr import ExprError, evaluate, to_text
 from .parser import (
     For,
@@ -60,7 +60,8 @@ ERROR = 3
 def dm_note(token: str, kind: str, text: str) -> str:
     """A note to the DM, written to standard output: the pad's own token (so that
     text in a file can't pass for one), the kind of note, and what it says.
-    ``dm`` runs a DM command (XDMC), ``help`` shows a page, ``program`` says who
+    ``dm`` runs a DM command (XDMC), in the directory that a ``from`` before it names,
+    ``help`` shows a page, ``program`` says who
     has the terminal (see lend_terminal), and ``where`` and ``echo`` are a shell
     on another node telling of its directory and terminal."""
     return f'\x1b]idaios;{token};{kind};{text}\x07'
@@ -210,6 +211,7 @@ def load_commands() -> None:
         stcode,
         text,
         treecmd,
+        types,
         wired,
         wireless,
     )
@@ -772,10 +774,16 @@ class Shell:
         return None
 
     def run_program(self, argv: list[Arg], stdin: TextIO, stdout: TextIO, stderr: TextIO) -> int:
+        from .commands.help import dm_entries  # which needs this module
+
         found = self.find_program(argv[0])
+        if self.for_the_dm(argv, found[0] if found else ''):
+            raise ShellError(dmnames.advice(argv[0], argv[1:], self))
         if found is None:
             if self.start_windows_program(argv):
                 return OK
+            if self.under_dm and argv[0].upper() in dm_entries():
+                raise ShellError(dmnames.advice(argv[0], argv[1:], self))
             raise ShellError(f'"{argv[0]}" - name not found')
         path, is_script = found
         args = self.program_args(argv[1:])
@@ -784,6 +792,18 @@ class Shell:
         if self.wants_screen(path, args, stdin, stdout):
             return self.borrow_screen(path, args)
         return self.run_linux([path, *args], stdin, stdout, stderr)
+
+    def for_the_dm(self, argv: list[Arg], path: str) -> bool:
+        """Is it a DM command, although Linux or Windows may have a program of that name?
+        A script of your own, in ~/com for one, comes first."""
+        if dmnames.moved(argv[0]):
+            return not path or dmnames.is_linux(path)
+        return (
+            self.under_dm
+            and argv[0].lower() == 'link'
+            and dmnames.is_linux(path)
+            and dmnames.linux_link_refuses(argv[1:])
+        )
 
     def start_windows_program(self, argv: list[Arg]) -> bool:
         """In WSL, a name Linux doesn't know may be a program in Windows's Start menu."""

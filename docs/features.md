@@ -24,7 +24,7 @@ else than they did in Aegis.
 * **About 75 commands**, including `LD`, `WD`, `ND`, `CATF`, `CPF`, `CPT`,
   `MVF`, `CHN`, `CRD`, `CRF`, `CRL`, `DLF`, `DLT`, `DLL`, `FPAT`, `CHPAT`, `ED`, `EDSTR`,
   `PST`, `SIGP`, `LLKOB`, `ULKOB`, `MTVOL`, `SALVOL`, `DATE`, `LVOLFS`, `ACL`, `HELP`, the variable and
-  flag built-ins, and `LO` / `SHUT` / `XDMC` to talk to the DM. Command names
+  flag built-ins, and `XDMC` to give the DM a command. As in Aegis, the shell works on files, programs and nodes and the DM on the screen, and each command has one place; a DM command typed at `$` is told so (extension). Command names
   ignore case. Anything else runs as a Linux program (extension); `/bin/sh`
   drops into a Linux shell in the same pad (extension).
 * **FPAT and CHPAT** use IdaiOS's own Aegis pattern translator
@@ -73,7 +73,14 @@ Everything is a pad, and the same keys work in all of them:
   ![A page from the web, and one in a directory](web.png)
 
 * **Addresses with `file:`** (extension): `file:///home/grant/a.html` and `file://node_7ffa/user/grant/a.html` work
-  wherever a pathname does. A directory with an `index.html` opens as that page with READ and `cv`; `opd` shows its files.
+  wherever a pathname does. A directory with an `index.html`, `index.md` or
+  `index.adoc` opens as that page with READ and `cv`; `opd` shows its files.
+
+* **Directory types** (extension): a directory can show what is in it. Make one with
+  `crd ~/notes -type notes`, and READ and `cv` show the directory as a page with its notes, the newest first, each by its
+  first line. A type is a small directory with an icon and a script in `~/user_data/types`, or in `/SYS/TYPES` for those that
+  come with IdaiOS, so you can add your own: `crty` makes one, `inty` installs one that somebody else made, `lty` lists them and
+  `dlty` deletes one. These were Aegis's commands for the types of files. The files stay plain files, and `opd` shows them. `HELP TYPES` has the rest.
 
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
@@ -124,7 +131,7 @@ Everything is a pad, and the same keys work in all of them:
   node has that node's ID under its icon. What runs in it goes on running. `WI` hides a window altogether.
 * **Shell windows close** when their shell ends, unless you say `WC -S`
   (extension; in Aegis they stayed unless you said `WC -A`).
-* **HELP opens in its own window**, from the shell or the DM line. One window is
+* **HELP opens in its own window**. One window is
   used again for every page (extension).
 * **`CP program`** runs a program in a window of its own, and
   `~/user_data/startup_dm` can lay out your screen with `WDF` and `CP`.
@@ -328,13 +335,15 @@ model it recommends for that; the pad shows which model answered.
   calculator, in any number base.
 * **DSPST**, the statistics display, draws bar charts of what the node is doing over the shell's
   window; `CLOCK` (extension) is a clock in a small one.
-* **A directory on top of a shell** (extension): `OPD` shows it as a tree of names, and `CV`,
+* **A directory on top of a shell** (extension): `OPD` shows it as a tree of names, and CV,
   READ or the right button on a directory open a window with one. A click selects a name, a
   box goes to a directory, and a name dragged to another directory moves there. Each of these is
   a command typed for you (`SEL`, `WD`, `CLD`, `MVF`), so the transcript has all you did and
   its lines can be run again as a script. A command that changes files waits for Return.
 
   ![A directory at the top of a shell's window](directory.png)
+* **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/links`:
+  web pages, files and directories. `LINK` adds what is in the window you are in, and `LINK name address` a web address.
 * **CALC** (extension) is a pocket calculator in a window: trigonometry, logarithms, powers and a
   memory, with keys to click or type. COPY takes its number, PASTE brings one, and UNDO takes
   back a key.
@@ -383,8 +392,8 @@ the details.
 
 ## Pictures of the screen
 
-`cpscr` copies the screen to a file, as on the Apollo. Here it is a PNG picture (extension; Aegis
-wrote its own GMF and GPR files), upright and dot for dot the size of the screen. On the DM line, or
+`cpo cpscr` on the DM line, or CPSCR in a shell, copies the screen to a file, as on the Apollo. Here it is a PNG picture (extension; Aegis
+wrote its own GMF and GPR files), upright and dot for dot the size of the screen. With CPO, or
 on Shift+Print Screen or Ctrl+Print Screen (extensions), the command itself isn't in the picture.
 Without a name the picture goes to `~/screens` (extension), which is the same folder from every node.
 If the node with your home is off, it goes to your home on this one, and CPSCR says so (extension).
@@ -458,5 +467,5 @@ K0 Max and K1 Max.
 [Keyboard maps to print](keymaps/README.md) has this one, one for a Samsung laptop, and paper cards for
 F1 to F12 on any keyboard and the uConsole.
 
-`SCALE [1|2|3|4|+|-|AUTO]` and `FONT [7x13|6x10|AUTO]`, on the DM line or at the
-`$` prompt, are extensions. They change the text size at once and remember it in `~/user_data/dm/settings`.
+`SCALE [1|2|3|4|+|-|AUTO]` and `FONT [7x13|6x10|AUTO]`, on the DM line, are extensions.
+They change the text size at once and remember it in `~/user_data/dm/settings`.

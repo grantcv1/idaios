@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 
 from ..wsl import WindowsError
-from . import wild
+from . import dmnames, wild
 from .regex import AegisRegexError
 
 #: Words that questions begin with.
@@ -69,7 +69,9 @@ def _known(text: str, shell) -> bool:
 
     words = text.split()
     return bool(words) and (
-        lookup_command(words[0]) is not None or shell.find_program(words[0]) is not None
+        lookup_command(words[0]) is not None
+        or dmnames.moved(words[0]) != ''
+        or shell.find_program(words[0]) is not None
     )
 
 

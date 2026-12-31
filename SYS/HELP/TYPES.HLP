@@ -1,0 +1,77 @@
+TYPES                                                   Aegis extension
+
+Directories that show what is in them: a directory of notes, a design.
+
+A directory can be of a type. A type has an icon and a script, and the
+script writes a page about the directory. CV and READ (F9) show that page.
+OPD shows the files, which stay plain files that every command works on.
+
+  $ crd ~/notes -type notes
+  Command: cv ~/notes
+
+CRD -TYPE writes the word notes in a file index.type in the new directory.
+That is all there is to it: nothing has to be registered but the type, so
+such a directory can be copied, moved and renamed like any other. To make
+one that you have a directory of notes: args notes >index.type
+
+The page is made anew each time you give CV. Made into an icon, the
+window has the type's picture and the directory's name. OPD's tree gives
+the type of each directory on this node under Type. WSAVE keeps the window.
+
+What CV shows of a directory, the first of these that there is
+  1  its own index.html, index.htm, index.md or index.adoc
+  2  the page of the type that its file index.type names, in one word
+  3  the page of the type whose files are in it (see below)
+  4  its files, as a tree
+  If the files are those of several types, you see the tree, and the DM
+  says which types. A file index.type settles it.
+
+The types
+  LTY lists them. One comes with IdaiOS: notes, for the text files in a
+  directory, the newest first, by their first lines.
+
+  crty photos               make a type, with files to change
+  inty kicad kicad.zip      install one that somebody else has made
+  dlty photos               delete one
+
+Making a type
+  CRTY makes one that works, and you change its files with CE.
+
+  A type is a directory in ~/user_data/types, and its name is the type's.
+  Those that come with IdaiOS are in /SYS/TYPES. If both have one of the
+  same name, yours is taken. Three text files are in it:
+
+  type   The first line says what it is. Each line below that is a name,
+         with wildcards if you like (HELP SHELL). A directory that has
+         all of them is of this type without index.type. There may be none.
+  icon   18 lines of 24 characters: # is a dot, anything else is none.
+  show   The script. It gets the directory's pathname as ^1, and runs in an
+         empty directory of its own. There it writes index.md or index.html,
+         and pictures if it likes. All that is gone with the window.
+
+  This one shows the photos in a directory, one below the other:
+
+    args "# Photos" "" >index.md
+    ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >>index.md
+
+  A script in another language begins with #! and its program, for example
+  #!/usr/bin/env python3. /SYS/TYPES/notes/show is one of those.
+
+When there is no page
+  A script has 10 seconds. If it takes longer, fails or writes no page, you
+  see the files, and the DM says why. What it has written to its error
+  output last is shown there. You can go on working while it runs.
+
+Whose script it is
+  Only scripts in the two directories above are run. A directory can name
+  a type, but it can't bring a script, so CV on somebody else's directory
+  runs nothing of theirs. For a directory on another node the script runs
+  on yours, with your types.
+
+Extensions to Aegis
+  All of it. Aegis had types too, with CRTY, INTY, LTY and DLTY, but for
+  files: each named a program that could read and write them, and every disk
+  had its own list. They had no icon, no script, and nothing to do with
+  directories.
+
+See also: CRD, CRTY, DLTY, INTY, LTY, CV, OPD, MARKDOWN, SCRIPTS

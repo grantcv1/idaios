@@ -38,6 +38,8 @@ from .node import Node, find_node, local_node
 
 NET_ROOT = '//'
 _WEB = re.compile(r'https?://\S+', re.I)
+_SITE = re.compile(r'www\.[\w-]+(\.[\w-]+)+(/\S*)?', re.I)  # as people write it
+_LIKE_A_SITE = re.compile(r'[\w.-]+\.(com|org|net|edu|gov|io|dev)(/\S*)?', re.I)
 _FILE = re.compile(r'file:(?://([^/?#]*))?(/[^?#]*)', re.I)
 LOCAL_ROOT = Path(os.environ.get('IDAIOS_LOCAL_ROOT', '/local_user'))
 
@@ -441,6 +443,13 @@ def node_name(name: str) -> str:
     return first if first and find_node(first) else ''
 
 
+def web_address(text: str) -> str:
+    """The address that this is, with the https:// that people leave out before www, or ''."""
+    if _WEB.fullmatch(text):
+        return text
+    return f'https://{text}' if _SITE.fullmatch(text) else ''
+
+
 def web_link(path: str) -> str:
     """The web address that a link leads to, by way of others if need be, or ''.  A link
     has only text in it, so CRL can put an address there."""
@@ -449,15 +458,26 @@ def web_link(path: str) -> str:
             to = os.readlink(path)
         except OSError:
             return ''
-        if _WEB.fullmatch(to):
-            return to
         path = os.path.join(os.path.dirname(path), to)
+        if (address := web_address(to)) and (address == to or not os.path.lexists(path)):
+            return address
     return ''
+
+
+def leads_nowhere(path: str) -> str:
+    """What to say of a link to a name that isn't there, or '' if this is none."""
+    if not os.path.islink(path) or os.path.exists(path) or web_link(path):
+        return ''
+    to = os.readlink(path)
+    hint = '.  A web address begins with https://' if _LIKE_A_SITE.fullmatch(to) else ''
+    return f'leads to "{leads_to(path)}", which is not there{hint}'
 
 
 def why_not(path: str, said: str) -> str:
     """What to say when a file can't be read: ``said``, or that there is only a link."""
-    return 'is a link to a web page.  CV shows it' if web_link(path) else said
+    if web_link(path):
+        return 'is a link to a web page.  CV shows it'
+    return leads_nowhere(path) or said
 
 
 def for_other_nodes(path: str) -> str:

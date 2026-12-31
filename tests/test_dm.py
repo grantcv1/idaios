@@ -43,7 +43,7 @@ def test_legend_shows_network_name(dm):
 
 def test_xdmc_reaches_the_dm(dm):
     assert wait_for(dm, lambda: dm.transcript.partial_text == '$ ')
-    type_line(dm, 'shut')
+    type_line(dm, 'xdmc shut')
     assert wait_for(dm, lambda: dm.exit_action == 'shut')
 
 

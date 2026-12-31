@@ -167,8 +167,18 @@ A link can also stand for a web address. CV and k{READ} then show the page, and 
 
 ```
 $ «crl apollo https://en.wikipedia.org/wiki/Apollo_Computer»
-$ «cv apollo»
+Command: «cv apollo»
 ```
+
+### Keeping the Links You Use Most {.ext}
+
+Press CTRL/D, and a window shows the directory `~/links`. Open a name in it with two quick clicks, or with the arrow keys and RETURN. CTRL/D again puts the window away. i{LINKS command} i{shortcuts} i{bookmarks} i{CTRL/D}
+
+To add the page, the file or the directory that you are looking at, press k{CMD} and type LINK. The DM line suggests a name, a page's title for instance. Change it if you like, and press RETURN. i{LINK command}
+
+For a web address, type both: `link boeing https://www.boeing.com`.
+
+The links are made with CRL and deleted with DLL like all others, and you can sort them into directories. `help links` has the rest.
 
 ## Finding What IdaiOS Keeps
 
@@ -190,7 +200,7 @@ t{places} lists some places worth knowing. The directory `user_data` is made the
 * Docker containers listed in the network root directory.
 * `/SYS` as the name of IdaiOS's own folder.
 * `~`*name* as somebody's home directory.
-* Links that lead to web addresses.
+* Links that lead to web addresses, and LINKS and LINK with the directory `~/links`.
 * CASEMODE, which chooses whether wildcards ignore case.
 
 The directory `/user`, with a home for each person, is not in the 1987 manuals. It is a custom that an Apollo user remembers. In the manuals a home could be any directory on any node.

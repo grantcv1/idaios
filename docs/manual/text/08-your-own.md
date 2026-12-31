@@ -116,10 +116,49 @@ $ «csr -a ~/bin»
 If you write commands, write help for them. x{} A help page is a plain text file with a name in capitals that ends in `.HLP`. Put it in `~/user_data/help`. This makes a page for the command `greet`: i{help!writing pages}
 
 ```
-$ «ce ~/user_data/help/GREET.HLP»
+Command: «ce ~/user_data/help/GREET.HLP»
 ```
 
 From then on, `help greet` shows it, and `help -search` finds it.
+
+## Adding Directory Types {.ext}
+
+Chapter 3 showed a directory of notes that opens as a page. You can teach the system other kinds of directories. x{} CRTY makes a type, here one for photos: i{directory types!making} i{types!of directories} i{CRTY command}
+
+```
+$ «crty photos»
+Type "photos" created.  Edit its files in /user/grant/user_data/types/photos
+```
+
+It works as it is, and shows a list of the files. To make it your own, change its three text files with CE:
+
+<div class="deflist" markdown="1">
+
+| | |
+|---|---|
+| `type` | What it is, in one line. Below that, names or wildcards, one to a line: a directory that has all of them is of this type. |
+| `icon` | 18 lines of 24 characters, where `#` is a dot. The window shows it as an icon. |
+| `show` | A script. It gets the directory's name as `^1` and writes a page, `index.md` or `index.html`. |
+
+</div>
+
+This `show` puts the photos of a directory on a page:
+
+```
+args "# Photos" "" >index.md
+ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >>index.md
+```
+
+Now `crd ~/crete -type photos` makes a directory that opens as such a page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files.
+
+LTY lists the types, and DLTY deletes one. INTY installs one that somebody else has made, from a directory or a zip file. Read its script `show` first, since CV runs it with all the rights you have. i{INTY command} i{LTY command} i{DLTY command}
+
+```
+$ «inty kicad ~/downloads/kicad-type.zip»
+$ «lty»
+```
+
+`help types` has the rest.
 
 ## Choosing How It Looks
 
@@ -131,7 +170,7 @@ Two more DM commands go with it. INV shows the windows white on black, and BGC m
 
 ## Setting Up the Key Card {.ext}
 
-The key card shows when you hold CTRL or SHIFT. x{} KEYCARD changes that, on the DM line or at the `$` prompt: i{KEYCARD command} i{key card!setting up}
+The key card shows when you hold CTRL or SHIFT. x{} KEYCARD changes that, on the DM line: i{KEYCARD command} i{key card!setting up}
 
 !table(keycardopts | Options of KEYCARD)
 
@@ -165,6 +204,7 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 * The black desktop after MONO. In Aegis it was grey until you gave BGC -OFF.
 * ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.
+* Directory types in `~/user_data/types`, and CRTY, INTY, LTY and DLTY for them. On the Apollo these commands were for the types of files, and a compiled program stood behind each type.
 * KEYCARD, and SHIFT/F6 for it.
 * SCALE, FONT, STATUS and SAVER, and that SCRTO's setting is remembered.
 

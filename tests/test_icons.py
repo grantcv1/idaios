@@ -25,7 +25,7 @@ def test_crp_has_the_other_nodes_id(d):
     d.type('crp //node_4e0\n')
     assert d.wait(lambda: win.session.where and win.node == '//node_4e0')
     assert win.icon_label() == '4E0'
-    d.type('lo\n')
+    d.ctrl('z')
     assert d.wait(lambda: not win.node)
     assert win.icon_label() == 'SHELL'
     win.take_note('node', '//docker_5dc4')
@@ -60,7 +60,7 @@ def test_a_message_is_a_mailbox(d, folder, tmp_path):
         ('mail 1', 'READ'),
         ('mail 2', 'READ'),
         ('mail grant', 'EDIT'),
-        (f'cv {tmp_path}/7', 'READ'),
+        (f'xdmc cv {tmp_path}/7', 'READ'),
     ):
         shell = d.dm.cur
         d.type(line + '\n')

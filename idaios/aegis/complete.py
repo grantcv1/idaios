@@ -131,7 +131,9 @@ def word_at(line: str, syntax: Syntax = SHELL) -> Word | None:
             return Word(m.start(), text, '>' if redirected else command)
         if m['word'].upper() in AFTER_A_COMMAND:
             command = ''
-        elif not redirected and not command and text.upper() not in BEFORE_A_COMMAND:
+        elif (not redirected and command == 'XDMC') or (
+            not redirected and not command and text.upper() not in BEFORE_A_COMMAND
+        ):
             command = text.upper()
         redirected = False
     return None
@@ -228,6 +230,8 @@ def _look(word: Word, place: Place) -> tuple[str, str, Iterable[str]]:
     named = '/' in text or text.startswith('\\')
     if not word.command and place.commands and not named:
         return '', text, _commands(text, place)
+    if word.command == 'XDMC' and not named:
+        return '', text, _dm_commands(text)
     if word.command == 'HELP' and not named:
         load_commands()
         return '', text, _in_case_of(text, {*topics(), *COMMANDS, *dm_entries()})
@@ -282,9 +286,13 @@ def _in_case_of(typed: str, found: Iterable[str]) -> list[str]:
     return [n if typed.isupper() else n.lower() for n in found]
 
 
+def _dm_commands(leaf: str) -> list[str]:
+    return _in_case_of(leaf, (n for n in dm_entries() if n.isalpha()))
+
+
 def _commands(leaf: str, place: Place) -> list[str]:
     if place.syntax is DM_LINE:
-        return _in_case_of(leaf, (n for n in dm_entries() if n.isalpha()))
+        return _dm_commands(leaf)
     load_commands()
     out, typed = _in_case_of(leaf, COMMANDS), _alike(leaf)
     for rule in place.search:

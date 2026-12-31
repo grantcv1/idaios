@@ -14,7 +14,8 @@ from urllib.parse import unquote
 
 import pygame
 
-from ..aegis import names
+from ..aegis import dirtypes, names
+from ..aegis.dirtypes import MARK, DirectoryType
 from . import browser
 from .commands import DMError
 from .cssvalue import Screen
@@ -22,9 +23,12 @@ from .document import AT_ONCE
 from .formatted import FormattedWindow, format_of, index_in, needs
 from .markup import WIDEST, Shown
 from .script import Command
+from .typed import TypeWindow
 from .web import address_at, is_address
 from .webwin import WebWindow
-from .window import EditWindow, View
+from .window import EditWindow, View, Window
+
+MADE = 'This page is made from the files here.  OPD shows them.'
 
 
 class Reading:
@@ -62,6 +66,71 @@ class Reading:
         win.news()
         return ''
 
+    # -------------------------------------------------------------- directories of a type
+    def show_directory(self, path: str, region: pygame.Rect | None) -> None:
+        """The page that its type makes of it, or the files in it, and why."""
+        kind, why = self.type_of(path)
+        if kind:
+            place = names.real(path)
+            for win in self.windows:
+                if isinstance(win, TypeWindow) and names.real(win.pad.path) == place:
+                    win.kind = kind
+                    win.read_again()
+                    self.open_window(win)
+                    self.dm_output = 'Reading it again ...'
+                    return
+            why = self.open_typed(path, kind, region)
+            if not why:
+                self.dm_output = MADE
+                return
+        self.open_directory(path, region)
+        self.dm_output = why
+
+    def type_of(self, path: str) -> tuple[DirectoryType | None, str]:
+        """A directory's type, or what to say if there is none though there might be."""
+        home, off = names.home_to_use()
+        try:
+            found = os.listdir(path)
+        except OSError:
+            return None, ''  # the shell that opens there says what is wrong
+        kinds, mark = dirtypes.fitting(path, found, dirtypes.types_in(home))
+        if len(kinds) > 1:
+            both = ' and '.join(k.name for k in kinds)
+            return None, f'It could be any of {both}.  A file {MARK} with one of them settles it.'
+        if mark and not kinds:
+            return None, f'"{mark[:40]}" in {MARK} - no such type{off and f": {off}"}'
+        return (kinds[0] if kinds else None), ''
+
+    def open_typed(self, path: str, kind: DirectoryType, region: pygame.Rect | None) -> str:
+        """Returns '', or why it can't be, and then there is no window."""
+        win = TypeWindow(path, kind, self._wake, self.page_screen(region))
+        if self.missing is None:  # at log-in, there are more windows to come
+            win.doc.opened.wait(AT_ONCE)
+        if win.doc.problem:
+            win.close()
+            return win.why_not()
+        self.add_window(win, region)
+        win.news()
+        return ''
+
+    def show_files_for(self, win: TypeWindow) -> None:
+        """The script has failed after all, or took too long."""
+        before = self.cur
+        self.remove_window(win)
+        self.open_directory(win.pad.path, win.rect.copy())
+        self._instead_of(win)
+        if before is not win and before in self.windows:
+            self.show(before)  # you went on with something else meanwhile
+        self.dm_output = win.why_not()
+
+    def _instead_of(self, win: Window) -> None:
+        """The new window takes the place of one that is gone."""
+        new = self.cur
+        new.icon, new.hidden, new.saved_as = win.icon, win.hidden, win.saved_as
+        if new.icon:
+            self.place_icon(new)
+        self.into_pile(new)
+
     def formatted_news(self) -> None:
         for win in [w for w in self.windows if isinstance(w, FormattedWindow)]:
             if not win.news():
@@ -69,6 +138,8 @@ class Reading:
             self.dirty = True
             if isinstance(win, WebWindow) and win.doc.file:
                 self.show_web_file(win)
+            elif isinstance(win, TypeWindow) and win.doc.problem:
+                self.show_files_for(win)
             else:
                 self.fit(win)
 
@@ -98,7 +169,12 @@ class Reading:
             self.new_web_window(win.address, self.region_for(cmd), run=win.run)
             self.cur.start = win.here()
         elif cmd.name == 'CC':
-            self.open_formatted(win.pad.path, self.region_for(cmd), run=win.run)
+            if isinstance(win, TypeWindow):
+                if why := self.open_typed(win.pad.path, win.kind, self.region_for(cmd)):
+                    raise DMError(why)
+            else:
+                self.open_formatted(win.pad.path, self.region_for(cmd), run=win.run)
+                self.cur.folder = win.folder
             new = self.cur
             new.start = win.here()
             if new.doc.opened.is_set():
@@ -135,12 +211,20 @@ class Reading:
         if file:
             run = win.run and format_of(file) in ('HTML', None)
             self.open_file(unquote(path), file, True, True, anchor=anchor, run=run)
+            self.share_folder(win, file)
         elif is_address(link) and isinstance(win, WebWindow):
             self.follow_web(win, link, own or isinstance(link, Shown))
         elif is_address(link):
             self.open_web(link)
         else:
             self.dm_output = f'It leads to {link}'
+
+    def share_folder(self, win: FormattedWindow, file: str) -> None:
+        """A file that was made with a page is needed until the last window on them closes."""
+        new = self.cur
+        made = win.folder and file.startswith(win.folder.name + '/')
+        if made and isinstance(new, EditWindow) and new.pad.path == file:
+            new.folder = win.folder
 
     def follow_web(self, win: WebWindow, link: str, own: bool) -> None:
         """In this window, a new one or the one of that name, as HTML has it."""
@@ -321,11 +405,8 @@ class Reading:
             return
         new = self.cur
         new.pad.title, new.addresses, new.folder = page, addresses, file.folder
-        if win not in self.windows:  # it takes that window's place
-            new.icon, new.hidden, new.saved_as = win.icon, win.hidden, win.saved_as
-            if new.icon:
-                self.place_icon(new)
-            self.into_pile(new)
+        if win not in self.windows:
+            self._instead_of(win)
         if before is not win and before in self.windows:
             self.show(before)  # you went on with something else meanwhile
 

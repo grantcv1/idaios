@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""The page of a directory of notes: the newest first, each by its first line.
+
+It is given the directory's name, and writes index.md where it is started."""
+
+import os
+import re
+import sys
+import time
+from urllib.parse import quote
+
+MOST_TITLE = 100
+NOT_LISTED = ('.bak', '~')  # what EDIT keeps of a file from before a change
+
+
+def first_line(path):
+    """The first line with something on it, without its marks; None if it isn't text."""
+    with open(path, 'rb') as f:
+        start = f.read(8192)
+    if b'\0' in start or start.startswith(b'%PDF'):
+        return None
+    lines = (re.sub(r'^[#=\s]+', '', line) for line in start.decode('utf-8', 'replace').splitlines())
+    line = next((line.strip() for line in lines if line.strip(' -=*')), '')
+    return line if len(line) <= MOST_TITLE else line[:MOST_TITLE].rsplit(' ', 1)[0] + ' ...'
+
+
+def link(text, path):
+    # every sign that means something in Markdown stands for itself here
+    plain = re.sub(r'([\\`*_{}\[\]()<>#+.!|~&$^:-])', r'\\\1', text)
+    return f'[{plain}]({quote(os.fsencode(path))})'
+
+
+def main(directory):
+    notes, others = [], []
+    for name in sorted(os.listdir(directory)):
+        path = os.path.join(directory, name)
+        if name.startswith('.') or name.endswith(NOT_LISTED) or name == 'index.type':
+            continue
+        try:
+            title = None if not os.path.isfile(path) else first_line(path)
+            when = os.path.getmtime(path)
+        except OSError:
+            title, when = None, 0  # a link that leads nowhere, or not for us to read
+        if title is None:
+            others.append(link(name + '/' * os.path.isdir(path), path))
+        else:
+            notes.append((when, link(title or name, path)))
+    notes.sort(key=lambda note: note[0], reverse=True)
+    with open('index.md', 'w', encoding='utf-8', errors='replace') as page:
+        name = re.sub(r'([\\`*_<>&\[\]])', r'\\\1', os.path.basename(directory))
+        print(f'# {name}\n', file=page)
+        for when, note in notes:
+            print(f'* {time.strftime("%Y/%m/%d", time.localtime(when))}  {note}', file=page)
+        if not notes:
+            print('There are no notes here yet.', file=page)
+        if others:
+            print('\n## Also here\n', file=page)
+            for other in others:
+                print(f'* {other}', file=page)
+
+
+main(sys.argv[1])

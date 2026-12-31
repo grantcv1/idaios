@@ -2,13 +2,21 @@ CRD (CREATE_DIRECTORY)                                      IdaiOS help
 
 Make new directories.
 
-  CRD pathname ...
+  CRD pathname ... [-TYPE type_name]
 
 Each name must be new, and its parent must already exist; CRD makes one
 level at a time.
 
+  -TYPE type_name  [ext] Make them of this type, so that CV shows a page
+         about what is in them (HELP TYPES). LTY lists the types. The name
+         is kept in the file index.type in the directory.
+
 Examples
   $ crd notes
   $ crd notes notes/old
+  $ crd ~/notes -type notes
 
-See also: DLT, LD
+Extensions to Aegis
+  -TYPE. In Aegis, directories had no types that you could choose.
+
+See also: DLT, LD, LTY, TYPES

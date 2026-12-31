@@ -18,6 +18,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from ..aegis import names
 from ..net import mount
@@ -25,6 +26,9 @@ from ..net.peers import NetError
 from . import editpad
 from .editpad import Mark, PadError
 from .window import ShellWindow, View, Window
+
+if TYPE_CHECKING:
+    from .cpo import Job
 
 AT_ONCE = 0.2  # seconds that nobody minds
 AT_THE_END = 2.0  # and those that SHUT may take for what is still to be written
@@ -53,7 +57,8 @@ class Spot:
 
     cur: Window | None
     last: Window | None
-    source: Window | None
+    source: Window | Job | None
+    source_folder: str
     focus: str
     view: View | None
     line: int
@@ -152,6 +157,7 @@ class Waiting:
             self.cur,
             self.last,
             self.source,
+            self.source_folder,
             self.focus,
             view,
             view.line if view else 0,
@@ -162,7 +168,8 @@ class Waiting:
         )
 
     def go_to_spot(self, spot: Spot) -> None:
-        self.cur, self.last, self.source, self.focus = spot.cur, spot.last, spot.source, spot.focus
+        self.cur, self.last, self.focus = spot.cur, spot.last, spot.focus
+        self.source, self.source_folder = spot.source, spot.source_folder
         if spot.view:
             if spot.view is not self.dm_view:
                 self.cur.active = spot.view
@@ -220,7 +227,7 @@ class Waiting:
         except (DMError, PadError, OSError) as exc:
             self.complain(exc)
             self.take_marks([])
-        self.source = None
+        self.source, self.source_folder = None, ''
         if moved and not self.asking and (here.cur is None or here.cur in self.windows):
             here.marks = []
             self.go_to_spot(here)

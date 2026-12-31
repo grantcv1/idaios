@@ -37,7 +37,7 @@ know a part of. WIN paint starts it if just one name has "paint" in it.
              file that is there already is never written over.
 
 To put a picture of the uConsole's screen on a web page such as Facebook:
-type cpscr on the uConsole's DM line, then here, on the PC:
+type cpo cpscr on the uConsole's DM line, then here, on the PC:
 
   $ win -copy
   C:\Users\tom\Pictures\IdaiOS\screen_7ffa_20261229_081500.png

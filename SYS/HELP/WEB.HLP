@@ -5,7 +5,7 @@ Web pages, read in a pad like any other text.
 READ (F9) and CV take a web address as well as a pathname. The page opens
 in a window, and the legend shows its address.
 
-  $ cv https://en.wikipedia.org/wiki/Apollo_Computer
+  Command: cv https://en.wikipedia.org/wiki/Apollo_Computer
 
 Write all of it, with https:// or http:// in front. An address with ; or @
 or ' in it means something else at the $ prompt: use READ, which takes it
@@ -14,7 +14,9 @@ as it is.
 A link can lead to a page, and then its name is enough (HELP CRL):
 
   $ crl apollo https://en.wikipedia.org/wiki/Apollo_Computer
-  $ cv apollo
+  Command: cv apollo
+
+LINK on the DM line makes one for the page in this window (HELP LINKS).
 
 A page in a file here opens too: cv page.html (HELP MARKDOWN). Its address
 as a browser has it works as well (see below).
@@ -43,8 +45,8 @@ How a page looks
 Addresses that begin with file:
   They work wherever a pathname does, in any command:
 
-  $ cv file:///home/grant/my%20page.html
-  $ cv file://node_7ffa/user/grant/page.html#prices
+  Command: cv file:///home/grant/my%20page.html
+  Command: cv file://node_7ffa/user/grant/page.html#prices
 
   With three slashes the file is on this node. After two comes the name of
   a node. %20 is a blank, as in any address. After # comes a place in the
@@ -88,4 +90,4 @@ Extensions to Aegis
   don't know of it. But the // in front of a web address is from Apollo:
   Tim Berners-Lee, who made the web, is quoted as having copied it.
 
-See also: BROWSE, CRL, CV, MARKDOWN, PICTURES, BORROW, DM_EDIT
+See also: BROWSE, CRL, CV, LINKS, MARKDOWN, PICTURES, BORROW, DM_EDIT

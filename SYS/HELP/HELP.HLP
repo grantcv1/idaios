@@ -15,8 +15,10 @@ shell pad and prints straight into the transcript.
 
 In a shell pad the page opens in the help window, and the cursor goes to
 it. EXIT (F11) closes it and goes back to the shell; the next HELP uses the
-same window. When you pipe or redirect HELP, the page is plain output. HELP
-works on the DM line too.
+same window. When you pipe or redirect HELP, the page is plain output.
+
+HELP is a shell command. On the DM line the HELP key (Shift+F12) shows what
+the keys do, and cv /SYS/HELP/LD.HLP opens the page of LD.
 
 HELP COMMANDS lists every command IdaiOS knows. HELP TOPICS [ext]
 lists every page, and HELP EXTENSIONS [ext] what IdaiOS adds to Aegis.

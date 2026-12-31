@@ -29,7 +29,7 @@ import tempfile
 import textwrap
 
 from ... import SYS_DIR
-from .. import names
+from .. import dmnames, names
 from ..shell import COMMANDS, FALSE, OK, Ctx, ShellError, command
 
 
@@ -61,6 +61,8 @@ def find_page(topic: str) -> str | None:
     info = COMMANDS.get(t)
     if info is not None and info.name in pages:
         return pages[info.name]
+    if dmnames.moved(t) in pages:
+        return pages[dmnames.moved(t)]
     if t.endswith('OFF') and t[:-3] + 'ON' in pages:  # EOFF -> EON.HLP
         return pages[t[:-3] + 'ON']
     return None
@@ -180,7 +182,8 @@ def commands_text() -> str:
         '[ext] marks commands that Aegis did not have (HELP EXTENSIONS).\n\n'
         + '\n'.join(rows)
         + '\n'
-        "\nHELP DM_COMMANDS lists the Display Manager's commands.\n"
+        "\nHELP DM_COMMANDS lists the Display Manager's commands, such as CV and CE.\n"
+        'They are for the DM line (CMD, F1).  At the $ prompt put XDMC in front: xdmc cv name\n'
         '\nAnything else you type is looked up on the command search rules (CSR)\n'
         'and run as a Linux program.\n'
     )

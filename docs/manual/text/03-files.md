@@ -19,10 +19,10 @@ Move through it with the arrow keys, PGUP and PGDN. CTRL/B goes to the end, and 
 There are two quicker ways to open a file.
 
 * If its name is on the screen, in a listing for instance, point to it with the mouse and press the **right button**. Or put the cursor on the name and press SHIFT/F9. i{mouse!reading a file with}
-* At the `$` prompt, type CV and the name. x{} i{CV command}
+* Press k{CMD} (F1), and type CV and the name. i{CV command}
 
     ```
-    $ «cv report.txt»
+    Command: «cv report.txt»
     ```
 
 To close the window, press k{EXIT} (F11). i{EXIT key}
@@ -69,7 +69,7 @@ To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9.
 k{READ} and CV take a web address as well as a file name. The page opens in a pad, as in f{web}, and you scroll, search and copy in it as in any other. x{} i{web pages} i{addresses on the web}
 
 ```
-$ «cv https://en.wikipedia.org/wiki/Apollo_Computer»
+Command: «cv https://en.wikipedia.org/wiki/Apollo_Computer»
 ```
 
 !fig(web | A Page From the Web, and One in a Directory | f_web.png | 5.0in)
@@ -81,25 +81,38 @@ The page has its own colors, columns and boxes, as far as a pad can show them. T
 What the page is about comes first, and its menus are at the end. CV doesn't run the programs that a page may have in it. If a page comes up empty, use BROWSE instead: x{} i{BROWSE command} i{JavaScript}
 
 ```
-$ «browse hackaday.com»
+Command: «browse hackaday.com»
 ```
 
 Chrome, Chromium or Edge then runs the page out of sight, and what comes of it opens in the same kind of window. If the node has none of them, run the installer again with the option `--chromium`. See Appendix A. A site that you work in, such as a map or your mail, still needs a real browser. `help web` and `help browse` have the rest.
 
 ### Reading Pages That Are Files
 
-A directory that has a file `index.html` in it opens as that page with CV and k{READ}. OPD shows its files, and so does the right mouse button on its name. x{} i{index.html file} i{directories!shown as a page}
+A directory that has a file `index.html`, `index.md` or `index.adoc` in it opens as that page with CV and k{READ}. If there are several, you see the first in this order. OPD shows its files, and so does the right mouse button on its name. x{} i{index.html file} i{index.md file} i{directories!shown as a page}
 
 ```
-$ «cv ~/site»
+Command: «cv ~/site»
 $ «opd ~/site»
 ```
+
+### Directories That Show What Is in Them {.ext}
+
+A directory can also be of a **type**, and then CV and k{READ} show a page that is made from its files. IdaiOS comes with one type, for notes. Name the type when you make the directory: x{} i{directory types} i{types!of directories} i{notes!a directory of} i{CRD command!-TYPE}
+
+```
+$ «crd ~/notes -type notes»
+Command: «cv ~/notes»
+```
+
+The page lists the notes, the newest first, each by its first line, and a click opens one. Give CV again after you have changed something, and the page is made anew. The notes are files like any others. OPD shows them, and names the type of each directory under Type. CRD has written the word `notes` in a file `index.type` there, and you can write it yourself to make a directory of notes out of one that you have. i{index.type file} Chapter 8 tells how to make a type of your own.
+
+### Addresses of Files {.ext}
 
 A browser has an address for a file too, which begins with `file:`. You can type it wherever a file name goes. With three slashes the file is on the node you are on. After two comes the name of a node: x{} i{file: addresses} i{addresses of files}
 
 ```
-$ «cv file:///home/grant/site/index.html»
-$ «cv file://node_7ffa/user/grant/site/index.html»
+Command: «cv file:///home/grant/site/index.html»
+Command: «cv file://node_7ffa/user/grant/site/index.html»
 ```
 
 A page from the web can't lead you to a file here. Only your own files and what you type can.
@@ -114,7 +127,7 @@ Edit file: «todo.txt»
 
 An edit window opens. The `I` in its legend means that what you type is inserted where the cursor is. Type, and the text is in the file's pad. There is nothing to turn on first.
 
-At the `$` prompt you can type CE and the name instead. x{} CE takes several names, and wildcards. i{CE command}
+You can also press k{CMD} and type CE and the name. In a shell, `xdmc ce` and the name do the same. i{CE command}
 
 ### Saving Your Work
 
@@ -297,7 +310,7 @@ You can type commands as before, or use the mouse. What you do with the mouse be
 |---|---|
 | Click a name | Selects it, with SEL. With SHIFT, it is added to the ones selected before. i{SEL command} |
 | Click a box | Goes to the directory with WD, which opens it, or closes it with CLD. With SHIFT it is OPD: the directory opens, and you stay where you are. i{CLD command} |
-| Click a selected name | Goes to the directory, or reads the file with CV. |
+| Click a selected name | Goes to the directory, or reads the file with XDMC CV. |
 | Click with the right button | Reads the file, or opens the directory, in a new window. |
 | Drag a name to a directory | Types an MVF command. To another node, it is a CPF or CPT. |
 
@@ -359,10 +372,10 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 
 * What the letters of MTVOL and DMTVOL stand for, the list that MTVOL alone shows, and `/windows`. In Aegis, W was a Winchester disk, S a storage module and F a floppy disk.
 
-* CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown, AsciiDoc and HTML files shown formatted, and following their links with a click or RETURN.
-* Web pages in windows with their style sheets, a directory's `index.html` shown as its page, addresses with `file:`, links that lead to them, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
+* Web pages in windows with their style sheets, a directory's index page shown for it, addresses with `file:`, links that lead to them, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
+* Directory types: -TYPE for CRD, `index.type`, the type `notes`, and pages that a script makes from the files in a directory. Aegis's types were for files, and each had a program, not a script or an icon.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * OPD, CLD, SEL and UNSEL, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
