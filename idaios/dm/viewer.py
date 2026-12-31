@@ -14,19 +14,14 @@ import pygame
 
 from ..aegis import regex
 from .commands import DMError
-from .document import NEEDS_POPPLER, NEEDS_RSVG, PDF, PDF_DPI, SVG
+from .document import AT_ONCE, NEEDS_POPPLER, NEEDS_RSVG, PDF, PDF_DPI, SVG
+from .formatted import FormattedWindow
+from .look import HOLE
 from .picturewin import ZOOMS, PictureWindow, dither, picture_area
 from .script import Command, Point
 
-#: Seconds that CV waits, so that a window opens in its right shape at once.
-AT_ONCE = 0.4
-
 #: A page fewer dots wide than this can't be read.
 TOO_NARROW = 640
-
-#: What the picture area of a window is filled with while the screen is drawn small,
-#: to be enlarged later.  The dots of the picture itself go there after that.
-HOLE = (255, 0, 254)
 
 #: Single keys, each short for a command.
 LETTERS = {
@@ -358,11 +353,15 @@ def enlarged(dm) -> pygame.Surface:
         return pic
     w, h = pic.get_size()
     big = pygame.transform.scale(pic, (w * dm.scale, h * dm.scale))
-    shown = [w for w in dm.stack if isinstance(w, PictureWindow) and w.on_screen]
+    kinds = (PictureWindow, FormattedWindow)
+    shown = [w for w in dm.stack if isinstance(w, kinds) and w.on_screen]
     if not shown or dm.state == 'locked':
         return big
     out = pygame.Surface(big.get_size())
     for win in shown:  # from the bottom of the pile to the top
+        if isinstance(win, FormattedWindow):
+            win.draw_pictures(dm, out)
+            continue
         border, paper = dm.colors_of(win)
         a = picture_area(dm, win)
         ink = border if border != paper else dm.pal.text

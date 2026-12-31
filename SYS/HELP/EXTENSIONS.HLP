@@ -27,6 +27,7 @@ Commands that are all ours
   KEYCARD      the key card on the screen: when it shows, and the keypad on it
   KEYPAD       a numeric keypad as the Apollo's left-hand keys
   LOCAL        a language model on one of your own nodes, for ASK
+  MARKDOWN     Markdown and AsciiDoc files as they are meant to be read
   MCP          the tools IdaiOS offers to other programs
   NETMAP       a map of the nodes and their containers
   PICTURES     pictures, SVG drawings and PDF files in a window
@@ -55,7 +56,7 @@ Additions to Aegis commands
   CRP          Docker containers; //node without -ON; LO comes back
   CSR          /SYS/COM and the Linux PATH in the default list
   CTNODE       -AT, -LOGIN, network codes, telling the other nodes
-  CV           pictures, PDFs; at the $ prompt, with wildcards, several names
+  CV           pictures, PDFs, Markdown, AsciiDoc; at the $ prompt, wildcards
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
   ED           the reason after the ?; a status for scripts

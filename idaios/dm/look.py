@@ -57,6 +57,10 @@ MONO = Palette(
     cursor=(0, 0, 0),
     mark=(0, 0, 0),
 )
+#: Where a picture goes while the screen is drawn small, to be enlarged later.  The dots of
+#: the picture itself go there after that.
+HOLE = (255, 0, 254)
+
 BLACK, GREY, WHITE = (0, 0, 0), (0xA8, 0xA8, 0xA8), (255, 255, 255)
 
 

@@ -52,6 +52,16 @@ An SVG drawing opens in the same way, and stays sharp however far you zoom in. I
 
 With the mouse, you can drag the page about in its window. `help pictures` has the rest.
 
+### Reading Markdown and AsciiDoc Files
+
+Many files that come with programs, `README.md` for instance, are written in Markdown or AsciiDoc: text with small marks for headings, lists and tables. Open one with k{READ} or CV, and you see it as it is meant to be read, as in f{formatted}. x{} i{Markdown files} i{AsciiDoc files} i{README files}
+
+!fig(formatted | A Markdown File, Formatted and as Text | f_formatted.png | 5.0in)
+
+You can scroll, search and copy in it as in any other pad. A link has a line under it. Put the cursor on it and press RETURN to go where it leads: to another place, to another file, or, for a web page, to a message with its address. x{} i{links, following}
+
+To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9. The two forms can be open side by side, and k{SAVE} brings the formatted one up to date. `help markdown` has the rest.
+
 ## Editing a File
 
 Press k{EDIT} (F10) and type the name of the file you want to change, or a new name to create a file. i{editing files} i{EDIT key} i{creating a file}
@@ -250,6 +260,7 @@ Aegis kept a list of rights as long as you liked for each file. These are Linux 
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN. The DM showed only text.
+* Markdown and AsciiDoc files shown formatted, and following their links with RETURN.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
