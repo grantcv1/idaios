@@ -194,8 +194,7 @@ def test_a_link_that_leads_nowhere_says_so(start, tmp_path):
     d.type('crl https://a.org a; crl b boeing.com; crl c notes; xdmc cv b\n')
     assert d.wait(lambda: 'not there' in d.dm.dm_output)
     assert d.dm.dm_output == (
-        '?(dm) "b" - leads to "boeing.com", which is not there.  '
-        'A web address begins with https://'
+        '?(dm) "b" - leads to "boeing.com", which is not there.  A web address begins with https://'
     )
     assert any('the name of the link comes first' in s for s in d.dm.transcript.lines)
     d.cmd('cv ~/c')
