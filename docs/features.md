@@ -54,7 +54,7 @@ Everything is a pad, and the same keys work in all of them:
   SAVE, EXIT and ABORT; the file as it was is kept as `name.bak`. IdaiOS asks
   before dropping changes or writing over a file someone else changed.
 * **Pictures, SVG drawings and PDFs in a window** (extension): READ and `cv` show them too. PgDn goes through the
-  pages, `/text/` searches a PDF, COPY copies a page's text, and the DM commands `ZOOM` and `TURN`,
+  pages, `/text/` searches a PDF, dragging over its text marks it for COPY, and the DM commands `ZOOM` and `TURN`,
   or the keys + - F W and T, change how you see it. EDIT opens an SVG file as text.
 * **Markdown and AsciiDoc, formatted** (extension): READ and `cv` show `.md` and `.adoc` files with
   their headings, lists, tables, links and pictures. Return follows a link. EDIT, the right mouse button and

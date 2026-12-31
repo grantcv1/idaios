@@ -154,6 +154,7 @@ class DisplayManager(
         self.flash: tuple[Pad, int, int] | None = None  # a character to point out (BL)
         self.drag: tuple[View, int, int] | None = None
         self.panning: tuple | None = None  # a picture, held by the mouse
+        self.marking: tuple | None = None  # or the text of a PDF: window, spot, where pressed
         self.drag_from = (0.0, 0.0)  # where the button went down
         self.drag_mark: Mark | None = None  # made by dragging: typing or a click drops it
         self.buffers: dict[str, str] = {}
@@ -550,7 +551,7 @@ class DisplayManager(
         self.band = self.desk = self.icon_press = None
         self.cur = self.last = self.source = None
         self.cmd_cms(None)
-        self.old_mark = self.echo = self.flash = self.drag = None
+        self.old_mark = self.echo = self.flash = self.drag = self.marking = None
         self.buffers.clear()
         self.clipboard.forget()
         self.env.clear()
@@ -1196,7 +1197,7 @@ def lend(dm: DisplayManager) -> None:
     trouble = ''
     dm.key_down = (None, 0.0)
     dm.card.put_away()
-    dm.drag = dm.panning = dm.icon_press = None
+    dm.drag = dm.panning = dm.marking = dm.icon_press = None
     dm.away = True
     pygame.display.quit()  # shells and pads go on; only the screen closes
     try:

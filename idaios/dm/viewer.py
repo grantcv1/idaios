@@ -3,6 +3,7 @@
 An extension.  CV, and so READ and Shift+F9, opens such a window by itself when
 the file is one of these.  The DM commands that move a pad move the page here:
 PP, PV and PH scroll, a line number goes to a page, and /text/ searches a PDF.
+Dragging the mouse over the words of a PDF marks them for COPY.
 ZOOM and TURN are new.
 """
 
@@ -17,6 +18,7 @@ from .commands import DMError
 from .document import AT_ONCE, NEEDS_POPPLER, NEEDS_RSVG, PDF, PDF_DPI, SVG
 from .formatted import FormattedWindow
 from .look import HOLE
+from .marking import NEAR, Marked, Spot, same_line, spot_at
 from .picturewin import ZOOMS, PictureWindow, dither, picture_area
 from .script import Command, Point
 
@@ -113,6 +115,8 @@ class Viewing:
     def picture_command(self, cmd: Command) -> bool:
         """A command while the cursor is in a picture.  True if it was for that."""
         win = self.picture_window
+        if win and cmd.name in ('ABRT', 'SQ', 'CMS'):
+            win.marked = None  # and then the marks in pads, as usual
         if win is None or cmd.name in AS_USUAL:
             return False
         line, name = 3 * self.font.h * self.scale, cmd.name
@@ -240,9 +244,13 @@ class Viewing:
             then()
 
     def copy_page(self, win: PictureWindow, cmd: Command) -> None:
-        """XC: there is no cursor to mark text with, so it is the whole page."""
+        """XC: what is marked on this page, or else all of it."""
 
         def copy() -> None:
+            if win.marked and win.marked.on(page):
+                self._store(cmd, win.marked.text(win.doc.text))
+                self.dm_output = 'Copied the marked text.'
+                return
             text = win.doc.text[page].lines if page < len(win.doc.text) else []
             if not text:
                 raise DMError(win.doc.text_problem or no_text)
@@ -283,6 +291,7 @@ class Viewing:
                     found = [f for f in found if (f[0] > here if forward else f[0] < here)]
                 if found:
                     win.hit, end = found[0 if forward else -1]
+                    win.marked = None  # or it would look as if the match were part of it
                     if n != win.page:
                         win.go_page(n)
                     win.boxes = pages[n].boxes(win.hit[1], win.hit[2], end)
@@ -304,6 +313,51 @@ class Viewing:
         else:
             self.dm_output = '+ - zoom, F fit, W width, T turn.  HELP PICTURES'
         return True
+
+    def text_spot(self, win: PictureWindow) -> tuple[Spot, float] | None:
+        """The place in the page's text nearest to the pointer, and how far that is."""
+        text = getattr(win.doc, 'text', None)
+        if not text or win.page >= len(text):
+            return None
+        a = picture_area(self, win)
+        x, y = ((p - q) * self.scale for p, q in zip(self.pointer, a.topleft))
+        x, y = win.on_page(x, y)
+        page, size = text[win.page], win.doc.pages[win.page]
+        found = spot_at(page, win.page, x, y, size)
+        began = self.marking and self.marking[1]
+        if found and found[1] and began and began.page == win.page:
+            found = same_line(page, began, x, y) or found[0], found[1]
+        return found
+
+    def hold_page(self, win: PictureWindow) -> None:
+        """The left button went down.  On text it marks, and elsewhere, or with
+        Shift, it takes hold of the page."""
+        win.marked = self.marking = self.panning = None
+        found = None
+        if isinstance(win.doc, PDF) and not pygame.key.get_mods() & pygame.KMOD_SHIFT:
+            win.doc.read_text().join(AT_ONCE)
+            found = self.text_spot(win)
+            if win.doc.text is None:
+                self.dm_output = 'Reading the text ...  Then you can mark it.'
+        at = tuple(self.pointer)
+        if found and found[1] <= NEAR:
+            self.marking = win, found[0], at
+        else:
+            self.panning = win, at, (win.left, win.top)
+
+    def mark_page(self) -> None:
+        """The mark goes along with the mouse, also on to another page."""
+        win, began, at = self.marking
+        if win is not self.cur or win.doc.text is None:
+            self.marking = None
+            return
+        if at and max(abs(a - b) for a, b in zip(self.pointer, at)) < self.font.w:
+            return  # a hand is never quite still in a click
+        self.marking = win, began, None
+        found = self.text_spot(win)
+        if found:
+            win.marked = Marked.between(began, found[0])
+            win.boxes = []
 
     def pan(self) -> None:
         """The page goes along with the mouse."""

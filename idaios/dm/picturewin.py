@@ -11,6 +11,7 @@ import pygame
 
 from .document import PDF, SVG, WHOLE_DOTS, Box, Job, Picture, Size
 from .editpad import Pad, stamp_of
+from .marking import Marked
 from .window import EditWindow
 
 ZOOMS = (5, 10, 15, 25, 33, 50, 67, 75, 100, 125, 150, 200, 300, 400, 600, 800, 1200, 1600)
@@ -30,6 +31,7 @@ class PictureWindow(EditWindow):
         self.room: Size = (1, 1)  # for the page, likewise
         self.hit: tuple[int, int, int] | None = None  # page, line, column of what was found
         self.boxes: list[Box] = []  # and where on the page that is
+        self.marked: Marked | None = None  # by dragging over the text
         self.shaped = False  # it has the size that suits what is in it, or that the user gave
         self.given: pygame.Rect | None = None  # the first of these, while it is that
         self.then: Callable[[], None] | None = None  # to do when the text has been read
@@ -49,6 +51,7 @@ class PictureWindow(EditWindow):
             return False
         self.doc.close()
         self.hit, self.boxes, self.kept, self.then = None, [], None, None
+        self.marked = None
         self.read()
         return True
 
@@ -121,6 +124,17 @@ class PictureWindow(EditWindow):
         self.left, self.top = round(x * w - min(w, rw) / 2), round(y * h - min(h, rh) / 2)
         self.keep_in_view()
 
+    def corner(self) -> tuple[int, int]:
+        """Where in the view the page begins: a small one is in the middle."""
+        (w, h), (rw, rh) = self.size(), self.room
+        return max(0, (rw - w) // 2) - self.left, max(0, (rh - h) // 2) - self.top
+
+    def on_page(self, x: float, y: float) -> tuple[float, float]:
+        """A point in the view, as parts of the page before it was turned."""
+        (w, h), (left, top) = self.size(), self.corner()
+        x, y = (x - left) / w, (y - top) / h
+        return _turned((x, y, x, y), -self.turn % 360)[:2]
+
     # -------------------------------------------------------------- moving
     def go_page(self, n: int, end: bool = False) -> None:
         self.page = min(max(0, n), max(0, len(self.doc.pages) - 1))
@@ -177,6 +191,7 @@ class PictureWindow(EditWindow):
             self.top,
             self.room,
             tuple(self.boxes),
+            self.marked,
         )
 
     def job(self, page: int) -> Job:
@@ -197,9 +212,8 @@ class PictureWindow(EditWindow):
             return self.kept[1]
         out = pygame.Surface(self.room)
         out.fill(paper)
-        rw, rh = self.room
         w, h = self.size()
-        at = max(0, (rw - w) // 2) - self.left, max(0, (rh - h) // 2) - self.top
+        at = self.corner()
         shown = self.page_as_drawn(self.job(self.page))
         self.blank = shown is None
         if shown:
@@ -209,13 +223,22 @@ class PictureWindow(EditWindow):
                 dither(out, pygame.Rect(at, (w, h)).clip(out.get_rect()))
         if self.kind == 'pdf' and self.doc.pages:
             pygame.draw.rect(out, ink, pygame.Rect(at, (w, h)).inflate(2, 2), 1)
-        if self.boxes and self.hit and self.hit[0] == self.page and shown:
-            for box in self.boxes:
+        if shown:
+            places = []
+            for box in self.in_reverse():
                 x1, y1, x2, y2 = _turned(box, self.turn)
                 r = pygame.Rect(at[0] + x1 * w, at[1] + y1 * h, (x2 - x1) * w, (y2 - y1) * h)
-                reverse(out, r.inflate(4, 2))
+                places.append(r.inflate(4, 2))
+            reverse(out, places)
         self.kept = key, out
         return out
+
+    def in_reverse(self) -> list[Box]:
+        """What was found on this page, and what is marked on it."""
+        boxes = list(self.boxes) if self.hit and self.hit[0] == self.page else []
+        if self.marked and self.marked.on(self.page):
+            boxes += self.marked.boxes(self.doc.text[self.page], self.page)
+        return boxes
 
     def page_as_drawn(self, job: Job) -> tuple[pygame.Surface, tuple[int, int]] | None:
         """What there is of this page, and where on the page it goes.  Until it is
@@ -260,14 +283,17 @@ def _turned(box: Box, turn: int) -> Box:
     return box
 
 
-def reverse(pic: pygame.Surface, r: pygame.Rect) -> None:
-    """White for black and black for white, as marked text is in a pad."""
-    r = r.clip(pic.get_rect())
-    if r.w and r.h:
-        turned = pygame.Surface(r.size)
+def reverse(pic: pygame.Surface, places: list[pygame.Rect]) -> None:
+    """White for black and black for white, as marked text is in a pad.  Where
+    places overlap, as lines close together do, it is done only once."""
+    places = [r for r in (r.clip(pic.get_rect()) for r in places) if r.w and r.h]
+    if places:
+        whole = places[0].unionall(places[1:])
+        turned = pygame.Surface(whole.size)
         turned.fill((255, 255, 255))
-        turned.blit(pic, (0, 0), r, special_flags=pygame.BLEND_RGB_SUB)
-        pic.blit(turned, r)
+        turned.blit(pic, (0, 0), whole, special_flags=pygame.BLEND_RGB_SUB)
+        for r in places:
+            pic.blit(turned, r, r.move(-whole.x, -whole.y))
 
 
 def dither(pic: pygame.Surface, r: pygame.Rect) -> None:

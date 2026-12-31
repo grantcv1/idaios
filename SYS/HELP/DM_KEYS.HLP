@@ -92,7 +92,8 @@ Mouse
   Left     put the cursor there; drag to mark (typing or another click
            drops that mark; one made with MARK stays). Drag a window's edge or
            corner to grow it, its legend to move it. Click its legend to
-           bring it to the top, an icon to open it
+           bring it to the top, an icon to open it. In a PDF, drag over
+           the text to mark it, or beside the text to move the page
   Middle   POP
   Right    read the file whose name is there
   Wheel    scroll the window under the pointer
