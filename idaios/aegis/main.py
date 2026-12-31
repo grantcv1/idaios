@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     interactive = sys.stdin.isatty()
     sh = Shell(interactive=interactive)
     if interactive:
-        _go_to_start(sh, ns.wd)
+        _go_to_start(sh, ns.wd, ns.login)
     sh.use_readline = interactive and not sh.under_dm
     if sh.use_readline:
         try:
@@ -107,9 +107,9 @@ def main(argv: list[str] | None = None) -> int:
     return sh.repl()
 
 
-def _go_to_start(sh: Shell, wd: str | None) -> None:
+def _go_to_start(sh: Shell, wd: str | None, login: bool) -> None:
     if wd or sh.cwd == os.path.realpath(sh.nd):
-        sh.go_home('sh')
+        sh.go_home('sh', first=login)
     if wd:
         sh.start_in(wd)
 
