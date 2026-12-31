@@ -479,9 +479,9 @@ You need this section only if you are the person who takes care of the nodes.
 
 ### When a Node Is Switched Off
 
-Names on that node fail after some ten seconds, with a message, and work again when it is back. You don't have to do anything. i{nodes!switched off}
+The first name you use on that node fails after some ten seconds, with a message. From then on IdaiOS knows that the node is off, and names on it fail at once. When it is back, the DM says so, and they work again. You don't have to do anything. x{} i{nodes!switched off}
 
-You can go on working during those seconds. x{} If you read, edit or save a file on a node that doesn't answer, the DM says:
+You can go on working during the first ten seconds, too. x{} If you read, edit or save a file on a node that doesn't answer, the DM says:
 
 ```
 Waiting for //node_9e00 ...  You can go on.
@@ -495,7 +495,18 @@ If your home is on the node that is off, the DM uses the home on the node you ar
 Screen copied to /local_user/grant/screens/screen_7ffa_20261231_101500.png  (//node_9e00 does not answer)
 ```
 
-A node that is off can't be told about changes. If you added or removed a node in the meantime, type this when it is back:
+New shells start in the home on the node you are at. Only the first one says why. x{} When the DM says that the other node is back, new shells start in your home again.
+
+If the node with your home will be off for longer, you can move your home to the node you are at: i{home directory!moving}
+
+```
+$ «chhdir /local_user/grant»
+/user/grant is now //node_7ffa/local_user/grant, from every node.
+```
+
+This moves no files. The old ones stay on the other node.
+
+A node that is off can't be told about such changes, or about nodes that you added or removed in the meantime. The DM tells it when it is back. x{} To do that at once, type:
 
 ```
 $ «ctnode -update»
@@ -552,7 +563,7 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 * NETMAP. The 1987 command reference has no command that draws a map.
 * WIRE, the choice between cable and Wi-Fi, and the messages about who leaves the cable. An Apollo had one network, a ring of cable from node to node. When it broke, the node behind the break told the others.
 * Reaching a node inside Windows through a call that it makes.
-* Going on with your work while the DM waits for a node, the messages about it at the `$`, and the home on this node in place of one that can't be reached.
+* Going on with your work while the DM waits for a node, the messages about it at the `$`, and the home on this node in place of one that can't be reached. Waiting only once for a node that is off, the message when it is back, and telling it what it missed.
 * The network code, the password, -AT and -LOGIN in CTNODE, and telling the other nodes. In Aegis you gave a name and a node ID, and the nodes on a ring trusted each other.
 * UCTNODE taking a node out everywhere. In Aegis it removed the name from one node's list.
 * LCNODE's lists of containers, silent nodes, and nodes not added yet, and what LCNODE -ME shows.

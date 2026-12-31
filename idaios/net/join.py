@@ -14,7 +14,7 @@ import shlex
 import subprocess
 import tempfile
 
-from . import connect, peers, wire
+from . import away, connect, peers, wire
 from .peers import NetError
 from .remote import answer, ask_all, pack
 
@@ -137,16 +137,26 @@ def join(node_id: str, address: str, port: int, hostkey: str, user: str) -> tupl
 
 def tell(node_ids: list[str]) -> list[str]:
     """Pass on everything this node knows, and take in what they know.
-    Returns the IDs that did not answer."""
+    Returns the IDs that did not answer.  The DM tells those when they are back."""
     me = peers.this_node()['id']
     untold = []
     for nid, reply in ask_all(node_ids, ['--net-join', letter(), '--quiet']).items():
         if isinstance(reply, NetError):
             untold.append(nid)
+            if 'does not answer' in str(reply):
+                away.went(nid)
         else:
             peers.merge(reply['nodes'], reply['gone'], me, reply.get('homes'))
             connect.heard(reply.get('places'))
+            away.told_all(nid)
     return untold
+
+
+def pass_on() -> list[str]:
+    """Tell every node, but don't wait for those that are known to be off."""
+    nodes = list(peers.load()['nodes'])
+    off = [n for n in nodes if away.is_off(n) and not away.may_be_back(n)]
+    return sorted(off + tell([n for n in nodes if n not in off]))
 
 
 def joined(data: dict, quiet: bool) -> dict:
@@ -165,6 +175,9 @@ def joined(data: dict, quiet: bool) -> dict:
     )
     untold = [] if quiet else tell(before)
     now = peers.load()
+    if data['from'] in now['nodes']:
+        away.came(data['from'])
+        away.told_all(data['from'])
     return {
         'from': me['id'],
         'nodes': [me, *now['nodes'].values()],

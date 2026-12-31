@@ -13,6 +13,9 @@ Even so, a node that is off takes ten seconds and more to be given up on.  A she
 says what it is waiting for (``telling``).  The DM must not wait at all, since the
 whole screen would: inside ``no_waiting`` a name on another node is only used if that
 node has just answered, and otherwise :class:`NotYet` says which one has to be asked.
+
+That happens once.  From then on the node is known to be off (:mod:`.away`), and its names
+fail at once until it is back.
 """
 
 from __future__ import annotations
@@ -26,8 +29,8 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
-from . import peers, wire
-from .connect import alive
+from . import away, peers, wire
+from .connect import alive, answered_lately
 from .peers import NET_MOUNTS, NetError
 
 _failed: dict[str, tuple[float, str]] = {}
@@ -70,9 +73,35 @@ def no_waiting() -> Iterator[None]:
         _thread.no_waiting = before
 
 
+def _off(node_id: str) -> str:
+    return f'//node_{node_id} does not answer'
+
+
+def problem_with(node_id: str) -> str:
+    """Ask a node for its files.  '' if they are there, and a note of it for others."""
+    problem = ''
+    try:
+        ensure(node_id)
+    except (NetError, OSError) as exc:
+        problem = str(exc) if isinstance(exc, NetError) else _failure(node_id, exc)
+    if not problem:
+        away.came(node_id)
+    elif problem == _off(node_id):
+        away.went(node_id, quiet=answered_lately(node_id))
+    return problem
+
+
+def _failure(node_id: str, exc: OSError) -> str:
+    return f'//node_{node_id}: {exc.strerror or exc}'
+
+
 def reach(node_id: str) -> None:
     """Make sure a node's files are there, for a program that is about to use them."""
-    if getattr(_thread, 'no_waiting', False):
+    waits = not getattr(_thread, 'no_waiting', False)
+    if away.is_off(node_id) and not (waits and away.may_be_back(node_id)):
+        ask(node_id)
+        raise NetError(_off(node_id))
+    if not waits:
         when, problem = _said.get(node_id, (-99.0, ''))
         if time.monotonic() - when > (RETRY if problem else GOOD):
             raise NotYet(node_id)
@@ -87,13 +116,9 @@ def reach(node_id: str) -> None:
     _waiting.add(me)
     problem = ''
     try:
-        ensure(node_id)
-    except NetError as exc:
-        problem = str(exc)
-        raise
-    except OSError as exc:
-        problem = f'//node_{node_id}: {exc.strerror or exc}'
-        raise NetError(problem) from None
+        problem = problem_with(node_id)
+        if problem:
+            raise NetError(problem)
     finally:
         _said[node_id] = (time.monotonic(), problem)
         _waiting.discard(me)
@@ -107,16 +132,15 @@ def reach(node_id: str) -> None:
 def ask(node_id: str) -> None:
     """Find out in the background whether a node is there, and say nothing about it.  For
     whoever got a NotYet and will look again."""
-    if node_id in _asking:
+    when, problem = _said.get(node_id, (-99.0, ''))
+    if node_id in _asking or (problem and time.monotonic() - when < RETRY):
         return
     _asking.add(node_id)
 
     def question() -> None:
-        problem = ''
+        problem = 'no answer'
         try:
-            ensure(node_id)
-        except (NetError, OSError) as exc:
-            problem = str(exc) or 'no answer'
+            problem = problem_with(node_id)
         finally:
             _said[node_id] = (time.monotonic(), problem)
             _asking.discard(node_id)
@@ -147,17 +171,17 @@ def ensure(node_id: str) -> str:
         if when and time.monotonic() - when < RETRY:
             raise NetError(why)
         if not alive(node_id):
-            _failed[node_id] = (time.monotonic(), f'//node_{node_id} does not answer')
+            _failed[node_id] = (time.monotonic(), _off(node_id))
             raise NetError(_failed[node_id][1])
         if not _answers(path):
-            _failed[node_id] = (time.monotonic(), f'//node_{node_id} does not answer')
+            _failed[node_id] = (time.monotonic(), _off(node_id))
             raise NetError(_failed[node_id][1])
         try:
             os.stat(path)
             return path
         except OSError as exc:
             if exc.errno not in (errno.ENOTCONN, errno.ECONNABORTED):
-                raise NetError(f'//node_{node_id} does not answer') from None
+                raise NetError(_off(node_id)) from None
             _fusermount(path)  # sshfs itself died
     when, why = _failed.get(node_id, (0.0, ''))
     if time.monotonic() - when < RETRY and when:
@@ -247,11 +271,11 @@ def _mount(node_id: str, path: str) -> None:
         except FileNotFoundError:
             raise NetError('sshfs is not installed: run install/install.sh again') from None
         except subprocess.TimeoutExpired:
-            raise NetError(f'//node_{node_id} does not answer') from None
+            raise NetError(_off(node_id)) from None
         if r.returncode:
             why = (r.stderr.strip().splitlines() or [''])[-1]
             if 'does not answer' in r.stderr or 'reset by peer' in why:
-                raise NetError(f'//node_{node_id} does not answer')
+                raise NetError(_off(node_id))
             raise NetError(f'cannot reach the files on //node_{node_id}: {why}')
 
 

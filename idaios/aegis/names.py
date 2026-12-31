@@ -252,6 +252,12 @@ def home_to_use() -> tuple[str, str]:
         return os.path.expanduser('~'), why
 
 
+def account_node() -> str:
+    """The ID of the node where the account lives, or '' if it is this one."""
+    home = peers.load()['homes'].get(getpass.getuser())
+    return home['id'] if home and home['id'] != local_node().id else ''
+
+
 def account_place() -> str:
     """Where :func:`account_home` is, without a look at whether its node answers."""
     home = peers.load()['homes'].get(getpass.getuser())

@@ -9,6 +9,9 @@ NETWORK). CHHDIR makes it lead to another directory, usually your home
 on another node, and tells the other nodes. It moves no files: copy
 them first with CPT if you want them there.
 
+The node with the old home may be off. [ext] The DM tells it about the new
+one when it is back, and the latest CHHDIR counts on every node.
+
 Shells opened after that, with CRP or on the node itself, start in the
 new home. Linux programs, and IdaiOS's own user_data, go on using the
 home on the node they run on. Your mail is the exception: it is read and
@@ -17,6 +20,8 @@ delivered in user_data/mail in the new home, so copy that directory first.
 Examples
   $ chhdir //node_9e00/local_user/grant
   /user/grant is now //node_9e00/local_user/grant, from every node.
+
+  $ chhdir /local_user/grant       to the node you are at
 
 Extensions to Aegis
   Changing a link in /user, and telling the other nodes. Aegis changed your

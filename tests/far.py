@@ -39,9 +39,10 @@ def far(tmp_path, monkeypatch):
     monkeypatch.setenv('IDAIOS_SSH', str(tmp_path / 'ssh'))
     monkeypatch.setenv('IDAIOS_NET', str(tmp_path / 'net'))
     monkeypatch.setenv('IDAIOS_USER_ROOT', str(tmp_path / 'user'))
-    # nor may they mount anything over the directory that stands for the node
+    # nor may they mount anything over the directory that stands for the node, or note
+    # that it is off
     sshfs = tmp_path / 'bin' / 'sshfs'
-    sshfs.write_text('#!/bin/sh\necho does not answer >&2; exit 1\n')
+    sshfs.write_text('#!/bin/sh\necho not in a test >&2; exit 1\n')
     sshfs.chmod(0o755)
     monkeypatch.setenv('PATH', f'{sshfs.parent}:{os.environ["PATH"]}')
     homes = {me: {'id': '32d8', 'path': '/home/grant', 'since': 1}}

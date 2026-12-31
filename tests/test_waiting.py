@@ -14,7 +14,7 @@ from idaios.aegis import names
 from idaios.aegis.shell import Shell
 from idaios.dm import cpscr
 from idaios.dm.window import ShellWindow
-from idaios.net import mount, peers
+from idaios.net import away, mount, peers
 
 OFF = '//node_32d8 does not answer'
 
@@ -171,6 +171,7 @@ def test_exit_closes_only_what_is_saved(d, far):
     answer(far, d, off=True)
     assert win in d.dm.windows and OFF in d.dm.dm_output
     far.off = False
+    away.came('32d8')
     mount._said.clear()
     d.key(F[11])
     assert d.wait(lambda: win not in d.dm.windows) and f.read_text() == 'two one\n'
