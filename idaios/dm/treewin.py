@@ -25,13 +25,14 @@ from ..aegis.tree import as_typed
 from .window import DMError, ShellWindow
 
 STEP = 3  # columns to the right for each level
+TO_NAME = 18  # dots from the left of a directory's box to its name
 STARTS_DRAG = 4  # dots that a hand moves without meaning to
 #: Commands that take the selected names when they are given none, and run at once.
 ABOUT_NAMES = {'SEL', 'OPD', 'CLD', 'CV', 'CE', 'CATF'}
 #: These change files.  Return first writes the names out; the next one does it.
 DELETES = {'DLF', 'DLT', 'DLL'}
 #: What clicks type.  They may come faster than the shell gets through them.
-LOOKING = {'sel', 'unsel', 'opd', 'cld', 'cv', 'ce'}
+LOOKING = {'wd', 'sel', 'unsel', 'opd', 'cld', 'cv', 'ce'}
 MOVES = {'MVF', 'CPF', 'CPT', 'CHN', 'CPL'}
 
 
@@ -60,7 +61,8 @@ class Press:
 
 
 class TreePane:
-    def __init__(self) -> None:
+    def __init__(self, win: ShellWindow | None = None) -> None:
+        self.win = win
         self.rows: list[Row] = []
         self.here = 0  # the row with the frame, where the arrows are
         self.top = 0
@@ -123,14 +125,23 @@ class TreePane:
         return self.top + n if 0 <= n < self.lines and self.top + n < len(self.rows) else None
 
     def name_x(self, row: Row, area: pygame.Rect, cw: int) -> int:
-        return area.x + 5 + row.depth * STEP * cw + 14
+        return area.x + 5 + row.depth * STEP * cw + TO_NAME
 
     # -------------------------------------------------------------- commands
+    def where(self) -> tuple[str, str]:
+        """The working and naming directories, for short names.  Not while a WD is on its
+        way: then names are typed in full, and mean the same before and after it."""
+        moving = self.win and any(
+            re.search(r'\b(wd|cd|nd|working_dir|naming_dir)', line, re.I)
+            for line in before(self.win)
+        )
+        return ('//', '') if moving else (self.wd, self.nd)
+
     def word(self, row: Row) -> str:
         """The name as it is typed in this shell."""
         if not row.full.isprintable():  # a newline in it would run what follows
             raise DMError('This name has a control character in it.  Use a wildcard for it.')
-        return spell(as_typed(row.full, self.wd, self.nd), SHELL)
+        return spell(as_typed(row.full, *self.where()), SHELL)
 
     def directory_of(self, i: int) -> int:
         """The row itself if it is a directory, or the one that it is in."""
@@ -142,7 +153,10 @@ class TreePane:
     def open_or_read(self, i: int) -> str:
         """What Return and a second click do."""
         row = self.rows[i]
-        verb = {'open': 'cld', 'dir': 'opd'}.get(row.kind, 'cv')
+        if row.kind == 'file':
+            verb = 'cv'
+        else:
+            verb = 'cld' if row.kind == 'open' and row.full == self.wd else 'wd'
         return f'{verb} {self.word(row)}'
 
     def filled_in(self, line: str) -> tuple[str, bool]:
@@ -164,7 +178,7 @@ class TreePane:
     def carry(self, rows: list[Row], target: str, node: str) -> str:
         """The command for names dragged to a directory: to move them, or if that is on
         another node to copy them."""
-        to = spell(as_typed(target, self.wd, self.nd).rstrip('/'), SHELL) + '/='
+        to = spell(as_typed(target, *self.where()).rstrip('/'), SHELL) + '/='
         near = [self.word(r) for r in rows if r.node == node]
         files = [self.word(r) for r in rows if r.node != node and r.kind == 'file']
         trees = [self.word(r) for r in rows if r.node != node and r.kind != 'file']
@@ -215,7 +229,7 @@ class TreePane:
             self.draw_row(dm, row, chosen, pygame.Rect(x0, y, right - x0, ch), columns, ink, paper)
             name_x = self.name_x(row, area, cw)
             if i == self.target or (i == self.here and win is dm.cur and dm.focus == 'pad'):
-                wide = min(len(row.name) * cw + 5, right - name_x + 3)
+                wide = min(len(row.name) * cw + 7, right - name_x + 3)
                 color = paper if chosen else ink
                 frame = pygame.Rect(name_x - 3, y, wide, ch)
                 pygame.draw.rect(s, color, frame, 1)
@@ -268,7 +282,7 @@ class TreePane:
         s, f, cw = dm.screen, dm.font, dm.font.w
         x = at.x + 4 + row.depth * STEP * cw
         draw_mark(s, ink, paper, x, at.y + at.h // 2, row)
-        name_x = x + 14
+        name_x = x + TO_NAME
         color = ink
         if chosen:
             pygame.draw.rect(s, ink, (name_x - 3, at.y, at.right - name_x + 3, at.h))
@@ -279,6 +293,8 @@ class TreePane:
         name = ''.join(c if c.isprintable() else '?' for c in row.name)
         name = name if len(name) <= room else name[: max(1, room - 3)] + '...'
         f.draw(s, name_x, at.y, name, color)
+        if row.full == self.wd:  # you are here: struck twice, as a printer makes bold
+            f.draw(s, name_x + 1, at.y, name, color)
         f.draw(s, at.right - len(side) * cw, at.y, side, color)
 
 
@@ -308,6 +324,11 @@ def draw_tree_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple) -> None:
             pygame.draw.rect(s, ink, (x + 12, at - 2, 6, 5), 1)
         else:
             pygame.draw.line(s, ink, (x + 11, at), (x + 26, at))
+
+
+def before(win: ShellWindow) -> list[str]:
+    """The commands that the shell is still at, or has yet to do."""
+    return win.in_pad.lines[:-1] + ([] if win.at_prompt else win.inp.history[-1:])
 
 
 def together(words: list[str]) -> str:
@@ -366,18 +387,18 @@ class TreeMouse:
             return True
         area = self.parts(win)[1]
         left = tree.name_x(row, area, self.font.w)
-        if left - 16 <= x < left - 3 and row.kind != 'file':
-            self.tree_enter(win, tree.open_or_read(i))
-            return True
         shift = bool(pygame.key.get_mods() & pygame.KMOD_SHIFT)
+        if left - TO_NAME - 2 <= x < left - 5 and row.kind != 'file':
+            verb = 'cld' if row.kind == 'open' else 'opd' if shift else 'wd'
+            self.tree_enter(win, f'{verb} {tree.word(row)}')
+            return True
         on_name = left - 3 <= x < left + len(row.name) * self.font.w + 3
         self.tree_press = Press(win, row.full, (x, y), on_name, shift)
         return True
 
     def tree_enter(self, win: ShellWindow, line: str) -> None:
         """Type a command for a click, unless a program would get it instead of the shell."""
-        before = win.in_pad.lines[:-1] + ([] if win.at_prompt else win.inp.history[-1:])
-        if any(b.partition(' ')[0] not in LOOKING for b in before):
+        if any(b.partition(' ')[0] not in LOOKING for b in before(win)):
             self.dm_output = 'A command is still running in this window.'
             return
         self.dm_output = ''
@@ -508,8 +529,8 @@ class TreeMouse:
         steps = {'L8': -1, 'LE': 1, 'LD': 1 - tree.lines, 'LF': tree.lines - 1}
         if name in steps:
             tree.go(tree.here + steps[name])
-        elif name == 'LC' and row.kind == 'dir':
-            self.tree_enter(win, f'opd {tree.word(row)}')
+        elif name == 'LC' and row.kind != 'file':
+            self.tree_enter(win, f'wd {tree.word(row)}')
         elif name == 'LA' and row.kind == 'open':
             self.tree_enter(win, f'cld {tree.word(row)}')
         elif name == 'LA' and row.depth:

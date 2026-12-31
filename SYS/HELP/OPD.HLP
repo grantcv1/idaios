@@ -16,6 +16,7 @@ window with its tree. OPD // shows the nodes of the network.
   plain box      a closed one
   arrow          a link
   reversed       a name that is selected
+  bold           the working directory
   frame          where the arrow keys are
 
 The mouse types commands
@@ -25,7 +26,9 @@ The mouse types commands
   Click a name                 sel name
   Shift+click                  sel name -add, or unsel name
   Drag, starting beside a name     sel with all the names you pass
-  Click the box, or a selected directory     opd name, or cld name
+  Click the box of a directory     wd name, or cld name if it is open
+  Shift+click the box          opd name: opens it, and you stay where you are
+  Click a selected directory   wd name
   Click a selected file, or right button     cv name
   Click below the names        unsel
   Drag a name to a directory   mvf name dir/=
@@ -38,9 +41,9 @@ The mouse types commands
   While you are typing a command, a click on a name puts it in there.
 
 The keys, while nothing is typed
-  Up and Down move the frame, PgUp and PgDn by a windowful. Right opens a
-  directory, Left closes it. Return opens or closes a directory and reads
-  a file.
+  Up and Down move the frame, PgUp and PgDn by a windowful. Right goes to
+  a directory (WD), Left closes it. Return goes to a directory, or closes it
+  if you are there, and reads a file.
 
   READ (F9) and EDIT (F10) take the selected files: they type cv or ce with
   the names. With none selected they ask for a name, as ever.
@@ -55,7 +58,11 @@ Commands without a name
 
 COPY (F2) at the prompt takes the selected names, in full, one to a line.
 
-The tree follows WD, and what other windows do to the files. It leaves out
+The tree and the working directory go together: opening a directory with the
+mouse or the arrows is a WD, and a WD you type opens it here. OPD with a name
+only opens it. CLD does not move you.
+
+The tree follows what other windows do to the files. It leaves out
 names that begin with a dot. WSAVE brings it back at log-in.
 
 Examples

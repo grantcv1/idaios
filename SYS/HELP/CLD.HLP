@@ -6,7 +6,7 @@ Close directories in the tree at the top of the shell's window.
 
 Their names stay, and what is in them is out of sight. Names in there are
 no longer selected. A click on the filled box of a directory types this
-command. OPD opens it again, and OPD -OFF takes the whole tree away.
+command. WD or OPD opens it again, and OPD -OFF takes the whole tree away.
 
 With no pathname, CLD typed at the $ prompt takes the selected names.
 

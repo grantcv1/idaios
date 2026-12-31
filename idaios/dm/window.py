@@ -420,7 +420,7 @@ class ShellWindow(Window):
 
         had = self.tree is not None
         if what:
-            tree = self.tree or TreePane()
+            tree = self.tree or TreePane(self)
             try:
                 tree.take(what)
             except (ValueError, KeyError, TypeError, IndexError):

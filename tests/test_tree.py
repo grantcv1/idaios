@@ -98,19 +98,19 @@ def test_opd_shows_the_directory_and_opens_others_in_it(dm):
 
 def test_a_click_is_a_command_in_the_transcript(dm):
     click(dm, 'box', dx=-8)  # its box
-    assert said(dm, 'opd box')
+    assert said(dm, 'wd box')
     click(dm, 'a.txt')
-    assert said(dm, 'sel box/a.txt') and chosen(dm) == ['a.txt']
+    assert said(dm, 'sel a.txt') and chosen(dm) == ['a.txt']
     click(dm, "it's here")
-    assert said(dm, 'sel "it\'s here"') and chosen(dm) == ["it's here"]
+    assert said(dm, 'sel ~/"it\'s here"') and chosen(dm) == ["it's here"]
     click(dm, 'box', dx=-8)
-    assert said(dm, 'cld box') and 'a.txt' not in names(dm)
+    assert said(dm, 'cld ~/box') and 'a.txt' not in names(dm)
 
 
 def test_two_quick_clicks_open_a_name(dm):
     click(dm, 'box')
     click(dm, 'box')
-    assert said(dm, 'opd box')
+    assert said(dm, 'wd box')
     assert '$ sel box' in dm.dm.transcript.lines
     click(dm, 'z.txt')
     click(dm, 'z.txt')
@@ -207,9 +207,9 @@ def test_the_arrows_steer_on_an_empty_line(dm):
     dm.key(pygame.K_DOWN)
     assert tree.rows[tree.here].name == 'box'
     dm.key(pygame.K_RIGHT)
-    assert said(dm, 'opd box')
+    assert said(dm, 'wd box')
     dm.key(pygame.K_LEFT)
-    assert said(dm, 'cld box')
+    assert said(dm, 'cld ~/box')
     before = tree.here
     dm.type('ld')
     dm.key(pygame.K_DOWN)
@@ -274,19 +274,40 @@ def test_wd_opens_the_directory(dm):
     assert said(dm, 'sel a.txt')
 
 
+def test_opening_a_directory_goes_there_and_shift_only_looks(dm, monkeypatch):
+    click(dm, 'box', dx=-8)
+    assert said(dm, 'wd box') and dm.dm.cur.tree.wd.endswith('/box')
+    monkeypatch.setattr(pygame.key, 'get_mods', lambda: pygame.KMOD_SHIFT)
+    click(dm, 'other', dx=-8)
+    assert said(dm, 'opd ~/other') and 'x' in names(dm)
+    assert dm.dm.cur.tree.wd.endswith('/box')
+
+
+def test_a_click_behind_a_wd_means_the_right_file(dm):
+    dm.type('opd box\n')
+    said(dm, 'opd box')
+    click(dm, 'deep', dx=-8)  # and at once, before the shell has moved
+    click(dm, 'a.txt')
+    assert dm.wait(lambda: chosen(dm) == ['a.txt'])
+    line = next(x for x in dm.dm.transcript.lines if x.startswith('$ sel'))
+    assert line.startswith('$ sel /') and line.endswith('/box/a.txt')
+
+
 def test_the_transcript_can_be_run_again_as_a_script(dm):
     """Look around and move files with the mouse, undo it by hand, and replay."""
     click(dm, 'box', dx=-8)
-    said(dm, 'opd box')
+    said(dm, 'wd box')
     click(dm, 'a.txt')
-    said(dm, 'sel box/a.txt')
+    said(dm, 'sel a.txt')
     drag(dm, place(dm, 'a.txt'), place(dm, 'other'))
     dm.type('\n')
-    said(dm, 'mvf box/a.txt other/=')
+    said(dm, 'mvf a.txt ~/other/=')
     lines = [x[2:] for x in dm.dm.transcript.lines if x.startswith('$ ')]
-    assert lines == ['opd', 'opd box', 'sel box/a.txt', 'mvf box/a.txt other/=']
+    assert lines == ['opd', 'wd box', 'sel a.txt', 'mvf a.txt ~/other/=']
+    dm.type('wd ~\n')
+    said(dm, 'wd ~')
     (dm.home / 'other/a.txt').rename(dm.home / 'box/a.txt')
-    (dm.home / 'again').write_text('\n'.join([*lines[:3], 'opd other', lines[3]]) + '\n')
+    (dm.home / 'again').write_text('\n'.join([*lines[:3], 'opd ~/other', lines[3]]) + '\n')
     dm.type('again\n')
     assert dm.wait((dm.home / 'other/a.txt').exists)
     assert dm.wait(lambda: 'x' in names(dm))  # the script's OPD holds in this window

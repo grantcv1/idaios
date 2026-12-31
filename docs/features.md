@@ -325,8 +325,8 @@ model it recommends for that; the pad shows which model answered.
   window; `CLOCK` (extension) is a clock in a small one.
 * **A directory on top of a shell** (extension): `OPD` shows it as a tree of names, and `CV`,
   READ or the right button on a directory open a window with one. A click selects a name, a
-  box opens a directory, and a name dragged to another directory moves there. Each of these is
-  a command typed for you (`SEL`, `OPD`, `CLD`, `MVF`), so the transcript has all you did and
+  box goes to a directory, and a name dragged to another directory moves there. Each of these is
+  a command typed for you (`SEL`, `WD`, `CLD`, `MVF`), so the transcript has all you did and
   its lines can be run again as a script. A command that changes files waits for Return.
 
   ![A directory at the top of a shell's window](directory.png)

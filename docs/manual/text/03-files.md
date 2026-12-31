@@ -267,7 +267,7 @@ $ «opd»
 
 !fig(directory | A Directory at the Top of a Shell | f_directory.png | 4.9in)
 
-k{READ}, CV and the right mouse button do the same with the name of a directory, in a new window. A filled box is an open directory, and a plain one is closed.
+k{READ}, CV and the right mouse button do the same with the name of a directory, in a new window. A filled box is an open directory, and a plain one is closed. The name of the working directory is in bold.
 
 You can type commands as before, or use the mouse. What you do with the mouse becomes a command too: i{mouse!in a directory}
 
@@ -276,8 +276,8 @@ You can type commands as before, or use the mouse. What you do with the mouse be
 | | |
 |---|---|
 | Click a name | Selects it, with SEL. With SHIFT, it is added to the ones selected before. i{SEL command} |
-| Click a box | Opens the directory with OPD, or closes it with CLD. i{CLD command} |
-| Click a selected name | Opens the directory, or reads the file with CV. |
+| Click a box | Goes to the directory with WD, which opens it, or closes it with CLD. With SHIFT it is OPD: the directory opens, and you stay where you are. i{CLD command} |
+| Click a selected name | Goes to the directory, or reads the file with CV. |
 | Click with the right button | Reads the file, or opens the directory, in a new window. |
 | Drag a name to a directory | Types an MVF command. To another node, it is a CPF or CPT. |
 
