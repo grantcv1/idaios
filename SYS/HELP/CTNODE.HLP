@@ -21,8 +21,8 @@ Options
                 on some Wi-Fi networks, across the internet, or in WSL. An
                 address or a host name.
   -LOGIN user   [ext] Your user name there, if it is not the same.
-  -UPDATE       Swap news with every node. Use it when a node was off
-                while another was added or taken out.
+  -UPDATE       Swap news with every node now. The DM does it by itself
+                for a node that was off while something changed.
 
 Extensions to Aegis
   -AT, -LOGIN, the network code, the password, and telling the other nodes.

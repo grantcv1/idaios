@@ -115,7 +115,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 * Docker containers as nodes.
 * Going by cable where there is one and by Wi-Fi where there isn't, and addresses on the cable that follow from node IDs.
 * Reaching a node that runs inside Windows, through a call that it makes to the others.
-* Going on with your work while a node doesn't answer, and being told what a command waits for.
+* Going on with your work while a node doesn't answer, being told what a command waits for, and waiting only once for a node that is off.
 * mDNS, ssh, sshfs and `/net` underneath the network, and CUPS underneath PRF.
 
 ## Not in the 1987 Manuals

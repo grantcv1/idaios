@@ -413,7 +413,7 @@ def _untold(ctx: Ctx, ids: list[str]) -> None:
         ctx.stdout.write(
             'Did not answer, so not told yet: '
             + ', '.join(f'//node_{n}' for n in ids)
-            + '.\nCTNODE -UPDATE passes the news on when they are up.\n'
+            + '.\nThe DM tells them when they are back.  CTNODE -UPDATE does it at once.\n'
         )
 
 
@@ -516,7 +516,7 @@ def cmd_chhdir(ctx: Ctx) -> int:
     user = peers.this_node()['user']
     try:
         peers.set_home(nid, user, path)
-        missed = join.tell(list(peers.load()['nodes']))
+        missed = join.pass_on()
     except NetError as exc:
         raise ShellError(str(exc)) from None
     ctx.stdout.write(

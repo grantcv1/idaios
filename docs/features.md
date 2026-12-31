@@ -186,7 +186,8 @@ Everything is a pad, and the same keys work in all of them:
 * **A node that doesn't answer** doesn't hold you up (extension). The DM says which one it is waiting
   for, and you go on; the file opens, or is saved, when the node answers. At the `$`, a command says
   the same, and Ctrl+Q stops it. If your home is out of reach, the DM uses the home on this node
-  and says where the file went.
+  and says where the file went. A node that is known to be off is not waited for again: new
+  shells start at once in the home on this node, and the DM says when the other is back.
 
 There is no IdaiOS daemon: everything goes over ssh, with keys kept in
 `~/.ssh/idaios`, and files over sshfs under `/net`. Plain `ssh node-9e00`, `scp` and

@@ -330,7 +330,9 @@ def first_home(node_id: str, user: str, path: str) -> None:
 
 def set_home(node_id: str, user: str, path: str) -> None:
     with changing() as data:
-        data['homes'][user] = {'id': node_id, 'path': path, 'since': time.time()}
+        # Later than the one before, also on a node whose clock is slow: the latest wins.
+        since = max(time.time(), data['homes'].get(user, {'since': 0})['since'] + 1)
+        data['homes'][user] = {'id': node_id, 'path': path, 'since': since}
 
 
 def home_path(home: dict, me: str) -> str:

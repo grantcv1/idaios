@@ -8,8 +8,8 @@ The node's key stops working here and on every other node that answers,
 and its name goes from //. If the node itself answers, it forgets the
 network too. Nothing else on it changes.
 
-If some nodes were off, UCTNODE says which. CTNODE -UPDATE tells them
-once they are up.
+If some nodes were off, UCTNODE says which. [ext] The DM tells
+them once they are up. CTNODE -UPDATE does it at once.
 
 Extensions to Aegis
   Taking the node out on every other node as well, and its key. Aegis
