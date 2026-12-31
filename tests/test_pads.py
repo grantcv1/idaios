@@ -850,6 +850,33 @@ def test_program_reading_the_pad(d):
     assert d.prompt()
 
 
+def test_a_program_reads_the_pad_while_its_output_goes_to_a_file(d, tmp_path):
+    (tmp_path / 'keep').write_text('/bin/cat\n')
+    assert d.prompt()
+    d.type('keep >kept\n')
+    assert d.wait(lambda: d.dm.cur.programs)
+    d.type('to cat\n')
+    assert d.wait(lambda: (tmp_path / 'kept').read_text() == 'to cat\n')
+    d.ctrl('z')
+    assert d.prompt() and not d.dm.cur.programs
+
+
+def test_a_command_of_the_shell_reads_the_pad_beside_a_program(d):
+    assert d.prompt()
+    d.type('catf | /usr/bin/tr a-z A-Z\n')
+    assert d.wait(lambda: d.dm.cur.programs)
+    d.type('to catf\n')
+    assert d.wait(lambda: 'to catf' in d.dm.transcript.lines)
+    assert d.dm.cur.in_pad.lines == ['']
+
+
+def test_the_shell_reads_the_pad_itself_between_two_programs(d):
+    assert d.prompt()
+    d.type('/bin/sleep 0.2; eon; readln x; /bin/echo got ^x\none\nargs two\n')
+    assert d.wait(lambda: 'two' in d.dm.transcript.lines)
+    assert 'got one' in d.dm.transcript.lines
+
+
 def test_paste_lines_into_the_shell(d, edit):
     edit('args p1\nargs p2\n')
     d.cmd('1dr;$;tr')
