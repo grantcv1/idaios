@@ -366,6 +366,8 @@ class ShellWindow(Window):
         """What a shell that CRP made on another node tells this DM."""
         if kind == 'prompt':
             self.at_prompt = True
+            if self.session:
+                self.session.started = True
             self.directories = _directories(what)
         elif kind == 'help':
             title, _, page = what.partition(';')
@@ -471,7 +473,9 @@ class ShellWindow(Window):
             total, when = self._sent_at
             if self.transcript.total == total and time.monotonic() - when < 0.5:
                 return False
-        if not self.session.wants_input(bool(self.transcript.partial)):
+        prompted = bool(self.transcript.partial)
+        # at its prompt the shell takes a line even while it asks another node for the tree
+        if not (self.at_prompt and prompted) and not self.session.wants_input(prompted):
             return False
         line = self.in_pad.lines[0]
         place = self.transcript.total  # the line it will be on, after the prompt

@@ -15,6 +15,7 @@ from far import far  # noqa: F401
 
 from idaios.aegis import names as aegis_names
 from idaios.aegis.tree import Tree, as_typed, way_down
+from idaios.dm.session import ShellSession
 from idaios.dm.treewin import Row, TreePane, everywhere
 
 
@@ -402,3 +403,23 @@ def test_a_name_from_a_window_here_means_the_same_in_a_shell_elsewhere(monkeypat
     here = type('Win', (), {'node': ''})()
     assert everywhere(here, '/tmp/x').startswith('//node_')
     assert everywhere(here, '//node_1/tmp') == '//node_1/tmp'
+
+
+def test_what_is_typed_ahead_waits_for_the_first_prompt_whatever_runs(tmp_path, monkeypatch, far):  # noqa: F811
+    """Not every program lets us see what it waits for: ping doesn't, unless you are root."""
+    monkeypatch.setattr(ShellSession, 'busy', lambda self: True)
+    monkeypatch.setattr(ShellSession, '_may_read_here', lambda self, pid: True)
+    sshfs = tmp_path / 'bin' / 'sshfs'
+    sshfs.write_text('#!/bin/sh\nsleep 1\necho does not answer >&2; exit 1\n')
+    d = driver.make(tmp_path, monkeypatch)
+    d.dm.execute("(0,0)dr; (900,600) cp -wd /tmp; wc -s; es 'opd'; en")
+    win = d.dm.cur
+    assert d.wait(lambda: win.tree) and d.prompt()
+    assert win.transcript.lines[-1] == '$ opd' and win.transcript.partial_text == '$ '
+    d.dm.end_session()
+
+
+def test_a_command_does_not_wait_for_the_node_that_the_tree_asks(dm, monkeypatch):
+    monkeypatch.setattr(ShellSession, 'busy', lambda self: True)
+    dm.type('args hello\n')
+    assert dm.wait(lambda: 'hello' in dm.dm.transcript.lines, 3)

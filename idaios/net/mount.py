@@ -259,7 +259,11 @@ def _fusermount(path: str, how: str = '-uz') -> None:
     for tool in ('fusermount3', 'fusermount'):
         try:
             subprocess.run(
-                [tool, how, path], stdin=subprocess.DEVNULL, capture_output=True, timeout=5
+                [tool, how, path],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                timeout=5,
+                start_new_session=True,  # or the DM takes it for one that asks something
             )
             return
         except (OSError, subprocess.TimeoutExpired):

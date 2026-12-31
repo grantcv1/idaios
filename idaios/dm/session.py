@@ -84,6 +84,7 @@ class ShellSession:
         env['PYTHONPATH'] = os.pathsep.join(filter(None, [str(DN_HOME), env.get('PYTHONPATH')]))
         self.env = env
         self.is_shell = command is None
+        self.started = False  # our shell has shown its first prompt
         # While CRP has this pad on another node, its shell says where it is
         # and whether its terminal echoes; this node's terminal can't tell.
         self.where = ''
@@ -208,7 +209,10 @@ class ShellSession:
         written part of a line, which is a prompt.  At the shell's own prompt
         that is enough; while a program runs, look at what it is waiting for,
         so that lines typed ahead stay in the input pad until they are read."""
-        if self.is_shell and not self.busy():
+        # Before its first prompt the shell may look for the home on another node.  The
+        # programs that do that are not for whoever types, and some, such as ping, don't
+        # let us see what they wait for.
+        if self.is_shell and (not self.started or not self.busy()):
             return prompted or self._shell_reads()
         try:
             front = os.tcgetpgrp(self.master)
