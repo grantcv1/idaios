@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 from .. import names, wild
@@ -446,9 +447,10 @@ def _open_pad(ctx: Ctx, name: str) -> int:
         raise ShellError('needs a pathname')
     st = OK
     for a in ctx.args:
-        paths = [m.path for m in ctx.expand(a)] if a.wild else [ctx.path(a)]
+        web = re.match('https?://', a, re.I)  # where a ? isn't a wildcard
+        paths = [str(a)] if web else [m.path for m in ctx.expand(a)] if a.wild else [ctx.path(a)]
         for p in paths:
-            if ctx.shell.remote:  # the DM is on another node
+            if ctx.shell.remote and not web:  # the DM is on another node
                 p = names.for_other_nodes(p)
             # quoted for the DM, whose special character is @
             q = p.replace('@', '@@').replace("'", "@'")

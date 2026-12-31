@@ -226,6 +226,7 @@ class Viewing:
     def second_view(self, old: PictureWindow, region: pygame.Rect | None) -> None:
         self.open_picture(old.pad.path, old.kind, old.name(), region)
         new = self.cur
+        new.pad.title, new.addresses, new.folder = old.pad.title, old.addresses, old.folder
         if new.doc.pages:
             new.page, new.zoom, new.turn = old.page, old.zoom, old.turn
             new.go_page(old.page)

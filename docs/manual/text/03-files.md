@@ -60,9 +60,23 @@ Many files that come with programs, `README.md` for instance, are written in Mar
 
 !fig(formatted | A Markdown File, Formatted and as Text | f_formatted.png | 5.0in)
 
-You can scroll, search and copy in it as in any other pad. A link has a line under it. Put the cursor on it and press RETURN to go where it leads: to another place, to another file, or, for a web page, to a message with its address. x{} i{links, following}
+You can scroll, search and copy in it as in any other pad. A link has a line under it. Put the cursor on it and press RETURN to go where it leads: to another place, to another file, or to a web page. x{} i{links, following}
 
 To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9. The two forms can be open side by side, and k{SAVE} brings the formatted one up to date. `help markdown` has the rest.
+
+### Reading Web Pages
+
+k{READ} and CV take a web address as well as a file name. The page opens as text in a pad, as in f{web}, and you scroll, search and copy in it as in any other. x{} i{web pages} i{addresses on the web}
+
+```
+$ «cv https://en.wikipedia.org/wiki/Apollo_Computer»
+```
+
+!fig(web | Two Web Pages in Windows | f_web.png | 5.0in)
+
+Put the cursor on a link and press RETURN, or point at it and press the right mouse button. The page it leads to opens in a window of its own. k{EXIT} closes that window, and you are back where you were. The right mouse button also opens an address that stands in a file or in a message. x{} i{links, following}
+
+What the page is about comes first, and its menus are at the end. IdaiOS doesn't run the programs that a page may have in it, so a site that is a program, such as a map, needs a browser. `help web` has the rest.
 
 ## Editing a File
 
@@ -263,6 +277,7 @@ Aegis kept a list of rights as long as you liked for each file. These are Linux 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown and AsciiDoc files shown formatted, and following their links with RETURN.
+* Web pages in windows. The web came after Aegis.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
