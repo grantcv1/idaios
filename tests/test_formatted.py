@@ -237,6 +237,18 @@ def test_the_text_and_the_formatted_form_side_by_side(start, tmp_path):
 
 
 @needs_cmark
+def test_a_file_that_is_read_again_before_the_dm_looks(start, tmp_path):
+    d = start()
+    (tmp_path / 'notes.md').write_text('# One\n')
+    d.cmd('cv ~/notes.md')
+    win = reading(d)
+    (tmp_path / 'notes.md').write_text('# Another\n')
+    assert win.read_again()
+    win.doc.opened.wait(5)
+    assert d.wait(lambda: 'Another' in win.pad.lines[0])
+
+
+@needs_cmark
 def test_the_file_can_not_be_changed_from_it(start, tmp_path):
     d = start()
     (tmp_path / 'notes.md').write_text(NOTES)

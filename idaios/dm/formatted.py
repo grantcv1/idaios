@@ -118,6 +118,7 @@ class FormattedWindow(EditWindow):
             if pic:
                 pic.close()
         self.pictures, self.laid_for = {}, ()
+        self.seen = -1  # a new document counts from 0, and may be as far as the old one was
 
     def close(self) -> None:
         super().close()
