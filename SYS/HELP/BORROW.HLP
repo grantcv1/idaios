@@ -53,6 +53,7 @@ If Ctrl+E closes the program
 
 The borrowed screen has to be set up once, with install/install.sh --apps
 in the IdaiOS folder. That also installs Firefox if there is no browser.
+With --chromium as well it is Chromium: type chromium in place of firefox.
 It works on the node's own screen, not in a shell on another node.
 
 Extensions to Aegis

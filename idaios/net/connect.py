@@ -24,6 +24,7 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from .. import wsl
 from . import doors, peers, wire
@@ -257,6 +258,34 @@ def connect(node_id: str) -> socket.socket | None:
 _answered: dict[str, float] = {}
 
 
+def answered_lately(node_id: str) -> bool:
+    return time.monotonic() - _answered.get(node_id, -99) < 30
+
+
+def _ping_where_it_was(node_id: str, wait: int = 2) -> bool:
+    last = _remembered().get(node_id)
+    if not last:
+        return False
+    try:
+        r = subprocess.run(
+            ['ping', '-n', '-q', '-c', '1', '-W', str(wait), last[0]],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=wait + 2,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0
+
+
+def glance(node_id: str) -> bool:
+    """Has a node come back that was off?  A second's look where it was last."""
+    ways = (doors.is_open, wire.answers, lambda n: _ping_where_it_was(n, 1))
+    with ThreadPoolExecutor(len(ways)) as pool:
+        return any(pool.map(lambda way: way(node_id), ways))
+
+
 def alive(node_id: str) -> bool:
     """Is the node there?  Asked before touching its files, since Linux waits
     much longer for a file on a node that has gone.  A ping where it last was;
@@ -267,22 +296,7 @@ def alive(node_id: str) -> bool:
         return True
     if time.monotonic() - _answered.get(node_id, -99) < 10:
         return True
-    last = _remembered().get(node_id)
-    ok = False
-    if last:
-        try:
-            ok = (
-                subprocess.run(
-                    ['ping', '-n', '-q', '-c', '1', '-W', '2', last[0]],
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=4,
-                ).returncode
-                == 0
-            )
-        except (OSError, subprocess.TimeoutExpired):
-            pass
+    ok = _ping_where_it_was(node_id)
     if not ok:
         if _was_silent(node_id):
             return False

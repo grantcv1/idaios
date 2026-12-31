@@ -65,7 +65,8 @@ Everything is a pad, and the same keys work in all of them:
 * **Web pages** (extension): READ and `cv` take a web address too, and show the page in a pad,
   with its links, pictures and style sheets and no toolbar: colors, columns and boxes, in the pad's own font. A click or Return opens a link, in the same window or a new one, as
   the link asks, and Backspace goes back. The right mouse button always opens a window of its own. It keeps no cookies and runs no JavaScript. For a page that needs it, `browse` (extension)
-  has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. Sites that are
+  has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. The installer
+  offers Chromium for it. Sites that are
   programs, such as a map, still need a real browser. `HELP WEB` and `HELP BROWSE` have the rest.
   `CRL` makes a link to a web address (extension): `crl idaios https://idaios.org`, and `cv idaios` shows the page.
 
@@ -185,7 +186,8 @@ Everything is a pad, and the same keys work in all of them:
 * **A node that doesn't answer** doesn't hold you up (extension). The DM says which one it is waiting
   for, and you go on; the file opens, or is saved, when the node answers. At the `$`, a command says
   the same, and Ctrl+Q stops it. If your home is out of reach, the DM uses the home on this node
-  and says where the file went.
+  and says where the file went. A node that is known to be off is not waited for again: new
+  shells start at once in the home on this node, and the DM says when the other is back.
 
 There is no IdaiOS daemon: everything goes over ssh, with keys kept in
 `~/.ssh/idaios`, and files over sshfs under `/net`. Plain `ssh node-9e00`, `scp` and
@@ -262,7 +264,7 @@ one that doesn't have one. `HELP BORROW` has the details.
 
 It is set up once with `./install/install.sh --apps`, which adds Sway (a small Wayland
 window system that shows just the one program), wl-clipboard (for copy and paste between it and the
-pads) and Firefox if there is no browser. The
+pads) and Firefox if there is no browser. With `--chromium` as well it is Chromium, started with `chromium`. The
 program runs as you, on a console and in a log-in session of its own; a sudo rule
 lets you do two things without a password, show that console and go back.
 
@@ -343,6 +345,14 @@ model it recommends for that; the pad shows which model answered.
   ![A directory at the top of a shell's window](directory.png)
 * **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/links`:
   web pages, files and directories. `LINK` adds what is in the window you are in, and `LINK name address` a web address.
+* **EDFONT**, the font editor, draws the icons, which are characters of a font as on an Apollo.
+  `ICON -C` gives a window any of them. What the mouse draws is typed as a command
+  (`circle 15 15 8`), so the transcript can be run again *(extension)*. Fonts in BDF, your own
+  icons over the standard ones, and drawing the icon of a directory type are extensions too.
+
+  ![EDFONT with the mail icon](edfont.png)
+* **Ctrl+E** (extension) puts away what EDFONT, `MAIL -MENU` or `OPD` shows and leaves the
+  transcript. Return on an empty line brings it back.
 * **CALC** (extension) is a pocket calculator in a window: trigonometry, logarithms, powers and a
   memory, with keys to click or type. COPY takes its number, PASTE brings one, and UNDO takes
   back a key.
@@ -396,6 +406,8 @@ wrote its own GMF and GPR files), upright and dot for dot the size of the screen
 on Shift+Print Screen or Ctrl+Print Screen (extensions), the command itself isn't in the picture.
 Without a name the picture goes to `~/screens` (extension), which is the same folder from every node.
 If the node with your home is off, it goes to your home on this one, and CPSCR says so (extension).
+The picture has the symbol and the name of IdaiOS at the bottom left (extension), so that nobody takes it
+for one of an Apollo. The symbol is on the screen too, and a click on it shows the version.
 On a Windows PC, `win -copy` (extension) puts the newest one in the Pictures folder of Windows, ready
 to upload to a web page.
 

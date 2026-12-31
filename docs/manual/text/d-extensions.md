@@ -30,7 +30,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 | WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
-Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
+Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
 
 ## Commands That Work Differently
 
@@ -59,7 +59,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | CHPAT | -I, and -OUT = to change a file in place |
 | CRD | -TYPE |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
-| CPSCR | PNG files; a name with the node and the time; -R; its keys |
+| CPSCR | PNG files, with the name IdaiOS at the bottom; a name with the node and the time; -R; its keys |
 | CRL | A web address, which the link then leads to |
 | CRP | Containers; a `//` name without -ON; windows opening on your own screen |
 | CSR | `/SYS/COM` and the Linux PATH |
@@ -67,10 +67,12 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | DATE | -UTC |
 | DSPST | Figures as text outside a pad; its own rows for the network; its icon |
 | ED | The reason after the `?`; a status for scripts; files of any size |
+| EDFONT | Fonts in the format BDF; your own icons over the standard ones; the icons of directory types; a command in the transcript for each move of the mouse; SAVE, CUT, PASTE, OPEN -NEW, and lines with many points |
 | EDSTR | A pattern in front of a command meaning every line that matches; several W for one file |
 | EQS | -I |
 | EXPORT | *name*`=`*value*; names keep their case |
 | HELP | Linux manual pages, your own pages, TOPICS, EXTENSIONS, -SEARCH, one window for all pages |
+| ICON | -R, which reads the icons again |
 | LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
 | LD | The types `binary` and `elf`; containers in `ld //` |
 | LLKOB | The process that holds each lock |
@@ -96,13 +98,14 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 * COMPLETE, which finishes a name, and TAB for it. `kd TAB th ke` makes TAB only the next tab stop again, as it was in Aegis.
 * REDO, and SHIFT/F7 for it.
 * A numeric keypad as the left-hand keys, and the names F13 to F24, Print Screen and Pause.
-* ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S. SHIFT/Print Screen and CTRL/Print Screen.
+* ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S. CTRL/E and k{RETURN} for the transcript alone. SHIFT/Print Screen and CTRL/Print Screen.
 * With the mouse: marking text by dragging, also in a PDF, moving a window by its legend, bringing it up with a click there, marking out a new window on the bare desktop, opening an icon with a click, and the wheel.
 * Shell windows that close when the shell ends. In Aegis that was a choice, WC -A; the usual way was WC -S.
 * TAB, HOME, END, PGUP and PGDN while growing and moving.
 * ENV on the DM line to set a variable for the shells to come. In Aegis that worked only in a start-up file.
+* The IdaiOS symbol at the left of the DM's messages. A click on it shows the version.
 * The pictures at the lower right, the mailbox for unread mail among them, and messages that go away by themselves.
-* Icons that are pictures of their windows.
+* Icons that are pictures of their windows, a second size of the icons for small screens, and `~/user_data/fonts`.
 * The standard places of the second to fifth windows, and the size of the first on a small screen.
 * `startup_dm` in `user_data`, run without being asked for.
 * WSAVE, which keeps the windows there are for the next log-in, and CP's `-wd`.
@@ -115,7 +118,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 * Docker containers as nodes.
 * Going by cable where there is one and by Wi-Fi where there isn't, and addresses on the cable that follow from node IDs.
 * Reaching a node that runs inside Windows, through a call that it makes to the others.
-* Going on with your work while a node doesn't answer, and being told what a command waits for.
+* Going on with your work while a node doesn't answer, being told what a command waits for, and waiting only once for a node that is off.
 * mDNS, ssh, sshfs and `/net` underneath the network, and CUPS underneath PRF.
 
 ## Not in the 1987 Manuals
@@ -123,6 +126,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 These aren't ours, but the 1987 manuals don't have them. We know them from later manuals, or from people who used the machines.
 
 * CTRL/I for icons, from a guide of 1990.
+* The menus and commands of EDFONT, from the manual of 1988. The 1987 manual has the command itself and leaves its menus to another book.
 * Bringing back a command with its output, and copying the last output to the input pad. John Yates, who worked at Apollo, remembers keys for both that people made with DM commands.
 * HELP COMMANDS, which was there by 1990.
 * The `sh/login` file, from the manuals of 1988.

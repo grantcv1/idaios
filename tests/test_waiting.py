@@ -12,8 +12,9 @@ from driver import SHIFT, F, Mouse, make
 
 from idaios.aegis import names
 from idaios.aegis.shell import Shell
+from idaios.dm import cpscr
 from idaios.dm.window import ShellWindow
-from idaios.net import mount, peers
+from idaios.net import away, mount, peers
 
 OFF = '//node_32d8 does not answer'
 
@@ -78,8 +79,7 @@ def test_cpscr_does_not_stop_the_screen(d, far, tmp_path):
 def test_cpscr_has_the_screen_as_it_was_when_you_asked(d, far):
     assert d.prompt()
     d.dm.dm_output = ''
-    d.dm.draw()
-    before = pygame.image.tobytes(d.dm.screen, 'RGB')
+    before = pygame.image.tobytes(cpscr.picture(d.dm), 'RGB')
     shoot(d, 'cpscr')
     d.cmd('cp')
     answer(far, d)
@@ -171,6 +171,7 @@ def test_exit_closes_only_what_is_saved(d, far):
     answer(far, d, off=True)
     assert win in d.dm.windows and OFF in d.dm.dm_output
     far.off = False
+    away.came('32d8')
     mount._said.clear()
     d.key(F[11])
     assert d.wait(lambda: win not in d.dm.windows) and f.read_text() == 'two one\n'

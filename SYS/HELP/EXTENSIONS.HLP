@@ -69,7 +69,7 @@ Additions to Aegis commands
   CHN          -L
   CHPAT        -I, and -OUT = to change a file in place
   CPF          -L
-  CPSCR        PNG files, a name of its own, -R; keys for it
+  CPSCR        PNG files, the name IdaiOS in them, a name of its own, -R; keys
   CRD          -TYPE
   CRL          A web address, which the link then leads to
   CRP          Docker containers; //node without -ON
@@ -81,10 +81,13 @@ Additions to Aegis commands
   ED           the reason after the ?; a status for scripts
   DMTVOL       -FU ends the processes that use the volume, after asking
   EDACL        rights are Linux permissions, for three entries
+  EDFONT       BDF fonts, your own icons over ours, the icons of types, the
+               transcript, CUT, PASTE, SAVE, OPEN -NEW, lines with many points
   EDSTR        /pat/ is every line with pat; several W to one file
   EQS          -I
   EXPORT       name=value; names keep their case
   HELP         Linux manual pages, your own pages, TOPICS, -SEARCH
+  ICONS        the two sizes, BDF as the format, and your own over ours
   LCNODE       containers, silent nodes, nodes not added yet; the cable in -ME
   LD           types binary and elf; -DTC; containers in LD //
   LLKOB        the process that holds each lock
@@ -112,7 +115,8 @@ The shell, the DM and the network
   DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves
   DM_WINDOWS   shells that close by themselves, GROW and MOVE keys
   NETWORK      containers as nodes, codes, passwords, ssh, cable or Wi-Fi, PCs,
-               going on while a node doesn't answer
+               going on while a node doesn't answer, and waiting only
+               once for one that is off
   SHELL        Linux programs, /bin/sh, /SYS, ~name as a user's home,
                questions without ASK, names finished with Tab
 

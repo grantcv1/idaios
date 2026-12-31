@@ -7,18 +7,25 @@ PNG file can be printed with PRF, mailed, and put on a web page.
 from __future__ import annotations
 
 import os
+import struct
 import sys
+import zlib
 
 import pygame
 
-from .. import screens
+from .. import __version__, screens
 from .viewer import enlarged
 
 
 def picture(dm, inverse: bool = False) -> pygame.Surface:
     """The screen as it is seen: upright, whatever way the panel is built in, and
-    as large as on the screen, dot for dot."""
-    dm.draw()
+    as large as on the screen, dot for dot.  It has the name IdaiOS at the bottom, which
+    the screen hasn't, so that nobody takes it for a picture of an Apollo."""
+    dm.signed = True
+    try:
+        dm.draw()
+    finally:
+        dm.signed = False
     dm.dirty = True  # the display itself still has the picture from before
     pic = enlarged(dm).copy()  # it may be the one that is drawn on
     if inverse:
@@ -44,8 +51,20 @@ def save(pic: pygame.Surface, path: str) -> None:
     unfinished = f'{path}.{os.getpid()}.png'  # the end tells pygame what to write
     try:
         pygame.image.save(pic, unfinished)
+        sign(unfinished)
         os.replace(unfinished, path)
     except BaseException:
         if os.path.exists(unfinished):
             os.unlink(unfinished)
         raise
+
+
+def sign(path: str) -> None:
+    """Say in the PNG file too what made it, where programs that show details look."""
+    with open(path, 'rb') as f:
+        png = f.read()
+    body = b'tEXtSoftware\0' + f'IdaiOS {__version__}'.encode('ascii')
+    chunk = struct.pack('>I', len(body) - 4) + body + struct.pack('>I', zlib.crc32(body))
+    end = 8 + 25  # the signature and IHDR, which is always first and as long as this
+    with open(path, 'wb') as f:
+        f.write(png[:end] + chunk + png[end:])

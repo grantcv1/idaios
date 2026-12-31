@@ -45,6 +45,7 @@ Making a type
          with wildcards if you like (HELP SHELL). A directory that has
          all of them is of this type without index.type. There may be none.
   icon   18 lines of 24 characters: # is a dot, anything else is none.
+         EDFONT draws it: edfont ~/user_data/types/photos/icon
   show   The script. It gets the directory's pathname as ^1, and runs in an
          empty directory of its own. There it writes index.md or index.html,
          and pictures if it likes. All that is gone with the window.
@@ -74,4 +75,4 @@ Extensions to Aegis
   had its own list. They had no icon, no script, and nothing to do with
   directories.
 
-See also: CRD, CRTY, DLTY, INTY, LTY, CV, OPD, MARKDOWN, SCRIPTS
+See also: CRD, CRTY, DLTY, INTY, LTY, CV, EDFONT, OPD, MARKDOWN, SCRIPTS

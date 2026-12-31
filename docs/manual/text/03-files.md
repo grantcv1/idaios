@@ -84,7 +84,7 @@ What the page is about comes first, and its menus are at the end. CV doesn't run
 Command: «browse hackaday.com»
 ```
 
-Chrome, Chromium or Edge then runs the page out of sight, and what comes of it opens in the same kind of window. A site that you work in, such as a map or your mail, still needs a real browser. `help web` and `help browse` have the rest.
+Chrome, Chromium or Edge then runs the page out of sight, and what comes of it opens in the same kind of window. If the node has none of them, run the installer again with the option `--chromium`. See Appendix A. A site that you work in, such as a map or your mail, still needs a real browser. `help web` and `help browse` have the rest.
 
 ### Reading Pages That Are Files
 
@@ -324,7 +324,7 @@ Some commands take the selected names when you leave the names out. Select two f
 
 Everything you did is in the transcript, one command to a line. Copy the lines into a file without their `$`, and you have a script that does it all again. Chapter 5 tells about scripts. i{scripts!from a transcript}
 
-To take the tree away, type `opd -off`. `help opd` has the rest.
+To see the transcript alone, press CTRL/E; k{RETURN} on an empty line brings the tree back. To take the tree away, type `opd -off`. `help opd` has the rest.
 
 ### Who May Use a File
 
@@ -378,7 +378,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * Directory types: -TYPE for CRD, `index.type`, the type `notes`, and pages that a script makes from the files in a directory. Aegis's types were for files, and each had a program, not a script or an icon.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
-* OPD, CLD, SEL and UNSEL, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
+* OPD, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.
 * Rights that come from Linux permissions.

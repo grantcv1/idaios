@@ -51,6 +51,7 @@ For a node without a screen, add `--headless`. It gets the shell and the network
 | `--node-id` *id* | Sets the node ID. Without it, the installer asks. |
 | `--headless` | Leaves out the screen. |
 | `--apps` | Also sets up the borrowed screen for a web browser and other desktop programs, and installs Firefox if there is no browser. |
+| `--chromium` | Installs Chromium, which BROWSE needs. x{} Without this option, the installer asks. It takes about 1.1 GB of disk. |
 | `--keep-desktop` | Lets the computer go on starting to its Linux desktop. |
 | `--no-autologin` | Doesn't start IdaiOS when the computer starts. |
 | `--no-network` | Leaves the node out of the network. |

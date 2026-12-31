@@ -14,7 +14,8 @@ from driver import SHIFT, UCONSOLE, F, Mouse
 from test_formatted import RED, find
 
 from idaios import wsl
-from idaios.dm import cpscr, markup, web, webpage, webwin
+from idaios.dm import browser, cpscr, markup, web, webpage, webwin
+from idaios.dm.document import DocumentError
 from idaios.dm.picturewin import PictureWindow
 from idaios.dm.webwin import WebWindow
 
@@ -636,7 +637,29 @@ def test_browse_here_and_what_it_can_not_do(start, site, chrome, monkeypatch):
     assert reading(d).title() == f'{site.at}/two.html' and d.lines[-1] == 'Made next'
     monkeypatch.setattr('idaios.dm.browser.found', lambda: '')
     d.cmd(f'browse {site.at}/')
-    assert 'needs Google Chrome or Chromium' in d.dm.dm_output
+    assert 'install.sh --chromium' in d.dm.dm_output
+
+
+def test_a_browser_that_is_a_snap(tmp_path, monkeypatch):
+    """It can't use our /tmp, nor a home that is on another node."""
+    home, snaps = tmp_path / 'home', tmp_path / 'snap/bin'
+    snaps.mkdir(parents=True)
+    (snaps / 'chromium').write_text('#!/bin/sh\n')
+    (snaps / 'chromium').chmod(0o755)
+    monkeypatch.setattr(browser, 'SNAPS', str(snaps))
+    monkeypatch.setattr(browser, '_home', lambda: str(home))
+    monkeypatch.setenv('PATH', str(tmp_path))  # as before the first log-in after it came
+    monkeypatch.setenv('HOME', '/net/node-7ffa/home/grant')
+    assert browser.found() == f'{snaps}/chromium'
+    with browser.profile() as folder:
+        assert os.path.dirname(folder) == f'{home}/snap/chromium/common'
+        argv = browser.command('https://x.org/', folder)
+    assert f'HOME={home}' in argv and f'--user-data-dir={folder}' in argv
+    assert not os.path.exists(folder)
+    assert browser.file_address(f'{home}/site/a b.html') == f'file://{home}/site/a%20b.html'
+    for hidden in (f'{home}/.site/x.html', '/net/node-7ffa/home/grant/x.html', '/tmp/x.html'):
+        with pytest.raises(DocumentError, match='only your home on this node'):
+            browser.file_address(hidden)
 
 
 def test_browse_a_page_that_does_not_answer_us(start, site, chrome, monkeypatch):
