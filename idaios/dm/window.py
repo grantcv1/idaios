@@ -15,6 +15,7 @@ import re
 import secrets
 import textwrap
 import time
+from collections.abc import Collection
 
 import pygame
 
@@ -148,6 +149,8 @@ class Window:
 
 
 class EditWindow(Window):
+    addresses: Collection[str] = ()  # on the web, if it is from there
+
     def __init__(self, pad: Pad) -> None:
         super().__init__()
         self.active = View(pad, self)

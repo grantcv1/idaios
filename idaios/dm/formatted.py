@@ -84,8 +84,11 @@ class Formatted(Document):
 
 
 class FormattedWindow(EditWindow):
-    def __init__(self, path: str, wake: Callable[[], object]) -> None:
-        super().__init__(Pad('formatted', ['Reading ...'], path=path, readonly=True))
+    fixed = NOT_THE_TEXT  # to say when someone tries to change it
+
+    def __init__(self, path: str, wake: Callable[[], object], title: str = '') -> None:
+        pad = Pad('formatted', ['Reading ...'], path=path or None, readonly=True, title=title)
+        super().__init__(pad)
         self.wake = wake
         self.shown: list[Row] = [Row('Reading ...')]
         self.places = Places(self.shown)
@@ -115,6 +118,7 @@ class FormattedWindow(EditWindow):
             if pic:
                 pic.close()
         self.pictures, self.laid_for = {}, ()
+        self.seen = -1  # a new document counts from 0, and may be as far as the old one was
 
     def close(self) -> None:
         super().close()
@@ -137,13 +141,21 @@ class FormattedWindow(EditWindow):
             return ''
         return os.path.join(os.path.dirname(os.path.abspath(self.pad.path)), unquote(src))
 
+    def file_for(self, src: str) -> str:
+        """The file that a picture is in."""
+        return self.file_of(src)
+
+    def drawing(self, src: str) -> Picture | SVG | None:
+        """One that is in view."""
+        return self.pictures.get(src)
+
     def size_of(self, src: str) -> tuple[int, int] | None:
         """A picture's size, once it has been read.  They are read one after the other:
         a page of photos would otherwise need the memory for all of them at once."""
         if src not in self.pictures:
             if any(p and not p.opened.is_set() for p in self.pictures.values()):
                 return None
-            path = self.file_of(src)
+            path = self.file_for(src)
             kind = kind_of(path) if path else None
             if kind == 'picture':
                 self.pictures[src] = Picture(path, self.wake)
@@ -158,8 +170,25 @@ class FormattedWindow(EditWindow):
     def news(self) -> bool:
         """Has a thread done something since this was last asked?"""
         before = self.seen
-        self.seen = self.doc.news + sum(p.news for p in self.pictures.values() if p)
+        self.seen = self._count()
         return self.seen != before
+
+    def _count(self) -> int:
+        return self.doc.news + sum(p.news for p in self.pictures.values() if p)
+
+    def ready(self) -> int:
+        """How many pictures have been read, or can't be."""
+        return sum(p is None or p.opened.is_set() for p in self.pictures.values())
+
+    def can_wait(self) -> bool:
+        """There will be more pictures soon, and then the text is laid out for all of them."""
+        return False
+
+    def layout_for(self, cell: tuple[int, int]) -> markup.Layout:
+        return markup.Layout(self.size_of, cell)
+
+    def says(self, problem: str) -> str:
+        return f'This file {problem}.'
 
     def measure(self, dm) -> None:
         """Lay the text out, if it isn't for this width and these pictures yet."""
@@ -167,17 +196,16 @@ class FormattedWindow(EditWindow):
             return
         cols = dm.size_in_text(self)[0]
         cell = dm.font.w * dm.scale, dm.font.h * dm.scale
-        ready = sum(p is None or p.opened.is_set() for p in self.pictures.values())
-        now = (cols, cell, ready, self.doc)
-        if now == self.laid_for:
+        now = (cols, cell, self.ready(), self.doc)
+        same = self.laid_for[:2] == now[:2] and self.laid_for[3] is self.doc
+        if now == self.laid_for or (same and self.can_wait()):
             return
         if self.doc.problem:
-            rows = [Row(f'This file {self.doc.problem}.')]
+            rows = [Row(self.says(self.doc.problem))]
         else:
-            rows = markup.Layout(self.size_of, cell).rows(self.doc.tree, cols)
+            rows = self.layout_for(cell).rows(self.doc.tree, cols)
         # reading the first pictures may have begun just now
-        ready = sum(p is None or p.opened.is_set() for p in self.pictures.values())
-        self.laid_for = (cols, cell, ready, self.doc)
+        self.laid_for = (cols, cell, self.ready(), self.doc)
         self.show_rows(rows)
 
     def show_rows(self, rows: list[Row]) -> None:
@@ -259,7 +287,7 @@ class FormattedWindow(EditWindow):
             if style & HEAD and not dm.mono and dm.font_name != '7x13':
                 style &= ~BOLD  # the colour will do: bold runs together in small letters
             draw_text(dm, x, y, text, color, style)
-            if span.link or style & UNDERLINE:
+            if text.strip() and (span.link or style & UNDERLINE):  # not across a picture
                 s.fill(color, (x, y + ch - 1, box.w, 1))
             if style & STRIKE:
                 s.fill(color, (x, y + ch // 2, box.w, 1))
@@ -276,8 +304,8 @@ class FormattedWindow(EditWindow):
                 x = rect.x + dm.pad_x + (p.col - v.left) * cw
                 y = rect.y + dm.pane_pad(v) + (i - top) * ch
                 place = pygame.Rect((x * k, y * k), p.size)
-                doc = self.pictures.get(p.src)
-                if not doc or place.bottom <= rect.y * k:
+                doc = self.drawing(p.src) if place.bottom > rect.y * k else None
+                if not doc:
                     continue
                 job = Job(0, p.size)
                 jobs.setdefault(p.src, []).append(job)

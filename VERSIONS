@@ -43,4 +43,5 @@
 0.43 READ (F9) and CV show pictures, SVG files and PDFs in a window, with ZOOM and TURN (HELP PICTURES)
 0.44 CV and READ (F9) show Markdown and AsciiDoc files formatted, with links and pictures (HELP MARKDOWN)
 0.46 Drag over the text of a PDF to mark it, and COPY takes just that (HELP PICTURES)
-0.47 WSAVE keeps the windows you have, and they are there again when you log in (HELP WSAVE)
+0.48 CV and READ (F9) show web pages, and Return follows their links (HELP WEB)
+0.51 WSAVE keeps the windows you have, and they are there again when you log in (HELP WSAVE)

@@ -62,6 +62,13 @@ Everything is a pad, and the same keys work in all of them:
 
   ![A Markdown file, formatted and as text](formatted.png)
 
+* **Web pages** (extension): READ and `cv` take a web address too, and show the page as text in a pad,
+  with its links and pictures and no toolbar. Return, or the right mouse button, opens a link in a window of its
+  own, and EXIT goes back. It runs no JavaScript and keeps no cookies, so sites that are programs still need a
+  browser. `HELP WEB` has the rest.
+
+  ![Two web pages in windows](web.png)
+
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
 * **Copy and paste with other programs** (extension): what you copy in a pad can be pasted in the

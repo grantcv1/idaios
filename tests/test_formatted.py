@@ -23,7 +23,7 @@ NOTES = """\
 
 The **first** paragraph is long enough that it has to go on in the next line of the window, twice.
 
-See [the end](#the-end), [the other file](other.md#two) or [the web](https://example.com/).
+See [the end](#the-end), [the other file](other.md#two) or [a mailbox](mailto:a@example.com).
 
 | Node | Where |
 |------|------:|
@@ -237,6 +237,18 @@ def test_the_text_and_the_formatted_form_side_by_side(start, tmp_path):
 
 
 @needs_cmark
+def test_a_file_that_is_read_again_before_the_dm_looks(start, tmp_path):
+    d = start()
+    (tmp_path / 'notes.md').write_text('# One\n')
+    d.cmd('cv ~/notes.md')
+    win = reading(d)
+    (tmp_path / 'notes.md').write_text('# Another\n')
+    assert win.read_again()
+    win.doc.opened.wait(5)
+    assert d.wait(lambda: 'Another' in win.pad.lines[0])
+
+
+@needs_cmark
 def test_the_file_can_not_be_changed_from_it(start, tmp_path):
     d = start()
     (tmp_path / 'notes.md').write_text(NOTES)
@@ -288,9 +300,9 @@ def test_return_goes_where_a_link_leads(start, tmp_path):
     (tmp_path / 'other.md').write_text('# One\n' + 'text\n\n' * 40 + '## Two\n')
     d.cmd('cv ~/notes.md')
     win = reading(d)
-    find(d, 'the web')
+    find(d, 'a mailbox')
     d.key(pygame.K_RETURN)
-    assert 'https://example.com/' in d.dm.dm_output
+    assert 'mailto:a@example.com' in d.dm.dm_output
     find(d, 'the end')
     d.key(pygame.K_RETURN)
     assert d.lines[d.at[0]] == 'The end'

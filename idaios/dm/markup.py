@@ -27,8 +27,10 @@ BLOCKS = frozenset(
     'footer h1 h2 h3 h4 h5 h6 header hr html li main nav ol p pre section summary table tbody td '
     'tfoot th thead tr ul'.split()
 )
-EMPTY = frozenset('area base br col embed hr img input link meta source track wbr'.split())
-UNSEEN = frozenset('script style head title template colgroup'.split())
+EMPTY = frozenset('area base br col colgroup embed hr img input link meta source track wbr'.split())
+UNSEEN = frozenset('script style head title template'.split())
+#: What a head can have in it.  Anything else ends it, as its end tag can be left out.
+IN_HEAD = UNSEEN | {'base', 'link', 'meta', 'noscript', 'html'}
 HEADINGS = ('h1', 'h2', 'h3', 'h4', 'h5', 'h6')
 
 #: Where HTML lets an end tag be left out: a start tag closes an open one of these,
@@ -40,6 +42,7 @@ CLOSES = {
     'tr': ({'tr'}, {'table'}),
     'td': ({'td', 'th'}, {'tr', 'table'}),
     'th': ({'td', 'th'}, {'tr', 'table'}),
+    'a': ({'a'}, {'td', 'th', 'table'}),
 }
 
 STYLES = {
@@ -111,17 +114,25 @@ class Node:
 
 
 class _Reader(HTMLParser):
-    """Never complains: a README has HTML that people wrote by hand."""
+    """Never complains: a README has HTML that people wrote by hand.  What the head says
+    of a web page, its title and the address its links start from, goes with the root."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.root = Node('body')
         self.open = [self.root]
         self.unseen = 0
+        self.in_head = self.in_title = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.in_head and tag not in IN_HEAD:
+            self.in_head, self.unseen = False, 0
         if tag in UNSEEN:
             self.unseen += 1
+            self.in_head |= tag == 'head'
+            self.in_title = tag == 'title' and 'title' not in self.root.attrs
+        if tag == 'base':
+            self.root.attrs.setdefault('base', dict(attrs).get('href') or '')
         if self.unseen:
             return
         if tag in BLOCKS and self.open[-1].tag == 'p':
@@ -147,6 +158,8 @@ class _Reader(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag in UNSEEN:
             self.unseen = max(0, self.unseen - 1)
+            self.in_head &= tag != 'head'
+            self.in_title = False
             return
         for i in range(len(self.open) - 1, 0, -1):
             if self.open[i].tag == tag:
@@ -154,6 +167,8 @@ class _Reader(HTMLParser):
                 return
 
     def handle_data(self, data: str) -> None:
+        if self.in_title:
+            self.root.attrs['title'] = self.root.attrs.get('title', '') + data
         if not self.unseen:
             self.open[-1].children.append(data.translate(PLAIN))
 
@@ -692,8 +707,7 @@ class Layout:
                         flush()
                         out.extend(self.picture(src, size, link))
                     else:
-                        what = c.attrs.get('alt', '').strip() or src.rsplit('/', 1)[-1]
-                        run.add(f'[{what or "picture"}]', (style, link or src))
+                        run.add(self.described(c), (style, link or src))
                 elif c.tag == 'br':
                     run.newline()
                 elif c.tag == 'input':
@@ -745,6 +759,11 @@ class Layout:
             k = 1
         k = min(k, room / w)
         return max(1, round(w * k)), max(1, round(h * k))
+
+    def described(self, node: Node) -> str:
+        """What stands in the text for a picture that isn't shown."""
+        name = node.attrs.get('src', '').rsplit('/', 1)[-1]
+        return f'[{node.attrs.get("alt", "").strip() or name or "picture"}]'
 
     def picture(self, src: str, size: tuple[int, int], link: str) -> list[Row]:
         rows = [Row() for _ in range(-(-size[1] // self.cell[1]))]

@@ -35,6 +35,7 @@ Commands that are all ours
   SCALE        make the text bigger or smaller
   STATUS       Wi-Fi, Bluetooth, battery and the time at the lower right
   VERSION      show the version; idaios-update moves to another
+  WEB          web pages in windows, read as text, and their links
   WIFI         join a Wi-Fi network, picked from a list
   WIN          start a Windows program, where IdaiOS runs in Windows
   WIRE         show which nodes are reached by cable; say who leaves it
@@ -57,7 +58,7 @@ Additions to Aegis commands
   CRP          Docker containers; //node without -ON; LO comes back
   CSR          /SYS/COM and the Linux PATH in the default list
   CTNODE       -AT, -LOGIN, network codes, telling the other nodes
-  CV           pictures, PDFs, Markdown, AsciiDoc; at the $ prompt, wildcards
+  CV           pictures, PDFs, Markdown, web pages; at the $ prompt, wildcards
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
   ED           the reason after the ?; a status for scripts
