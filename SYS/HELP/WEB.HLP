@@ -1,0 +1,51 @@
+WEB                                                     Aegis extension
+
+Web pages, read in a pad like any other text.
+
+READ (F9) and CV take a web address as well as a pathname. The page opens
+in a window, and the legend shows its address.
+
+  $ cv https://en.wikipedia.org/wiki/Apollo_Computer
+
+Write all of it, with https:// or http:// in front. An address with ; or @
+or ' in it means something else at the $ prompt: use READ, which takes it
+as it is.
+
+In the window
+  It scrolls, searches, marks and copies like any pad (HELP DM_EDIT). What
+  the page is about comes first. Its menus are at the end, below a line.
+  CV with the same address again fetches the page anew.
+  A page can't be changed. MARK and COPY take text from it.
+
+Links
+  They are underlined. With the cursor on one, Return goes where it leads,
+  and so do Shift+F9 and the right mouse button:
+    to another place in the page
+    to another page, in a window of its own. EXIT (F11) closes it, and you
+      are back where you were. A page that is still open isn't fetched
+      again: the link goes back to its window
+    to a picture or a PDF, in the window for those (HELP PICTURES)
+    for a mail address, the address appears at the lower right
+  Shift+F9 and the right mouse button also open an address that stands in
+  a file, in mail or in what a command wrote.
+
+What it doesn't do
+  Run JavaScript, the programs in a page. Articles, manuals and most news
+  can do without. A site that is a program itself, such as a map or a mail
+  service, comes up empty, or says that it needs JavaScript. It needs a
+  browser: see HELP BORROW, or HELP WIN on a PC.
+  Forms, logging in, films and sound.
+
+What a page can do
+  Nothing but be read. It can't run anything, open your files, or lead
+  IdaiOS to other machines on your own network. No cookies are kept, and
+  a site isn't told which page you came from. Like any browser, IdaiOS
+  shows each site your network's address, and fetches a page's pictures
+  from wherever they are.
+
+Extensions to Aegis
+  All of it. The first web page is from 1990, and Apollo's last manuals
+  don't know of it. But the // in front of a web address is from Apollo:
+  Tim Berners-Lee, who made the web, is quoted as having copied it.
+
+See also: CV, MARKDOWN, PICTURES, BORROW, DM_EDIT

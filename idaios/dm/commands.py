@@ -23,7 +23,7 @@ from ..mail import MailError, post
 from . import clipboard, editpad, script, settings
 from .document import kind_of
 from .editpad import Mark, Pad, PadError
-from .formatted import NOT_THE_TEXT, FormattedWindow, format_of
+from .formatted import FormattedWindow, format_of
 from .mailwin import MailWindow
 from .picturewin import PictureWindow
 from .script import Command, Point, ScriptError
@@ -434,8 +434,8 @@ class Commands:
             raise DMError(
                 "Mail that has come can't be changed.  Esc goes back to the Mail> prompt."
             )
-        if v.pad.kind == 'formatted':
-            raise DMError(NOT_THE_TEXT)
+        if isinstance(v.win, FormattedWindow):
+            raise DMError(v.win.fixed)
         if v.pad.readonly:
             raise DMError('Read-only pad.  Ctrl+M (RO) lets you change it.')
         return v
@@ -1086,6 +1086,12 @@ class Commands:
         return p
 
     def _open(self, cmd: Command, readonly: bool) -> None:
+        address = self.address_for(cmd)
+        if address:
+            if not readonly:
+                raise DMError(f'"{address}" - is on the web.  READ (CV) shows it')
+            self.open_web(address, self.region_for(cmd), again='-HERE' not in cmd.options)
+            return
         if '-HERE' in cmd.options:
             name, path = self.file_under_cursor()
         elif cmd.args:

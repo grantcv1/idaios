@@ -23,7 +23,8 @@ Links
     to a place in the same file
     to another file, formatted if it can be. Shift+F9 and the right mouse
       button open its text
-    for a web page, the address appears at the lower right
+    to a web page, in a window of its own (HELP WEB)
+    for a mail address, the address appears at the lower right
   Return on a picture opens it in a window of its own (HELP PICTURES).
 
 What it shows
@@ -45,4 +46,4 @@ Extensions to Aegis
   documents with marks in them went through a formatter, FMT for one, and
   what came out was plain text.
 
-See also: CV, CE, PICTURES, FMT, DM_EDIT
+See also: CV, CE, PICTURES, WEB, FMT, DM_EDIT
