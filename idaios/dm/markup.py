@@ -17,6 +17,9 @@ from html.parser import HTMLParser
 
 # How a character looks.
 BOLD, ITALIC, CODE, STRIKE, UNDERLINE, HEAD = (1 << n for n in range(6))
+# Above these a style has room for two colors that a style sheet gives: the letters' own,
+# and that of the paper behind them.
+_INK, _PAPER, _COLOR = 8, 40, 0x1FFFFFF
 
 WIDEST = 100  # columns; longer lines are hard to read
 NARROWEST = 8  # columns, however deep a list is nested
@@ -91,6 +94,7 @@ class Node:
     tag: str
     attrs: dict[str, str] = field(default_factory=dict)
     children: list[Node | str] = field(default_factory=list)
+    css: dict[str, str] | None = None  # what style sheets say of it (see styling.py)
 
     @property
     def classes(self) -> list[str]:
@@ -113,6 +117,40 @@ class Node:
         return ''.join(c if isinstance(c, str) else c.text() for c in self.children)
 
 
+def with_ink(style: int, color: tuple[int, int, int] | None) -> int:
+    return _with(style, _INK, color)
+
+
+def with_paper(style: int, color: tuple[int, int, int] | None) -> int:
+    return _with(style, _PAPER, color)
+
+
+def _with(style: int, at: int, color: tuple[int, int, int] | None) -> int:
+    said = 0 if color is None else 1 << 24 | color[0] << 16 | color[1] << 8 | color[2]
+    return style & ~(_COLOR << at) | said << at
+
+
+def ink_of(style: int) -> tuple[int, int, int] | None:
+    return _color(style >> _INK & _COLOR)
+
+
+def paper_of(style: int) -> tuple[int, int, int] | None:
+    return _color(style >> _PAPER & _COLOR)
+
+
+def _color(said: int) -> tuple[int, int, int] | None:
+    return (said >> 16 & 255, said >> 8 & 255, said & 255) if said else None
+
+
+@dataclass
+class Source:
+    """A style sheet of a page: what is in it, or where it is."""
+
+    text: str = ''
+    media: str = ''  # what @media would say
+    address: str = ''
+
+
 class _Reader(HTMLParser):
     """Never complains: a README has HTML that people wrote by hand.  What the head says
     of a web page, its title and the address its links start from, goes with the root."""
@@ -123,6 +161,8 @@ class _Reader(HTMLParser):
         self.open = [self.root]
         self.unseen = 0
         self.in_head = self.in_title = False
+        self.sheets: list[Source] = []
+        self.in_style = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if self.in_head and tag not in IN_HEAD:
@@ -134,6 +174,8 @@ class _Reader(HTMLParser):
         if tag == 'base':
             self.root.attrs.setdefault('base', dict(attrs).get('href') or '')
             self.root.attrs.setdefault('target', dict(attrs).get('target') or '')
+        if tag in ('style', 'link') and self.open[-1].tag != 'svg':
+            self._sheet(tag, {k: v or '' for k, v in attrs})
         if self.unseen:
             return
         if tag in BLOCKS and self.open[-1].tag == 'p':
@@ -151,6 +193,16 @@ class _Reader(HTMLParser):
         if tag not in EMPTY and len(self.open) < DEEPEST:
             self.open.append(node)
 
+    def _sheet(self, tag: str, attrs: dict[str, str]) -> None:
+        said, media = attrs.get('rel', '').lower().split(), attrs.get('media', '')
+        if 'onload' in attrs and 'style' in (attrs.get('as'), *said, media and 'style'):
+            media, said = '', ['stylesheet']  # its program would switch it on
+        if tag == 'style':
+            self.sheets.append(Source('', media))
+            self.in_style = True
+        elif 'stylesheet' in said and 'alternate' not in said and 'disabled' not in attrs:
+            self.sheets.append(Source(media=media, address=attrs.get('href', '')))
+
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.handle_starttag(tag, attrs)
         if tag not in EMPTY:
@@ -160,7 +212,7 @@ class _Reader(HTMLParser):
         if tag in UNSEEN:
             self.unseen = max(0, self.unseen - 1)
             self.in_head &= tag != 'head'
-            self.in_title = False
+            self.in_title = self.in_style = False
             return
         for i in range(len(self.open) - 1, 0, -1):
             if self.open[i].tag == tag:
@@ -170,16 +222,23 @@ class _Reader(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self.in_title:
             self.root.attrs['title'] = self.root.attrs.get('title', '') + data
+        if self.in_style:
+            self.sheets[-1].text += data
         if not self.unseen:
             self.open[-1].children.append(data.translate(PLAIN))
 
 
 def tree_of(html: str) -> Node:
+    return page_of(html)[0]
+
+
+def page_of(html: str) -> tuple[Node, list[Source]]:
+    """The tree, and the style sheets that it asks for."""
     reader = _Reader()
     reader.feed(html)
     reader.close()
     _name_headings(reader.root)
-    return reader.root
+    return reader.root, reader.sheets
 
 
 def _name_headings(root: Node) -> None:
@@ -231,7 +290,8 @@ class Picture:
 class Row:
     text: str = ''
     spans: list[Span] = field(default_factory=list)
-    shades: list[tuple[int, int]] = field(default_factory=list)  # columns behind a listing
+    #: Columns behind a listing, or with a color from a style sheet.
+    shades: list[tuple] = field(default_factory=list)
     pictures: list[Picture] = field(default_factory=list)
     ids: list[str] = field(default_factory=list)  # what links to here call it
 
@@ -239,7 +299,7 @@ class Row:
         """Put the other row on this one, from a column that is still free."""
         self.text = self.text.ljust(col) + other.text
         self.spans += [Span(s.start + col, s.end + col, s.style, s.link) for s in other.spans]
-        self.shades += [(a + col, b + col) for a, b in other.shades]
+        self.shades += [(a + col, b + col, *color) for a, b, *color in other.shades]
         self.pictures += [Picture(p.col + col, p.src, p.size) for p in other.pictures]
         self.ids += other.ids
 
@@ -382,6 +442,10 @@ class Layout:
         flush()
         return joined(parts, gap)
 
+    def look(self, node: Node, style: int) -> int:
+        """The style of what is in an element, which stands where this one holds."""
+        return style | STYLES.get(node.tag, 0)
+
     @staticmethod
     def has_block(node: Node) -> bool:
         return any(n.tag in BLOCKS for n in node.walk())
@@ -410,9 +474,9 @@ class Layout:
 
     def block(self, node: Node, width: int, style: int) -> list[Row]:
         tag, classes = node.tag, node.classes
-        style |= STYLES.get(tag, 0)
+        style = self.look(node, style)
         if tag in HEADINGS:
-            return self.heading(node, width)
+            return self.heading(node, width, BOLD | HEAD)
         if tag == 'pre':
             return self.listing(node, width)
         if tag == 'hr':
@@ -437,8 +501,8 @@ class Layout:
         tight = any('title' in n.classes for n in node.nodes())
         return self.blocks(node, width, style, gap=0 if tight else 1)
 
-    def heading(self, node: Node, width: int) -> list[Row]:
-        rows = self.paragraph(node.children, width, BOLD | HEAD, self.centered(node))
+    def heading(self, node: Node, width: int, style: int) -> list[Row]:
+        rows = self.paragraph(node.children, width, style, self.centered(node))
         line = {'h1': '═', 'h2': '─'}.get(node.tag)
         if line and rows and not self.measuring:
             rows.append(styled(line * width, HEAD))
@@ -475,9 +539,7 @@ class Layout:
             elif c.tag == 'br':
                 yield '\n', style, link
             else:
-                yield from self.pieces(
-                    c, style | STYLES.get(c.tag, 0), c.attrs.get('href', '') or link
-                )
+                yield from self.pieces(c, self.look(c, style), c.attrs.get('href', '') or link)
 
     def beside_bar(self, label: str, body: Node, width: int, style: int) -> list[Row]:
         rows = self.blocks(body, max(NARROWEST, width - 2), style)
@@ -518,11 +580,13 @@ class Layout:
                     several += isinstance(c, Node) and c.tag in BLOCKS
                     continue
                 if own:
-                    rows += self.blocks(Node('li', {}, own), inner, style)
+                    rows += self.blocks(
+                        Node('li', {}, own, item.css), inner, self.look(item, style)
+                    )
                     own = []
                 if nested:
                     rows += self.items(nested, inner, style, depth + 1)
-            mark = marks[i].rjust(wide - 1) if marks else '•◦▪'[min(depth, 2)]
+            mark = marks[i].rjust(wide - 1) if marks else self.bullet(node, depth)
             if rows and 'checklist' in node.classes:
                 rows[0] = checkbox(rows[0])
             if rows and not marks and rows[0].text.startswith(('[x] ', '[ ] ')):
@@ -537,6 +601,9 @@ class Layout:
                 out.append(Row())
             out += rows
         return out
+
+    def bullet(self, node: Node, depth: int) -> str:
+        return '•◦▪'[min(depth, 2)]
 
     def only_list(self, node: Node) -> Node | None:
         """The list that this is, or that is all there is in it: asciidoctor puts
@@ -569,9 +636,11 @@ class Layout:
         out: list[Row] = []
         for c in node.nodes():
             if c.tag == 'dt':
-                out += self.blocks(c, width, style | BOLD)
+                out += self.blocks(c, width, self.look(c, style))
             elif c.tag == 'dd':
-                out += beside(Row(), Row(), self.blocks(c, max(NARROWEST, width - 4), style), 4)
+                out += beside(
+                    Row(), Row(), self.blocks(c, max(NARROWEST, width - 4), self.look(c, style)), 4
+                )
             else:  # HTML lets a div be around each pair
                 out += self.block(c, width, style)
             if c.attrs.get('id') and out:
@@ -666,7 +735,7 @@ class Layout:
         for at, span, cell in row:
             wide = sum(widths[at : at + span]) + 3 * (span - 1)
             left = sum(widths[:at]) + 3 * at
-            rows = self.blocks(cell, wide, style | STYLES.get(cell.tag, 0))
+            rows = self.blocks(cell, wide, self.look(cell, style))
             done.append((left, wide, self.aligned(cell, rows, wide)))
         out = []
         starts = {left for left, _, _ in done}
@@ -735,8 +804,7 @@ class Layout:
                 elif c.tag == 'q':
                     add(['"', *c.children, '"'], style, link)
                 else:
-                    more = STYLES.get(c.tag, 0)
-                    add(c.children, style | more, c.attrs.get('href', '') or link)
+                    add(c.children, self.look(c, style), c.attrs.get('href', '') or link)
 
         def raised(node: Node, style: int, link: str) -> None:
             text = node.text().strip()

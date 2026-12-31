@@ -305,5 +305,10 @@ def _for_windows(arg: str, cwd: str) -> str:
     path = os.path.join(cwd, arg)
     if arg.startswith('-') or not os.path.exists(path):
         return arg
+    return windows_name(path)
+
+
+def windows_name(path: str) -> str:
+    """What Windows calls a file."""
     # /windows is a link, and Windows has its own name only for where that leads
     return _run(['wslpath', '-w', os.path.realpath(path)]).strip()

@@ -16,13 +16,41 @@ A link can lead to a page, and then its name is enough (HELP CRL):
   $ crl apollo https://en.wikipedia.org/wiki/Apollo_Computer
   $ cv apollo
 
-A page in a file here opens too: cv page.html (HELP MARKDOWN).
+A page in a file here opens too: cv page.html (HELP MARKDOWN). Its address
+as a browser has it works as well (see below).
 
 In the window
   It scrolls, searches, marks and copies like any pad (HELP DM_EDIT). What
   the page is about comes first. Its menus are at the end, below a line.
   CV with the same address again fetches the page anew.
   A page can't be changed. MARK and COPY take text from it.
+
+How a page looks
+  Its style sheets (CSS) are followed as far as a pad of letters can:
+    colors of text and of what is behind it, bold, underlined, struck out
+    columns, boxes with lines around them, and what is centered or to the
+      right. Where the window is too narrow, columns go below each other
+    lists, tables, spaces between paragraphs, and text that a sheet adds
+    parts that are hidden, or are for a narrower or a wider window
+  They are looked at again when you change the window's size or type MONO.
+  The font is the pad's, in its one size, and the window keeps its own
+  paper. A color that would be hard to read there is made darker or
+  lighter. In black and white, dark boxes are black and the rest is white.
+  A page lies over at most 100 columns. Nothing moves or fades, and nothing
+  lies on top of something else.
+  Sheets that don't come within 8 seconds are left out.
+
+Addresses that begin with file:
+  They work wherever a pathname does, in any command:
+
+  $ cv file:///home/grant/my%20page.html
+  $ cv file://node_7ffa/user/grant/page.html#prices
+
+  With three slashes the file is on this node. After two comes the name of
+  a node. %20 is a blank, as in any address. After # comes a place in the
+  page, for CV and READ. The right mouse button and Shift+F9 open such an
+  address where it stands in a text. Links from one file to another may
+  have it too, or a pathname that begins with //node_7ffa/.
 
 Links
   They are underlined. A click on one opens it, and so does Return with the
@@ -52,7 +80,8 @@ What a page can do
   IdaiOS to other machines on your own network. No cookies are kept, and
   a site isn't told which page you came from. Like any browser, IdaiOS
   shows each site your network's address, and fetches a page's pictures
-  from wherever they are.
+  and style sheets from wherever they are. A link in it to a file:
+  address is not followed.
 
 Extensions to Aegis
   All of it. The first web page is from 1990, and Apollo's last manuals

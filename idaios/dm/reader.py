@@ -8,6 +8,7 @@ Return goes where a link leads.
 from __future__ import annotations
 
 import functools
+import os
 import re
 from urllib.parse import unquote
 
@@ -16,9 +17,10 @@ import pygame
 from ..aegis import names
 from . import browser
 from .commands import DMError
+from .cssvalue import Screen
 from .document import AT_ONCE
-from .formatted import FormattedWindow, format_of, needs
-from .markup import Shown
+from .formatted import FormattedWindow, format_of, index_in, needs
+from .markup import WIDEST, Shown
 from .script import Command
 from .web import address_at, is_address
 from .webwin import WebWindow
@@ -35,12 +37,22 @@ class Reading:
         here = isinstance(win, FormattedWindow) and self.focus == 'pad' and win.on_screen
         return win if here else None
 
-    def open_formatted(self, path: str, region: pygame.Rect | None, anchor: str = '') -> str:
+    def page_screen(self, region: pygame.Rect | None) -> Screen:
+        """What a new page will be shown on.  If that is wrong, it takes a little longer."""
+        win = self.formatted_window
+        if win and win.screen and region is None:
+            return win.screen
+        across = region.w if region else self.win.w * 2 // 3
+        return Screen(max(1, min(WIDEST, (across - 4 - 2 * self.pad_x) // self.font.w)), self.mono)
+
+    def open_formatted(
+        self, path: str, region: pygame.Rect | None, anchor: str = '', run: bool = False
+    ) -> str:
         """Returns '', or why it can't be, and then there is no window."""
         if problem := needs(format_of(path)):
             return problem
         names.reach(path)
-        win = FormattedWindow(path, self._wake)
+        win = FormattedWindow(path, self._wake, run=run, screen=self.page_screen(region))
         win.anchor = anchor
         win.doc.opened.wait(AT_ONCE)
         if win.doc.problem:
@@ -86,7 +98,7 @@ class Reading:
             self.new_web_window(win.address, self.region_for(cmd), run=win.run)
             self.cur.start = win.here()
         elif cmd.name == 'CC':
-            self.open_formatted(win.pad.path, self.region_for(cmd))
+            self.open_formatted(win.pad.path, self.region_for(cmd), run=win.run)
             new = self.cur
             new.start = win.here()
             if new.doc.opened.is_set():
@@ -121,7 +133,8 @@ class Reading:
             return
         file = win.file_of(link)
         if file:
-            self.open_file(unquote(path), file, readonly=True, formatted=True, anchor=anchor)
+            run = win.run and format_of(file) in ('HTML', None)
+            self.open_file(unquote(path), file, True, True, anchor=anchor, run=run)
         elif is_address(link) and isinstance(win, WebWindow):
             self.follow_web(win, link, own or isinstance(link, Shown))
         elif is_address(link):
@@ -174,9 +187,12 @@ class Reading:
 
     # -------------------------------------------------------------- the web
     def address_for(self, cmd: Command) -> str:
-        """The web address that CV or CE is about, or ''."""
+        """The web address that CV or CE is about, or that of a file under the cursor, or ''."""
         if '-HERE' in cmd.options:
-            return address_at(self.v.pad.line(self.v.line), self.v.col)
+            found = address_at(self.v.pad.line(self.v.line), self.v.col)
+            # what a web page says about files here is for nobody to open by mistake
+            stranger = isinstance(self.cur, WebWindow) and not is_address(found)
+            return '' if stranger else found
         name = ' '.join(cmd.args)
         return name if is_address(name) else ''
 
@@ -209,7 +225,7 @@ class Reading:
         self.new_web_window(page, region, anchor, run)
 
     def cmd_browse(self, cmd: Command) -> None:
-        """BROWSE [address | -HERE]: like CV, but the page's programs run first.
+        """BROWSE [address | file | -HERE]: like CV, but the page's programs run first.
         Alone it is for the page in this window."""
         win = self.cur
         if cmd.options not in ([], ['-HERE']) or (cmd.options and cmd.args):
@@ -217,20 +233,49 @@ class Reading:
         if cmd.options:
             link = win.link() if isinstance(win, WebWindow) else ''
             address = link if is_address(link) else self.address_for(cmd)
-            address = address or names.web_link(self.file_under_cursor()[1])
-            if not address:
-                raise DMError('There is no web address under the cursor.')
+            path = '' if address else self.file_under_cursor()[1]
+            address = address or names.web_link(path) or path
         elif cmd.args:
             address = ' '.join(cmd.args)
-            if not re.match(r'[a-z][a-z0-9+.-]*://', address, re.I):
-                address = self._link_named(address) or f'https://{address}'
-            if not is_address(address):
-                raise DMError(f'"{address}" - is not a web address')
         elif isinstance(win, WebWindow):
             address = win.address
+        elif isinstance(win, FormattedWindow) and format_of(win.pad.path) == 'HTML':
+            address = win.pad.path
         else:
             raise DMError('BROWSE needs a web address')
+        if self.browse_file(address, cmd):
+            return
+        if not re.match(r'[a-z][a-z0-9+.-]*:/', address, re.I):
+            address = self._link_named(address) or f'https://{address}'
+        if not is_address(address):
+            raise DMError(f'"{address}" - is not a web address')
         self.open_web(address, self.region_for(cmd), again=not cmd.options, run=True)
+
+    def browse_file(self, name: str, cmd: Command) -> bool:
+        """A page in a file here, or that of a directory.  False if this names none."""
+        if is_address(name):
+            return False
+        file = names.file_name(name)
+        try:
+            path = self.file(name)
+        except (DMError, OSError):
+            if file:
+                raise
+            return False
+        page = index_in(path) if os.path.isdir(path) else path
+        if format_of(page) != 'HTML' or not os.path.isfile(page):
+            if file or os.path.exists(path):
+                raise DMError(
+                    f'"{name}" - is not a web page'
+                    if os.path.exists(path)
+                    else f'"{name}" - name not found'
+                )
+            return False
+        if not browser.found():
+            raise DMError(browser.NEEDS)
+        anchor = name.partition('#')[2] if file else ''
+        self.open_file(name, page, True, True, self.region_for(cmd), anchor, run=True)
+        return True
 
     def _link_named(self, name: str) -> str:
         """The address in a link that CRL has made, or ''."""
@@ -242,7 +287,7 @@ class Reading:
     def new_web_window(
         self, page: str, region: pygame.Rect | None, anchor: str = '', run: bool = False
     ) -> WebWindow:
-        win = WebWindow(page, self._wake, run)
+        win = WebWindow(page, self._wake, run, self.page_screen(region))
         win.anchor = anchor
         win.asked_for = region
         if self.missing is None:

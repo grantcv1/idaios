@@ -628,7 +628,7 @@ def test_browse_here_and_what_it_can_not_do(start, site, chrome, monkeypatch):
     d.cmd('browse')
     assert 'needs a web address' in d.dm.dm_output
     d.cmd('browse file:///etc/passwd')
-    assert 'not a web address' in d.dm.dm_output
+    assert 'not a web page' in d.dm.dm_output
     d.cmd(f'cv {site.at}/')
     reading(d)
     find(d, 'the second page')

@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 from .. import names, wild
 from ..expr import to_text
@@ -447,10 +448,14 @@ def _open_pad(ctx: Ctx, name: str) -> int:
         raise ShellError('needs a pathname')
     st = OK
     for a in ctx.args:
-        web = re.match('https?://', a, re.I)  # where a ? isn't a wildcard
+        # where a ? isn't a wildcard; that of a file can have a place in the file after a #
+        web = re.match('https?://', a, re.I) or ('#' in a and names.file_name(a))
         paths = [str(a)] if web else [m.path for m in ctx.expand(a)] if a.wild else [ctx.path(a)]
         for p in paths:
-            if ctx.shell.remote and not web:  # the DM is on another node
+            if ctx.shell.remote and web and names.file_name(a):
+                here = names.for_other_nodes(ctx.path(a))
+                p = f'file:{quote(here)}#{a.partition("#")[2]}'
+            elif ctx.shell.remote and not web:  # the DM is on another node
                 p = names.for_other_nodes(p)
             # quoted for the DM, whose special character is @
             q = p.replace('@', '@@').replace("'", "@'")
@@ -477,8 +482,11 @@ def cmd_browse(ctx: Ctx) -> int:
     if len(ctx.args) != 1 or ctx.args[0].startswith('-'):
         raise ShellError('needs one web address')
     address = str(ctx.args[0])
-    if not re.match('https?://', address, re.I):  # a link of that name comes first
-        address = names.web_link(ctx.path(ctx.args[0])) or address
+    if not re.match('https?://', address, re.I):  # a link or a file of that name comes first
+        path = ctx.path(ctx.args[0])
+        address = names.web_link(path) or address
+        if os.path.exists(path):
+            address = names.for_other_nodes(path) if ctx.shell.remote else path
     address = address.replace('@', '@@').replace("'", "@'")
     if not ctx.shell.dm_command(f"BROWSE '{address}'"):
         raise ShellError('not running under the IdaiOS Display Manager')

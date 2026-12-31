@@ -15,7 +15,8 @@ What comes back
                put on top is there again, with nothing in it open or selected.
   Files        in EDIT or READ, at the line the cursor was on. Pictures, PDFs
                and formatted files too, from the start.
-  Web pages    fetched anew from their address, from the start.
+  Web pages    fetched anew from their address, from the start. One that
+               BROWSE showed is opened with BROWSE again.
   CLOCK, MAIL -MENU, CP DSPST and CP NETMAP
   CALC         as when it was switched on, without its number and memory.
   Icons, invisible windows, and which window lies on top.
