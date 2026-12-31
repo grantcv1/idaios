@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import select
 import signal
 import subprocess
 import sys
@@ -42,6 +43,7 @@ from .parser import (
 )
 from .question import is_question
 from .regex import AegisRegexError
+from .tree import EVERY, Tree
 
 #: Starts another Aegis shell.  PYTHONPATH, because in a home directory that
 #: holds the checkout as "idaios" Python would take that folder for the package.
@@ -188,6 +190,7 @@ def load_commands() -> None:
         stats,
         stcode,
         text,
+        treecmd,
         wired,
         wireless,
     )
@@ -284,6 +287,7 @@ class Shell:
         self.dm_token = os.environ.get('IDAIOS_DM', '')
         self.under_dm = bool(self.dm_token)
         self.remote: RemoteTerminal | None = None  # set in a shell that CRP made
+        self.tree: Tree | None = None  # the directory on top of its window (OPD)
         self.status = OK
         self.query_default: str | None = None
         self.depth = 0  # loop nesting
@@ -934,6 +938,7 @@ class Shell:
         sub.ignore_case = self.ignore_case
         sub.tty_in = self.tty_in
         sub.remote = self.remote
+        sub.tree = self.tree
         # A script starts with this level's EON and RDYM.  Its own EON or EOFF
         # ends with it; a ready message it turned on stays on.
         sub.flags['E'], sub.ready = self.flags['E'], self.ready
@@ -944,6 +949,7 @@ class Shell:
             return sub.run_toplevel(text)
         finally:
             self.ready = self.ready or sub.ready
+            self.tree = sub.tree
             os.chdir(saved)
 
     def run_toplevel(self, text: str) -> int:
@@ -989,8 +995,24 @@ class Shell:
         return True
 
     def dm_note(self, kind: str, text: str) -> None:
+        if kind == 'node' and self.tree:
+            self.tree.sent = ''  # CRP: the window forgets it, and is told again afterwards
         self.stdout.write(dm_note(self.dm_token, kind, text))
         self.stdout.flush()
+
+    def tell_tree(self) -> None:
+        """Have the DM draw the directory on top as it is now."""
+        if self.tree:
+            news = self.tree.note(self)
+            if news:
+                self.dm_note('tree', news)
+
+    def look_until_typed(self) -> None:
+        """While nothing is typed, see to it that the directory on top stays true: other
+        windows make and delete files too."""
+        while self.tree and not select.select([self.stdin], [], [], EVERY)[0]:
+            if self.tree.due():
+                self.tell_tree()
 
     use_readline = False
     #: The line being run was a question, typed without ASK in front.
@@ -1009,6 +1031,8 @@ class Shell:
         if self.interactive:
             self.stdout.write(prompt)
             self.stdout.flush()
+        if self.under_dm and self.interactive:
+            self.look_until_typed()
         return self.stdin.readline()
 
     _terminal = None
@@ -1030,6 +1054,9 @@ class Shell:
         if self.under_dm:
             nd = names.for_other_nodes(self.nd) if self.remote else self.nd
             self.dm_note('prompt', json.dumps({'nd': nd, 'csr': self.csr}))
+            if self.tree:
+                self.tree.follow(self.cwd)
+                self.tell_tree()
         if self.remote:
             self.dm_note('where', names.for_other_nodes(self.cwd))
             self.remote.tell()

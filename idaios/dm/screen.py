@@ -45,6 +45,7 @@ from .pictures import (
 from .reader import Reading
 from .savewin import LateLine, Saving
 from .session import ShellSession
+from .treewin import Press, TreeMouse
 from .viewer import Viewing, enlarged
 from .waiting import Held, LastWrite, Waiting
 from .window import AlarmWindow, EditWindow, ShellWindow, View, Window
@@ -74,6 +75,7 @@ class DisplayManager(
     Reading,
     Calculating,
     Mouse,
+    TreeMouse,
     Drawing,
     Lock,
     Saving,
@@ -124,6 +126,7 @@ class DisplayManager(
         self.stack: list[Window] = []  # from the bottom of the pile to the top
         self.band: Band | None = None  # the outline, while growing or moving
         self.icon_press: tuple[float, float] | None = None  # the left button went down on an icon
+        self.tree_press: Press | None = None  # or in the directory on top of a shell
         self.own_slots: dict[int, pygame.Rect] = {}  # default positions set with WDF
         self.starting = False  # while startup_dm runs
         self.standing_in = False  # and its windows are only for the commands after them
@@ -569,7 +572,7 @@ class DisplayManager(
         self.stack.clear()
         self.own_slots.clear()
         self.colors = 0
-        self.band = self.desk = self.icon_press = None
+        self.band = self.desk = self.icon_press = self.tree_press = None
         self.cur = self.last = self.source = None
         self.cmd_cms(None)
         self.old_mark = self.echo = self.flash = self.drag = self.marking = None
@@ -719,6 +722,7 @@ class DisplayManager(
                 close = win.autoclose and val >= 0 and win.session.used
                 win.session.close()
                 win.session = None
+                win.take_tree('')
                 if close:
                     ended.append(win)
                 elif win is self.cur and self.state == 'session':
@@ -996,10 +1000,10 @@ class DisplayManager(
         self.swallow_text = ctrl or ev.key in keys.KEYPAD
         if self.figures and not self.band and self.figures_key(name):
             return
-        if self.mail_key(name) or self.calc_pad(name):
+        if self.mail_key(name) or self.calc_pad(name) or self.tree_key(name):
             return
         defn = self.keys.get(name)
-        if defn:
+        if defn and not self.tree_file_key(defn):
             self.execute(defn, prompts=True)
 
     def login_key(self, ev: pygame.event.Event) -> None:

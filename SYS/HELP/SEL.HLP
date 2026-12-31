@@ -1,0 +1,21 @@
+SEL (SELECT_NAME)                                       Aegis extension
+
+Select names in the tree at the top of the shell's window.
+
+  SEL pathname ... [-ADD]
+
+The names are shown reversed, for the next command to use: DLF, for one,
+with no name after it takes them (HELP OPD). A directory that is closed is
+opened if it has one of the names. A click on a name types this command.
+
+Options
+  -ADD     Keep the names selected before. Otherwise they are let go.
+
+Examples
+  $ sel notes todo
+  $ sel keypad/?*.txt -add
+
+Extensions to Aegis
+  All of it. HELP OPD tells where the tree comes from.
+
+See also: UNSEL, OPD, CLD, PATTERNS

@@ -26,6 +26,7 @@ from .pictures import (
     draw_map_icon,
 )
 from .picturewin import PictureWindow
+from .treewin import draw_tree_icon
 from .window import EditWindow, ShellWindow, View, Window
 
 
@@ -59,6 +60,7 @@ class Drawing:
             self.draw_desk()
             self.draw_band()
         self.draw_strip()
+        self.draw_carried()
         self.card.draw(self)
         self.draw_pointer()
         self.dirty = False
@@ -76,6 +78,8 @@ class Drawing:
                 win.hold,
                 win.autohold,
                 win.hiding(),
+                win.tree and win.tree.look(),
+                win.tree and win.in_pad.lines[-1],
             ]
         if isinstance(win, (MailWindow, PictureWindow, FormattedWindow, CalcWindow)):
             parts.append(win.look())
@@ -145,6 +149,8 @@ class Drawing:
             draw_map_icon(s, frame, edge)
         elif isinstance(win, ShellWindow) and win.chatting():
             draw_ask_icon(s, frame, edge)
+        elif isinstance(win, ShellWindow) and win.tree:
+            draw_tree_icon(s, frame, edge)
         elif isinstance(win, PictureWindow):
             self.draw_picture_icon(win, frame, edge)
         elif isinstance(win, EditWindow) and win.is_mail():
@@ -255,6 +261,8 @@ class Drawing:
             return
         if isinstance(win, MailWindow):
             win.draw(self, self.parts(win)[1], ink, paper)
+        if isinstance(win, ShellWindow) and win.tree:
+            win.tree.draw(self, win, self.parts(win)[1], ink, paper)
         for view, rect in self.pane_rects(win):
             if view.pad.kind == 'input':
                 pygame.draw.line(s, border, (rect.x, rect.y - 1), (rect.right - 1, rect.y - 1))

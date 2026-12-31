@@ -257,6 +257,42 @@ $ «dlf ?*.old -nq -l»
 
 > **CAUTION:** What you delete with DLF or DLT is gone. There is no wastebasket to take it out of.
 
+### Seeing a Directory as a Tree {.ext}
+
+OPD shows the working directory at the top of the shell's window, as in f{directory}. Under it, the transcript and the `$` prompt are still there. x{} i{OPD command} i{directory!shown as a tree} i{tree of names}
+
+```
+$ «opd»
+```
+
+!fig(directory | A Directory at the Top of a Shell | f_directory.png | 4.9in)
+
+k{READ}, CV and the right mouse button do the same with the name of a directory, in a new window. A filled box is an open directory, and a plain one is closed.
+
+You can type commands as before, or use the mouse. What you do with the mouse becomes a command too: i{mouse!in a directory}
+
+<div class="deflist" markdown="1">
+
+| | |
+|---|---|
+| Click a name | Selects it, with SEL. With SHIFT, it is added to the ones selected before. i{SEL command} |
+| Click a box | Opens the directory with OPD, or closes it with CLD. i{CLD command} |
+| Click a selected name | Opens the directory, or reads the file with CV. |
+| Click with the right button | Reads the file, or opens the directory, in a new window. |
+| Drag a name to a directory | Types an MVF command. To another node, it is a CPF or CPT. |
+
+</div>
+
+To change a file, click its name and press k{EDIT}.
+
+A name that you drag is not moved at once. Look at the command, and press RETURN to do it, or k{LINE DEL} (F6) to forget it. If several names are selected, drag one of them and the others go with it.
+
+Some commands take the selected names when you leave the names out. Select two files, type `dlf` and press RETURN: the names appear after it. Press RETURN again, and the files are deleted. While you type a wildcard, the names that it stands for are shown in reverse, so that you can see what it would take.
+
+Everything you did is in the transcript, one command to a line. Copy the lines into a file without their `$`, and you have a script that does it all again. Chapter 5 tells about scripts. i{scripts!from a transcript}
+
+To take the tree away, type `opd -off`. `help opd` has the rest.
+
 ### Who May Use a File
 
 ACL shows the rights to a file, for its owner, its owner's group and everybody else: i{rights to files} i{ACL command}
@@ -309,6 +345,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * Web pages in windows, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
+* OPD, CLD, SEL and UNSEL, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.
 * Rights that come from Linux permissions.

@@ -12,6 +12,8 @@ EXIT (F11) closes it.
 [ext] A picture, an SVG drawing or a PDF is shown as one (HELP PICTURES).
 [ext] A Markdown or AsciiDoc file is shown formatted: headings, lists,
 tables and pictures instead of the marks for them (HELP MARKDOWN).
+[ext] A directory opens in a window of its own, as a tree with a shell
+under it (HELP OPD).
 [ext] A web address shows the page: cv https://idaios.org (HELP WEB).
 
 Shift+F9, or the right mouse button, reads the file whose name is under
@@ -30,6 +32,6 @@ Extensions to Aegis
   Aegis's Shift+READ, but that took the name from the cursor on, not all of it.
   Pictures, SVG drawings and PDFs: Aegis's CV showed only text.
   Markdown and AsciiDoc files, formatted.
-  Web pages.
+  Web pages, and directories.
 
-See also: CE, MARKDOWN, PICTURES, WEB, DM_EDIT, DM_KEYS
+See also: CE, MARKDOWN, OPD, PICTURES, WEB, DM_EDIT, DM_KEYS
