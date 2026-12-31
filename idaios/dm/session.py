@@ -84,6 +84,7 @@ class ShellSession:
         env['PYTHONPATH'] = os.pathsep.join(filter(None, [str(DN_HOME), env.get('PYTHONPATH')]))
         self.env = env
         self.is_shell = command is None
+        self.started = False  # our shell has shown its first prompt
         # While CRP has this pad on another node, its shell says where it is
         # and whether its terminal echoes; this node's terminal can't tell.
         self.where = ''
@@ -208,7 +209,10 @@ class ShellSession:
         written part of a line, which is a prompt.  At the shell's own prompt
         that is enough; while a program runs, look at what it is waiting for,
         so that lines typed ahead stay in the input pad until they are read."""
-        if self.is_shell and not self.busy():
+        # Before its first prompt the shell may look for the home on another node.  The
+        # programs that do that are not for whoever types, and some, such as ping, don't
+        # let us see what they wait for.
+        if self.is_shell and (not self.started or not self.busy()):
             return prompted or self._shell_reads()
         try:
             front = os.tcgetpgrp(self.master)
@@ -238,7 +242,7 @@ class ShellSession:
             if not call or not call[0].isdigit():
                 continue  # running, not waiting
             n = int(call[0])
-            if n in _WAIT_CALLS:
+            if n in _WAIT_CALLS and self._may_read_here(entry):
                 return True
             if n == _READ_CALL:
                 try:
@@ -259,6 +263,20 @@ class ShellSession:
         except OSError:
             pass
         return True  # can't tell here: hand it over at once
+
+    def _may_read_here(self, pid: str) -> bool:
+        """This process waits for one of several things.  Can the terminal be among them?  Not
+        if it is the shell, which waits for a program, nor for a program that has no terminal,
+        such as the ssh that looks for another node."""
+        if self.is_shell and int(pid) == self.proc.pid:
+            return False
+        try:
+            fds = [os.readlink(f'/proc/{pid}/fd/{fd}') for fd in os.listdir(f'/proc/{pid}/fd')]
+        except FileNotFoundError:
+            return False  # it has ended, or closed one just now: look again
+        except OSError:
+            return True  # can't tell
+        return self.tty in fds or '/dev/tty' in fds
 
     def _shell_reads(self) -> bool:
         """Is one of the shell's own commands, such as DCALC, reading from the

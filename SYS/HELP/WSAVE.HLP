@@ -11,7 +11,8 @@ once: wsave; shut
 What comes back
   Shells       in the directory they were in, with an empty transcript. What
                was running in them doesn't come back, and a shell that CRP
-               had taken to another node is on this one again.
+               had taken to another node is on this one again. A tree that OPD
+               put on top is there again, with nothing in it open or selected.
   Files        in EDIT or READ, at the line the cursor was on. Pictures, PDFs
                and formatted files too, from the start.
   Web pages    fetched anew from their address, from the start.

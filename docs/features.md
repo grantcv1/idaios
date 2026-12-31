@@ -324,6 +324,13 @@ model it recommends for that; the pad shows which model answered.
   calculator, in any number base.
 * **DSPST**, the statistics display, draws bar charts of what the node is doing over the shell's
   window; `CLOCK` (extension) is a clock in a small one.
+* **A directory on top of a shell** (extension): `OPD` shows it as a tree of names, and `CV`,
+  READ or the right button on a directory open a window with one. A click selects a name, a
+  box goes to a directory, and a name dragged to another directory moves there. Each of these is
+  a command typed for you (`SEL`, `WD`, `CLD`, `MVF`), so the transcript has all you did and
+  its lines can be run again as a script. A command that changes files waits for Return.
+
+  ![A directory at the top of a shell's window](directory.png)
 * **CALC** (extension) is a pocket calculator in a window: trigonometry, logarithms, powers and a
   memory, with keys to click or type. COPY takes its number, PASTE brings one, and UNDO takes
   back a key.

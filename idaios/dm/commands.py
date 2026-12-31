@@ -20,6 +20,7 @@ import pygame
 
 from .. import borrow, screens, wsl
 from ..aegis import names, regex
+from ..aegis.complete import SHELL, spell
 from ..mail import MailError, post
 from ..net import mount
 from . import clipboard, editpad, script, settings
@@ -30,7 +31,7 @@ from .mailwin import MailWindow
 from .picturewin import PictureWindow
 from .script import Command, Point, ScriptError
 from .session import ShellSession
-from .window import EditWindow, ShellWindow, View
+from .window import DMError, EditWindow, ShellWindow, View
 
 
 def _card_settings(words: list[str]) -> dict[str, str]:
@@ -85,10 +86,6 @@ def _card_says(card) -> str:
 
 #: Windows that show what is in a file in another way than as its text.
 SHOWN = (PictureWindow, FormattedWindow)
-
-
-class DMError(Exception):
-    """A command failed; the text goes to the DM output area."""
 
 
 class Ask(Exception):
@@ -536,6 +533,8 @@ class Commands:
             if win.session is None:
                 raise DMError('No shell here.  SHELL (Shift+F1) starts a new one.')
             self.forget_drag()
+            if self.names_filled_in(win):
+                return
             if not win.hold:
                 v.line, v.col = v.pad.count - 1, len(v.pad.line(v.pad.count - 1))
             line, col = v.pad.clip(v.line, v.col)
@@ -545,6 +544,7 @@ class Commands:
             win.new_output = True
             if isinstance(win, MailWindow):
                 win.complete()
+            win.dragged = ''
             win.send_waiting()
             self.dm_output = 'Held: lines wait here until you press HOLD again.' if win.hold else ''
             return
@@ -721,6 +721,10 @@ class Commands:
                 self.change(l1, 0, l2, len(old[-1]), '\n'.join(s[:c1] + s[c2:] for s in old))
                 v.go(l1, c1)
         else:
+            chosen = '' if cut else self.tree_names()
+            if chosen:
+                self._store(cmd, chosen)
+                return
             l1, c1, l2, c2 = self.region()
             text = pad.text(l1, c1, l2, c2)
             self._store(cmd, text)
@@ -1186,6 +1190,9 @@ class Commands:
         """In a window of the kind that shows it.  ``formatted`` is for Markdown and AsciiDoc,
         and ``anchor`` a place in one."""
         names.reach(path)
+        if readonly and os.path.isdir(path):
+            self.open_directory(path, region)
+            return
         kind = kind_of(path)
         if kind == 'svg' and not readonly:
             kind = None  # it is text: people write and change these by hand
@@ -1228,6 +1235,15 @@ class Commands:
             note = "You can't write to this file, so it is open read-only."
         self.add_window(EditWindow(pad), region)
         self.dm_output = note
+
+    def open_directory(self, path: str, region: pygame.Rect | None) -> None:
+        """A shell there, with the directory on top.  It is told so by commands, for the
+        transcript to have all it takes to do the same again."""
+        self.start_shell(region)
+        win = self.cur
+        win.in_pad.lines[:] = [f'wd {spell(names.to_aegis(path), SHELL)}', 'opd', '']
+        win.inp.go(2, 0)
+        self.dm_output = ''
 
     def cmd_ce(self, cmd: Command) -> None:
         self._open(cmd, readonly=False)

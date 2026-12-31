@@ -21,6 +21,11 @@ class Mouse:
         self.move_pointer(ev)
         if self.band:
             self.band_to_pointer()
+        elif self.tree_press:
+            if ev.buttons[0]:
+                self.tree_motion()
+            else:
+                self.tree_let_go()  # let go of where we could not see it
         elif self.icon_press and self.cur is not None:
             (x, y), (px, py) = self.pointer, self.icon_press
             if abs(x - px) + abs(y - py) > 4:  # dragged, not clicked: move it
@@ -49,6 +54,9 @@ class Mouse:
 
     def on_release(self) -> None:
         """The left button came up."""
+        if self.tree_press:
+            self.tree_release()
+            return
         pressed = self.drag
         self.drag = self.panning = self.marking = None
         self.calc_up()
@@ -103,6 +111,9 @@ class Mouse:
                 if self.marking:
                     self.mark_page()
                 return
+            if self.pointer and self.tree_under(*self.pointer):
+                win.tree.scroll(n)
+                return
             self._scroll(n, win.main)
 
     def click(self, ev: pygame.event.Event) -> None:
@@ -156,6 +167,8 @@ class Mouse:
         if isinstance(win, MailWindow) and ev.button == 1 and win.click(self.parts(win)[1], x, y):
             self.drag = None
             self.go_view(win.inp)
+            return
+        if self.tree_click(ev.button, x, y):
             return
         if isinstance(win, CalcWindow) and ev.button == 1:
             self.calc_click(win)
@@ -263,6 +276,9 @@ class Mouse:
         if isinstance(win, MailWindow):
             return win.places(tr, ir)
         grown = (win.inp.rows - 1) * self.font.h
+        if win.tree:
+            tr = win.tree_places(tr, self.font.h)[0]
+            tr.h += grown
         return [
             (win.out, pygame.Rect(tr.x, tr.y, tr.w, tr.h - grown)),
             (win.inp, pygame.Rect(ir.x, ir.y - grown, ir.w, ir.h + grown)),

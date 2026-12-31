@@ -263,7 +263,8 @@ class Saving:
         folder = self._folder_of(win)
         if folder:
             line = f'cp -wd {quoted(folder)}{line[2:]}'
-        return line if win.autoclose else line + '; wc -s'
+        line = line if win.autoclose else line + '; wc -s'
+        return f"{line}; es 'opd'; en" if win.tree else line
 
     @staticmethod
     def _folder_of(win: ShellWindow) -> str:

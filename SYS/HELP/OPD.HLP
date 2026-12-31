@@ -1,0 +1,80 @@
+OPD (OPEN_DIRECTORY)                                    Aegis extension
+
+Show a directory at the top of the shell's window, as a tree of names.
+
+  OPD [pathname ...]
+  OPD -OFF
+
+With no pathname, OPD shows the working directory. The transcript and the
+$ prompt stay under it, and it is still the same shell. Name a directory
+to open it in the tree. -OFF takes the tree away.
+
+CV, READ (F9) and the right button on the name of a directory open a new
+window with its tree. OPD // shows the nodes of the network.
+
+  filled box     an open directory
+  plain box      a closed one
+  arrow          a link
+  reversed       a name that is selected
+  bold           the working directory
+  frame          where the arrow keys are
+
+The mouse types commands
+  Whatever you do with the mouse becomes a command in the transcript. Copy
+  the lines out of it, and you have a script that does the same again.
+
+  Click a name                 sel name
+  Shift+click                  sel name -add, or unsel name
+  Drag, starting beside a name     sel with all the names you pass
+  Click the box of a directory     wd name, or cld name if it is open
+  Shift+click the box          opd name: opens it, and you stay where you are
+  Click a selected directory   wd name
+  Click a selected file, or right button     cv name
+  Click below the names        unsel
+  Drag a name to a directory   mvf name dir/=
+
+  The last one only types the command. Return does it, LINE DEL (F6)
+  forgets it. If the name is one of several selected ones, all of them go.
+  To a directory on another node the names are copied, with CPF and CPT.
+  The directory can be in another window.
+
+  While you are typing a command, a click on a name puts it in there.
+
+The keys, while nothing is typed
+  Up and Down move the frame, PgUp and PgDn by a windowful. Right goes to
+  a directory (WD), Left closes it. Return goes to a directory, or closes it
+  if you are there, and reads a file.
+
+  READ (F9) and EDIT (F10) take the selected files: they type cv or ce with
+  the names. With none selected they ask for a name, as ever.
+
+Commands without a name
+  CV, CE, CATF, SEL, OPD, CLD, DLF, DLT and DLL take the selected names, or
+  the one in the frame if none is selected. So do MVF, CPF, CPT and CPL with
+  only a target, and CHN with only a new name. The transcript shows the names.
+  Those that change files show them to you first; press Return once more.
+
+  Names that fit a wildcard are shown reversed while you type it.
+
+COPY (F2) at the prompt takes the selected names, in full, one to a line.
+
+The tree and the working directory go together: opening a directory with the
+mouse or the arrows is a WD, and a WD you type opens it here. OPD with a name
+only opens it. CLD does not move you.
+
+The tree follows what other windows do to the files. It leaves out
+names that begin with a dot. WSAVE brings it back at log-in.
+
+Examples
+  $ opd
+  $ opd keypad keypad/firmware
+  $ sel keypad/?*.txt
+  $ mvf letters/=
+  Command: cv keypad
+
+Extensions to Aegis
+  All of it. The 1987 manuals have no program for looking after files but
+  the shell's commands. The indented list, and clicks that are commands in a
+  transcript, are after Mentor Graphics' programs on the Apollo.
+
+See also: CLD, SEL, UNSEL, LD, MVF, CPF, DLF, CV, SCRIPTS

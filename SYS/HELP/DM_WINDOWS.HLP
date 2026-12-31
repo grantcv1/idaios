@@ -108,6 +108,7 @@ Icons
                 in a pad has one too, with the flag down: READ or EDIT
     ASK         a question mark
     CALC        a calculator
+    DIR         a shell with a directory on top (HELP OPD)
     CLOCK       the clock, with the time
     PICTURE     the picture itself, and PDF the page
   A shell that CRP took to another node has that node's ID as its name, such

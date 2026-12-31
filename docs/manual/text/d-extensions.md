@@ -20,6 +20,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | FONT | Picks the font for all text |
 | KEYCARD | Shows the key card to stay, or sets which keys bring it up and whether the numeric keypad is on it |
 | NETMAP | Draws a map of the nodes and their containers |
+| OPD, CLD, SEL, UNSEL | Show a directory at the top of a shell's window, open and close directories in it, and select names. The mouse types them. |
 | SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
 | SCALE | Makes the text larger or smaller |
 | STATUS | Controls the pictures at the lower right |
@@ -51,7 +52,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 
 | Command | What we added |
 |---|---|
-| CE, CV | At the `$` prompt, with wildcards and several names; CV shows pictures, SVG drawings and PDF files, Markdown and AsciiDoc files formatted, and web pages |
+| CE, CV | At the `$` prompt, with wildcards and several names; CV shows directories, pictures, SVG drawings and PDF files, Markdown and AsciiDoc files formatted, and web pages |
 | CHHDIR | Changes a link in `/user`, on every node |
 | CHPAT | -I, and -OUT = to change a file in place |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |

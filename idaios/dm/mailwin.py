@@ -103,17 +103,6 @@ class MailWindow(ShellWindow):
         self.top = max(min(self.top, self.at), self.at - self.lines + 1, 0)
 
     # ------------------------------------------------------------------ typing commands
-    def enter(self, line: str) -> None:
-        """Send a command, in front of anything half typed."""
-        if self.session is None:
-            return
-        at = self.in_pad.count - 1
-        self.in_pad.lines.insert(at, line)
-        self.inp.go(self.inp.line + 1, self.inp.col)
-        self.out.follow = True
-        self.new_output = True
-        self.send_waiting()
-
     def complete(self) -> None:
         """Return: an empty line reads the message that is selected, and a
         command about a message with no number means that one."""
