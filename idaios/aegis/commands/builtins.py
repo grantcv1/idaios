@@ -482,6 +482,7 @@ def cmd_browse(ctx: Ctx) -> int:
     return OK
 
 
+@command('CALC', 'CALCULATOR', 'a calculator in a window, with keys (a DM command)')
 @command('CLOCK', 'CLOCK', 'show a clock in a small window (a DM command)')
 @command('SAVER', 'SCREEN_SAVER', 'the screen saver, a moving line (a DM command)')
 @command('KEYCARD', 'KEY_CARD', 'what the DM keys do, on the screen (a DM command)')

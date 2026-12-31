@@ -14,6 +14,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | BLUETOOTH | Connects a Bluetooth device, picked from a list |
 | BORROW | Runs a browser or other desktop program on the whole screen |
 | BROWSE | Shows a web page after its JavaScript has run |
+| CALC | Opens a pocket calculator in a window |
 | CASEMODE | Has wildcards and the search for commands ignore case |
 | CLOCK | Shows a clock |
 | FONT | Picks the font for all text |
@@ -27,7 +28,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 | WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
-Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options.
+Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options.
 
 ## Commands That Work Differently
 

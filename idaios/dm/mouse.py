@@ -8,6 +8,7 @@ from __future__ import annotations
 import pygame
 import pygame.freetype
 
+from .calcwin import CalcWindow
 from .document import PDF
 from .look import ARROW
 from .mailwin import MailWindow
@@ -49,6 +50,7 @@ class Mouse:
     def on_release(self) -> None:
         """The left button came up."""
         self.drag = self.panning = self.marking = None
+        self.calc_up()
         if self.band and self.band.button:
             b = self.band
             before = self.box(b.win).copy()
@@ -151,6 +153,9 @@ class Mouse:
         if isinstance(win, MailWindow) and ev.button == 1 and win.click(self.parts(win)[1], x, y):
             self.drag = None
             self.go_view(win.inp)
+            return
+        if isinstance(win, CalcWindow) and ev.button == 1:
+            self.calc_click(win)
             return
         if isinstance(win, PictureWindow) and ev.button == 1:
             self.show(win)

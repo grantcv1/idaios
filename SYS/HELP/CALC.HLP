@@ -1,0 +1,51 @@
+CALC (CALCULATOR)                                       Aegis extension
+
+A pocket calculator in a window, with keys to click or type.
+
+  [region] CALC
+
+A DM command: on the DM line (press CMD, F1) or typed in a shell pad. The
+cursor goes to the calculator. EXIT (F11) closes it, ICON (Ctrl+I) makes an
+icon of it that keeps its numbers, and CALC goes back to it where it is.
+
+Sums
+  Type them as you would write them, and = or Return: 3+4*5= is 23.
+  * / come before + -, and powers before both. ( ) go around the rest.
+  The numeric keypad types numbers here. Elsewhere it is DM keys.
+  A line in the display has what is on: DEG, INV, M for a number in memory,
+  how many ( are open, and what waits for the next number.
+
+What to type for the other keys
+  r  square root     s  sin     g  log         n  +/-, change the sign
+  q  square          c  cos     l  ln          e  EE, times ten to the ...
+  v  1/x             t  tan     y ^  y^x       p  pi
+  !  x!, factorial   d  DRG     i  INV         %  percent
+  Backspace  the last digit     a  AC, all, with the memory
+  Space, Esc or LINE DEL (F6)  CE/C: the number; twice, the whole sum
+  Capitals for the memory: S  STO    R  RCL    M  SUM, add to it
+                           X  EXC, exchange it with the number shown
+
+  INV turns the next key around: INV sin is the arcsine, INV ln is e to
+  the x, INV log ten to the x, INV y^x the x-th root of y, and INV SUM
+  takes away from the memory. INV DRG converts the number to the next unit.
+  DRG goes from degrees to radians to grads.
+  80 + 5 % is 80 and 5 percent of it.
+
+The DM's own keys
+  COPY (F2) takes the number shown, for any pad or another program.
+  PASTE (F3) brings a number, or a sum such as 12 * (3 + 4.5).
+  UNDO and REDO (Shift+F3, Shift+F7) go back and forth, a key at a time.
+
+It shows ten digits and works with more. From ten to the 10th on, and for
+very small numbers, the power of ten stands at the right. Error means there
+is no answer, or none below ten to the 100th; CE/C goes on from there.
+
+Examples
+  $ calc
+  Command: (900,200)dr; (1150,600) calc
+
+Extensions to Aegis
+  All of it. It is modelled on xcalc, of the X Window System. Aegis had
+  DCALC, where you type a whole line, and in any number base.
+
+See also: DCALC, CLOCK, KEYPAD

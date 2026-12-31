@@ -21,6 +21,7 @@ Commands that are all ours
   BLUETOOTH    connect a Bluetooth device, picked from a list
   BORROW       run a browser or other desktop program on the whole screen
   BROWSE       read a web page after its JavaScript has run
+  CALC         a pocket calculator in a window
   CASEMODE     have file names ignore case
   CLOCK        a clock in a small window
   EXTENSIONS   this page
