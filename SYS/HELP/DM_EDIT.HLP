@@ -92,8 +92,9 @@ Change every Tom in a file to Thomas
     ~gr                    a user's home
     //no                   a node; //do a container, which can take seconds
     /, \, ~/, //node/...   files, there; anything else, files here
-  Names with other capitals count only if none fits as you typed it, and
-  names that begin with a period only when you type the period.
+  Names with other capitals, or with _ for -, count only if none fits as
+  you typed it, and names that begin with a period only when you type the
+  period.
   After a blank, on an empty line and in a file, Tab is a tab stop. To see
   all that is here, type ./ and Tab. In a container, and for passwords, Tab
   finishes nothing.
