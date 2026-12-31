@@ -384,6 +384,15 @@ class Drawing:
         out.w = max(0, right - out.x)
         return cmd, alarm, out
 
+    def message_room(self) -> int:
+        """Characters of a message that fit, with the room it may borrow."""
+        cw = self.font.w
+        room = self.strip_cells()[2].w
+        if not self.asking:
+            typed = max(len(self.dm_prompt) + len(self.dm_input) + 6, 20) * cw
+            room = max(self.out_rect.w, self.out_rect.right - self.alarm_rect.w - typed)
+        return max(1, (room - 2 * self.pad_x) // cw)
+
     def dm_room(self) -> int:
         """Characters of the DM line that fit after its prompt."""
         return max(

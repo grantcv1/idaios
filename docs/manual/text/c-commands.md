@@ -132,6 +132,7 @@ i{commands!lists of}
 | `xc`, `xd`, `xp` | Copy, cut, paste |
 | `undo` | Takes back a change |
 | `redo` x{} | Makes the change again that `undo` took back |
+| `complete` x{} | Finishes the name in front of the cursor |
 | `case` | Changes capitals and small letters in the range |
 | `=` | Tells where the cursor is |
 | `kd` *key commands* `ke` | Defines a key |

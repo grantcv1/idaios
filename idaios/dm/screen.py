@@ -29,6 +29,7 @@ from ..mail.watch import Watch
 from ..net.roll import Roll
 from . import clipboard, dark, editpad, keys, login, settings, status, tryout
 from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, DMError
+from .completing import Choices, Completing, Search
 from .draw import Drawing
 from .editpad import Mark, Pad, PadError
 from .keycard import CTRL, SHIFT, KeyCard
@@ -59,7 +60,7 @@ RESIZED = (
 )
 
 
-class DisplayManager(WindowManager, Commands, Mouse, Drawing, Lock):
+class DisplayManager(WindowManager, Commands, Completing, Mouse, Drawing, Lock):
     def __init__(
         self,
         screen: pygame.Surface,
@@ -150,6 +151,8 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing, Lock):
         self.clipboard = clipboard.find()  # what other programs copy and paste
         self.from_outside = False  # what is in the paste buffer was copied there
         self.group = 0  # one number for each step UNDO takes back
+        self.search: Search | None = None  # for the names that fit a word (COMPLETE)
+        self.choices: Choices | None = None  # the names COMPLETE shows
         self.last_search: str | None = None
         self.last_sub: tuple[str, str] | None = None
         self.search_case = False
@@ -652,6 +655,7 @@ class DisplayManager(WindowManager, Commands, Mouse, Drawing, Lock):
         self.cable.resting = self.away or self.timeout.hides or self.state != 'session'
         self.tell_news()
         self.show_alarms()
+        self.names_found()
         self.call_user()
         self.status.mail = self.mail.unread
         if (

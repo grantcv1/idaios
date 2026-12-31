@@ -42,7 +42,8 @@ Hold down Ctrl or Shift by itself to see all of this on the screen, as a key car
 | CTRL/T, CTRL/B | The top and bottom of the pad |
 | CTRL/V | The latest output, with the cursor on the input line |
 | CTRL/K | The start of the next line |
-| TAB, SHIFT/TAB x{} | The next tab stop, and the one before |
+| TAB x{} | Finishes the name you are typing; where there is none, the next tab stop |
+| SHIFT/TAB x{} | The tab stop before |
 | ESC x{} | The input line |
 | CTRL/TAB x{} | k{NEXT WNDW}: the next window |
 | CTRL/L | The window before |

@@ -9,6 +9,7 @@ the screen, and which covers which, is the business of ``wm.py``.
 from __future__ import annotations
 
 import base64
+import json
 import os
 import re
 import secrets
@@ -205,6 +206,15 @@ class AlarmWindow(EditWindow):
         self.active.go(len(lines) - 1, 0)
 
 
+def _directories(note: str) -> tuple[str, tuple[str, ...]]:
+    """What a prompt note says; a shell before 0.42, on another node, says nothing."""
+    try:
+        said = json.loads(note or '{}')
+        return str(said.get('nd', '')), tuple(map(str, said.get('csr', ())))
+    except (ValueError, AttributeError, TypeError):
+        return '', ()
+
+
 class ShellWindow(Window):
     def __init__(self, number: int, name: str = '', command: list[str] | None = None) -> None:
         super().__init__()
@@ -237,6 +247,8 @@ class ShellWindow(Window):
         # for each line in inp.history, where it is in the transcript
         self.line_places: list[int] = []
         self.at_prompt = False  # the next line goes to a shell, not to a program
+        # the shell's naming directory and command search rules, for completing names
+        self.directories: tuple[str, tuple[str, ...]] = _directories('')
         self.last_command: int | None = None  # where the last line for a shell is
         self.output_end: int | None = None  # where its output ends, once an empty line followed it
         self.secret = False  # a password is asked for, and may be in the input pad
@@ -324,6 +336,7 @@ class ShellWindow(Window):
         """What a shell that CRP made on another node tells this DM."""
         if kind == 'prompt':
             self.at_prompt = True
+            self.directories = _directories(what)
         elif kind == 'help':
             title, _, page = what.partition(';')
             try:
@@ -355,6 +368,7 @@ class ShellWindow(Window):
             pass
         elif kind == 'node':  # CRP went there, or came back
             self.node, self.asking = what, False
+            self.directories = _directories('')
         elif kind == 'ask':
             self.asking = what == 'on'
         elif kind == 'where':

@@ -86,6 +86,7 @@ Two smaller DM commands are ours too: TOW, which goes to the transcript, and REC
 * F1 to F12 as the DM keys, and Apollo's F1 to F8 on CTRL/F1 to CTRL/F8.
 * Copying and pasting between pads and other programs, and XD -HERE, which keeps a deletion from them.
 * The key card, which shows the function keys while Ctrl or Shift is held down, and SHIFT/F6, which has it stay.
+* COMPLETE, which finishes a name, and TAB for it. `kd TAB th ke` makes TAB only the next tab stop again, as it was in Aegis.
 * REDO, and SHIFT/F7 for it.
 * A numeric keypad as the left-hand keys, and the names F13 to F24, Print Screen and Pause.
 * ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S. SHIFT/Print Screen and CTRL/Print Screen.

@@ -66,7 +66,7 @@ kd LFS  tb ke
 kd ^T   pt; tt; tl ke
 kd ^B   pb; tb; tr ke
 kd ^K   ad; tl ke
-kd TAB  th ke
+kd TAB  complete ke                         # the name you are typing (ours), or a tab stop
 kd TABS thl ke
 kd ^V   ti; pb ke                           # latest output, cursor on the input line
 
