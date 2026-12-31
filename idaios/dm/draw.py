@@ -23,6 +23,7 @@ from .pictures import (
     draw_figures_icon,
     draw_map_icon,
 )
+from .picturewin import PictureWindow
 from .window import EditWindow, ShellWindow, View, Window
 
 
@@ -74,7 +75,7 @@ class Drawing:
                 win.autohold,
                 win.hiding(),
             ]
-        if isinstance(win, MailWindow):
+        if isinstance(win, (MailWindow, PictureWindow)):
             parts.append(win.look())
         for v in win.panes:
             top = v.first_line()
@@ -140,6 +141,8 @@ class Drawing:
             draw_map_icon(s, frame, edge)
         elif isinstance(win, ShellWindow) and win.chatting():
             draw_ask_icon(s, frame, edge)
+        elif isinstance(win, PictureWindow):
+            self.draw_picture_icon(win, frame, edge)
         elif isinstance(win, EditWindow) and win.is_mail():
             draw_mail_icon(s, frame, edge, False)
         else:
@@ -210,7 +213,8 @@ class Drawing:
         else:
             pad = win.active.pad
             modes = (('R', 11, pad.readonly), ('I', 11, pad.insert and not pad.readonly))
-            line_txt = str(win.main.first_line() + 1)
+            picture = isinstance(win, PictureWindow)
+            line_txt = win.place() if picture else str(win.main.first_line() + 1)
             f.draw(s, legend.right - 3 - len(line_txt) * cw, ly, line_txt, p.legend_text)
         box = pygame.Rect(0, legend.y + 2, 2 * cw - 1, self.legend_h - 4)
         x = legend.right - 11 * cw
@@ -234,6 +238,9 @@ class Drawing:
         f.draw(s, legend.x + 3, ly, title, p.legend_text)
         area = pygame.Rect(legend.x, legend.bottom, legend.w, win.rect.bottom - 2 - legend.bottom)
         ink = border if border != paper else p.text
+        if isinstance(win, PictureWindow):
+            self.draw_picture(win, ink, paper)
+            return
         if isinstance(win, ShellWindow) and win.figures:
             win.figures.draw(self, win, area)  # over the input line too, as on the Apollo
             return

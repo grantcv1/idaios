@@ -10,6 +10,7 @@ import pygame.freetype
 
 from .look import ARROW
 from .mailwin import MailWindow
+from .picturewin import PictureWindow
 from .window import ShellWindow, View, Window
 
 
@@ -25,6 +26,11 @@ class Mouse:
                 self.band.press, self.band.origin = self.icon_press, self.band.rect.copy()
                 self.icon_press = None
                 self.band_to_pointer()
+        elif self.panning:
+            if ev.buttons[0]:
+                self.pan()
+            else:
+                self.panning = None  # let go of where we could not see it
         elif self.focus == 'desk' and ev.buttons[0] and self.pointer[1] < self.cmd_rect.y:
             self.desk = (int(self.pointer[0]), int(self.pointer[1]))
         elif self.drag and not ev.buttons[0]:
@@ -34,7 +40,7 @@ class Mouse:
 
     def on_release(self) -> None:
         """The left button came up."""
-        self.drag = None
+        self.drag = self.panning = None
         if self.band and self.band.button:
             b = self.band
             before = self.box(b.win).copy()
@@ -71,6 +77,9 @@ class Mouse:
                 and self.pointer
                 and win.wheel(self.parts(win)[1], self.pointer[1], n)
             ):
+                return
+            if isinstance(win, PictureWindow):
+                win.scroll(0, n * self.font.h * self.scale)
                 return
             self._scroll(n, win.main)
 
@@ -125,6 +134,11 @@ class Mouse:
         if isinstance(win, MailWindow) and ev.button == 1 and win.click(self.parts(win)[1], x, y):
             self.drag = None
             self.go_view(win.inp)
+            return
+        if isinstance(win, PictureWindow) and ev.button == 1:
+            self.show(win)
+            self.drag = None
+            self.panning = win, (x, y), (win.left, win.top)
             return
         view, line, col = self.view_at(x, y)
         before = win.active

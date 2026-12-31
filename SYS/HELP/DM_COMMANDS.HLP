@@ -185,6 +185,13 @@ Shells
       the one after. Keys: Ctrl+Up or Shift+F8, and Ctrl+Down. -O copies
       the last command's output to the input pad, on hold. Key: Ctrl+G.
 
+Pictures and PDFs
+  ZOOM [+ | - | FIT | WIDTH | percent]
+      [ext] How large the picture or the page is. Keys in its window: + - F W.
+  TURN [90 | 180 | 270]
+      [ext] Turn it clockwise. Key in its window: T. HELP PICTURES has the
+      rest.
+
 Keys, files of commands and the rest
   KD key commands KE
       Say what a key does. KD key shows it, KD key KE takes it away.
@@ -245,7 +252,7 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD,
-  ASIDE, BORROW, XD -HERE, other programs' text in XC, XD and XP,
+  ASIDE, BORROW, ZOOM, TURN, XD -HERE, other programs' text in XC, XD and XP,
   CPSCR on the DM line (in Aegis it was a shell command only)
   and SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line: in
   Aegis it could only show a variable there, and set one in a start-up file.

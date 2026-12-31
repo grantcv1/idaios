@@ -9,9 +9,12 @@ The pad scrolls, searches, marks and copies like any other, but can't be
 changed; the legend shows R. Ctrl+M (RO) turns it into an edit pad.
 EXIT (F11) closes it.
 
+[ext] A picture, an SVG drawing or a PDF is shown as one (HELP PICTURES).
+
 Shift+F9, or the right mouse button, reads the file whose name is under
 the cursor, for instance in an LD listing. The name is looked up in the
-shell's working directory.
+directory that LD listed, then in the shell's working directory. A name
+with blanks in it is found there too, but not in a longer pathname.
 
 Examples
   $ cv /etc/hosts
@@ -20,5 +23,6 @@ Extensions to Aegis
   Typing CV at the $ prompt, and giving it wildcards or several names. In
   Aegis it was a DM command only: XDMC CV name from a shell. Shift+F9 is
   Aegis's Shift+READ, but that took the name from the cursor on, not all of it.
+  Pictures, SVG drawings and PDFs: Aegis's CV showed only text.
 
-See also: CE, DM_EDIT, DM_KEYS
+See also: CE, PICTURES, DM_EDIT, DM_KEYS

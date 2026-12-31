@@ -1,0 +1,74 @@
+PICTURES                                                Aegis extension
+
+Pictures, SVG drawings and PDF files, in a window.
+
+READ (F9), CV, and Shift+F9 or the right mouse button on a name, open a
+picture or a PDF as they do any other file. IdaiOS goes by what is in the
+file, not by its name.
+
+  $ cv ~/screens/*.png
+  $ cv //node_32d8/user/grant/report.pdf
+
+The window opens as large as the picture, if there is room, or over the
+whole height of the screen for a PDF. Mark a region first to choose the
+place yourself. EXIT (F11) closes it.
+
+Moving
+  PgUp, PgDn, up, down   scroll. At the end of a page the next one comes
+  left, right            sideways, when the page is wider than the window
+  Ctrl+T, Ctrl+B         the first page, and the last
+  the mouse              drag the page about; the wheel scrolls
+  30                     on the DM line (press CMD, F1): go to page 30.
+                         +5 is five pages on, and $ the last page
+
+Zooming and turning
+  ZOOM [+ | - | FIT | WIDTH | percent]
+  TURN [90 | 180 | 270]
+
+  Both are DM commands. FIT shows the whole page, WIDTH makes it as wide as
+  the window, and 100 is a picture dot for dot, or a PDF at 96 dots to the
+  inch. TURN goes clockwise, by 90 degrees when you don't say how far.
+  In the window, single keys do the same:
+
+    +  -    larger, smaller         W    as wide as the window
+    F       the whole page          T    turn
+    space   a window further
+
+  The legend shows the page and how many there are, or for a picture how
+  large it is shown. = says more: the size of the page, or of the picture.
+
+Searching and copying in a PDF
+  /text/ and \text\ search forward and backward from this page, with the
+  same patterns as in a pad. Ctrl+R and Ctrl+U look for the next one.
+  COPY (F2) copies the text of the whole page, to paste in a pad.
+  A scanned page is a picture, and has text only if somebody added it.
+
+SVG drawings
+  They are drawn anew at each size, so they stay sharp however far you zoom
+  in. Searching and COPY work on the words in them too. An SVG file is also
+  text: EDIT (F10) opens it as that, beside its drawing. After saving, READ
+  or CV on it again shows the new drawing.
+
+Other things
+  CC opens a second window on the same file, for another page.
+  CV on a file that is open already goes to its window, and reads the file
+  again if it has changed.
+  After MONO, pictures are black and white dots like the rest.
+  On a small screen with large text (SCALE 2) they still have every dot of
+  the display.
+
+What it shows
+  PNG, JPEG, GIF (without movement), BMP, WebP and TIFF pictures, SVG
+  drawings and PDFs.
+  A photo from a phone comes upright. Pictures and PDFs can only be looked
+  at: EDIT refuses them. An SVG drawing doesn't move, and scripts in it
+  don't run. It can't show HEIC photos, or a PDF that asks for a password;
+  a browser may (HELP BORROW).
+  PDFs are drawn by Poppler and SVG files by librsvg, which install.sh puts
+  in. If they are missing: sudo apt install poppler-utils librsvg2-bin
+
+Extensions to Aegis
+  All of it. The Aegis of 1987 had GMF files and GPR bitmaps for pictures,
+  and its DM showed only text. PDF came in 1993.
+
+See also: CV, CPSCR, PRF, DM_COMMANDS

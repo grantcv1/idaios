@@ -53,6 +53,9 @@ Everything is a pad, and the same keys work in all of them:
 * **Edit and read files**: EDIT (F10) or `ce name`, READ (F9) or `cv name`.
   SAVE, EXIT and ABORT; the file as it was is kept as `name.bak`. IdaiOS asks
   before dropping changes or writing over a file someone else changed.
+* **Pictures, SVG drawings and PDFs in a window** (extension): READ and `cv` show them too. PgDn goes through the
+  pages, `/text/` searches a PDF, COPY copies a page's text, and the DM commands `ZOOM` and `TURN`,
+  or the keys + - F W and T, change how you see it. EDIT opens an SVG file as text.
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
 * **Copy and paste with other programs** (extension): what you copy in a pad can be pasted in the

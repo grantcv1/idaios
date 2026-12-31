@@ -41,6 +41,7 @@ from .pictures import (
     ClockWindow,
 )
 from .session import ShellSession
+from .viewer import Viewing, enlarged
 from .window import AlarmWindow, EditWindow, ShellWindow, View, Window
 from .wm import Band, WindowManager
 
@@ -60,7 +61,7 @@ RESIZED = (
 )
 
 
-class DisplayManager(WindowManager, Commands, Completing, Mouse, Drawing, Lock):
+class DisplayManager(WindowManager, Commands, Completing, Viewing, Mouse, Drawing, Lock):
     def __init__(
         self,
         screen: pygame.Surface,
@@ -145,6 +146,7 @@ class DisplayManager(WindowManager, Commands, Completing, Mouse, Drawing, Lock):
         self.echo_rect = False
         self.flash: tuple[Pad, int, int] | None = None  # a character to point out (BL)
         self.drag: tuple[View, int, int] | None = None
+        self.panning: tuple | None = None  # a picture, held by the mouse
         self.drag_from = (0.0, 0.0)  # where the button went down
         self.drag_mark: Mark | None = None  # made by dragging: typing or a click drops it
         self.buffers: dict[str, str] = {}
@@ -713,6 +715,7 @@ class DisplayManager(WindowManager, Commands, Completing, Mouse, Drawing, Lock):
             self.source = None
             self.settle()
             self.dirty = True
+        self.pictures_news()
         for win in self.windows:
             if isinstance(win, ShellWindow):
                 win.forget_secret()
@@ -919,6 +922,8 @@ class DisplayManager(WindowManager, Commands, Completing, Mouse, Drawing, Lock):
             defn = self.keys.get(ch) if self.state == 'session' else None
             if defn:
                 self.execute(defn, prompts=True)
+            elif self.picture_letter(ch):
+                pass
             elif ch.isprintable():
                 self.group += 1
                 if self.focus == 'pad':  # on the DM line it may be for a command
@@ -1174,7 +1179,7 @@ def lend(dm: DisplayManager) -> None:
     trouble = ''
     dm.key_down = (None, 0.0)
     dm.card.put_away()
-    dm.drag = dm.icon_press = None
+    dm.drag = dm.panning = dm.icon_press = None
     dm.away = True
     pygame.display.quit()  # shells and pads go on; only the screen closes
     try:
@@ -1252,10 +1257,7 @@ def present(dm: DisplayManager) -> None:
     """Put the drawn picture on the display, turned if the panel needs it."""
     out = pygame.display.get_surface()
     if out is not None and out is not dm.screen:
-        pic = dm.screen
-        if dm.scale > 1:
-            w, h = pic.get_size()  # whole pixels, no smoothing: stays crisp
-            pic = pygame.transform.scale(pic, (w * dm.scale, h * dm.scale))
+        pic = enlarged(dm)
         if dm.rotation:
             pic = pygame.transform.rotate(pic, -dm.rotation)
         out.fill((0, 0, 0))

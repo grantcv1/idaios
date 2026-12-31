@@ -27,6 +27,31 @@ There are two quicker ways to open a file.
 
 To close the window, press k{EXIT} (F11). i{EXIT key}
 
+### Looking at Pictures and PDF Files
+
+Open a picture or a PDF file in the same way, with k{READ}, the right mouse button or CV. It is shown as a picture, as in f{pdf}. x{} i{pictures!looking at} i{PDF files!reading}
+
+!fig(pdf | A PDF File in a Window | f_pdf.png | 5.0in)
+
+PGDN and PGUP go through the pages, and the legend shows which one you are on. To go straight to a page, press k{CMD} (F1) and type its number. A search such as `/network/` works too, and k{COPY} (F2) copies the text of the page.
+
+The DM commands ZOOM and TURN change how you see it. In the window, single keys do the same: i{ZOOM command} i{TURN command}
+
+<div class="deflist" markdown="1">
+
+| | |
+|---|---|
+| + and - | Larger and smaller |
+| F | The whole page |
+| W | As wide as the window |
+| T | A quarter turn clockwise |
+
+</div>
+
+An SVG drawing opens in the same way, and stays sharp however far you zoom in. It is also a text file: k{EDIT} opens it as one, beside the drawing. After you save it, k{READ} shows the new drawing. x{} i{SVG drawings}
+
+With the mouse, you can drag the page about in its window. `help pictures` has the rest.
+
 ## Editing a File
 
 Press k{EDIT} (F10) and type the name of the file you want to change, or a new name to create a file. i{editing files} i{EDIT key} i{creating a file}
@@ -224,6 +249,7 @@ Aegis kept a list of rights as long as you liked for each file. These are Linux 
 !ext
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
+* Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN. The DM showed only text.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
