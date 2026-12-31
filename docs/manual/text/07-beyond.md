@@ -117,6 +117,20 @@ $ «dspst»
 
 CLOCK x{} puts a small clock on the screen. `wc clock` takes it away. i{CLOCK command}
 
+## Using the Calculator {.ext}
+
+CALC opens a pocket calculator. i{CALC command} i{calculator} Click its keys, or type the sum and press k{RETURN}. The keys of a numeric keypad type numbers here.
+
+```
+$ «calc»
+```
+
+!fig(calc | The Calculator | f_calc.png | 1.7in)
+
+Multiplying and dividing come before adding and subtracting, so `3+4*5` is 23. Functions work on the number shown: type `30` and then `s` for its sine. `help calc` lists the letters. INV turns the next key around, so that INV and sin give the arcsine.
+
+k{COPY} takes the number shown, and k{PASTE} brings one, or a whole sum, from a pad. k{UNDO} takes back one key at a time. k{EXIT} closes the calculator. For other number bases, and for sums in scripts, use DCALC.
+
 !ext
 
 * All of this chapter, except the DSPST command itself.
