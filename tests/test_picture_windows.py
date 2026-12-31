@@ -8,6 +8,7 @@ import pytest
 from driver import CTRL, SHIFT, UCONSOLE, F, Mouse
 
 from idaios.dm import cpscr, document
+from idaios.dm.picturewin import _turned, picture_area
 from idaios.dm.viewer import HOLE
 
 RED, BLUE = (220, 0, 0), (0, 0, 220)
@@ -361,6 +362,190 @@ def test_copy_takes_the_text_of_the_page(start, tmp_path):
     d.key(F[2])
     assert 'no text on page 3' in d.dm.dm_output
     assert win.page == 2
+
+
+def lines(*several, down=30):
+    """For pdf(): lines of text one below the other."""
+    return f') Tj 0 -{down} Td ('.join(several)
+
+
+def words(d):
+    """Where on the screen each word of the page in view is, as the middle of it."""
+    win = d.dm.cur
+    assert d.wait(lambda: win.doc.read_text() and win.doc.text is not None)
+    area, page = picture_area(d.dm, win), win.doc.text[win.page]
+    (w, h), (left, top) = win.size(), win.corner()
+    places = {}
+    for line, boxes in zip(page.lines, page.words):
+        for a, b, box in boxes:
+            x1, y1, x2, y2 = _turned(box, win.turn)
+            x, y = left + (x1 + x2) / 2 * w, top + (y1 + y2) / 2 * h
+            places[line[a:b]] = area.x + x / d.dm.scale, area.y + y / d.dm.scale
+    return places
+
+
+def copied(d):
+    d.dm.buffers.pop('', None)
+    d.key(F[2])
+    return d.dm.buffers.get('')
+
+
+@needs_poppler
+@pytest.mark.parametrize('turn', [0, 90, 180, 270])
+@pytest.mark.parametrize('screen', [{}, UCONSOLE])
+def test_dragging_over_a_page_marks_words_to_copy(start, tmp_path, turn, screen):
+    d = start(**screen)
+    pdf(tmp_path / 'a.pdf', lines('one two three', 'four five six', 'seven eight'))
+    d.cmd('cv ~/a.pdf')
+    if turn:
+        d.cmd(f'turn {turn}')
+    if turn == 180:
+        d.cmd('tb')  # the first lines are at the bottom now
+    win = ready(d)
+    at = words(d)
+    place = drag_on(d, at['two'], at['five'])
+    assert copied(d) == 'two three\nfour five' and 'marked text' in d.dm.dm_output
+    assert (win.left, win.top) == place  # the page stayed where it was
+    assert copied(d) == 'two three\nfour five'  # the mark is still there
+    drag_on(d, at['five'], at['two'])  # upward
+    assert copied(d) == 'two three\nfour five'
+    drag_on(d, at['eight'], at['eight'])  # a click, and the mark is gone
+    assert win.marked is None
+    assert copied(d) == 'one two three\nfour five six\nseven eight\n'
+
+
+def drag_on(d, a, b):
+    """Drag from a to b, by whatever way the screen tells of the mouse."""
+    win, dm = d.dm.cur, d.dm
+    before = win.left, win.top
+    m = Mouse(d)
+    if not dm.own_pointer:
+        m.drag([n * dm.scale for n in a], [n * dm.scale for n in b])
+        return before
+    dm.pointer = list(a)
+    m.down((0, 0))
+    rel = [(q - p) * dm.scale for p, q in zip(a, b)]
+    dm.handle(pygame.event.Event(pygame.MOUSEMOTION, pos=(0, 0), rel=rel, buttons=(1, 0, 0)))
+    m.up((0, 0))
+    return before
+
+
+@needs_poppler
+def test_marked_words_are_in_reverse_and_lines_that_overlap_too(start, tmp_path):
+    d = start()
+    pdf(tmp_path / 'a.pdf', lines('MMMM MMMM', 'MMMM', 'last', down=14))
+    d.cmd('cv ~/a.pdf')
+    win = ready(d)
+
+    page = win.doc
+    page.read_text().join()
+    at = words(d)
+    before = win.view(False, (255, 255, 255), (0, 0, 0)).copy()
+    a, b = page.text[0].words[0][0][2], page.text[0].words[1][0][2]
+    assert a[3] > b[1]  # the boxes of the two lines overlap
+    area, (w, h), corner = picture_area(d.dm, win), win.size(), win.corner()
+    first = area.x + corner[0] + a[0] * w + 4, area.y + corner[1] + a[1] * h + 4
+    drag_on(d, first, at['last'])
+    after = win.view(False, (255, 255, 255), (0, 0, 0))
+    x = round(corner[0] + a[0] * w)
+    for y in range(round(corner[1] + a[1] * h) + 1, round(corner[1] + b[3] * h) - 1):
+        for dx in range(3, 40):
+            was, now = before.get_at((x + dx, y)), after.get_at((x + dx, y))
+            assert all(p + q == 255 for p, q in zip(was[:3], now[:3]))
+
+
+@needs_poppler
+def test_a_drag_beside_the_text_moves_the_page_and_shift_does_it_anywhere(start, tmp_path):
+    d = start()
+    pdf(tmp_path / 'a.pdf', lines('one two', 'three'))
+    d.cmd('cv ~/a.pdf')
+    d.cmd('zoom 300')
+    win = ready(d)
+    win.left, win.top = 100, 100
+    at = words(d)
+    x, y = win.rect.center
+    y += 200
+    Mouse(d).drag((x, y), (x - 40, y - 30))
+    assert (win.left, win.top) == (140, 130) and win.marked is None
+    pygame.key.set_mods(SHIFT)
+    try:
+        Mouse(d).drag(at['one'], [at['one'][0] - 20, at['one'][1] - 10])
+    finally:
+        pygame.key.set_mods(0)
+    assert (win.left, win.top) == (160, 140) and win.marked is None
+
+
+@needs_poppler
+def test_a_mark_goes_on_to_the_next_page(start, tmp_path):
+    d = start()
+    pdf(tmp_path / 'a.pdf', lines('one two', 'three'), 'four five', 'six')
+    d.cmd('cv ~/a.pdf')
+    win, m = ready(d), Mouse(d)
+    m.down(words(d)['two'])
+    d.key(pygame.K_PAGEDOWN)
+    assert win.page == 1
+    m.move(words(d)['four'])
+    m.up(words(d)['four'])
+    assert copied(d) == 'two\nthree\nfour'
+    d.key(pygame.K_PAGEDOWN)  # nothing is marked on this one
+    assert copied(d) == 'six\n'
+    d.key(pygame.K_PAGEUP)
+    assert copied(d) == 'two\nthree\nfour'
+
+
+@needs_poppler
+def test_marking_keeps_to_its_column_and_to_its_line(start, tmp_path):
+    d = start()
+    left = lines('alpha beta gamma delta', 'epsilon zeta', 'eta', down=26)
+    right = lines('uno dos', 'tres cuatro', 'cinco', down=26)
+    pdf(tmp_path / 'a.pdf', f'{left}) Tj 300 52 Td ({right}')
+    d.cmd('cv ~/a.pdf')
+    ready(d)
+    at = words(d)
+    drag_on(d, at['beta'], at['eta'])
+    assert copied(d) == 'beta gamma delta\nepsilon zeta\neta'
+    drag_on(d, at['dos'], (at['dos'][0] + 90, at['dos'][1]))  # past the end of the line
+    assert copied(d) == 'dos'
+    drag_on(d, at['uno'], (at['uno'][0], at['cinco'][1] + 200))  # below the last line
+    assert copied(d) == 'uno dos\ntres cuatro\ncinco'
+
+
+@needs_poppler
+def test_a_search_drops_the_mark_and_a_mark_the_match(start, tmp_path):
+    d = start()
+    pdf(tmp_path / 'a.pdf', 'one two three')
+    d.cmd('cv ~/a.pdf')
+    win = ready(d)
+    at = words(d)
+    drag_on(d, at['one'], at['two'])
+    d.cmd('/three/')
+    assert win.marked is None and win.boxes
+    drag_on(d, at['one'], at['two'])
+    assert win.marked and not win.boxes
+    d.ctrl('x')
+    assert win.marked is None
+
+
+def test_letters_that_a_font_joins_are_copied_as_letters():
+    said = (
+        '<page width="100" height="100"><block xMin="0" yMin="0" xMax="9" yMax="9"><line '
+        'xMin="0"><word xMin="0" yMin="0" xMax="9" yMax="9">De\ufb01ning</word></line></block>'
+    )
+    page = document.words_of(said)[0]
+    assert page.lines == ['Defining'] and page.words[0][0][:2] == (0, 8)
+
+
+@needs_poppler
+def test_a_drag_on_a_page_without_text_moves_it(start, tmp_path):
+    d = start()
+    pdf(tmp_path / 'a.pdf', '')
+    d.cmd('cv ~/a.pdf')
+    d.cmd('zoom 300')
+    win = ready(d)
+    win.left = win.top = 100
+    x, y = win.rect.center
+    Mouse(d).drag((x, y), (x - 40, y - 30))
+    assert (win.left, win.top) == (140, 130)
 
 
 @needs_poppler

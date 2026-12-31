@@ -33,7 +33,9 @@ Open a picture or a PDF file in the same way, with k{READ}, the right mouse butt
 
 !fig(pdf | A PDF File in a Window | f_pdf.png | 5.0in)
 
-PGDN and PGUP go through the pages, and the legend shows which one you are on. To go straight to a page, press k{CMD} (F1) and type its number. A search such as `/network/` works too, and k{COPY} (F2) copies the text of the page.
+PGDN and PGUP go through the pages, and the legend shows which one you are on. To go straight to a page, press k{CMD} (F1) and type its number. A search such as `/network/` works too.
+
+To copy from a PDF, drag across the text with the left mouse button, and press k{COPY} (F2). It is marked by whole words. Turn the wheel while you hold the button, and the mark goes on to the next page. If nothing is marked, k{COPY} takes the text of the whole page. x{} i{PDF files!copying from} i{copying text!from a PDF file}
 
 The DM commands ZOOM and TURN change how you see it. In the window, single keys do the same: i{ZOOM command} i{TURN command}
 
@@ -50,7 +52,7 @@ The DM commands ZOOM and TURN change how you see it. In the window, single keys 
 
 An SVG drawing opens in the same way, and stays sharp however far you zoom in. It is also a text file: k{EDIT} opens it as one, beside the drawing. After you save it, k{READ} shows the new drawing. x{} i{SVG drawings}
 
-With the mouse, you can drag the page about in its window. `help pictures` has the rest.
+With the mouse, you can drag a picture about in its window. In a PDF, drag beside the text, or hold SHIFT. `help pictures` has the rest.
 
 ### Reading Markdown and AsciiDoc Files
 
@@ -259,7 +261,7 @@ Aegis kept a list of rights as long as you liked for each file. These are Linux 
 !ext
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
-* Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN. The DM showed only text.
+* Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown and AsciiDoc files shown formatted, and following their links with RETURN.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.

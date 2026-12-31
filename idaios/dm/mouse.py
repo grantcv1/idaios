@@ -8,6 +8,7 @@ from __future__ import annotations
 import pygame
 import pygame.freetype
 
+from .document import PDF
 from .look import ARROW
 from .mailwin import MailWindow
 from .picturewin import PictureWindow
@@ -31,16 +32,23 @@ class Mouse:
                 self.pan()
             else:
                 self.panning = None  # let go of where we could not see it
+        elif self.marking:
+            if ev.buttons[0]:
+                self.mark_page()
+            else:
+                self.marking = None
         elif self.focus == 'desk' and ev.buttons[0] and self.pointer[1] < self.cmd_rect.y:
             self.desk = (int(self.pointer[0]), int(self.pointer[1]))
         elif self.drag and not ev.buttons[0]:
             self.drag = None  # let go of where we could not see it
         elif self.drag:
             self.drag_to()
+        else:
+            self.expect_marking()
 
     def on_release(self) -> None:
         """The left button came up."""
-        self.drag = self.panning = None
+        self.drag = self.panning = self.marking = None
         if self.band and self.band.button:
             b = self.band
             before = self.box(b.win).copy()
@@ -52,6 +60,13 @@ class Mouse:
             self.icon_press = None
             if self.cur is not None and self.cur.icon:
                 self.open_window(self.cur)
+
+    def expect_marking(self) -> None:
+        """Read the words of a PDF once the pointer is on it, so that they are there
+        when the button goes down.  With a long file that takes a moment."""
+        win = self.window_at(*self.pointer) if self.pointer else None
+        if isinstance(win, PictureWindow) and isinstance(win.doc, PDF) and win.doc.pages:
+            win.doc.read_text()
 
     def move_pointer(self, ev: pygame.event.Event) -> None:
         W, H = self.screen.get_size()
@@ -80,6 +95,8 @@ class Mouse:
                 return
             if isinstance(win, PictureWindow):
                 win.scroll(0, n * self.font.h * self.scale)
+                if self.marking:
+                    self.mark_page()
                 return
             self._scroll(n, win.main)
 
@@ -138,7 +155,7 @@ class Mouse:
         if isinstance(win, PictureWindow) and ev.button == 1:
             self.show(win)
             self.drag = None
-            self.panning = win, (x, y), (win.left, win.top)
+            self.hold_page(win)
             return
         view, line, col = self.view_at(x, y)
         before = win.active
