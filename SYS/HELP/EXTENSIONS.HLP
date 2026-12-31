@@ -42,11 +42,14 @@ Commands that are all ours
   STATUS       Wi-Fi, Bluetooth, battery and the time at the lower right
   UNSEL        let go of the names that SEL selected
   VERSION      show the version; idaios-update moves to another
-  WEB          web pages in windows, read as text, and their links
+  WEB          web pages in windows, with their style sheets and links
   WIFI         join a Wi-Fi network, picked from a list
   WIN          start a Windows program, where IdaiOS runs in Windows
   WIRE         show which nodes are reached by cable; say who leaves it
   WSAVE        keep the windows there are, to have them back at log-in
+
+In every command
+  file:///x and file://node_7ffa/x are taken as the pathnames in them.
 
 The same name, but Aegis did something else
   CPT          -DU, and -R leaves the target's other files alone

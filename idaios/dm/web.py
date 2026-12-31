@@ -30,6 +30,7 @@ MOST_FILE = 64 << 20  # and of a PDF or a picture
 WHO = 'Mozilla/5.0 (compatible; text browser)'
 
 _ADDRESS = re.compile(r'https?://[^\s<>"`|\\^{}]+', re.I)
+_ADDRESS_OR_FILE = re.compile(r'\b(?:https?://|file:/)[^\s<>"`|\\^{}]+', re.I)
 _CHARSET = re.compile(rb'<meta[^>]{0,200}?charset\s*=\s*["\']?\s*([\w.:-]+)', re.I)
 #: Python knows more names than these, but some aren't of letters: "idna", for one.
 _LETTERS = re.compile(
@@ -59,8 +60,8 @@ def is_address(name: str) -> bool:
 
 
 def address_at(line: str, col: int) -> str:
-    """The web address that the line has at this column, or ''."""
-    for m in _ADDRESS.finditer(line):
+    """The address, of a web page or a file, that the line has at this column, or ''."""
+    for m in _ADDRESS_OR_FILE.finditer(line):
         found = m[0].rstrip(".,;:!?'*_")  # the end of a sentence
         while found.endswith((')', ']')) and found.count(found[-1]) > found.count(
             '(' if found[-1] == ')' else '['

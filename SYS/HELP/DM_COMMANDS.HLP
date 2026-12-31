@@ -16,10 +16,11 @@ Files and windows
       [ext] Without -HERE, a Markdown, AsciiDoc or HTML file is shown
       formatted (HELP MARKDOWN).
       [ext] A web address instead of a name shows that page (HELP WEB).
+      [ext] So does the name of a directory that has an index.html.
   BACK
       [ext] The page that this window showed before (HELP WEB).
       Key: Backspace, in a web page.
-  BROWSE [address | -HERE]
+  BROWSE [address | name | -HERE]
       [ext] Show a web page after its JavaScript has run (HELP BROWSE).
   CP [-WD directory] [program] [-N name] [arguments]
       A new window with a program in it, or a shell. -N names the window.

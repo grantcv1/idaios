@@ -10,7 +10,8 @@ $ prompt stay under it, and it is still the same shell. Name a directory
 to open it in the tree. -OFF takes the tree away.
 
 CV, READ (F9) and the right button on the name of a directory open a new
-window with its tree. OPD // shows the nodes of the network.
+window with its tree. If the directory has an index.html, CV and READ show
+that page, while OPD and the right button still show the files. OPD // shows the nodes of the network.
 
   filled box     an open directory
   plain box      a closed one

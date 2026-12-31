@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import time
 
+from .cssvalue import length
 from .markup import BLOCKS, Layout, Link, Node, Row
 from .web import is_address, joined
 
@@ -59,8 +60,12 @@ def tidy(tree: Node, address: str = '', ran: bool = False) -> Node:
         tree.attrs['title'] = title  # LINK names the link by it
         return tree
     menus = _take_menus(main)
-    parts: list[Node | str] = [Node('div', main.attrs, main.children)]
-    main.attrs, main.children = {}, menus  # the rest of the page has these in its place
+    parts: list[Node | str] = [Node('div', main.attrs, main.children, main.css)]
+    main.attrs, main.children, main.css = (
+        {},
+        menus,
+        None,
+    )  # the rest of the page has these in its place
     if tree.text().strip():
         parts += [Node('hr'), tree]
     if title and not _headed(parts[0]):
@@ -85,7 +90,8 @@ def _hidden(node: Node) -> bool:
         or (a.get('aria-hidden') == 'true' and node.tag != 'img')
         or (node.tag == 'dialog' and 'open' not in a)
         or not ASIDE.isdisjoint(node.classes)
-        or _NOT_SHOWN.search(a.get('style', '')) is not None
+        or (node.css or {}).get('hidden') is not None
+        or (node.css is None and _NOT_SHOWN.search(a.get('style', '')) is not None)
     )
 
 
@@ -94,6 +100,8 @@ def _clean(node: Node, base: str, address: str) -> None:
     for c in node.children:
         if isinstance(c, str):
             children.append(c)
+        elif c.tag == 'button' and node.tag in ('pre', 'code', 'span') and not _hidden(c):
+            children.append(Node('span', {}, c.children, c.css))  # it tells of the word on it
         elif c.tag in CONTROLS or _hidden(c):
             continue
         elif new := _made_plain(c, base, address):
@@ -109,7 +117,7 @@ def _find_empty_links(box: Node) -> None:
     empty = [c for c in box.nodes() if c.tag == 'a' and 'label' in c.attrs]
     if not empty:
         return
-    rest = Node(box.tag, {}, [c for c in box.children if c not in empty])
+    rest = Node(box.tag, {}, [c for c in box.children if c not in empty], box.css)
     if (
         len(empty) == 1
         and box.tag in BLOCKS
@@ -151,7 +159,7 @@ def _made_plain(node: Node, base: str, address: str) -> Node | None:
         a['label'] = label
         node.children = []
     if node.tag == 'a' and Layout.has_block(node):
-        return Node('div', {'id': a.get('id', '')}, _each_linked(node, a.get('href', '')))
+        return Node('div', {'id': a.get('id', '')}, _each_linked(node, a.get('href', '')), node.css)
     return node
 
 
@@ -189,6 +197,11 @@ def _picture(node: Node, base: str, address: str) -> Node | None:
         src = a.get('data-src', '')
     full = joined(base, src) if src else ''
     sizes = [int(a[k]) for k in ('width', 'height') if a.get(k, '').isdecimal()]
+    if (
+        node.css
+        and (said := [length(node.css.get(k, '')) for k in ('width', 'height')]) != [None] * 2
+    ):
+        sizes = [int(n) for n in said if n]
     shown = is_address(full) or (full and not address)
     if not shown or (sizes and max(sizes) < SMALL):
         alt = a.get('alt', '').strip()
@@ -222,22 +235,29 @@ def _is_data(table: Node) -> bool:
     return len(rows) > 1 and any(sum(c.tag == 'td' for c in r.nodes()) > 1 for r in rows)
 
 
+def _unplaced(node: Node) -> dict[str, str] | None:
+    """What style sheets say of it, but for its place in a table."""
+    if node.css is None:
+        return None
+    return {k: v for k, v in node.css.items() if k not in ('display', 'width', 'height')}
+
+
 def _as_rows(table: Node) -> Node:
     rows: list[Node | str] = []
     for part in [table, *(n for n in table.nodes() if n.tag in ('tbody', 'thead', 'tfoot'))]:
         for tr in part.nodes():
             if tr.tag == 'caption':
-                rows.append(Node('div', tr.attrs, tr.children))
+                rows.append(Node('div', tr.attrs, tr.children, tr.css))
             if tr.tag != 'tr':
                 continue
-            row = Node('div', tr.attrs)
+            row = Node('div', tr.attrs, css=_unplaced(tr))
             for cell in tr.nodes():
                 if Layout.has_block(cell):
-                    row.children.append(Node('div', cell.attrs, cell.children))
+                    row.children.append(Node('div', cell.attrs, cell.children, _unplaced(cell)))
                 else:
-                    row.children += [Node('span', cell.attrs, cell.children), ' ']
+                    row.children += [Node('span', cell.attrs, cell.children, _unplaced(cell)), ' ']
             rows.append(row)
-    return Node('div', {**table.attrs, 'class': 'close'}, rows)
+    return Node('div', {**table.attrs, 'class': 'close'}, rows, _unplaced(table))
 
 
 # ------------------------------------------------------------------ the main part

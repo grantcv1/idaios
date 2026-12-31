@@ -120,9 +120,9 @@ i{commands!lists of}
 | Command | What it does |
 |---|---|
 | `ce` *name* | Edits a file |
-| `cv` *name* | Reads a file, or shows a picture, an SVG drawing or a PDF x{}, or a Markdown, AsciiDoc or HTML file formatted x{}, or a web page x{} |
+| `cv` *name* | Reads a file, or shows a picture, an SVG drawing or a PDF x{}, or a Markdown, AsciiDoc or HTML file formatted x{}, or a web page x{}, or the `index.html` of a directory x{} |
 | `back` x{} | Shows the page that this window showed before |
-| `browse` *address* x{} | Shows a web page after its programs have run |
+| `browse` *address* or *name* x{} | Shows a web page, or one in a file, after its programs have run |
 | `zoom`, `turn` x{} | Change how a picture or a PDF is seen |
 | `cp` [*program*] | Opens a window with a program, or a shell |
 | `cc` | Opens a second window on the same pad |

@@ -26,11 +26,12 @@ from ..net import mount
 from . import clipboard, editpad, script, settings
 from .document import kind_of
 from .editpad import Mark, Pad, PadError
-from .formatted import FormattedWindow, format_of
+from .formatted import FormattedWindow, format_of, index_in
 from .mailwin import MailWindow
 from .picturewin import PictureWindow
 from .script import Command, Point, ScriptError
 from .session import ShellSession
+from .web import is_address
 from .window import DMError, EditWindow, ShellWindow, View
 
 
@@ -1159,12 +1160,16 @@ class Commands:
             self.add_window(EditWindow(Pad('edit', title=' '.join(cmd.args))), self.region_for(cmd))
             return
         address = self.address_for(cmd)
-        if address:
+        if is_address(address):
             if not readonly:
                 raise DMError(f'"{address}" - is on the web.  READ (CV) shows it')
             self.open_web(address, self.region_for(cmd), again='-HERE' not in cmd.options)
             return
-        if '-HERE' in cmd.options:
+        here = '-HERE' in cmd.options
+        if address:  # of a file, in some text
+            name = names.file_name(address)
+            path = self.file(name)
+        elif here:
             name, path = self.file_under_cursor()
         elif cmd.args:
             name = ' '.join(cmd.args)
@@ -1174,10 +1179,13 @@ class Commands:
         there = os.path.exists(path) or names.web_link(path)
         if self.missing is not None and not there:  # CE would make a new one
             raise DMError(f'"{name}" - name not found')
-        here = '-HERE' in cmd.options
         region = None if here else self.region_for(cmd)
         before = self.cur
-        self.open_file(name, path, readonly, formatted=readonly and not here, region=region)
+        # the right button on a name opens the text of a page, but an address is for the page
+        formatted = readonly and (not here or bool(address))
+        said = address or name
+        anchor = said.partition('#')[2] if names.file_name(said) else ''
+        self.open_file(name, path, readonly, formatted, region, anchor)
         if self.instead and not here and self.cur is not before:
             new = isinstance(self.cur, EditWindow) and self.cur.pad.new_file
             self.dm_output = f'{"New file: " if new else "This is "}{self.stand_in(path)}'
@@ -1190,17 +1198,23 @@ class Commands:
         formatted: bool,
         region: pygame.Rect | None = None,
         anchor: str = '',
+        run: bool = False,
     ) -> None:
         """In a window of the kind that shows it.  ``formatted`` is for Markdown, AsciiDoc
-        and HTML, and ``anchor`` a place in one."""
+        and HTML, and ``anchor`` a place in one.  ``run`` is to run the programs in a page."""
         names.reach(path)
         if readonly and os.path.isdir(path):
-            self.open_directory(path, region)
+            page = index_in(path) if formatted else ''
+            if not page:
+                self.open_directory(path, region)
+                return
+            self.open_file(name, page, readonly, formatted, region, anchor, run)
+            self.dm_output = 'The page of this directory.  OPD shows the files in it.'
             return
         if address := names.web_link(path):
             if not readonly:
                 raise DMError(f'"{name}" - is a link to a web page.  READ (CV) shows it')
-            self.open_web(address, region, again=formatted)
+            self.open_web(address, region, again=formatted, run=run)
             return
         kind = kind_of(path)
         if kind == 'svg' and not readonly:
@@ -1223,6 +1237,9 @@ class Commands:
                 if not readonly and w.pad.readonly:
                     w.pad.readonly = False
                 again = isinstance(w, SHOWN) and w.read_again()
+                if isinstance(w, FormattedWindow) and w.run != run:
+                    w.show_run(run)
+                    again = True
                 if anchor and formatted and not again:
                     w.go_anchor(anchor)
                 self.dm_output = '' if again else 'This file was already open.'
@@ -1230,7 +1247,7 @@ class Commands:
         if kind:
             self.open_picture(path, kind, name, region)
             return
-        problem = self.open_formatted(path, region, anchor) if formatted else ''
+        problem = self.open_formatted(path, region, anchor, run) if formatted else ''
         if formatted and not problem:
             self.dm_output = ''
             return

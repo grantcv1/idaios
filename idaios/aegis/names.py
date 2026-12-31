@@ -15,6 +15,8 @@ Turns the pathnames people type in IdaiOS into Linux paths, and back.
                    Without a link, the home of that name on the node itself
 ``/windows/x``      ``/mnt/c/x`` in WSL: a drive of Windows that MTVOL has given
                    a name (see :mod:`..volumes`)
+``file:///x``      an address as in a browser, for ``/x``.  ``file://node_7ffa/x`` is
+                   ``//node_7ffa/x``
 ``/SYS/...``       the IdaiOS install folder's ``SYS`` (help pages, DM files)
 
 Everything else is an ordinary Linux path, relative to the working directory.
@@ -27,6 +29,7 @@ import os
 import pwd
 import re
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 from .. import SYS_DIR, volumes
 from ..net import mount, peers
@@ -35,6 +38,7 @@ from .node import Node, find_node, local_node
 
 NET_ROOT = '//'
 _WEB = re.compile(r'https?://\S+', re.I)
+_FILE = re.compile(r'file:(?://([^/?#]*))?(/[^?#]*)', re.I)
 LOCAL_ROOT = Path(os.environ.get('IDAIOS_LOCAL_ROOT', '/local_user'))
 
 
@@ -116,6 +120,13 @@ def node_of(name: str) -> str:
     except OSError:
         return ''  # using the name says what is wrong with it
     return node.id if node else ''
+
+
+def unasked(name: str) -> str:
+    """The path for a whole name.  If it is on another node, that isn't asked."""
+    if node_of(name):
+        return _local_user(_translate(name, '/', account_place()))
+    return to_linux(name, '/', account_place())
 
 
 def _in(name: str, root: Path) -> bool:
@@ -318,6 +329,7 @@ def to_linux(name: str, cwd: str, naming_dir: str, new_link: bool = False) -> st
 
 
 def _translate(name: str, cwd: str, naming_dir: str) -> str:
+    name = file_name(name) or name
     if name == '':
         return cwd
     if name.startswith('//'):
@@ -404,6 +416,29 @@ def leads_to(link: str) -> str:
     # On another node's disk, sshfs has made "/user/grant/x" "../../user/grant/x".
     top, there = _split(os.path.normpath(os.path.join(os.path.dirname(link), to)))
     return there if top and _in(there, USER_ROOT) else to
+
+
+def file_name(address: str) -> str:
+    """``//node_7ffa/x`` for ``file://node_7ffa/x``, or '' if this isn't such an address.
+    One without a node, ``file:///x``, is for this one, as in any browser."""
+    m = _FILE.match(address)
+    if not m or not (path := unquote(m[2])).isprintable():
+        return ''
+    if drive := re.match(r'/([A-Za-z])[:|](?=/|$)', path):  # from Windows
+        path = f'/mnt/{drive[1].lower()}{path[drive.end() :]}'
+    node = unquote(m[1] or '')
+    return path if node.lower() in ('', 'localhost') else f'//{node}{path}'
+
+
+def file_address(path: str) -> str:
+    """The other way, for a Linux path on this node."""
+    return 'file://' + quote(path)
+
+
+def node_name(name: str) -> str:
+    """The node that ``//node_7ffa/x`` begins with, if there is one of that name, or ''."""
+    first = name[2:].partition('/')[0] if name.startswith('//') else ''
+    return first if first and find_node(first) else ''
 
 
 def web_link(path: str) -> str:

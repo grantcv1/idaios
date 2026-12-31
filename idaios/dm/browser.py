@@ -11,6 +11,7 @@ from __future__ import annotations
 import shutil
 
 from .. import wsl
+from ..aegis import names
 
 LINUX = ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge')
 NEEDS = 'BROWSE needs Google Chrome or Chromium on this node (HELP BROWSE)'
@@ -34,6 +35,14 @@ def found() -> str:
     comes with it."""
     here = next((name for name in LINUX if shutil.which(name)), '')
     return here or ('windows' if wsl.here() else '')
+
+
+def file_address(path: str) -> str:
+    """A file here, as the browser has to be asked for it."""
+    if found() == 'windows':
+        path = wsl.windows_name(path).replace('\\', '/')
+        return 'file:' + names.file_address(path if path.startswith('//') else f'/{path}')[7:]
+    return names.file_address(path)
 
 
 def command(address: str, profile: str) -> list[str]:

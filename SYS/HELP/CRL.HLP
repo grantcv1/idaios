@@ -14,7 +14,8 @@ moves the home. Type a // name to tie a link to one node.
 [ext] The resolution may be a web address too. CV (READ, F9) and BROWSE on
 the link show the page, and so does the right mouse button on its name. An
 address with ; & @ or ' in it goes in quotes. A directory of such links
-keeps the pages that you want to find again: HELP LINKS.
+keeps the pages that you want to find again: HELP LINKS. An address that
+begins with file: is taken as the pathname in it (HELP WEB).
 
 Options
   -R  Replace a link that already exists.
@@ -25,6 +26,6 @@ Examples
   $ cv idaios
 
 Extensions to Aegis
-  Links to web addresses.
+  Links to web addresses, and file: addresses.
 
 See also: DLL, CPL, LD, LINKS, WEB
