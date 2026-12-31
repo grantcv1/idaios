@@ -434,3 +434,34 @@ def test_a_command_does_not_wait_for_the_node_that_the_tree_asks(dm, monkeypatch
     monkeypatch.setattr(ShellSession, 'shell_reads', lambda self, prompted: False)
     dm.type('args hello\n')
     assert dm.wait(lambda: 'hello' in dm.dm.transcript.lines, 3)
+
+
+def test_ctrl_e_puts_the_tree_away_and_return_brings_it_back(dm):
+    win = dm.dm.cur
+    click(dm, 'z.txt')
+    assert said(dm, 'sel z.txt')
+    rows, at = win.out.rows, place(dm, 'box', dx=-8)
+    dm.ctrl('e')
+    assert win.bare and win.tree and win.out.rows > rows
+    mouse(dm, ('move', at), ('down', at), ('up', at))  # there is no box there now
+    dm.key(pygame.K_ESCAPE)
+    dm.type('dlf\n')  # the selected name is out of sight, so it isn't meant
+    assert said(dm, 'dlf') and (dm.home / 'z.txt').exists()
+    n = len(win.transcript.lines)
+    dm.type('\n')
+    assert not win.bare and win.out.rows == rows and len(win.transcript.lines) == n
+    dm.ctrl('e')
+    dm.type('opd -off\n')
+    assert dm.wait(lambda: win.tree is None) and not win.bare
+    dm.prompt()
+    dm.ctrl('e')
+    assert 'no graphics' in dm.dm.dm_output
+
+
+def test_return_still_answers_a_program_while_the_tree_is_away(dm):
+    win = dm.dm.cur
+    dm.ctrl('e')
+    dm.type("/bin/sh -c 'read x; echo got it'\n")
+    assert dm.wait(win.session.program_reads)
+    dm.type('\n')
+    assert dm.wait(lambda: 'got it' in win.transcript.lines) and win.bare

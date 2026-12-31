@@ -61,6 +61,8 @@ Moving
 Windows (HELP DM_WINDOWS says more)
   Ctrl+P   POP: bring the window to the top, or send it to the bottom
   Ctrl+I   turn the window into an icon, and back
+  Ctrl+E   [ext] the transcript alone, without what EDFONT, MAIL -MENU or OPD
+           shows above it; Return on an empty line brings that back
   Shift+Print Screen, Ctrl+Print Screen   a picture of the screen, in the
            folder ~/screens (HELP CPSCR)
   GROW and MOVE show an outline. Arrows steer it, with Shift in bigger
@@ -116,6 +118,7 @@ Extensions to Aegis
     Esc to the input line; Home, End, PgUp and PgDn
     the key card on the screen, while Ctrl or Shift is held. Apollo's were of
     paper, in a holder on the keyboard; the DM had none
+    Ctrl+E, after the same key in HELP BORROW
     Ctrl+Shift in the mail window (HELP MAIL), as in Mentor Graphics' programs
     Shift+F6 for the key card to stay, and Shift+F7 for REDO; the Apollo had
     nothing on Shift there

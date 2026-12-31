@@ -34,6 +34,7 @@ from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, D
 from .completing import Choices, Completing, Search
 from .draw import Drawing
 from .editpad import Mark, Pad, PadError
+from .glyphpane import GlyphMouse
 from .keycard import CTRL, SHIFT, KeyCard
 from .lock import Lock
 from .look import BitmapFont
@@ -76,6 +77,7 @@ class DisplayManager(
     Calculating,
     Mouse,
     TreeMouse,
+    GlyphMouse,
     Drawing,
     Lock,
     Saving,
@@ -127,6 +129,7 @@ class DisplayManager(
         self.band: Band | None = None  # the outline, while growing or moving
         self.icon_press: tuple[float, float] | None = None  # the left button went down on an icon
         self.tree_press: Press | None = None  # or in the directory on top of a shell
+        self.glyph_press: ShellWindow | None = None  # or on the character in EDFONT
         self.own_slots: dict[int, pygame.Rect] = {}  # default positions set with WDF
         self.starting = False  # while startup_dm runs
         self.standing_in = False  # and its windows are only for the commands after them
@@ -578,7 +581,7 @@ class DisplayManager(
         self.stack.clear()
         self.own_slots.clear()
         self.colors = 0
-        self.band = self.desk = self.icon_press = self.tree_press = None
+        self.band = self.desk = self.icon_press = self.tree_press = self.glyph_press = None
         self.cur = self.last = self.source = None
         self.cmd_cms(None)
         self.old_mark = self.echo = self.flash = self.drag = self.marking = None

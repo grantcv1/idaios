@@ -39,6 +39,7 @@ kd L3A  wge ke                              # GROW
 kd L3AS wme ke                              # MOVE
 kd ^P   wp ke                               # POP
 kd R1   wp ke
+kd ^E   graphics -off ke                    # the transcript alone; Return brings it back (ours)
 kd ^I   icon ke                             # into an icon, and back
 kd PAUSE  icon ke
 kd PAUSES tni ke                             # next icon

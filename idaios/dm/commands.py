@@ -253,6 +253,7 @@ class Commands:
         if cmd.name == '':
             if (
                 isinstance(self.v.win, MailWindow)
+                and not self.v.win.bare
                 and self.v is self.v.win.inp
                 and cmd.point.kind in ('fwd', 'back')
             ):
@@ -534,6 +535,10 @@ class Commands:
             if win.session is None:
                 raise DMError('No shell here.  SHELL (Shift+F1) starts a new one.')
             self.forget_drag()
+            if win.return_shows_graphics():  # as it goes back to a program with BORROW
+                win.show_graphics(True)
+                self.dm_output = ''
+                return
             if self.names_filled_in(win):
                 return
             if not win.hold:
@@ -1095,6 +1100,21 @@ class Commands:
         win = self.shell()
         if win.session:
             win.session.interrupt()
+
+    def cmd_graphics(self, cmd: Command) -> None:
+        """GRAPHICS [-ON|-OFF]: put away what a program draws above the transcript, or
+        bring it back."""
+        win = self.cur
+        if cmd.args or cmd.options not in ([], ['-ON'], ['-OFF']):
+            raise DMError('say GRAPHICS, GRAPHICS -ON or GRAPHICS -OFF')
+        if not isinstance(win, ShellWindow) or not win.on_screen or not win.has_graphics():
+            raise DMError('There are no graphics above the transcript here.')
+        on = cmd.options == ['-ON'] if cmd.options else win.bare
+        if on == win.bare:
+            self.forget_drag()
+            win.show_graphics(on)
+            self.go_view(win.inp)  # where Return brings them back
+        self.dm_output = '' if on else 'Return on an empty line brings the graphics back.'
 
     def cmd_eef(self, cmd: Command) -> None:
         win = self.shell()

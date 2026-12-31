@@ -97,8 +97,8 @@ class Drawing:
                 win.hold,
                 win.autohold,
                 win.hiding(),
-                win.tree and win.tree.look(),
-                win.tree and win.in_pad.lines[-1],
+                win.on_top() and win.on_top().look(),
+                win.on_top() and win.in_pad.lines[-1],
             ]
         if isinstance(win, (MailWindow, PictureWindow, FormattedWindow, CalcWindow)):
             parts.append(win.look())
@@ -157,8 +157,8 @@ class Drawing:
         label_h = self.font.h
         frame = pygame.Rect(box.x + 4, box.y + 4, box.w - 8, box.h - 6 - label_h)
         ch = icon_of(win)
-        if ch in self.icons:
-            self.icons.draw(s, frame, ch, edge)
+        if ch in self.icons.glyphs:
+            iconfont.draw(self.icons, s, frame, ch, edge)
         elif isinstance(win, ClockWindow):
             draw_clock(s, frame.inflate(2, 2), edge)
         elif isinstance(win, PictureWindow):
@@ -267,10 +267,10 @@ class Drawing:
         if isinstance(win, ShellWindow) and win.figures:
             win.figures.draw(self, win, area)  # over the input line too, as on the Apollo
             return
-        if isinstance(win, MailWindow):
+        if isinstance(win, MailWindow) and not win.bare:
             win.draw(self, self.parts(win)[1], ink, paper)
-        if isinstance(win, ShellWindow) and win.tree:
-            win.tree.draw(self, win, self.parts(win)[1], ink, paper)
+        if isinstance(win, ShellWindow) and win.on_top():
+            win.on_top().draw(self, win, self.parts(win)[1], ink, paper)
         for view, rect in self.pane_rects(win):
             if view.pad.kind == 'input':
                 pygame.draw.line(s, border, (rect.x, rect.y - 1), (rect.right - 1, rect.y - 1))

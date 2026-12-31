@@ -85,6 +85,10 @@ When mail arrives
   Mail is from a user. The Node line in a message says where it was
   written.
 
+  Ctrl+E puts the boxes, the list and the message away and leaves the transcript
+  and the prompt. Return on an empty line brings them back. Meanwhile commands
+  about a message need its number.
+
 Where it is kept
   Messages are text files named by number, in user_data/mail in your home,
   so every node shows the same mail. FPAT searches them, CPF copies them.

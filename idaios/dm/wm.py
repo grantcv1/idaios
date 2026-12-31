@@ -323,8 +323,12 @@ class WindowManager:
 
     def cmd_icon(self, cmd: Command) -> None:
         """ICON [name] [-I|-W] [-C char]: a window into an icon, or an icon into a window.
-        With -C an icon stays one, and only its picture changes."""
+        ICON -R only reads the icons' font again.  With -C an icon stays one, and only
+        its picture changes."""
         problem = self.read_icons()  # its owner may have just drawn a new one
+        if '-R' in cmd.options:  # that was all; EDFONT says this when it has saved them
+            self.dm_output = problem or self.dm_output
+            return
         cmd, ch = self.icon_chosen(cmd)
         win = self.named(cmd)
         win.icon_char = ch or win.icon_char
@@ -343,7 +347,7 @@ class WindowManager:
         ch = cmd.words[at + 1] if at + 1 < len(cmd.words) else ''
         if len(ch) != 1:
             raise DMError("-C needs one character, such as ICON -C '!'")
-        if ch not in self.icons:
+        if ch not in self.icons.glyphs:
             there = ' '.join(sorted(self.icons.glyphs)) or 'none'
             raise DMError(f'there is no icon "{ch}".  There are: {there}')
         before = sum(w.upper() not in cmd.options for w in cmd.words[:at])

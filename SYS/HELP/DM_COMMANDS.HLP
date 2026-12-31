@@ -44,6 +44,8 @@ Files and windows
   ICON [name] [-I | -W] [-C char]
       Turn the window into an icon, or back into a window. Key: Ctrl+I.
       -C picks the picture, a character of the icons' font (HELP ICONS).
+  ICON -R
+      [ext] Read the icons' font again. EDFONT does it when it saves them.
   WI [name] [-I | -W]
       Make the window invisible, or bring it back.
   WGE
@@ -252,6 +254,9 @@ Keys, files of commands and the rest
       [ext] A calculator in a window, with keys to click or type.
   CLOCK [-S]
       [ext] A clock in a small window. -S shows the seconds.
+  GRAPHICS [-ON | -OFF]
+      [ext] Put away what EDFONT, MAIL -MENU or OPD shows above the
+      transcript, or bring it back. Keys: Ctrl+E, and Return on an empty line.
   STATUS [-ON | -OFF] [-12 | -24]
       [ext] Wi-Fi, Bluetooth, battery and the time at the lower right.
   SAVER [n | OFF | -LOCK | -NOLOCK | -S]
@@ -267,7 +272,8 @@ Keys, files of commands and the rest
       [ext] Lend the screen to a program. The shell's BORROW does this.
 
 Extensions to Aegis
-  REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, STATUS, SAVER,
+  REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, GRAPHICS, ICON -R,
+  STATUS, SAVER,
   KEYCARD, WSAVE, CP -WD, ASIDE, BORROW, BACK, BROWSE, ZOOM, TURN, XD -HERE,
   other programs' text in XC, XD and XP, CPSCR on the DM line (in Aegis it was
   a shell command only) and SHUT -POWEROFF. Messages that go by themselves.

@@ -2,6 +2,7 @@
 
 import pytest
 
+from idaios import bdf
 from idaios.dm import iconfont
 
 
@@ -77,7 +78,7 @@ def test_a_message_is_a_mailbox(d, folder, tmp_path):
 
 def own_icon(small, w=0, h=0, code='x', rows=('FF', '81', 'FF')):
     """The user's own font: one character, cut close, 2 dots from the left and 1 from the bottom."""
-    std = iconfont.parse(iconfont.std_path(small).read_text())
+    std = bdf.parse(iconfont.std_path(small).read_text())
     path = iconfont.user_path(small)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -90,7 +91,7 @@ def own_icon(small, w=0, h=0, code='x', rows=('FF', '81', 'FF')):
 
 @pytest.mark.parametrize('small', [False, True])
 def test_the_standard_icons_are_all_there(small):
-    font = iconfont.parse(iconfont.std_path(small).read_text())
+    font = bdf.parse(iconfont.std_path(small).read_text())
     assert set(font.glyphs) == set('!$&+?mt')
     assert all(len(rows) == font.h and any(rows) for rows in font.glyphs.values())
 
@@ -144,7 +145,7 @@ def test_a_bad_file_of_icons_is_said_and_the_standard_ones_stay(d):
 
 def test_a_font_that_ends_too_soon_or_asks_for_too_much():
     text = iconfont.std_path(False).read_text()
-    with pytest.raises(iconfont.IconFontError, match='ends in the middle'):
-        iconfont.parse('\n'.join(text.splitlines()[:20]))
-    with pytest.raises(iconfont.IconFontError, match='out of range'):
-        iconfont.parse('FONTBOUNDINGBOX 99999999 99999999 0 0\n')
+    with pytest.raises(bdf.FontError, match='ends in the middle'):
+        bdf.parse('\n'.join(text.splitlines()[:20]))
+    with pytest.raises(bdf.FontError, match='out of range'):
+        bdf.parse('FONTBOUNDINGBOX 99999999 99999999 0 0\n')

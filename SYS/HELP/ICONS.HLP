@@ -28,6 +28,9 @@ Your own pictures
   character by character, so the file needs only what you change or add. ICON
   reads it again each time.
 
+  EDFONT draws them, and does all of this for you:
+    $ edfont icons
+
   The files are in BDF, a text format for bitmap fonts: one line of
   hexadecimal digits for each row of dots. Start from a copy:
     $ crd ~/user_data/fonts
@@ -44,4 +47,4 @@ Extensions to Aegis
   characters ! $ & + and ? stand for what they did in Apollo's font at SR10.4;
   m and t are ours.
 
-See also: DM_WINDOWS, DM_COMMANDS, WSAVE
+See also: EDFONT, DM_WINDOWS, DM_COMMANDS, WSAVE
