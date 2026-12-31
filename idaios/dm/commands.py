@@ -1187,8 +1187,8 @@ class Commands:
         region: pygame.Rect | None = None,
         anchor: str = '',
     ) -> None:
-        """In a window of the kind that shows it.  ``formatted`` is for Markdown and AsciiDoc,
-        and ``anchor`` a place in one."""
+        """In a window of the kind that shows it.  ``formatted`` is for Markdown, AsciiDoc
+        and HTML, and ``anchor`` a place in one."""
         names.reach(path)
         if readonly and os.path.isdir(path):
             self.open_directory(path, region)

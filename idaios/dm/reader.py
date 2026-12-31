@@ -1,4 +1,5 @@
-"""The commands that work in a window on a formatted Markdown or AsciiDoc file, or a web page.
+"""The commands that work in a window on a formatted Markdown, AsciiDoc or HTML
+file, or a web page.
 
 An extension, like the windows themselves (see ``formatted.py`` and ``webwin.py``).
 Return goes where a link leads.

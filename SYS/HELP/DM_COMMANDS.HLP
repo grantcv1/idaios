@@ -13,8 +13,8 @@ Files and windows
       Edit a file. -HERE takes the name under the cursor. Key: EDIT.
   CV name | CV -HERE
       Read a file. Key: READ.
-      [ext] Without -HERE, a Markdown or AsciiDoc file is shown formatted
-      (HELP MARKDOWN).
+      [ext] Without -HERE, a Markdown, AsciiDoc or HTML file is shown
+      formatted (HELP MARKDOWN).
       [ext] A web address instead of a name shows that page (HELP WEB).
   BACK
       [ext] The page that this window showed before (HELP WEB).

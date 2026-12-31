@@ -30,7 +30,7 @@ Commands that are all ours
   KEYCARD      the key card on the screen: when it shows, and the keypad on it
   KEYPAD       a numeric keypad as the Apollo's left-hand keys
   LOCAL        a language model on one of your own nodes, for ASK
-  MARKDOWN     Markdown and AsciiDoc files as they are meant to be read
+  MARKDOWN     Markdown, AsciiDoc and HTML files as they are meant to be read
   MCP          the tools IdaiOS offers to other programs
   NETMAP       a map of the nodes and their containers
   OPD          a directory at the top of a shell's window, as a tree

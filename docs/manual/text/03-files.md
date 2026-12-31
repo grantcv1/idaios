@@ -54,7 +54,7 @@ An SVG drawing opens in the same way, and stays sharp however far you zoom in. I
 
 With the mouse, you can drag a picture about in its window. In a PDF, drag beside the text, or hold SHIFT. `help pictures` has the rest.
 
-### Reading Markdown and AsciiDoc Files
+### Reading Markdown, AsciiDoc and HTML Files
 
 Many files that come with programs, `README.md` for instance, are written in Markdown or AsciiDoc: text with small marks for headings, lists and tables. Open one with k{READ} or CV, and you see it as it is meant to be read, as in f{formatted}. x{} i{Markdown files} i{AsciiDoc files} i{README files}
 
@@ -62,7 +62,7 @@ Many files that come with programs, `README.md` for instance, are written in Mar
 
 You can scroll, search and copy in it as in any other pad. A link has a line under it. Click on it, or put the cursor on it and press RETURN, to go where it leads: to another place, to another file, or to a web page. x{} i{links, following}
 
-To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9. The two forms can be open side by side, and k{SAVE} brings the formatted one up to date. `help markdown` has the rest.
+To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9. The two forms can be open side by side, and k{SAVE} brings the formatted one up to date. A page of the web that is a file here, `page.html` for instance, opens the same way. x{} i{HTML files} `help markdown` has the rest.
 
 ### Reading Web Pages
 
@@ -341,7 +341,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
-* Markdown and AsciiDoc files shown formatted, and following their links with a click or RETURN.
+* Markdown, AsciiDoc and HTML files shown formatted, and following their links with a click or RETURN.
 * Web pages in windows, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.

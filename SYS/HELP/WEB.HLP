@@ -11,6 +11,8 @@ Write all of it, with https:// or http:// in front. An address with ; or @
 or ' in it means something else at the $ prompt: use READ, which takes it
 as it is.
 
+A page in a file here opens too: cv page.html (HELP MARKDOWN).
+
 In the window
   It scrolls, searches, marks and copies like any pad (HELP DM_EDIT). What
   the page is about comes first. Its menus are at the end, below a line.
