@@ -342,7 +342,7 @@ model it recommends for that; the pad shows which model answered.
 
   ![A directory at the top of a shell's window](directory.png)
 * **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/links`:
-  web pages, files and directories. `LINK` on the DM line adds what is in the window you are in.
+  web pages, files and directories. `LINK` adds what is in the window you are in, and `LINK name address` a web address.
 * **CALC** (extension) is a pocket calculator in a window: trigonometry, logarithms, powers and a
   memory, with keys to click or type. COPY takes its number, PASTE brings one, and UNDO takes
   back a key.

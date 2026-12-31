@@ -371,3 +371,26 @@ def test_a_shell_that_waits_for_the_home_can_start_without_it(tmp_path, monkeypa
     before = sh.cwd
     sh.go_home('sh')
     assert sh.cwd == before
+
+
+@pytest.mark.parametrize('off', [False, True])
+def test_the_right_button_on_a_link_to_another_node(d, far, tmp_path, off):
+    write(far.home / 'plan', 'far away\n')
+    (tmp_path / 'things').mkdir()
+    (tmp_path / 'things/to_far').symlink_to(far.home / 'plan')
+    assert d.prompt()
+    d.type(f'ld {tmp_path}/things\n')
+    d.prompt()
+    first, out = d.dm.cur, d.dm.cur.out
+    d.dm.go_view(out)
+    out.go(out.pad.lines.index('to_far'), 2)
+    d.dm.draw()
+    x, y = d.dm.cursor_pixel(out)
+    Mouse(d).click((x + 1, y + 1), 3)
+    assert 'Waiting for //node_32d8' in d.dm.dm_output  # and the screen goes on
+    answer(far, d, off=off)
+    if off:
+        assert d.dm.cur is first
+        assert d.dm.dm_output.endswith('//node_32d8 does not answer'), d.dm.dm_output
+    else:
+        assert any(w is not first and w.panes[0].pad.lines == ['far away'] for w in d.dm.windows)

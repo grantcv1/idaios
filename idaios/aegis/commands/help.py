@@ -63,7 +63,7 @@ def find_page(topic: str) -> str | None:
         return pages[info.name]
     if t.endswith('OFF') and t[:-3] + 'ON' in pages:  # EOFF -> EON.HLP
         return pages[t[:-3] + 'ON']
-    return None
+    return pages.get(t + 'S')  # LINK -> LINKS.HLP
 
 
 def dm_entries() -> dict[str, str]:

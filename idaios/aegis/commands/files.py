@@ -497,6 +497,10 @@ def cmd_crl(ctx: Ctx) -> int:
     st = OK
     for k in range(0, len(p.rest), 2):
         link, res = p.rest[k], p.rest[k + 1]
+        if names.web_address(link):
+            ctx.err(f'"{link}" - the name of the link comes first, and then the address')
+            st = ERROR
+            continue
         lpath = ctx.path(link, new_link=True)
         target = names.drive_path(names.file_name(str(res)) or str(res))
         if target.startswith(('//', '~', '/SYS')) or names.is_user_name(target):

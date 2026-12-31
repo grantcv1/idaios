@@ -1251,6 +1251,8 @@ class Commands:
         if kind:
             self.open_picture(path, kind, name, region)
             return
+        if readonly and (nowhere := names.leads_nowhere(path)):
+            raise DMError(f'"{name}" - {nowhere}')
         problem = self.open_formatted(path, region, anchor, run) if formatted else ''
         if formatted and not problem:
             self.dm_output = ''

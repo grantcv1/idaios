@@ -8,6 +8,7 @@ from driver import F
 from test_savewin import login, saved  # noqa: F401  (a fixture)
 from test_web_pages import reading, site  # noqa: F401  (a fixture)
 
+from idaios.aegis.names import web_link
 from idaios.dm.links import name_for, name_from
 
 
@@ -163,3 +164,43 @@ def test_names():
     assert name_from('x' * 90) == 'x' * 60
     assert name_for('https://x.y/a/b%20c/?q=1') == 'b c'
     assert name_for('https://x.y/') == 'x.y'
+
+
+def test_link_with_an_address_and_at_the_prompt(start, site, tmp_path):  # noqa: F811
+    d = start()
+    links = tmp_path / 'links'
+    d.type(f'link two {site.at}/two.html\n')
+    assert d.wait((links / 'two').is_symlink)
+    assert os.readlink(links / 'two') == f'{site.at}/two.html'
+    d.cmd('link my site www.example.com/a')
+    assert os.readlink(links / 'my site') == 'https://www.example.com/a'
+    d.cmd('link https://example.com/news/')
+    assert d.dm.dm_input == 'news'
+    d.type('\n')
+    assert os.readlink(links / 'news') == 'https://example.com/news/'
+    first = d.dm.cur
+    d.type('links\n')
+    win = shown(d)
+    assert 'two' in [n.partition(' ')[0] for n in names(win)] and win is not first
+
+
+def test_a_link_that_leads_nowhere_says_so(start, tmp_path):
+    d = start()
+    d.type('crl https://a.org a; crl b boeing.com; crl c notes; cv b\n')
+    assert d.wait(lambda: 'not there' in d.dm.dm_output)
+    assert d.dm.dm_output == (
+        f'?(dm) "{tmp_path}/b" - leads to "boeing.com", which is not there.  '
+        'A web address begins with https://'
+    )
+    assert any('the name of the link comes first' in s for s in d.dm.transcript.lines)
+    d.cmd('cv ~/c')
+    assert d.dm.dm_output.endswith('leads to "notes", which is not there')
+
+
+def test_https_may_be_left_out_before_www(tmp_path):
+    (tmp_path / 'a').symlink_to('www.boeing.com')
+    (tmp_path / 'b').symlink_to('boeing.com')
+    assert web_link(str(tmp_path / 'a')) == 'https://www.boeing.com'
+    assert web_link(str(tmp_path / 'b')) == ''
+    (tmp_path / 'www.boeing.com').write_text('a file')
+    assert web_link(str(tmp_path / 'a')) == ''

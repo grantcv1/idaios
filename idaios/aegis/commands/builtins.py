@@ -52,6 +52,8 @@ def cmd_wd(ctx: Ctx) -> int:
     os.chdir(target)
     sh.cwd = target
     os.environ['PWD'] = target
+    if sh.tree:
+        sh.tree.open_directory(target)  # also if you were in it, and had closed it
     return OK
 
 
@@ -443,6 +445,11 @@ def cmd_xdmc(ctx: Ctx) -> int:
     return OK
 
 
+def _for_dm(word: str) -> str:
+    """To stand between quotes for the DM, whose special character is @."""
+    return word.replace('@', '@@').replace("'", "@'")
+
+
 def _open_pad(ctx: Ctx, name: str) -> int:
     if not ctx.args:
         raise ShellError('needs a pathname')
@@ -457,8 +464,7 @@ def _open_pad(ctx: Ctx, name: str) -> int:
                 p = f'file:{quote(here)}#{a.partition("#")[2]}'
             elif ctx.shell.remote and not web:  # the DM is on another node
                 p = names.for_other_nodes(p)
-            # quoted for the DM, whose special character is @
-            q = p.replace('@', '@@').replace("'", "@'")
+            q = _for_dm(p)
             if any(ord(c) < 32 for c in p):
                 ctx.err(f'"{a}" - the DM cannot open a name with control characters')
                 st = ERROR
@@ -487,8 +493,19 @@ def cmd_browse(ctx: Ctx) -> int:
         address = names.web_link(path) or address
         if os.path.exists(path):
             address = names.for_other_nodes(path) if ctx.shell.remote else path
-    address = address.replace('@', '@@').replace("'", "@'")
-    if not ctx.shell.dm_command(f"BROWSE '{address}'"):
+    if not ctx.shell.dm_command(f"BROWSE '{_for_dm(address)}'"):
+        raise ShellError('not running under the IdaiOS Display Manager')
+    return OK
+
+
+@command('LINK', 'LINK', 'add a link to the window that LINKS shows (a DM command)')
+@command('LINKS', 'LINKS', 'a window with the links you use most (a DM command)')
+def cmd_link(ctx: Ctx) -> int:
+    if any(ord(c) < 32 for a in ctx.args for c in a):
+        raise ShellError('a name has no control characters')
+    # a word with an option in it stays as it is
+    words = [a if a.startswith('-') else f"'{_for_dm(a)}'" for a in ctx.args]
+    if not ctx.shell.dm_command(' '.join([ctx.name, *words])):
         raise ShellError('not running under the IdaiOS Display Manager')
     return OK
 

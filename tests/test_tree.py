@@ -434,3 +434,66 @@ def test_a_command_does_not_wait_for_the_node_that_the_tree_asks(dm, monkeypatch
     monkeypatch.setattr(ShellSession, 'shell_reads', lambda self, prompted: False)
     dm.type('args hello\n')
     assert dm.wait(lambda: 'hello' in dm.dm.transcript.lines, 3)
+
+
+def box(d, name):
+    click(d, name, dx=-8)
+
+
+def twice(d, name):
+    click(d, name)
+    click(d, name)
+
+
+def framed(key):
+    def press(d, name):
+        tree = d.dm.cur.tree
+        tree.go(next(i for i, r in enumerate(tree.rows) if r.name == name))
+        d.key(key)
+
+    return press
+
+
+def typed(verb):
+    def enter(d, name):
+        row = next(r for r in d.dm.cur.tree.rows if r.name == name)
+        d.type(f"{verb} '{row.full}'\n")
+
+    return enter
+
+
+@pytest.mark.parametrize(
+    'opens, closes',
+    [
+        (box, box),
+        (twice, twice),
+        (framed(pygame.K_RETURN), framed(pygame.K_RETURN)),
+        (framed(pygame.K_RIGHT), framed(pygame.K_LEFT)),
+        (typed('wd'), typed('cld')),
+        (typed('opd'), typed('cld')),
+    ],
+    ids=['box', 'two clicks', 'Return', 'arrows', 'wd', 'opd'],
+)
+@pytest.mark.parametrize('which', ['top', 'box', 'deep', 'road'])
+def test_what_was_closed_opens_again(dm, which, opens, closes):
+    """Also the directory that you are in, where WD goes nowhere new."""
+    (dm.home / 'road').symlink_to('other')
+    dm.type('opd box\n')
+    assert dm.wait(lambda: 'deep' in names(dm) and any(n.startswith('road') for n in names(dm)))
+    dm.prompt()
+    rows = dm.dm.cur.tree.rows
+    name = rows[0].name if which == 'top' else next(n for n in names(dm) if n.startswith(which))
+    inside = {'top': 'box', 'box': 'a.txt', 'deep': 'c.txt', 'road': 'x'}[which]
+    if which not in ('top', 'box'):
+        opens(dm, name)
+        assert dm.wait(lambda: inside in names(dm))
+        dm.prompt()
+    dm.type(f"wd '{next(r.full for r in dm.dm.cur.tree.rows if r.name == name)}'\n")
+    dm.prompt()
+    for _ in range(2):
+        closes(dm, name)
+        assert dm.wait(lambda: inside not in names(dm)), dm.dm.transcript.lines
+        dm.prompt()
+        opens(dm, name)
+        assert dm.wait(lambda: inside in names(dm)), dm.dm.transcript.lines
+        dm.prompt()

@@ -72,11 +72,17 @@ class Links:
         self.dm_output = ''
 
     def cmd_link(self, cmd: Command) -> None:
-        """LINK [name] [-R]: a link in ~/links to the page, file or directory in this window."""
+        """LINK [name] [address] [-R]: a link in ~/links to that web address, or to the page,
+        file or directory in this window."""
         if cmd.options not in ([], ['-R']):
-            raise DMError('say LINK, or LINK and a name, and -R to replace a link')
-        target, title = self._to_link()
-        name = ' '.join(cmd.args)
+            raise DMError('say LINK, LINK and a name, or both and a web address; -R replaces')
+        words = list(cmd.args)
+        if words and (target := names.web_address(words[-1])):
+            words.pop()
+            title = name_for(target)
+        else:
+            target, title = self._to_link()
+        name = ' '.join(words)
         if name:
             self._make_link(name, target, bool(cmd.options))
             return
@@ -109,7 +115,10 @@ class Links:
             elif not win.links:
                 path = win.session.cwd()
         if not path:
-            raise DMError('LINK is for a web page, a file or a directory: go to its window first')
+            raise DMError(
+                'LINK is for a web page, a file or a directory: go to its window first, '
+                'or say LINK name address'
+            )
         # by way of /user, the link still leads there when the home moves to another node
         name = os.path.basename(path.rstrip('/')) or 'root'
         return names.web_link(path) or names.through_user(path) or path, name

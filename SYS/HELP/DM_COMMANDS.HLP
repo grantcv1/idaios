@@ -251,7 +251,7 @@ Keys, files of commands and the rest
   LINKS
       [ext] The window with ~/links in it, or away with it (HELP LINKS).
       Key: Ctrl+D.
-  LINK [name] [-R]
+  LINK [name] [address] [-R]
       [ext] Make a link in ~/links to the page, file or directory in this
       window (HELP LINKS).
   CALC

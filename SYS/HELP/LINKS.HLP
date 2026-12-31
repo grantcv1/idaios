@@ -4,8 +4,9 @@ A window with the links you use most: pages, files and directories.
 
   [region] LINKS         show the window, or put it away. Key: Ctrl+D
   LINK [name] [-R]       make a link to what is in this window
+  LINK name address      make one to a web address
 
-DM commands: type them on the DM line (press CMD, F1).
+DM commands: type them on the DM line (press CMD, F1), or at the $ prompt.
 
 The window
   Ctrl+D shows it wherever you are, and Ctrl+D again puts it away. It is a
@@ -25,6 +26,10 @@ Making a link
   The second one puts it in a directory in ~/links, made if need be. -R
   replaces a link that is there.
 
+  With a web address after the name, it doesn't matter where you are:
+
+    $ link boeing https://www.boeing.com
+
 The directory
   ~/links is a directory like any other. CRL makes links in it too, CHN
   renames them, DLL deletes them, and MVF moves them to directories of
@@ -33,10 +38,15 @@ The directory
     $ crl ~/links/idaios https://idaios.org
     $ dll ~/links/idaios
 
+  With CRL too, the name comes first. https:// may be left out before www,
+  but not elsewhere: boeing.com could be the name of a file.
+
   A link to something in your home still works when CHHDIR has moved the
   home. WSAVE keeps the window, also when it is put away.
 
 Extensions to Aegis
   All of it. The links themselves are Aegis's, made with CRL.
+
+  At the $ prompt, LINK is this command. Linux's own is /usr/bin/link.
 
 See also: CRL, OPD, WEB, WSAVE, DM_KEYS
