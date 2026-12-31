@@ -167,8 +167,9 @@ def _volume(ctx: Ctx, name: str) -> tuple[str, Checker]:
 def may_use_sudo(ctx: Ctx, refusal: str) -> list[str]:
     """Have the password asked for now, if one is needed.  Returns how to begin a line."""
     sudo = ['sudo', '-p', 'Linux password for %p: ']
-    if ctx.shell.run_linux([*sudo, '-v'], ctx.stdin, ctx.stdout, ctx.stderr):
-        raise ShellError(refusal)
+    with open(os.devnull) as nothing:  # sudo asks the terminal; what is typed ahead is for us
+        if ctx.shell.run_linux([*sudo, '-v'], nothing, ctx.stdout, ctx.stderr):
+            raise ShellError(refusal)
     return sudo
 
 

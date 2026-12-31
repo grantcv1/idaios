@@ -123,7 +123,9 @@ def test_nothing_is_hidden_or_left_behind(sh, disk, tmp_path):
     (tmp_path / 'junk.img').write_bytes(bytes(9999))
     sh('mtvol junk.img new')
     assert 'no file system' in sh.errors and not (tmp_path / 'new').exists()
-    sh('mtvol disk.img new; dmtvol disk.img; crf new/mine; mtvol disk.img')
+    sh('mtvol disk.img new; dmtvol disk.img')
+    (tmp_path / 'new').rmdir()  # root's, so nobody else could put a file in it
+    sh('crd new; crf new/mine; mtvol disk.img')
     assert 'there are files in it' in sh.errors and (tmp_path / 'new' / 'mine').exists()
 
 
