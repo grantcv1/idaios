@@ -10,6 +10,7 @@ and what the screen looks like in ``draw.py`` and ``look.py``.
 
 from __future__ import annotations
 
+import functools
 import os
 import queue
 import select
@@ -45,6 +46,7 @@ from .reader import Reading
 from .savewin import LateLine, Saving
 from .session import ShellSession
 from .viewer import Viewing, enlarged
+from .waiting import Held, LastWrite, Waiting
 from .window import AlarmWindow, EditWindow, ShellWindow, View, Window
 from .wm import Band, WindowManager
 
@@ -75,6 +77,7 @@ class DisplayManager(
     Drawing,
     Lock,
     Saving,
+    Waiting,
 ):
     def __init__(
         self,
@@ -127,6 +130,8 @@ class DisplayManager(
         self.first_shell: ShellWindow | None = None  # for the first CP in the windows WSAVE kept
         self.missing: list[str] | None = None  # while those open: what went wrong
         self.late: list[LateLine] = []  # those whose files are on a node that hasn't answered yet
+        self.held: list[Held] = []  # commands that wait for one
+        self.last_writes: list[LastWrite] = []
         self.colors = 0  # windows given a colour so far
         self.cur: Window | None = None  # the window (or icon) the cursor is in
         self.last: Window | None = None  # the one before it (TLW)
@@ -556,6 +561,7 @@ class DisplayManager(
                 pass
 
     def end_session(self) -> None:
+        self.give_up_held()
         for win in self.windows:
             self.keep_transcript(win)
             win.close()
@@ -572,16 +578,6 @@ class DisplayManager(
         self.env.clear()
         self.waiting_commands.clear()
         self.late.clear()
-
-    def keep_transcript(self, win: Window) -> None:
-        """A transcript that PN gave a name is written again when it closes."""
-        if isinstance(win, ShellWindow) and win.out_pad.path:
-            try:
-                editpad.write_text(
-                    win.out_pad.path, ''.join(s + '\n' for s in win.transcript.lines)
-                )
-            except OSError as exc:
-                self.dm_output = f'"{win.out_pad.path}" not saved: {exc.strerror or exc}'
 
     def unsaved(self) -> list[Pad]:
         pads: list[Pad] = []
@@ -749,6 +745,8 @@ class DisplayManager(
             self.settle()
             self.dirty = True
         self.open_late()
+        self.go_on_with_held()
+        self.last_writes_news()
         self.pictures_news()
         self.formatted_news()
         for win in self.windows:
@@ -1077,13 +1075,10 @@ class DisplayManager(
             (ask, resume), self.asking = self.asking, None
             self.dm_prompt = 'Command: '
             try:
-                ask.then(line)
-            except Ask as another:
-                self.start_ask(another, resume)
+                if self.attempt(functools.partial(ask.then, line), resume):
+                    resume()
             except (DMError, PadError, OSError) as exc:
                 self.complain(exc)
-            else:
-                resume()
             self.stay_if_leaving()
             return
         if line.strip():
@@ -1119,6 +1114,7 @@ def run(
             dm.timeout.wake()
         dm.alarms.stop()
     dm.end_session()
+    dm.finish_writes()
     return dm.exit_action
 
 

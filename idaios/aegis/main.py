@@ -16,8 +16,14 @@ import json
 import os
 import sys
 
-from ..net import peers
+from ..net import mount, peers
 from .shell import Shell
+
+
+def _say_waiting(node: str) -> None:
+    stop = 'Ctrl+Q' if 'IDAIOS_DM' in os.environ else 'Ctrl+C'
+    sys.stderr.write(f'Waiting for {node} ...  {stop} stops it.\n')
+    sys.stderr.flush()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -46,6 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('args', nargs=argparse.REMAINDER)
     ns = ap.parse_args(argv)
     peers.old_home()
+    mount.telling = _say_waiting if sys.stderr.isatty() else None
 
     if ns.mail_wait:
         from ..mail import post
@@ -108,7 +115,7 @@ def _go_to_start(sh: Shell, wd: str | None) -> None:
 
 
 def _for_another_node(ns) -> int:
-    from ..net import doors, info, join, mount, peers
+    from ..net import doors, info, join
     from ..net.remote import unpack
 
     if ns.crp:

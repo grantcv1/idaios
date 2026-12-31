@@ -7,6 +7,7 @@ runs a sequence of commands and stops at the first one that fails.
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import json
 import os
@@ -20,6 +21,7 @@ import pygame
 from .. import borrow, screens, wsl
 from ..aegis import names, regex
 from ..mail import MailError, post
+from ..net import mount
 from . import clipboard, editpad, script, settings
 from .document import kind_of
 from .editpad import Mark, Pad, PadError
@@ -27,6 +29,7 @@ from .formatted import FormattedWindow, format_of
 from .mailwin import MailWindow
 from .picturewin import PictureWindow
 from .script import Command, Point, ScriptError
+from .session import ShellSession
 from .window import EditWindow, ShellWindow, View
 
 
@@ -181,6 +184,9 @@ def split_wdf(name: str) -> tuple[str, str] | None:
 class Commands:
     # Provided by DisplayManager: windows, cur, last, focus, dm_view, marks, echo, ...
 
+    #: Why the last pathname with ~ is in the home on this node, not in the usual one.
+    instead = ''
+
     # -------------------------------------------------------------- running
     def execute(self, text: str, prompts: bool = False) -> bool:
         """Run a sequence of commands.  ``prompts``: an & asks for input
@@ -193,10 +199,8 @@ class Commands:
                 cmd, i = script.next_command(text, i, prompts)
                 if cmd is None:
                     return True
-                try:
-                    self.ask_or_do(cmd)
-                except Ask as ask:
-                    self.start_ask(ask, functools.partial(self.execute, text[i:], prompts))
+                rest = functools.partial(self.execute, text[i:], prompts)
+                if not self.attempt(functools.partial(self.ask_or_do, cmd), rest):
                     return True
         except (DMError, ScriptError, PadError, regex.AegisRegexError, OSError) as exc:
             self.complain(exc)
@@ -228,9 +232,13 @@ class Commands:
             raise DMError('Nothing done.')
         (_, arg, word), *rest = cmd.asks
         words = answer.split()
-        cmd.args.insert(arg, answer)
-        cmd.words[word:word] = words
-        cmd.asks = [(prompt, a + 1, w + len(words)) for prompt, a, w in rest]
+        # in a copy, since this is done again if the command has to wait for a node
+        cmd = dataclasses.replace(
+            cmd,
+            args=[*cmd.args[:arg], answer, *cmd.args[arg:]],
+            words=[*cmd.words[:word], *words, *cmd.words[word:]],
+            asks=[(prompt, a + 1, w + len(words)) for prompt, a, w in rest],
+        )
         self.ask_or_do(cmd)
 
     def do(self, cmd: Command) -> None:
@@ -658,9 +666,10 @@ class Commands:
         if '-F' in cmd.options:
             if not cmd.args:
                 raise DMError('-F needs a pathname')
-            editpad.write_text(
-                self.path(cmd.args[0]), text if text.endswith('\n') or not text else text + '\n'
-            )
+            path = self.path(cmd.args[0])
+            editpad.write_text(path, text if text.endswith('\n') or not text else text + '\n')
+            if self.instead:
+                self.dm_output = f'Written to {self.stand_in(path)}'
         elif cmd.args:
             self.buffers[cmd.args[0].lower()] = text
         else:
@@ -731,7 +740,7 @@ class Commands:
         if '-F' in cmd.options:
             if not cmd.args:
                 raise DMError('-F needs a pathname')
-            return editpad.read_text(self.path(cmd.args[0]))
+            return editpad.read_text(self.file(cmd.args[0]))
         name = cmd.args[0].lower() if cmd.args else ''
         if name and name not in self.buffers:
             raise DMError(f'paste buffer "{name}" is empty')
@@ -1059,7 +1068,9 @@ class Commands:
         if on and pad.modified:
             raise DMError('Save the changes first (PW), then make it read-only.')
         pad.readonly = on
-        if not on and pad.path and os.path.exists(pad.path) and not os.access(pad.path, os.W_OK):
+        if on or names.leads_away(pad.path):  # there, SAVE finds out
+            return
+        if os.path.exists(pad.path) and not os.access(pad.path, os.W_OK):
             self.dm_output = "You can't write to this file; PN gives the pad another name."
 
     def shell(self) -> ShellWindow:
@@ -1094,6 +1105,15 @@ class Commands:
     # -------------------------------------------------------------- windows and files
     def working_directory(self) -> str | None:
         """That of the shell the DM line goes by."""
+        session = self.nearest_shell()
+        return session.cwd() if session else None
+
+    def directory_name(self) -> str | None:
+        """The same, without a look at whether its node answers."""
+        session = self.nearest_shell()
+        return session.cwd_name() if session else None
+
+    def nearest_shell(self) -> ShellSession | None:
         shell = next(
             (
                 w
@@ -1102,20 +1122,30 @@ class Commands:
             ),
             None,
         )
-        return shell.session.cwd() if shell else None
+        return shell.session if shell else None
 
     def path(self, name: str) -> str:
         """A pathname typed to the DM, relative to the shell's working directory."""
-        home = os.path.expanduser('~')
-        if name.startswith('~'):
-            try:
-                home = names.account_home()
-            except OSError:
-                pass  # its node is off: the home here, as in a shell
-        p = names.to_linux(name, self.working_directory() or home, home)
+        home, self.instead = os.path.expanduser('~'), ''
+        if name == '~' or name.startswith('~/'):
+            home, self.instead = names.home_to_use()  # as in a shell, if its node is off
+        cwd = home if name.startswith(('/', '~')) else self.working_directory() or home
+        p = names.to_linux(name, cwd, home)
         if p == names.NET_ROOT:
             raise DMError('"//" is the network root, not a file')
+        return names.reach(p)
+
+    def file(self, name: str) -> str:
+        """The path of a file to read.  If it isn't there, because the home it is in can't
+        be reached, say that."""
+        p = self.path(name)
+        if self.instead and not os.path.lexists(p):
+            raise DMError(f'"{name}" - {self.instead}')
         return p
+
+    def stand_in(self, path: str) -> str:
+        """A file in the home on this node, because the usual one can't be reached."""
+        return f'{names.to_aegis(path)}  ({self.instead})'
 
     def _open(self, cmd: Command, readonly: bool) -> None:
         if self.standing_in:  # nothing is read: it goes again before anyone sees it
@@ -1131,14 +1161,18 @@ class Commands:
             name, path = self.file_under_cursor()
         elif cmd.args:
             name = ' '.join(cmd.args)
-            path = self.path(name)
+            path = self.file(name) if readonly else self.path(name)
         else:
             raise DMError(f'{cmd.name} needs a pathname')
         if self.missing is not None and not os.path.exists(path):  # CE would make a new one
             raise DMError(f'"{name}" - name not found')
         here = '-HERE' in cmd.options
         region = None if here else self.region_for(cmd)
+        before = self.cur
         self.open_file(name, path, readonly, formatted=readonly and not here, region=region)
+        if self.instead and not here and self.cur is not before:
+            new = isinstance(self.cur, EditWindow) and self.cur.pad.new_file
+            self.dm_output = f'{"New file: " if new else "This is "}{self.stand_in(path)}'
 
     def open_file(
         self,
@@ -1151,6 +1185,7 @@ class Commands:
     ) -> None:
         """In a window of the kind that shows it.  ``formatted`` is for Markdown and AsciiDoc,
         and ``anchor`` a place in one."""
+        names.reach(path)
         kind = kind_of(path)
         if kind == 'svg' and not readonly:
             kind = None  # it is text: people write and change these by hand
@@ -1160,12 +1195,13 @@ class Commands:
         formatted = formatted and not kind and format_of(path) is not None and os.path.isfile(path)
         # an SVG file can be open as a drawing and as text, and a .md file in two ways too
         shape = PictureWindow if kind else FormattedWindow if formatted else None
+        place = names.real(path)
         for w in self.windows:
             if (
                 isinstance(w, EditWindow)
                 and w.pad.path
                 and (isinstance(w, shape) if shape else not isinstance(w, SHOWN))
-                and os.path.realpath(w.pad.path) == os.path.realpath(path)
+                and names.real(w.pad.path) == place
             ):
                 self.open_window(w)
                 if not readonly and w.pad.readonly:
@@ -1208,9 +1244,12 @@ class Commands:
             return os.path.basename(path), path
         v = self.v
         line, col = v.pad.line(v.line), v.col
-        for directory in (self.listed_directory(), self.working_directory()):
+        for look in (self.listed_directory, self.working_directory):
             try:
-                found = name_in_line(line, col, os.listdir(directory)) if directory else ''
+                directory = look()
+                found = ''
+                if directory:
+                    found = name_in_line(line, col, os.listdir(names.reach(directory)))
             except OSError:
                 continue  # gone, or its node is off
             if found:
@@ -1283,7 +1322,7 @@ class Commands:
             # a window on another node, or one with a picture in it
             command = [*AEGIS, '-c', ' '.join(words)]
         else:
-            path = self.path(words[0]) if re.search(r'[/\\~]', words[0]) else shutil.which(words[0])
+            path = self.file(words[0]) if re.search(r'[/\\~]', words[0]) else shutil.which(words[0])
             if not path or not os.path.exists(path):
                 raise DMError(f'"{words[0]}" - name not found')
             if os.path.isdir(path) or not os.access(path, os.X_OK):
@@ -1322,8 +1361,10 @@ class Commands:
             return
         if not pad.modified and not (pad.new_file and not pad.readonly):
             return
+        names.reach(pad.path)
 
         def write() -> None:
+            names.reach(pad.path)
             note = pad.save()
             self.saved(pad.path)
             if pad.mail:
@@ -1348,13 +1389,14 @@ class Commands:
         path = self.path(' '.join(cmd.args))
         if os.path.isdir(path):
             raise DMError(f'"{cmd.args[0]}" - is a directory')
-        win = self.cur
+        win, where = self.cur, self.stand_in(path) if self.instead else ''
         if isinstance(win, ShellWindow):
 
             def write() -> None:
+                names.reach(path)
                 editpad.write_text(path, ''.join(s + '\n' for s in win.transcript.lines))
                 win.out_pad.path = path
-                self.dm_output = f'Transcript kept in {names.to_aegis(path)}.'
+                self.dm_output = f'Transcript kept in {where or names.to_aegis(path) + "."}'
 
             if os.path.exists(path) and path != win.out_pad.path:
                 raise confirmed(
@@ -1372,7 +1414,7 @@ class Commands:
             )
             pad.readonly = pad.mail = False
             pad.saved_version = -1  # it needs writing under its new name
-            self.dm_output = 'Renamed.  SAVE writes it.'
+            self.dm_output = f'SAVE writes it to {where}' if where else 'Renamed.  SAVE writes it.'
 
     def cmd_wc(self, cmd: Command) -> None:
         win = self.named(cmd)
@@ -1427,9 +1469,11 @@ class Commands:
             raise DMError('MAIL is a shell command.  Type it at the $ prompt')
         if not is_handover(cmd.args[0]):
             raise DMError("MAIL -FILE is for the shell's MAIL command")
-        with open(cmd.args[0], encoding='utf-8') as f:
-            what = json.load(f)
-        os.unlink(cmd.args[0])
+        if cmd.kept is None:
+            with open(cmd.args[0], encoding='utf-8') as f:
+                cmd.kept = json.load(f)
+            os.unlink(cmd.args[0])
+        what = cmd.kept
         line = col = 0
         if 'draft' in what:
             path = self.path(what['draft'])
@@ -1461,7 +1505,7 @@ class Commands:
     def leave_mail(self, win: EditWindow, abort: bool) -> None:
         """EXIT on a message asks if it should be sent; ABORT closes it."""
         pad = win.pad
-        kept = os.path.exists(pad.path)
+        kept = pad.stamp is not None
         if abort:
             if pad.modified:
                 raise confirmed(
@@ -1478,13 +1522,19 @@ class Commands:
 
         def send() -> None:
             try:
+                names.reach(pad.path)
+                there = True
+            except OSError:
+                there = False  # the draft stays, on a node that is off
+            try:
                 item = post.put(*self.message_in(pad))
             except MailError as exc:
                 raise DMError(str(exc)) from None
             try:
-                os.unlink(pad.path)
+                if there:
+                    os.unlink(pad.path)
             except OSError:
-                pass  # never saved, or its node has gone
+                pass  # never saved
             self.remove_window(win)
             self.dm_output = 'Sending ...'
             self.mail.deliver(item)
@@ -1513,7 +1563,7 @@ class Commands:
     def cmd_cmdf(self, cmd: Command) -> None:
         if not cmd.args:
             raise DMError('CMDF needs a pathname')
-        self.run_script(self.path(' '.join(cmd.args)))
+        self.run_script(self.file(' '.join(cmd.args)))
 
     def run_script(self, path: str) -> None:
         if self.script_depth >= 10:
@@ -1808,7 +1858,8 @@ class Commands:
         self.pal = black_and_white(self.inv, self.bgc) if self.mono else COLOR
 
     def cmd_cpscr(self, cmd: Command) -> None:
-        """CPSCR [name] [-INV] [-R]: the screen in a file, as a PNG picture."""
+        """CPSCR [name] [-INV] [-R]: the screen in a file, as a PNG picture.  It is the
+        screen as it is now, even if the file has to wait for a node."""
         from . import cpscr
 
         if len(cmd.args) > 1 or set(cmd.options) - {'-INV', '-R'}:
@@ -1816,15 +1867,23 @@ class Commands:
         inverse = '-INV' in cmd.options
         if inverse and not self.mono:
             raise DMError('CPSCR -INV is for a black and white screen.  MONO -ON makes it one')
-        if cmd.args:
-            path = screens.with_type(self.path(cmd.args[0]))
-        else:
-            path = screens.own_name()
+        if cmd.kept is None:
+            cmd.kept = cpscr.picture(self, inverse), screens.own_name()
+        pic, own = cmd.kept
+        try:
+            if cmd.args:
+                path = screens.with_type(self.path(cmd.args[0]))
+            else:
+                path = self.path(f'~/{screens.FOLDER}/{own}')
+        except mount.NotYet as wait:
+            wait.rescue = functools.partial(cpscr.save_here, pic, own)
+            raise
+        if not cmd.args:
             os.makedirs(os.path.dirname(path), exist_ok=True)
-        name = screens.short(path)
+        name = self.stand_in(path) if self.instead else screens.short(path)
         if os.path.exists(path) and '-R' not in cmd.options:
             raise DMError(f'{name} already exists.  CPSCR -R replaces it')
-        cpscr.save(cpscr.picture(self, inverse), path)
+        cpscr.save(pic, path)
         self.dm_output = f'Screen copied to {name}'
 
     def cmd_scale(self, cmd: Command) -> None:

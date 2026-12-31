@@ -8,6 +8,7 @@ import pygame
 import pytest
 from driver import UCONSOLE, make
 from fake_ollama import Ollama
+from far import far  # noqa: F401  (a fixture)
 from letters import MAIL, put
 from records import KEY, record
 

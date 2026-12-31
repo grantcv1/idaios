@@ -38,6 +38,7 @@ class Command:
     # prompt, and the answer's place in args and in words
     old: str | None = None  # S and SO: None means "not given"
     new: str | None = None
+    kept: object = None  # what it has done already, if it had to wait for a node (waiting.py)
 
 
 _NAME = re.compile(r'[A-Za-z][A-Za-z0-9_]*')

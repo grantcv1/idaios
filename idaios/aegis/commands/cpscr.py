@@ -32,8 +32,11 @@ def cmd_cpscr(ctx: Ctx) -> int:
     if p.rest:
         path = screens.with_type(ctx.path(str(p.rest[0])))
     else:
-        path = screens.own_name()
-        os.makedirs(os.path.dirname(path), exist_ok=True)
+        folder, away = screens.folder()
+        path = os.path.join(folder, screens.own_name())
+        os.makedirs(folder, exist_ok=True)
+        if away:
+            ctx.err(f'{away}.  The picture goes to the home on this node')
     before = _stamp(path)
     if before and not p.has('R'):
         raise ShellError(f'"{ctx.show(path)}" - already exists.  -R replaces it')

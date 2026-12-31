@@ -59,9 +59,48 @@ def _reach(path: str, name: str) -> str:
     node = _node_at(path)
     if node is not None:
         try:
-            mount.ensure(node.id)
+            mount.reach(node.id)
         except NetError as exc:
             raise NameError_(f'"{name}" - {exc}') from None
+    return path
+
+
+def real(path: str) -> str:
+    """``os.path.realpath`` as far as this node goes.  What is behind ``/net/node-9e00``
+    stays as it is, since looking there could mean waiting for that node."""
+    done, left, links = '/', path.split('/'), 0
+    while left:
+        part = left.pop(0)
+        if part in ('', '.'):
+            continue
+        if part == '..':
+            done = os.path.dirname(done)
+            continue
+        at = os.path.join(done, part)
+        if done == str(NET_MOUNTS):
+            return os.path.normpath(os.path.join(at, *left))
+        try:
+            to = os.readlink(at)
+        except OSError:  # not a link
+            done = at
+            continue
+        links += 1
+        if links > 40:  # they go in circles
+            return path
+        if to.startswith('/'):
+            done = '/'
+        left[:0] = to.split('/')
+    return done
+
+
+def leads_away(path: str) -> bool:
+    """Is this Linux path on another node?  That node isn't asked."""
+    return _node_at(real(path)) is not None
+
+
+def reach(path: str) -> str:
+    """For a Linux path from before: is the node there still?  Raises NameError_ if not."""
+    _reach(real(path), to_aegis(path))
     return path
 
 
@@ -164,6 +203,15 @@ def account_home() -> str:
     if not os.path.isdir(path):
         raise NameError_(f'"{link}" - name not found')
     return path
+
+
+def home_to_use() -> tuple[str, str]:
+    """Where the account lives; or if that node is off, the home on this one, and why."""
+    try:
+        return account_home(), ''
+    except OSError as exc:
+        why = str(exc).rpartition('" - ')[2]
+        return os.path.expanduser('~'), why
 
 
 def account_place() -> str:

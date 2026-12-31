@@ -8,6 +8,11 @@ sshfs connects again by itself.
 Nothing can interrupt a program that waits for a file on a node that has gone
 quiet, not even Ctrl+Q.  So before a name is used, a small program of its own
 looks whether the files answer, and only that one is left waiting.
+
+Even so, a node that is off takes ten seconds and more to be given up on.  A shell
+says what it is waiting for (``telling``).  The DM must not wait at all, since the
+whole screen would: inside ``no_waiting`` a name on another node is only used if that
+node has just answered, and otherwise :class:`NotYet` says which one has to be asked.
 """
 
 from __future__ import annotations
@@ -16,7 +21,10 @@ import errno
 import fcntl
 import os
 import subprocess
+import threading
 import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 from . import peers, wire
 from .connect import alive
@@ -27,6 +35,80 @@ _answered: dict[str, float] = {}
 RETRY = 5.0
 QUIET = 8.0  # seconds a node may take to say something about its disk
 GOOD = 3.0  # and for how long its answer is good
+
+TELL_AFTER = 1.5  # seconds of waiting before a shell says so
+
+#: What each node said last, or why it didn't ('' if it did), and when.
+_said: dict[str, tuple[float, str]] = {}
+_thread = threading.local()
+
+#: Called with ``//node_9e00`` when that node keeps a shell waiting.
+telling: Callable[[str], object] | None = None
+
+#: Threads that wait for a node, and those of them that Ctrl+Q has given up on.
+_waiting: set[int] = set()
+_left: set[int] = set()
+
+
+class NotYet(Exception):
+    """This node has to be asked first, in a thread that may wait.  Not an OSError: nothing
+    has failed, and whoever goes on without the file must not take it for that."""
+
+    def __init__(self, node_id: str) -> None:
+        super().__init__(f'waiting for //node_{node_id}')
+        self.node = node_id
+
+
+@contextmanager
+def no_waiting() -> Iterator[None]:
+    before = getattr(_thread, 'no_waiting', False)
+    _thread.no_waiting = True
+    try:
+        yield
+    finally:
+        _thread.no_waiting = before
+
+
+def reach(node_id: str) -> None:
+    """Make sure a node's files are there, for a program that is about to use them."""
+    if getattr(_thread, 'no_waiting', False):
+        when, problem = _said.get(node_id, (-99.0, ''))
+        if time.monotonic() - when > (RETRY if problem else GOOD):
+            raise NotYet(node_id)
+        if problem:
+            raise NetError(problem)
+        return
+    me = threading.get_ident()
+    word = threading.Timer(TELL_AFTER, telling, [f'//node_{node_id}']) if telling else None
+    if word:
+        word.daemon = True
+        word.start()
+    _waiting.add(me)
+    problem = ''
+    try:
+        ensure(node_id)
+    except NetError as exc:
+        problem = str(exc)
+        raise
+    except OSError as exc:
+        problem = f'//node_{node_id}: {exc.strerror or exc}'
+        raise NetError(problem) from None
+    finally:
+        _said[node_id] = (time.monotonic(), problem)
+        _waiting.discard(me)
+        if word:
+            word.cancel()
+        if me in _left:
+            _left.discard(me)
+            raise SystemExit  # ends the thread: nobody wants its command any more
+
+
+def leave(threads: list[threading.Thread]) -> bool:
+    """Ctrl+Q, which reaches only the main thread: if one of these commands is waiting for
+    a node, it is not to go on when that is over.  True if there was one."""
+    idents = {t.ident for t in threads} & _waiting
+    _left.update(idents)
+    return bool(idents)
 
 
 def _mounted(path: str) -> bool:
