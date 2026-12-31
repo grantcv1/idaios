@@ -46,6 +46,7 @@ _thread = threading.local()
 telling: Callable[[str], object] | None = None
 
 #: Threads that wait for a node, and those of them that Ctrl+Q has given up on.
+_asking: set[str] = set()  # the nodes that a thread of ask() is at
 _waiting: set[int] = set()
 _left: set[int] = set()
 
@@ -101,6 +102,26 @@ def reach(node_id: str) -> None:
         if me in _left:
             _left.discard(me)
             raise SystemExit  # ends the thread: nobody wants its command any more
+
+
+def ask(node_id: str) -> None:
+    """Find out in the background whether a node is there, and say nothing about it.  For
+    whoever got a NotYet and will look again."""
+    if node_id in _asking:
+        return
+    _asking.add(node_id)
+
+    def question() -> None:
+        problem = ''
+        try:
+            ensure(node_id)
+        except (NetError, OSError) as exc:
+            problem = str(exc) or 'no answer'
+        finally:
+            _said[node_id] = (time.monotonic(), problem)
+            _asking.discard(node_id)
+
+    threading.Thread(target=question, name='question', daemon=True).start()
 
 
 def leave(threads: list[threading.Thread]) -> bool:
@@ -238,7 +259,11 @@ def _fusermount(path: str, how: str = '-uz') -> None:
     for tool in ('fusermount3', 'fusermount'):
         try:
             subprocess.run(
-                [tool, how, path], stdin=subprocess.DEVNULL, capture_output=True, timeout=5
+                [tool, how, path],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                timeout=5,
+                start_new_session=True,  # or the DM takes it for one that asks something
             )
             return
         except (OSError, subprocess.TimeoutExpired):

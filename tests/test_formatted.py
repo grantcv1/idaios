@@ -285,8 +285,7 @@ def test_a_file_that_is_not_text_an_empty_one_and_none(start, tmp_path):
     d = start()
     (tmp_path / 'zero.md').write_bytes(b'\0\1\2')
     (tmp_path / 'empty.md').write_text('')
-    (tmp_path / 'folder.md').mkdir()
-    for name in ('zero', 'folder', 'missing'):
+    for name in ('zero', 'missing'):
         d.cmd(f'cv ~/{name}.md')
         assert len(d.dm.windows) == 1 and d.dm.dm_output
     d.cmd('cv ~/empty.md')

@@ -100,6 +100,7 @@ def ping(node_id: str, wait: float = 0.4) -> float | None:
                 capture_output=True,
                 text=True,
                 timeout=wait + 3,
+                start_new_session=True,  # or the DM takes it for one that asks something
                 env=os.environ | {'LC_ALL': 'C'},
             )
         except (OSError, subprocess.TimeoutExpired):

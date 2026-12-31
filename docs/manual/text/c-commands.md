@@ -11,6 +11,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | ACL | ACCESS_CONTROL_LIST | Shows who may use a file |
 | CATF | CATENATE_FILE | Shows files, or joins them |
 | CHN | CHANGE_NAME | Changes a name |
+| CLD x{} | CLOSE_DIRECTORY | Closes a directory in the tree of OPD |
 | CMF | COMPARE_FILE | Shows how files differ |
 | CMT | COMPARE_TREE | Compares directories |
 | CPF | COPY_FILE | Copies files |
@@ -25,6 +26,9 @@ This appendix lists the commands that you need most, by what they are for. `help
 | LD | LIST_DIRECTORY | Lists a directory |
 | MVF | MOVE_FILE | Moves files |
 | ND | NAMING_DIRECTORY | Shows or changes what `~` means |
+| OPD x{} | OPEN_DIRECTORY | Shows a directory at the top of the window, as a tree |
+| SEL x{} | SELECT_NAME | Selects names in the tree |
+| UNSEL x{} | UNSELECT_NAME | Lets go of selected names |
 | WD | WORKING_DIRECTORY | Shows or changes the working directory |
 
 !table(sumtext | Text)

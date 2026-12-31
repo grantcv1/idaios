@@ -27,6 +27,10 @@ from .pad import Transcript
 from .session import ShellSession
 
 
+class DMError(Exception):
+    """A command failed; the text goes to the DM output area."""
+
+
 class View:
     def __init__(self, pad: Pad, win: Window | None = None) -> None:
         self.pad = pad
@@ -240,6 +244,8 @@ class ShellWindow(Window):
         self.autohold = False
         self.alarm = 0  # it wrote something while it was partly out of sight: which alarm that was
         self.figures = None  # what DSPST or NETMAP shows here while it runs (see pictures)
+        self.tree = None  # the directory on top (see treewin)
+        self.dragged = ''  # the command that a drag in it has typed
         self.autoclose = command is None  # close when the shell ends (WC -A, WC -S)
         self.crp = self.arrived = False
         self.node = ''  # the node or container that CRP has this pad on
@@ -298,7 +304,7 @@ class ShellWindow(Window):
             return ('DOC ' if kind == 'docker' else '') + id.upper()
         if self.command:
             return os.path.basename(self.command[0]).upper()
-        return 'SHELL'
+        return 'DIR' if self.tree else 'SHELL'
 
     def chatting(self) -> bool:
         return self.asking and self.session is not None
@@ -308,7 +314,26 @@ class ShellWindow(Window):
         input lines take their room from it."""
         super().layout(cols, rows)
         self.inp.rows = max(1, min(self.in_pad.count, rows // 3))
-        self.out.rows = rows - (self.inp.rows - 1)
+        if self.tree:
+            rows = self.tree.share(rows)
+        self.out.rows = max(1, rows - (self.inp.rows - 1))
+
+    def tree_places(self, area: pygame.Rect, ch: int) -> tuple[pygame.Rect, int]:
+        """The transcript's rectangle under a tree.  ``area`` is what it has without one."""
+        grown = (self.inp.rows - 1) * ch
+        tall = self.out.rows * ch + 7
+        return pygame.Rect(area.x, area.bottom - grown - tall, area.w, tall), grown
+
+    def enter(self, line: str) -> None:
+        """Type a command and send it, in front of anything half typed."""
+        if self.session is None:
+            return
+        at = self.in_pad.count - 1
+        self.in_pad.lines.insert(at, line)
+        self.inp.go(self.inp.line + 1, self.inp.col)
+        self.out.follow = True
+        self.new_output = True
+        self.send_waiting()
 
     # -------------------------------------------------------------- output
     def feed(self, text: str) -> None:
@@ -341,6 +366,8 @@ class ShellWindow(Window):
         """What a shell that CRP made on another node tells this DM."""
         if kind == 'prompt':
             self.at_prompt = True
+            if self.session:
+                self.session.started = True
             self.directories = _directories(what)
         elif kind == 'help':
             title, _, page = what.partition(';')
@@ -371,7 +398,10 @@ class ShellWindow(Window):
                 self.autoclose = self.arrived = True
         elif self.session is None:
             pass
+        elif kind == 'tree':
+            self.take_tree(what)
         elif kind == 'node':  # CRP went there, or came back
+            self.take_tree('')
             self.node, self.asking = what, False
             self.directories = _directories('')
         elif kind == 'ask':
@@ -385,6 +415,23 @@ class ShellWindow(Window):
             self.autoclose = False
         elif kind == 'echo':
             self.session.remote_echo = {'on': True, 'off': False}.get(what)
+
+    def take_tree(self, what: str) -> None:
+        """OPD put a directory on top, or it has changed, or it goes ('')."""
+        from .treewin import TreePane
+
+        had = self.tree is not None
+        if what:
+            tree = self.tree or TreePane(self)
+            try:
+                tree.take(what)
+            except (ValueError, KeyError, TypeError, IndexError):
+                return
+            self.tree = tree
+        else:
+            self.tree = None
+        if had != (self.tree is not None) and self.text_size[1]:
+            self.layout(*self.text_size)
 
     def set_hold(self, on: bool) -> None:
         """Hold freezes the output, and lines typed meanwhile wait in the input pad."""
@@ -426,7 +473,9 @@ class ShellWindow(Window):
             total, when = self._sent_at
             if self.transcript.total == total and time.monotonic() - when < 0.5:
                 return False
-        if not self.session.wants_input(bool(self.transcript.partial)):
+        prompted = bool(self.transcript.partial)
+        # at its prompt the shell takes a line even while it asks another node for the tree
+        if not (self.at_prompt and prompted) and not self.session.wants_input(prompted):
             return False
         line = self.in_pad.lines[0]
         place = self.transcript.total  # the line it will be on, after the prompt
