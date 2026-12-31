@@ -61,7 +61,8 @@ Moving
 Windows (HELP DM_WINDOWS says more)
   Ctrl+P   POP: bring the window to the top, or send it to the bottom
   Ctrl+I   turn the window into an icon, and back
-  Ctrl+D   [ext] the window with your links, and away with it (HELP LINKS)
+  Ctrl+D   [ext] the window with your links, and away with it (HELP LINKS);
+           a click on the symbol beside Command: shows them as a menu
   Ctrl+E   [ext] the transcript alone, without what EDFONT, MAIL -MENU or OPD
            shows above it; Return on an empty line brings that back
   Shift+Print Screen, Ctrl+Print Screen   a picture of the screen, in the

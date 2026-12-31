@@ -45,9 +45,14 @@ class Links:
         )
 
     def cmd_links(self, cmd: Command) -> None:
-        """[region] LINKS: the window with ~/links in it, or away with it if you are there."""
+        """[region] LINKS: the window with ~/links in it, or away with it if you are there.
+        LINKS -MENU: the same links as a menu."""
+        if cmd.options == ['-MENU'] and len(cmd.words) == 1 and self.region_for(cmd) is None:
+            if not (self.key_held or self.standing_in):
+                self.show_link_menu()
+            return
         if cmd.words:
-            raise DMError('LINKS takes nothing after it.  LINK makes a link')
+            raise DMError('LINKS takes nothing after it but -MENU.  LINK makes a link')
         if self.key_held:  # once for each press, or it would come and go
             return
         win, region = self.links_window(), self.region_for(cmd)

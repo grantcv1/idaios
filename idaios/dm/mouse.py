@@ -8,7 +8,6 @@ from __future__ import annotations
 import pygame
 import pygame.freetype
 
-from .. import __version__
 from .calcwin import CalcWindow
 from .document import PDF
 from .look import ARROW
@@ -146,13 +145,7 @@ class Mouse:
                 self.cancel_band()
             return
         if y >= self.cmd_rect.y:
-            box = self.mark_box()
-            if box and box.collidepoint(x, y) and not self.asking:
-                self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
-                return
-            self.focus = 'dm'
-            view, line, col = self.view_at(x, y)
-            view.go(line, min(col, len(self.dm_input)))
+            self.click_strip(ev.button, x, y)
             return
         win = self.window_at(x, y)
         if win is None:  # the bare desktop: M1 can mark out a new window
@@ -207,6 +200,16 @@ class Mouse:
         ):
             win.active = before  # come back to the input line, not the listing
 
+    def click_strip(self, button: int, x: float, y: float) -> None:
+        if self.button().collidepoint(x, y) and not self.asking:
+            self.execute('links -menu')
+            if self.link_menu:
+                self.link_menu.pressed = button == 1  # it may be let go on a name
+            return
+        self.focus = 'dm'
+        view, line, col = self.view_at(x, y)
+        view.go(line, min(col, len(self.dm_input)))
+
     def run_button(self, button: int) -> None:
         defn = self.keys.get(f'M{button}')
         if defn:
@@ -259,9 +262,7 @@ class Mouse:
             return (
                 v,
                 0,
-                max(
-                    0, int((x - self.cmd_rect.x - self.pad_x) // cw) - len(self.dm_prompt) + v.left
-                ),
+                max(0, int((x - self.prompt_x) // cw) - len(self.dm_prompt) + v.left),
             )
         win = self.window_at(x, y)
         if win is None or win.icon:
@@ -274,7 +275,7 @@ class Mouse:
 
     def cursor_pixel(self, v: View) -> tuple[int, int]:
         if v is self.dm_view or self.cur is None:
-            x = self.cmd_rect.x + self.pad_x + (len(self.dm_prompt) + v.col - v.left) * self.font.w
+            x = self.prompt_x + (len(self.dm_prompt) + v.col - v.left) * self.font.w
             return x, self.cmd_rect.y + (self.strip_h - self.font.h) // 2
         r = next(r for p, r in self.pane_rects(v.win) if p is v)
         return (

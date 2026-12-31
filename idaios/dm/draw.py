@@ -81,6 +81,8 @@ class Drawing:
             self.draw_band()
         self.draw_strip()
         self.draw_carried()
+        if self.link_menu and self.state == 'session':
+            self.link_menu.draw(self)
         self.card.draw(self)
         self.draw_pointer()
         self.dirty = False
@@ -383,7 +385,8 @@ class Drawing:
                 f.draw(s, alarm_rect.centerx + 14, ty, '#', p.text)
         # Command cell
         r = cmd_rect
-        x = r.x + self.pad_x
+        self.draw_button()
+        x = self.prompt_x
         f.draw(s, x, ty, self.dm_prompt, p.text)
         x += len(self.dm_prompt) * cw
         room = self.dm_room()
@@ -401,33 +404,37 @@ class Drawing:
         f.draw(s, ib.x + (ib.w - cw + 1) // 2, ty, 'I', p.text)
         if not self.dm_output and self.status.on and self.state == 'session':
             room = out_rect.inflate(-4 * self.pad_x, 0)
-            taken = self.mark_room() + (len(mark.NAME) + 1) * cw * self.signed
+            taken = (len(mark.NAME) + 1) * cw * self.signed
             room.x, room.w = room.x + taken, room.w - taken
             status.draw(s, room, f, p.text, self.status)
         text, x = self.dm_output, out_rect.x + self.pad_x
-        box = self.mark_box()
-        if box:
-            mark.draw(s, box.topleft, self.strip_h, p)
-            x += self.mark_room()
         if self.signed:
             text = f'{mark.NAME}  {text}'
         f.draw(s, x, ty, text[: max(0, (out_rect.right - self.pad_x - x) // cw)], p.text)
 
-    def mark_room(self) -> int:
-        """What the symbol takes from the DM's output window, with the gap after it."""
-        return mark.width(self.strip_h) + self.font.w
+    def button(self) -> pygame.Rect:
+        """The symbol's own part of the DM's input window, to the left of the prompt."""
+        r = self.cmd_rect
+        return pygame.Rect(r.x, r.y, mark.width(self.strip_h) + 2 * self.pad_x + 4, r.h)
 
-    def mark_box(self) -> pygame.Rect | None:
-        """Where the symbol is; None while a question or a long message needs its place.
-        A picture of the screen always has it."""
-        out = self.strip_cells()[2]
-        room = out.w - 2 * self.pad_x - self.mark_room()
-        if room < 0 or (len(self.dm_output) * self.font.w > room and not self.signed):
-            return None
+    def draw_button(self) -> None:
+        """A box like the one around the I at the other end.  It is filled while its menu
+        is there."""
+        p, r = self.pal, self.button()
+        line = p.cmd_border if p.cmd_border != p.cmd_pad else p.text
+        if self.link_menu:
+            pygame.draw.rect(self.screen, line, r)
+            pygame.draw.rect(self.screen, p.cmd_pad, r.inflate(-6, -6))
+        else:
+            pygame.draw.line(self.screen, line, (r.right - 1, r.y), (r.right - 1, r.bottom - 1))
         h = mark.height(self.strip_h)
-        return pygame.Rect(
-            out.x + self.pad_x, out.y + (out.h - h) // 2, mark.width(self.strip_h), h
-        )
+        at = r.x + (r.w - mark.width(self.strip_h)) // 2, r.y + (r.h - h) // 2
+        mark.draw(self.screen, at, self.strip_h, p)
+
+    @property
+    def prompt_x(self) -> int:
+        """Where the DM's prompt begins."""
+        return self.button().right + self.pad_x
 
     def strip_cells(self) -> tuple[pygame.Rect, pygame.Rect, pygame.Rect]:
         """The DM's input, alarm and output windows.  A long question or a
@@ -436,10 +443,12 @@ class Drawing:
         cmd, alarm, out = self.cmd_rect.copy(), self.alarm_rect.copy(), self.out_rect.copy()
         right = out.right
         if self.asking:
-            cmd.w = min(right, max(cmd.w, (len(self.dm_prompt) + 9) * cw + 2 * self.pad_x))
+            cmd.w = min(
+                right, max(cmd.w, (len(self.dm_prompt) + 9) * cw + self.prompt_x + self.pad_x)
+            )
         else:
-            need = len(self.dm_output) * cw + 2 * self.pad_x + self.mark_room()
-            typed = (len(self.dm_prompt) + len(self.dm_input) + 6) * cw
+            need = len(self.dm_output) * cw + 2 * self.pad_x
+            typed = self.button().w + (len(self.dm_prompt) + len(self.dm_input) + 6) * cw
             if need > out.w:  # but never over what is being typed
                 cmd.w = min(cmd.w, max(right - need - alarm.w, typed, 20 * cw))
         alarm.x = cmd.right
@@ -453,15 +462,15 @@ class Drawing:
         cw = self.font.w
         room = self.strip_cells()[2].w
         if not self.asking:
-            typed = max(len(self.dm_prompt) + len(self.dm_input) + 6, 20) * cw
+            letters = max(len(self.dm_prompt) + len(self.dm_input) + 6, 20)
+            typed = letters * cw + self.button().w
             room = max(self.out_rect.w, self.out_rect.right - self.alarm_rect.w - typed)
         return max(1, (room - 2 * self.pad_x) // cw)
 
     def dm_room(self) -> int:
         """Characters of the DM line that fit after its prompt."""
-        return max(
-            1, (self.strip_cells()[0].w - 2 * self.pad_x) // self.font.w - 4 - len(self.dm_prompt)
-        )
+        room = self.strip_cells()[0].w - self.prompt_x - self.pad_x
+        return max(1, room // self.font.w - 4 - len(self.dm_prompt))
 
     @property
     def cursor_lit(self) -> bool:

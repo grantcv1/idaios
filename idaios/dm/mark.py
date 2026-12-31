@@ -1,8 +1,8 @@
-"""The IdaiOS symbol at the left of the DM's output window: this is not Aegis.
+"""The IdaiOS symbol, the button to the left of the DM's prompt: this is not Aegis.
 
 A picture of this screen shouldn't pass for one of an Apollo, least of all where a
-window or a menu is a guess or an addition of ours.  So the symbol stays while messages
-come and go, and CPSCR writes the name beside it.
+window or a menu is a guess or an addition of ours.  So the symbol is always there, and
+CPSCR writes the name on the same line.  What the button brings is in ``linkmenu.py``.
 """
 
 from __future__ import annotations
