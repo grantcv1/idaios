@@ -4,6 +4,9 @@ They are written as DM commands to ``~/user_data/windows_dm``, a file to read an
 edit like ``startup_dm``.  While it is there it decides which windows open at
 log-in.  ``startup_dm`` still sets keys, positions and colors, but a window that it
 opened would be in both files, and there would be one more of it after every WSAVE.
+
+Neither WSAVE nor log-in may wait for another node here.  One that is switched off takes
+ten seconds and more to be given up on, each time, and the DM stands still for that long.
 """
 
 from __future__ import annotations
@@ -11,22 +14,30 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import threading
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import pygame
 
 from ..aegis import names
 from . import editpad, script
 from .commands import DMError, split_cp
-from .document import kind_of
+from .document import kind_in
 from .formatted import FormattedWindow, format_of
 from .mailwin import MailWindow
 from .pictures import ClockWindow
 from .picturewin import PictureWindow
 from .script import Command, ScriptError
+from .web import is_address
+from .webwin import WebWindow
 from .window import EditWindow, ShellWindow, Window
 
 #: Programs whose windows come back: they only show something, and are IdaiOS's own.
 COME_BACK = {'DSPST', 'NETMAP'}
+
+PATIENCE = 1.0  # seconds that log-in gives other nodes, so that windows open in their order
 
 SMALLEST = 200  # dots each way: a screen smaller than this is a mistake in the file
 
@@ -79,6 +90,61 @@ def first_folder(lines: list[str]) -> str:
                 if not name and not program:
                     return folder
     return ''
+
+
+def files_in(line: str) -> list[str]:
+    """The names in a line that the DM itself has to look at.  A shell finds the way
+    to its folder without it."""
+    out = []
+    for cmd in commands_in(line):
+        name = ' '.join(cmd.args)
+        if cmd.name in ('CE', 'CV') and not is_address(name):
+            out.append(name)
+        elif cmd.name == 'CP':
+            folder, _, program = split_cp(cmd.words)
+            out += [folder, program[0]] if program else []
+    return [name for name in out if name]
+
+
+def scaled(line: str, size: tuple[int, int], screen: pygame.Rect) -> str:
+    """The points in a line, for a screen of another size."""
+
+    def one(m: re.Match) -> str:
+        if m[0].startswith("'"):
+            return m[0]
+        x = m[1] and screen.x + round(int(m[1]) * screen.w / size[0])
+        y = m[2] and screen.y + round(int(m[2]) * screen.h / size[1])
+        return f'({x},{y})'
+
+    return re.sub(r"'(?:@.|[^'@])*'|\((\d*),(\d*)\)", one, line)
+
+
+class Look(threading.Thread):
+    """Looks at files on another node, so that only this thread waits for it."""
+
+    def __init__(self, wake: Callable[[], object]) -> None:
+        super().__init__(daemon=True)
+        self.names: list[str] = []
+        self.wake = wake
+        self.problem: OSError | None = None  # the node can't be reached
+
+    def run(self) -> None:
+        for name in self.names:
+            try:
+                os.stat(names.to_linux(name, '/', names.account_place()))
+            except names.NameError_ as exc:
+                self.problem = exc
+                break
+            except OSError:
+                pass  # opening it says what is wrong
+        self.wake()
+
+
+@dataclass
+class LateLine:
+    number: int
+    text: str
+    look: Look
 
 
 def screen_in(lines: list[str]) -> tuple[int, int] | None:
@@ -147,7 +213,9 @@ class Saving:
                 continue
             state = '; wi' if w.hidden else '; icon' if w.icon else ''
             key: object = w
-            if isinstance(w, EditWindow) and w.pad.path:
+            if isinstance(w, WebWindow):
+                key = type(w), w.address
+            elif isinstance(w, EditWindow) and w.pad.path:
                 key = type(w), w.pad.path
             line = entries.pop(key, '')
             if line.endswith(('; icon', '; wi')):  # CC needs the cursor in the one before
@@ -200,29 +268,27 @@ class Saving:
         node; '' for the home, which a shell finds by itself."""
         try:
             path = os.readlink(f'/proc/{win.session.proc.pid}/cwd')
-            if not os.path.isdir(path) or '\n' in path:
-                return ''
         except OSError:
-            return ''  # it has just ended, or the directory's node is off
-        try:
-            if os.path.realpath(names.account_home()) == path:
-                return ''
-        except OSError:
-            pass  # the home's node is off: then this isn't the home
+            return ''  # it has just ended
+        if '\n' in path or path.endswith(' (deleted)') or path == names.account_place():
+            return ''
         return names.to_aegis(path)
 
     @staticmethod
     def _file_line(win: EditWindow) -> str:
+        if win.addresses:
+            page = win.address if isinstance(win, WebWindow) else win.pad.title
+            return f'cv {quoted(page)}'
         path = win.pad.path
-        if not path or '\n' in path or not os.path.exists(path) or win.pad.mail:
+        if not path or '\n' in path or win.pad.new_file or win.pad.mail:
             return ''  # help, an alarm, a draft, or a pad that was never saved
         name = quoted(names.to_aegis(path))
         if isinstance(win, (PictureWindow, FormattedWindow)):
             return f'cv {name}'
         if not win.pad.readonly:
             line = f'ce {name}'
-        elif kind_of(path) or format_of(path):  # CV would show it, not its text
-            line = f'ce {name}; ro -on'
+        elif format_of(path) or kind_in('\n'.join(win.pad.lines[:200]).encode()):
+            line = f'ce {name}; ro -on'  # CV would show it, not its text
         else:
             line = f'cv {name}'
         return line + (f'; [{win.active.line + 1},1]' if win.active.line else '')
@@ -258,44 +324,40 @@ class Saving:
             return None
         return [s for s in text.split('\n') if s.strip()]
 
-    def folder_to_start_in(self, lines: list[str] | None) -> str | None:
-        name = first_folder(lines or [])
+    def folder_to_start_in(self, lines: list[str] | None) -> tuple[str | None, str | None]:
+        """For the shell you log in to, as start_directory gives it."""
+        folder = first_folder(lines or [])
+        self.missing = []  # what is wrong with it is said when the line is run
         try:
-            path = self.path(name) if name else ''
-        except (DMError, OSError):
-            return None  # said when the line is run
-        return path if os.path.isdir(path) else None
+            return self.start_directory(folder, shell=True) if folder else (None, None)
+        finally:
+            self.missing = None
 
     def open_saved(self, lines: list[str], first: Window | None) -> None:
         """Open the windows in the file.  ``first`` is the shell you log in to,
         which becomes the first shell in it.  A line that fails doesn't keep the
-        others from opening."""
+        others from opening, and nor does one whose file is on a node that doesn't
+        answer: it is left for open_late."""
         said = self.dm_output
         self._drop_all_but(first)
-        here, slots, size = self.win, self.own_slots, screen_in(lines)
-        place = first.rect.copy() if first else None
+        size = screen_in(lines)
         if size:
-            self.win = pygame.Rect(0, 0, *size)
+            lines = [scaled(line, size, self.win) for line in lines]
+        looks = self._look_at_files(lines)
+        until = time.monotonic() + PATIENCE
         self.first_shell = first if first in self.windows else None
         self.missing = []
         try:
-            for line in lines:
-                if not self.execute(line) and any(
-                    c.name for c in commands_in(line) or [Command('?')]
-                ):
-                    self.missing.append(self.dm_output)
+            for n, line in enumerate(lines):
+                look = looks.get(n)
+                if look:
+                    look.join(max(0, until - time.monotonic()))
+                    if look.is_alive():
+                        self.late.append(LateLine(n, line, look))
+                        continue
+                self._run_saved(n, line, look)
         finally:
-            missing, self.missing = self.missing, None
-            untouched, self.first_shell = self.first_shell, None
-            was, self.win = self.win, here
-        if was != here:
-            self.rescale(was)
-            self.own_slots = slots  # they are for this screen already
-            if untouched:  # and so is its place, since the file has no shell
-                self.set_rect(untouched, place)
-        for w in self.windows:
-            fits = (n for n in range(1, 6) if w.rect == self.clamp(w, self.slot_rect(n)))
-            w.slot = next(fits, 0)  # so that a new window doesn't go on top of it
+            missing, self.missing, self.first_shell = self.missing, None, None
         if isinstance(self.cur, ShellWindow) and self.cur.on_screen:
             inp = self.cur.inp  # the point was for a line that had its prompt already
             self.go_view(inp)
@@ -303,9 +365,80 @@ class Saving:
         if self.asking:  # startup_dm has a question
             self.focus = 'dm'
         self.dm_output = said
+        self._say_missing(missing)
+
+    def _look_at_files(self, lines: list[str]) -> dict[int, Look]:
+        """One look for each other node, and the lines that wait for it."""
+        nodes: dict[str, Look] = {}
+        looks = {}
+        for n, line in enumerate(lines):
+            for name in files_in(line):
+                node = names.node_of(name)
+                if node:
+                    looks[n] = nodes.setdefault(node, Look(self._wake))
+                    looks[n].names.append(name)
+        for look in nodes.values():
+            look.start()
+        return looks
+
+    def _run_saved(self, number: int, line: str, look: Look | None = None) -> None:
+        """Run a line of the file.  Its windows get their place in the pile."""
+        first, before = self.first_shell, list(self.windows)
+        if look and look.problem:
+            self.missing.append(f'?(dm) {look.problem}')
+            return
+        if not self.execute(line):
+            cmds = commands_in(line) or [Command('?')]
+            if any(c.name for c in cmds):  # not the one for the cursor
+                self.missing.append(self.dm_output)
+        taken = first if self.first_shell is None else None
+        for win in [w for w in self.windows if w is taken or w not in before]:
+            win.saved_as = number
+            fits = (n for n in range(1, 6) if win.rect == self.clamp(win, self.slot_rect(n)))
+            win.slot = next(fits, 0)  # so that a new window doesn't go on top of it
+            self.into_pile(win)
+
+    def into_pile(self, win: Window) -> None:
+        """Below the windows that came after it in the file and are there already."""
+        above = next((w for w in self.stack if w.saved_as > win.saved_as >= 0), None)
+        if above:
+            self.stack.remove(win)
+            self.stack.insert(self.stack.index(above), win)
+
+    def _say_missing(self, missing: list[str]) -> None:
         if missing:
             more = f"  {len(missing) - 1} more didn't open." if len(missing) > 1 else ''
             self.dm_output = missing[0] + more
+
+    def open_late(self) -> None:
+        """Open what had to wait for another node, once that node has answered or
+        has been given up on.  You go on with what you were doing."""
+        ready = [late for late in self.late if not late.look.is_alive()]
+        if (
+            not ready
+            or self.state != 'session'
+            or self.asking
+            or self.band
+            or self.marks
+            or self.drag
+            or self.lending
+            or self.away
+        ):
+            return
+        self.late = [late for late in self.late if late not in ready]
+        here, last, focus, said = self.cur, self.last, self.focus, self.dm_output
+        self.missing = []
+        try:
+            for late in ready:
+                self._run_saved(late.number, late.text, late.look)
+        finally:
+            missing, self.missing = self.missing, None
+        if here in self.windows:
+            self.cur, self.last, self.focus = here, last, focus
+        self.dm_output = said
+        self._say_missing(missing)
+        self.settle()
+        self.dirty = True
 
     def _drop_all_but(self, first: Window | None) -> None:
         """Take away what startup_dm opened.  Nothing runs in it (see start_shell)."""

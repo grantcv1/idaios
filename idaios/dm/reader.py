@@ -134,8 +134,9 @@ class Reading:
         win = WebWindow(page, self._wake)
         win.anchor = anchor
         win.asked_for = region
-        win.doc.opened.wait(AT_ONCE)
-        if win.doc.problem:
+        if self.missing is None:
+            win.doc.opened.wait(AT_ONCE)
+        if win.doc.problem and self.missing is None:  # at log-in, the window says it
             win.close()
             raise DMError(f'"{page}" - {win.doc.problem}')
         self.dm_output = ''
@@ -160,6 +161,10 @@ class Reading:
             return
         new = self.cur
         new.pad.title, new.addresses, new.folder = page, win.addresses, file.folder
+        new.icon, new.hidden, new.saved_as = win.icon, win.hidden, win.saved_as
+        if new.icon:
+            self.place_icon(new)
+        self.into_pile(new)
         if before is not win and before in self.windows:
             self.show(before)  # you went on with something else meanwhile
 

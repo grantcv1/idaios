@@ -51,7 +51,7 @@ Instead of writing the places down, you can arrange the windows as you like them
 Command: «wsave»
 ```
 
-They open again when you log in, in the same places: files at the line you were on, and shells in the directory they were in. What was running in a shell does not come back. To keep the windows and leave at once, type `wsave; shut`.
+They open again when you log in, in the same places: files at the line you were on, web pages from their address, and shells in the directory they were in. What was running in a shell does not come back. To keep the windows and leave at once, type `wsave; shut`.
 
 WSAVE writes DM commands to `~/user_data/windows_dm`, which you can read and edit: i{windows_dm file}
 
@@ -62,6 +62,8 @@ wsave -for 1280 994
 ```
 
 The first line is the size of the screen. On a screen of another size the places are adapted. CP takes the directory to start in after `-wd`. x{} The next WSAVE writes the file anew, and keeps the one before it as `windows_dm.bak`.
+
+Windows for files on another node open when that node answers. You can go on working meanwhile.
 
 While this file is there, `startup_dm` still sets keys, colors and standard places, but opens no windows. To go back to `startup_dm` alone, delete it: `dlf ~/user_data/windows_dm`.
 

@@ -1,16 +1,26 @@
 """WSAVE: the windows you have now, open again after the next log-in."""
 
+import getpass
+import json
 import os
+import threading
+import time
 
 import pygame
 import pytest
 from driver import F, make
+from records import record
+from test_web_pages import site  # noqa: F401  (a fixture)
 
+from idaios.aegis import names
 from idaios.dm.formatted import FormattedWindow
 from idaios.dm.pictures import ClockWindow
+from idaios.dm.picturewin import PictureWindow
 from idaios.dm.savewin import quoted
 from idaios.dm.script import next_command, strip_comments
+from idaios.dm.webwin import WebWindow
 from idaios.dm.window import ShellWindow
+from idaios.net import mount, peers
 
 
 @pytest.fixture
@@ -283,3 +293,134 @@ def test_any_name_is_read_back_as_it_was(name):
     cmd, i = next_command(line, 0, prompts=True)
     assert cmd.args == [name] and next_command(line, i)[0].options == ['-ON']
     assert os.sep in name
+
+
+# ------------------------------------------------------------------ the web
+def test_web_pages_come_back_by_their_address(login, tmp_path, site):  # noqa: F811
+    site.add("/a?x=1;y='2'", '<h1>A page</h1>')
+    d = login()
+    page, picture = f"{site.at}/a?x=1;y='2'", f'{site.at}/red.png'
+    d.cmd(f'(10,10)dr;(500,400) cv {quoted(page)}')
+    d.cmd('(400,300)dr;(900,700) cc')
+    d.cmd(f'(600,20)dr;(1000,500) cv {picture}')
+    assert d.wait(lambda: any(isinstance(w, PictureWindow) for w in d.dm.windows))
+    d.cmd('icon')
+    d.dm.show(d.dm.windows[0])
+    d.cmd('wsave')
+    assert d.dm.dm_output == '4 windows kept.' and 'idaios-web' not in saved(tmp_path)
+
+    def state(d):
+        return [(type(w), w.name(), w.icon, tuple(w.rect)) for w in d.dm.stack]
+
+    before = state(d)
+    d = login()
+    assert d.wait(lambda: state(d) == before)
+    assert {w.address for w in d.dm.windows if isinstance(w, WebWindow)} == {page}
+
+
+def test_log_in_does_not_wait_for_a_slow_site(login, tmp_path, site):  # noqa: F811
+    site.add('/', '<h1>Slow</h1>')
+    site.hold = threading.Event()
+    write(tmp_path / 'user_data' / 'windows_dm', f'cv {site.at}/\ncv http://127.0.0.1:1/\n')
+    d = login()
+    assert len(d.dm.windows) == 3  # also the one that nobody answers for
+    site.hold.set()
+    assert d.wait(lambda: any('Slow' in s for s in d.dm.windows[1].pad.lines))
+
+
+# ------------------------------------------------------------------ another node
+class Far:
+    """Node 32d8, where the home of whoever runs this is."""
+
+    def __init__(self, root):
+        self.path = root / 'net' / 'node-32d8'
+        self.home = self.path / 'home' / 'grant'
+        self.home.mkdir(parents=True)
+        self.answers = threading.Event()
+        self.off = False
+        self.asked = 0
+
+    def ensure(self, node_id):
+        assert node_id == '32d8'
+        self.asked += 1
+        assert self.answers.wait(10)
+        if self.off:
+            raise peers.NetError('//node_32d8 does not answer')
+        return str(self.path)
+
+
+@pytest.fixture
+def far(tmp_path, monkeypatch):
+    f, me = Far(tmp_path), getpass.getuser()
+    for name in ('ssh', 'user'):
+        (tmp_path / name).mkdir()
+    # for the shells, which are programs of their own
+    monkeypatch.setenv('IDAIOS_SSH', str(tmp_path / 'ssh'))
+    monkeypatch.setenv('IDAIOS_NET', str(tmp_path / 'net'))
+    monkeypatch.setenv('IDAIOS_USER_ROOT', str(tmp_path / 'user'))
+    homes = {me: {'id': '32d8', 'path': '/home/grant', 'since': 1}}
+    data = {'nodes': {'32d8': record('32d8')}, 'gone': {}, 'homes': homes}
+    (tmp_path / 'ssh' / 'nodes.json').write_text(json.dumps(data))
+    (tmp_path / 'user' / me).symlink_to(f.home)
+    for module in (peers, names, mount):
+        monkeypatch.setattr(module, 'NET_MOUNTS', tmp_path / 'net')
+    for module in (peers, names):
+        monkeypatch.setattr(module, 'USER_ROOT', tmp_path / 'user')
+    monkeypatch.setattr(mount, 'ensure', f.ensure)
+    yield f
+    f.answers.set()
+
+
+def test_wsave_asks_no_other_node_for_anything(login, tmp_path, far):
+    d = login()
+    d.cmd('cp -wd /')
+    d.cmd('cp')
+    d.cmd(f'ce {write(tmp_path / "f", "f")}')
+    far.answers.set()
+    notes = write(far.home / 'notes', 'n\n')
+    d.cmd(f'cv {notes}')
+    assert d.dm.cur.pad.path == str(notes)
+    far.asked = 0
+    d.cmd('wsave')
+    assert d.dm.dm_output == '5 windows kept.' and not far.asked
+    text = saved(tmp_path)
+    assert 'cp -wd /\n' in text and f'cv {tmp_path}/user/{getpass.getuser()}/notes' in text
+
+
+def test_log_in_goes_on_while_a_node_does_not_answer(login, tmp_path, far):
+    near = write(tmp_path / 'near', 'x\n')
+    write(far.home / 'a', 'a\n' * 9)
+    write(
+        tmp_path / 'user_data' / 'windows_dm',
+        '(10,10)dr;(600,400) cp -wd ~/work\n(0,0)dr;(700,500) ce ~/a; [5,1]\n'
+        f'(50,50)dr;(800,600) ce {near}\ncv ~/gone\n',
+    )
+    write(tmp_path / 'user_data' / 'startup_dm', 'ce ~/a\ncp -wd ~/work; pn ~/b\npw\n')
+    began = time.monotonic()
+    d = login()
+    assert time.monotonic() - began < 5
+    assert [w.name() for w in d.dm.stack] == ['pad0000', str(near)]
+    d.cmd('bad')
+    far.answers.set()
+    assert d.wait(lambda: not d.dm.late)
+    assert [w.name().rsplit('/')[-1] for w in d.dm.stack] == ['pad0000', 'a', 'near']
+    assert d.dm.stack[1].active.line == 4 and d.dm.cur.pad.path == str(near)
+    assert 'gone" - name not found' in d.dm.dm_output
+    assert sorted(p.name for p in far.home.iterdir()) == ['a']
+
+
+def test_a_node_that_is_off_is_asked_once_and_named(login, tmp_path, far):
+    far.off = True
+    write(tmp_path / 'user_data' / 'windows_dm', 'cp\nce ~/a\nce ~/b\nce ~/c\n')
+    far.answers.set()
+    d = login()
+    assert d.wait(lambda: not d.dm.late)
+    assert '//node_32d8 does not answer  2 more' in d.dm.dm_output
+    assert far.asked == 1 and len(d.dm.windows) == 1
+
+
+def test_a_shell_whose_folder_cannot_be_reached_says_so(login, tmp_path, far):
+    write(tmp_path / 'user_data' / 'windows_dm', 'cp -wd ~/work\n')
+    d = login()
+    assert d.wait(lambda: any('Starting in' in s for s in d.dm.transcript.lines), 20)
+    assert not far.asked and d.prompt()

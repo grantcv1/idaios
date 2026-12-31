@@ -14,6 +14,7 @@ What comes back
                had taken to another node is on this one again.
   Files        in EDIT or READ, at the line the cursor was on. Pictures, PDFs
                and formatted files too, from the start.
+  Web pages    fetched anew from their address, from the start.
   CLOCK, MAIL -MENU, CP DSPST and CP NETMAP
   Icons, invisible windows, and which window lies on top.
 
@@ -38,6 +39,11 @@ The file
   that is gone, doesn't stop the others; the DM tells you about it.
 
   WSAVE writes the whole file anew. The one before it is windows_dm.bak.
+
+Files on another node
+  If that node doesn't answer at once, you can start working. The windows for
+  its files open when it does, and the cursor stays where you have it. If the
+  node is off, the DM says which one, and those windows stay away.
 
 With startup_dm
   WSAVE never changes startup_dm. While there is a windows_dm, startup_dm

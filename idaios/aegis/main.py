@@ -27,6 +27,7 @@ def main(argv: list[str] | None = None) -> int:
         '-n', '--no-startup', action='store_true', help='skip ~/user_data/sh/startup and login'
     )
     ap.add_argument('--login', action='store_true', help='run ~/user_data/sh/login as well')
+    ap.add_argument('--wd', help=argparse.SUPPRESS)  # CP -WD
     for name in ('--crp', '--net-join', '--net-door'):  # what nodes say to each other
         ap.add_argument(name, help=argparse.SUPPRESS)
     for name in (
@@ -83,8 +84,8 @@ def main(argv: list[str] | None = None) -> int:
 
     interactive = sys.stdin.isatty()
     sh = Shell(interactive=interactive)
-    if interactive and sh.cwd == os.path.realpath(sh.nd):
-        sh.go_home('sh')
+    if interactive:
+        _go_to_start(sh, ns.wd)
     sh.use_readline = interactive and not sh.under_dm
     if sh.use_readline:
         try:
@@ -97,6 +98,13 @@ def main(argv: list[str] | None = None) -> int:
             if os.path.isfile(path):
                 _source(sh, path)
     return sh.repl()
+
+
+def _go_to_start(sh: Shell, wd: str | None) -> None:
+    if wd or sh.cwd == os.path.realpath(sh.nd):
+        sh.go_home('sh')
+    if wd:
+        sh.start_in(wd)
 
 
 def _for_another_node(ns) -> int:

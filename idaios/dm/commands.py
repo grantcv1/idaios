@@ -1114,6 +1114,9 @@ class Commands:
         return p
 
     def _open(self, cmd: Command, readonly: bool) -> None:
+        if self.standing_in:  # nothing is read: it goes again before anyone sees it
+            self.add_window(EditWindow(Pad('edit', title=' '.join(cmd.args))), self.region_for(cmd))
+            return
         address = self.address_for(cmd)
         if address:
             if not readonly:
@@ -1256,11 +1259,14 @@ class Commands:
         """[region] CP [-WD directory] [program] [-N name] [arguments]: a program in a
         window of its own.  With no program, or /COM/SH, that is the Aegis shell."""
         folder, name, words = split_cp(cmd.words)
-        cwd = self.start_directory(folder) if folder else None
-        if not words and not name and self.first_shell:
+        shell = not words
+        cwd, wd = self.start_directory(folder, shell) if folder else (None, None)
+        if shell and not name and self.first_shell:
             self.take_first_shell(self.region_for(cmd))
             return
-        if not words or words[0].lower() in SHELLS:
+        if self.standing_in:
+            command = words or None  # only for the window
+        elif shell or words[0].lower() in SHELLS:
             command = [*AEGIS, *words[1:]] if words else None
         elif [w.lower() for w in words] == ['mail', '-menu']:
             old = next((w for w in self.windows if isinstance(w, MailWindow) and w.session), None)
@@ -1279,22 +1285,27 @@ class Commands:
             if os.path.isdir(path) or not os.access(path, os.X_OK):
                 raise DMError(f'"{words[0]}" - is not a program')
             command = [path, *words[1:]]
-        self.start_shell(self.region_for(cmd), name, command, cwd=cwd)
+        self.start_shell(self.region_for(cmd), name, command, cwd=cwd, wd=wd)
         self.cur.program = words
 
-    def start_directory(self, name: str) -> str | None:
-        """Where CP -WD is to start its program."""
+    def start_directory(self, name: str, shell: bool) -> tuple[str | None, str | None]:
+        """Where CP -WD is to start its program, and where a shell is to go by itself.
+        That is the same, except at log-in, which must not wait for another node."""
+        if self.standing_in:
+            return None, None
+        if shell and self.missing is not None and names.node_of(name):
+            return None, name  # the shell says so if the node is off
         try:
             path = self.path(name)
             if os.path.isdir(path):
-                return path
+                return path, path if shell else None
             problem = f'"{name}" - directory not found'
         except OSError as exc:
             problem = str(exc)
         if self.missing is None:
             raise DMError(problem)
         self.missing.append(problem)  # at log-in, a shell in the home is better than none
-        return None
+        return None, None
 
     def cmd_pw(self, cmd: Command) -> None:
         if self.cur is None or not isinstance(self.cur, EditWindow):
@@ -1303,6 +1314,8 @@ class Commands:
         self.save(self.cur.pad)
 
     def save(self, pad: Pad) -> None:
+        if self.standing_in:
+            return
         if not pad.modified and not (pad.new_file and not pad.readonly):
             return
 
@@ -1324,6 +1337,8 @@ class Commands:
         write()
 
     def cmd_pn(self, cmd: Command) -> None:
+        if self.standing_in:
+            return
         if not cmd.args:
             raise DMError('PN needs a pathname')
         path = self.path(' '.join(cmd.args))

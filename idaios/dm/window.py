@@ -114,6 +114,7 @@ class Window:
         self.icon_xy: tuple[int, int] | None = None
         self.hidden = False  # WI: neither a window nor an icon
         self.text_size = (0, 0)
+        self.saved_as = -1  # the line for it in the file that WSAVE wrote
         self.picture: tuple[tuple, pygame.Surface] | None = None  # as last drawn without the cursor
 
     @property
