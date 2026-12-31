@@ -195,7 +195,7 @@ at full size (`--display panel` or `IDAIOS_DISPLAY=panel` keeps it on the uConso
 
 IdaiOS runs in WSL, the Ubuntu that Windows can run beside its own programs. Windows stays as
 it is. All of this is an extension of Aegis. You need Windows 10 version 2004 or later, or
-Windows 11; for other nodes to reach the PC, Windows 11 version 22H2 or later.
+Windows 11.
 
 ### 1. An Ubuntu of its own
 

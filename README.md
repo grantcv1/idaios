@@ -133,8 +133,8 @@ shows a code to compare and asks for your password once. Then `ld //` lists them
 
 ## How far along it is
 
-IdaiOS is young. It has run on a uConsole, a Jetson Orin Nano
-and a Windows laptop. The newest parts have so far been tried only on simulated nodes and screens.
+IdaiOS is young. It runs on a uConsole, a Jetson Orin Nano and a Windows laptop, joined in one
+network. Not every part of it has been tried on all three.
 
 ## For developers
 
