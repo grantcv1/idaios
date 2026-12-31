@@ -36,4 +36,4 @@ Number bases
 
   -H    Start with both bases 16.
 
-See also: SHELL, for (( )) in scripts
+See also: CALC, a calculator with keys; SHELL, for (( )) in scripts
