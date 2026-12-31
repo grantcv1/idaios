@@ -29,7 +29,7 @@ Commands that are all ours
   LOCAL        a language model on one of your own nodes, for ASK
   MCP          the tools IdaiOS offers to other programs
   NETMAP       a map of the nodes and their containers
-  PICTURES     pictures and PDF files in a window
+  PICTURES     pictures, SVG drawings and PDF files in a window
   SAVER        the screen saver, a moving line, and the password after it
   SCALE        make the text bigger or smaller
   STATUS       Wi-Fi, Bluetooth, battery and the time at the lower right
@@ -55,7 +55,7 @@ Additions to Aegis commands
   CRP          Docker containers; //node without -ON; LO comes back
   CSR          /SYS/COM and the Linux PATH in the default list
   CTNODE       -AT, -LOGIN, network codes, telling the other nodes
-  CV           pictures and PDFs; at the $ prompt, with wildcards, several names
+  CV           pictures, PDFs; at the $ prompt, with wildcards, several names
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
   ED           the reason after the ?; a status for scripts

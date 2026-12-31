@@ -2,7 +2,8 @@
 
 Pictures are read by pygame.  PDFs are drawn by Poppler's programs, pdfinfo,
 pdftoppm and pdftotext, each run as a process of its own: a damaged file can
-then break only the program, not the DM, and closing the window stops it.
+then break only the program, not the DM, and closing the window stops it.  SVG
+files are drawn in the same way by librsvg's program, rsvg-convert.
 
 All of it happens away from the DM's own loop.  The file may be on another node,
 and a scanned page can take a small computer a second or more.
@@ -16,6 +17,7 @@ import re
 import shutil
 import struct
 import subprocess
+import tempfile
 import threading
 from collections import OrderedDict
 from collections.abc import Callable
@@ -37,6 +39,9 @@ PDF_DPI = 96  # what 100% means for a PDF
 WHITE = (255, 255, 255)
 
 NEEDS_POPPLER = 'PDFs need poppler-utils: sudo apt install poppler-utils'
+NEEDS_RSVG = 'SVG files need two packages: sudo apt install librsvg2-bin poppler-utils'
+
+_BEFORE_XML = re.compile(rb'\s+|<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^>[]*(?:\[.*?\]\s*)?>', re.S)
 
 
 class DocumentError(Exception):
@@ -45,14 +50,14 @@ class DocumentError(Exception):
 
 # ------------------------------------------------------------------ what a file is
 def kind_of(path: str) -> str | None:
-    """'pdf', 'picture', or None for anything else.  It goes by what is in the
+    """'pdf', 'picture', 'svg', or None for anything else.  It goes by what is in the
     file: names are often wrong, or have no .jpg at the end."""
     try:
         with open(path, 'rb') as f:
-            head = f.read(1024)
+            head = f.read(8192)  # an SVG file may begin with long comments
     except OSError:
         return None  # opening it as a pad says what is wrong
-    if b'%PDF-' in head:
+    if b'%PDF-' in head[:1024]:
         return 'pdf'
     if (
         head.startswith(
@@ -62,7 +67,17 @@ def kind_of(path: str) -> str | None:
         or (head[:2] == b'BM' and head[6:10] == bytes(4))
     ):
         return 'picture'
-    return None
+    return 'svg' if _is_svg(head) else None
+
+
+def _is_svg(head: bytes) -> bool:
+    """Is svg the first element?  A web page may have one further on."""
+    at = 3 if head.startswith(b'\xef\xbb\xbf') else 0
+    # Step by step: one pattern for all of it takes for ever on a file that begins
+    # with many blanks or comments and is something else.
+    while m := _BEFORE_XML.match(head, at):
+        at = m.end()
+    return re.compile(rb'<(?:\w+:)?svg[\s>]').match(head, at) is not None
 
 
 def _jpeg_parts(head: bytes):
@@ -325,9 +340,14 @@ class PDF(Document):
         for p in list(self._running):
             p.kill()
 
-    def _poppler(self, *command: str) -> bytes:
+    def _program(self, *command: str, keep: tuple[int, ...] = ()) -> bytes:
+        """What it writes.  The files in keep stay open for it."""
         p = subprocess.Popen(
-            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            pass_fds=keep,
         )
         self._running.add(p)
         if self._closed:  # while it was being started
@@ -342,15 +362,19 @@ class PDF(Document):
             self._running.discard(p)
         # It complains of small faults in many good files, and draws them all the same.
         if p.returncode or not out:
-            if b'ncorrect password' in err:
-                raise DocumentError('is locked with a password.  A browser can ask for it')
-            raise DocumentError('is damaged, or not a PDF file')
+            raise DocumentError(self._fault(err.decode('utf-8', 'replace')))
         return out
 
+    def _fault(self, said: str) -> str:
+        if 'ncorrect password' in said:
+            return 'is locked with a password.  A browser can ask for it'
+        return 'is damaged, or not a PDF file'
+
+    def _poppler(self, program: str, *options: str, to: tuple[str, ...] = ()) -> bytes:
+        return self._program(program, *options, self.path, *to)
+
     def _open(self) -> None:
-        said = self._poppler('pdfinfo', '-f', '1', '-l', '999999', self.path).decode(
-            'utf-8', 'replace'
-        )
+        said = self._poppler('pdfinfo', '-f', '1', '-l', '999999').decode('utf-8', 'replace')
         turned = {int(p): int(r) for p, r in re.findall(r'^Page +(\d+) rot: +(\d+)', said, re.M)}
         for p, w, h in re.findall(r'^Page +(\d+) size: +([\d.]+) x ([\d.]+)', said, re.M):
             size = [max(1, round(float(n) * PDF_DPI / 72)) for n in (w, h)]
@@ -364,7 +388,7 @@ class PDF(Document):
         part = ('-x', x, '-y', y, '-W', pw, '-H', ph) if job.part else ()
         size = ('-scale-to-x', w, '-scale-to-y', h, *part)
         data = self._poppler(
-            *('pdftoppm', '-q', '-cropbox', '-f', page, '-l', page), *map(str, size), self.path
+            *('pdftoppm', '-q', '-cropbox', '-f', page, '-l', page), *map(str, size)
         )
         m = re.match(rb'P6\s+(\d+)\s+(\d+)\s+255\s', data)
         if not m or len(data) - m.end() < 3 * int(m[1]) * int(m[2]):
@@ -383,11 +407,45 @@ class PDF(Document):
 
     def _words(self) -> None:
         try:
-            out = self._poppler('pdftotext', '-q', '-cropbox', '-bbox-layout', self.path, '-')
+            out = self._poppler('pdftotext', '-q', '-cropbox', '-bbox-layout', to=('-',))
             self.text = words_of(out.decode('utf-8', 'replace'))
         except (DocumentError, OSError, MemoryError) as exc:
             self.text, self.text_problem = [], f'Its text cannot be read: {exc}.'
         self._tell()
+
+
+class SVG(PDF):
+    """One drawing.  It is drawn anew at each size, so it is sharp at every one.  Its
+    size and its words are those of a PDF that is made of it once."""
+
+    @staticmethod
+    def can() -> bool:
+        return PDF.can() and shutil.which('rsvg-convert') is not None
+
+    def _open(self) -> None:
+        # without a name, so that it is gone with the window, or with the DM
+        self._as_pdf = tempfile.TemporaryFile()  # noqa: SIM115
+        self._as_pdf.write(self._program('rsvg-convert', '-f', 'pdf', self.path))
+        self._as_pdf.flush()
+        super()._open()
+
+    def _poppler(self, program: str, *options: str, to: tuple[str, ...] = ()) -> bytes:
+        fd = self._as_pdf.fileno()
+        return self._program(program, *options, f'/dev/fd/{fd}', *to, keep=(fd,))
+
+    def _fault(self, said: str) -> str:
+        where = re.search(r' on (line \d+)', said)
+        return f'has a fault{" in " + where[1] if where else ""}, or is not an SVG file'
+
+    def _draw(self, job: Job) -> pygame.Surface:
+        (w, h), (x, y, pw, ph) = before_turning(job)
+        data = self._program(
+            *('rsvg-convert', '-b', 'white', '-w', str(w), '-h', str(h)),
+            *(f'--left={-x}', f'--top={-y}', f'--page-width={pw}', f'--page-height={ph}'),
+            self.path,
+        )
+        pic = pygame.image.load(io.BytesIO(data))
+        return pygame.transform.rotate(pic, -job.turn) if job.turn else pic
 
 
 _PART = re.compile(

@@ -49,7 +49,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 
 | Command | What we added |
 |---|---|
-| CE, CV | At the `$` prompt, with wildcards and several names; CV shows pictures and PDF files |
+| CE, CV | At the `$` prompt, with wildcards and several names; CV shows pictures, SVG drawings and PDF files |
 | CHHDIR | Changes a link in `/user`, on every node |
 | CHPAT | -I, and -OUT = to change a file in place |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |

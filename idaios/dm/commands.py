@@ -1066,6 +1066,8 @@ class Commands:
             raise DMError(f'{cmd.name} needs a pathname')
         path = self.path(name)
         kind = kind_of(path)
+        if kind == 'svg' and not readonly:
+            kind = None  # it is text: people write and change these by hand
         if kind and not readonly:
             what = 'a PDF' if kind == 'pdf' else 'a picture'
             raise DMError(f'"{name}" - is {what}.  READ (CV) shows it')
@@ -1073,6 +1075,7 @@ class Commands:
             if (
                 isinstance(w, EditWindow)
                 and w.pad.path
+                and isinstance(w, PictureWindow) == bool(kind)  # an SVG file can be both
                 and os.path.realpath(w.pad.path) == os.path.realpath(path)
             ):
                 self.open_window(w)

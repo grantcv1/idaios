@@ -1,4 +1,4 @@
-"""Windows on pictures and PDF files, and the commands that work in them.
+"""Windows on pictures, SVG drawings and PDF files, and the commands that work in them.
 
 An extension.  CV, and so READ and Shift+F9, opens such a window by itself when
 the file is one of these.  The DM commands that move a pad move the page here:
@@ -14,7 +14,7 @@ import pygame
 
 from ..aegis import regex
 from .commands import DMError
-from .document import NEEDS_POPPLER, PDF, PDF_DPI
+from .document import NEEDS_POPPLER, NEEDS_RSVG, PDF, PDF_DPI, SVG
 from .picturewin import ZOOMS, PictureWindow, dither, picture_area
 from .script import Command, Point
 
@@ -61,6 +61,8 @@ class Viewing:
     def open_picture(self, path: str, kind: str, name: str, region: pygame.Rect | None) -> None:
         if kind == 'pdf' and not PDF.can():
             raise DMError(NEEDS_POPPLER)
+        if kind == 'svg' and not SVG.can():
+            raise DMError(NEEDS_RSVG)
         win = PictureWindow(path, kind, self._wake)
         win.doc.opened.wait(AT_ONCE)
         if win.doc.problem:
@@ -231,7 +233,7 @@ class Viewing:
 
     # -------------------------------------------------------------- the text of a PDF
     def with_text(self, win: PictureWindow, then: Callable[[], None]) -> None:
-        if win.kind != 'pdf':
+        if not isinstance(win.doc, PDF):
             raise DMError('there is no text in a picture')
         win.then = None
         if win.doc.text is None:
@@ -248,11 +250,13 @@ class Viewing:
         def copy() -> None:
             text = win.doc.text[page].lines if page < len(win.doc.text) else []
             if not text:
-                raise DMError(win.doc.text_problem or f'there is no text on page {page + 1}')
+                raise DMError(win.doc.text_problem or no_text)
             self._store(cmd, '\n'.join(text) + '\n')
-            self.dm_output = f'Copied the text of page {page + 1}.'
+            self.dm_output = f'Copied the text of {what}.'
 
         page = win.page
+        what = f'page {page + 1}' if win.kind == 'pdf' else 'the drawing'
+        no_text = f'there is no text {"on" if win.kind == "pdf" else "in"} {what}'
         self.with_text(win, copy)
 
     def search_pages(self, win: PictureWindow, pattern: str, forward: bool) -> None:
@@ -266,8 +270,10 @@ class Viewing:
         def search() -> None:
             pages = win.doc.text
             if not any(p.lines for p in pages):
+                kind = 'PDF' if win.kind == 'pdf' else 'drawing'
                 raise DMError(
-                    win.doc.text_problem or 'this PDF has no text to search, only pictures of it'
+                    win.doc.text_problem
+                    or f'this {kind} has no text to search, only pictures of it'
                 )
             here = win.hit if win.hit and win.hit[0] == win.page else None
             order = range(win.page, len(pages)) if forward else range(win.page, -1, -1)

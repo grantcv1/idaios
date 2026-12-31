@@ -9,7 +9,7 @@ from collections.abc import Callable
 
 import pygame
 
-from .document import PDF, WHOLE_DOTS, Box, Job, Picture, Size
+from .document import PDF, SVG, WHOLE_DOTS, Box, Job, Picture, Size
 from .editpad import Pad, stamp_of
 from .window import EditWindow
 
@@ -41,7 +41,7 @@ class PictureWindow(EditWindow):
 
     def read(self) -> None:
         self.pad.stamp = stamp_of(self.pad.path)
-        self.doc = (PDF if self.kind == 'pdf' else Picture)(self.pad.path, self.wake)
+        self.doc = {'pdf': PDF, 'svg': SVG}.get(self.kind, Picture)(self.pad.path, self.wake)
 
     def read_again(self) -> bool:
         """If the file has changed.  It stays on the same page."""

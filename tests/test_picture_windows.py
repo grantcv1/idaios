@@ -13,6 +13,7 @@ from idaios.dm.viewer import HOLE
 RED, BLUE = (220, 0, 0), (0, 0, 220)
 
 needs_poppler = pytest.mark.skipif(not document.PDF.can(), reason='poppler-utils is missing')
+needs_rsvg = pytest.mark.skipif(not document.SVG.can(), reason='librsvg2-bin is missing')
 
 
 def picture(path, size=(300, 200)):
@@ -446,3 +447,99 @@ def test_ctrl_keys_that_are_not_for_pictures_do_no_harm(start, tmp_path):
     for ch in 'acdeghjkmoqrstuwxz':
         d.key(ord(ch), CTRL)
     assert ready(d) is d.dm.picture_window
+
+
+# ------------------------------------------------------------------ SVG files
+def svg(path, more='', size=(300, 200)):
+    """The left half red, the right half blue, as in picture()."""
+    w, h = size
+    path.write_text(
+        '<?xml version="1.0"?>\n<!-- drawn by hand -->\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">\n'
+        f'<rect width="{w}" height="{h}" fill="#dc0000"/>\n'
+        f'<rect x="{w / 2}" width="{w / 2}" height="{h}" fill="#0000dc"/>\n{more}</svg>\n'
+    )
+    return path
+
+
+def test_an_svg_file_is_known_by_its_first_element(tmp_path):
+    f = tmp_path / 'f'
+    for text, kind in (
+        ('<svg>', 'svg'),
+        ('\ufeff<?xml version="1.0"?>\n<svg:svg xmlns:svg="x">', 'svg'),
+        (
+            '<!DOCTYPE svg PUBLIC "a" "b" [\n<!ENTITY n "x">\n]>\n<!-- <p> -->\n<svg\nwidth="1">',
+            'svg',
+        ),
+        ('<!DOCTYPE html><html><svg></svg></html>', None),
+        ('an <svg> in a letter', None),
+        ('<svgs>', None),
+        ('<!-- a -->\n' * 200 + ' ' * 200 + 'x', None),
+    ):
+        f.write_text(text, encoding='utf-8')
+        assert document.kind_of(str(f)) == kind, text
+
+
+@needs_rsvg
+def test_an_svg_drawing_stays_sharp_when_it_is_large(start, tmp_path):
+    d = start()
+    svg(tmp_path / 'flag.svg')
+    d.cmd('cv ~/flag.svg')
+    win = ready(d)
+    assert win.doc.pages == [(300, 200)] and win.place() == '100%' and win.room == (300, 200)
+    assert middle(d, 0.25) == RED and middle(d, 0.75) == BLUE
+    d.cmd('zoom 1600')  # drawn in parts
+    win.look_at(0.5, 0.5)
+    ready(d)
+    assert win.job(0).part
+    pic, y = win.view(False, (255, 255, 255), (0, 0, 0)), win.room[1] // 2
+    edge = win.room[0] // 2
+    assert pic.get_at((edge - 3, y))[:3] == RED and pic.get_at((edge + 3, y))[:3] == BLUE
+    d.cmd('zoom fit')
+    d.type('t')
+    ready(d)
+    assert middle(d, 0.5, 0.1) == RED and middle(d, 0.5, 0.9) == BLUE
+
+
+@needs_rsvg
+def test_the_words_in_a_drawing_can_be_found_and_copied(start, tmp_path):
+    d = start()
+    svg(tmp_path / 'a.svg', '<text x="20" y="100" font-size="24">two nodes</text>')
+    d.cmd('cv ~/a.svg')
+    win = ready(d)
+    d.cmd('/node/')
+    assert d.wait(lambda: win.boxes)
+    d.key(F[2])
+    assert d.dm.buffers.get('') == 'two nodes\n'
+    svg(tmp_path / 'b.svg')
+    d.cmd('cv ~/b.svg')
+    ready(d)
+    d.key(F[2])
+    assert d.wait(lambda: 'no text in the drawing' in d.dm.dm_output)
+
+
+@needs_rsvg
+def test_an_svg_file_can_be_edited_beside_its_drawing(start, tmp_path):
+    d = start()
+    svg(tmp_path / 'a.svg')
+    d.cmd('cv ~/a.svg')
+    drawing = ready(d)
+    d.cmd('ce ~/a.svg')
+    source = d.dm.cur
+    assert source is not drawing and source.pad.lines[0].startswith('<?xml')
+    assert not source.pad.readonly
+    svg(tmp_path / 'a.svg', size=(100, 100))
+    d.cmd('cv ~/a.svg')
+    assert ready(d) is drawing and drawing.doc.pages == [(100, 100)]
+
+
+@needs_rsvg
+def test_a_faulty_svg_file_and_a_missing_program(start, tmp_path, monkeypatch):
+    d = start()
+    svg(tmp_path / 'a.svg', '<g a=1/>\n')
+    d.cmd('cv ~/a.svg')
+    assert 'has a fault in line 6' in d.dm.dm_output
+    monkeypatch.setattr(document.shutil, 'which', lambda name: None)
+    d.cmd('cv ~/a.svg')
+    assert 'librsvg2-bin' in d.dm.dm_output
+    assert len(d.dm.windows) == 1

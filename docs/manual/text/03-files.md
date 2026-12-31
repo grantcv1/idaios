@@ -48,6 +48,8 @@ The DM commands ZOOM and TURN change how you see it. In the window, single keys 
 
 </div>
 
+An SVG drawing opens in the same way, and stays sharp however far you zoom in. It is also a text file: k{EDIT} opens it as one, beside the drawing. After you save it, k{READ} shows the new drawing. x{} i{SVG drawings}
+
 With the mouse, you can drag the page about in its window. `help pictures` has the rest.
 
 ## Editing a File
@@ -247,7 +249,7 @@ Aegis kept a list of rights as long as you liked for each file. These are Linux 
 !ext
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
-* Pictures and PDF files in windows, with ZOOM and TURN. The DM showed only text.
+* Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN. The DM showed only text.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
