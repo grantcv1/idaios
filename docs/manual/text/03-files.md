@@ -95,6 +95,20 @@ $ «cv ~/site»
 $ «opd ~/site»
 ```
 
+### Directories That Show What Is in Them {.ext}
+
+A directory can also be of a **type**, and then CV and k{READ} show a page that is made from its files. IdaiOS comes with one type, for notes. Write its name in a file `index.type` in the directory: x{} i{directory types} i{types!of directories} i{notes!a directory of} i{index.type file}
+
+```
+$ «crd ~/notes»
+$ «args notes >~/notes/index.type»
+$ «cv ~/notes»
+```
+
+The page lists the notes, the newest first, each by its first line, and a click opens one. Give CV again after you have changed something, and the page is made anew. The notes are files like any others. OPD shows them, and names the type of each directory under Type. Chapter 8 tells how to make a type of your own.
+
+### Addresses of Files {.ext}
+
 A browser has an address for a file too, which begins with `file:`. You can type it wherever a file name goes. With three slashes the file is on the node you are on. After two comes the name of a node: x{} i{file: addresses} i{addresses of files}
 
 ```
@@ -363,6 +377,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown, AsciiDoc and HTML files shown formatted, and following their links with a click or RETURN.
 * Web pages in windows with their style sheets, a directory's index page shown for it, addresses with `file:`, links that lead to them, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
+* Directory types: `index.type`, the type `notes`, and pages that a script makes from the files in a directory. Aegis's types were for files, and each had a program, not a script or an icon.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * OPD, CLD, SEL and UNSEL, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.

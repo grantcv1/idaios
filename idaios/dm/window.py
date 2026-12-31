@@ -26,6 +26,9 @@ from .editpad import Pad, char_col, visual_col
 from .pad import Transcript
 from .session import ShellSession
 
+#: Variables that tell a shell which pad it is in.
+OWN_ENV = {'IDAIOS_DM', 'IDAIOS_PAD'}
+
 
 class DMError(Exception):
     """A command failed; the text goes to the DM output area."""
@@ -155,6 +158,8 @@ class Window:
 
 class EditWindow(Window):
     addresses: Collection[str] = ()  # on the web, if it is from there
+    # a TemporaryDirectory that the file is in, which lasts as long as the windows that have it
+    folder: object = None
 
     def __init__(self, pad: Pad) -> None:
         super().__init__()

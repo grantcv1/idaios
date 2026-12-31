@@ -121,6 +121,32 @@ $ «ce ~/user_data/help/GREET.HLP»
 
 From then on, `help greet` shows it, and `help -search` finds it.
 
+## Adding Directory Types {.ext}
+
+Chapter 3 showed a directory of notes that opens as a page. You can teach the system other kinds of directories. x{} A type is a directory in `~/user_data/types` with three text files in it: i{directory types!making} i{types!of directories}
+
+<div class="deflist" markdown="1">
+
+| | |
+|---|---|
+| `type` | What it is, in one line. Below that, names or wildcards, one to a line: a directory that has all of them is of this type. |
+| `icon` | 18 lines of 24 characters, where `#` is a dot. The window shows it as an icon. |
+| `show` | A script. It gets the directory's name as `^1` and writes a page, `index.md` or `index.html`. |
+
+</div>
+
+This `show` puts the photos of a directory on a page:
+
+```
+eon
+args "# Photos" >index.md
+for f in ^"ld ^1/?*.jpg -c" by word
+  args "" "![^f](^f)" >>index.md
+endfor
+```
+
+If you call the type `photos`, a directory with the word `photos` in its file `index.type` opens as that page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files. `help types` has the rest.
+
 ## Choosing How It Looks
 
 SCALE and FONT x{} set the size of the text, and STATUS x{} the indicators, as Chapter 4 explained. The system remembers all three, and the minutes that you gave SAVER x{} and SCRTO.
@@ -165,6 +191,7 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 * The black desktop after MONO. In Aegis it was grey until you gave BGC -OFF.
 * ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.
+* Directory types in `~/user_data/types`. On the Apollo, a type was for files, and a compiled program stood behind it.
 * KEYCARD, and SHIFT/F6 for it.
 * SCALE, FONT, STATUS and SAVER, and that SCRTO's setting is remembered.
 

@@ -288,7 +288,9 @@ class TreePane:
             pygame.draw.rect(s, ink, (name_x - 3, at.y, at.right - name_x + 3, at.h))
             color = paper
         when = row.when
-        side = f'{row.type:<6}{row.length:>8}  {when:<16}' if columns else row.length
+        typed = row.kind != 'file' and row.type not in ('dir', 'link')  # see dirtypes.py
+        said = row.type[:14] if typed else f'{row.type:<6}{row.length:>8}'
+        side = f'{said:<14}  {when:<16}' if columns else said if typed else row.length
         room = (at.right - name_x) // cw - len(side) - 1
         name = ''.join(c if c.isprintable() else '?' for c in row.name)
         name = name if len(name) <= room else name[: max(1, room - 3)] + '...'

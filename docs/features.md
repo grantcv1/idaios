@@ -75,6 +75,11 @@ Everything is a pad, and the same keys work in all of them:
   wherever a pathname does. A directory with an `index.html`, `index.md` or
   `index.adoc` opens as that page with READ and `cv`; `opd` shows its files.
 
+* **Directory types** (extension): a directory can show what is in it. Put the word `notes` in a file
+  `index.type`, and READ and `cv` show the directory as a page with its notes, the newest first, each by its
+  first line. A type is a small directory with an icon and a script in `~/user_data/types`, or in `/SYS/TYPES` for those that
+  come with IdaiOS, so you can add your own. The files stay plain files, and `opd` shows them. `HELP TYPES` has the rest.
+
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
 * **Copy and paste with other programs** (extension): what you copy in a pad can be pasted in the

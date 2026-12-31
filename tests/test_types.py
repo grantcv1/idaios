@@ -1,0 +1,351 @@
+"""Directory types: a kind of directory with an icon, and a script that shows it."""
+
+import gc
+import os
+import re
+import signal
+import time
+from pathlib import Path
+
+import pygame
+import pytest
+from far import far  # noqa: F401  (a fixture)
+from test_formatted import find, needs_cmark, reading
+from test_icons import picture
+from test_savewin import login, saved  # noqa: F401  (a fixture)
+from test_tree import click, names
+
+from idaios import SYS_DIR
+from idaios.aegis import dirtypes, wild
+from idaios.dm import typed
+from idaios.dm.formatted import FormattedWindow
+from idaios.dm.typed import TypeWindow
+
+ICON = '#' * 24 + '\n' + ('#' + '.' * 22 + '#\n') * 16 + '#' * 24 + '\n'
+PAGE = '#!/bin/sh\necho "<h1>Kit $(cat "$1/name")</h1><p><a href=more.txt>more</a>" >index.html\n'
+
+
+@pytest.fixture
+def kits(tmp_path):
+    """A type "kit", and a directory that says it is one."""
+
+    def make_type(name, show=PAGE, text='A kit\n', icon=ICON):
+        folder = tmp_path / 'user_data' / 'types' / name
+        folder.mkdir(parents=True, exist_ok=True)
+        for file, said in (('show', show), ('type', text), ('icon', icon)):
+            (folder / file).write_text(said)
+
+    make_type('kit')
+    kit = tmp_path / 'my kit'
+    kit.mkdir()
+    (kit / 'name').write_text('one')
+    (kit / 'index.type').write_text('kit\n')
+    make_type.dir = kit
+    return make_type
+
+
+def files_shown(d):
+    """The window has the files in a tree, not a page."""
+    win = d.dm.cur
+    return d.wait(lambda: getattr(win, 'tree', None)) and not isinstance(win, FormattedWindow)
+
+
+# ------------------------------------------------------------------ which type it is
+def test_a_mark_comes_before_the_files_and_only_names_a_type(kits, tmp_path):
+    kits('a', text='A\n?*.a_pro\n')
+    kits('both', text='Both\n\n?*.a_pro\nparts\n')
+    types = dirtypes.types_in(str(tmp_path))
+    folder = tmp_path / 'x'
+    folder.mkdir()
+
+    def of(*found, mark=None):
+        if mark is not None:
+            (folder / 'index.type').write_text(mark)
+            found = (*found, 'index.type')
+        return [t.name for t in dirtypes.fitting(str(folder), list(found), types)[0]]
+
+    assert of('one.a_pro') == ['a'] and of('one.a_pro', 'parts') == ['a', 'both']
+    assert of('parts') == of('one.a_prox') == of() == []
+    assert of('one.a_pro', mark=' kit \n') == ['kit']
+    assert of('one.a_pro', mark='') == ['a']
+    for stranger in ('none', '../types/kit', str(tmp_path / 'user_data/types/kit'), 'kit a'):
+        assert of('one.a_pro', mark=stranger) == []
+
+
+def test_a_type_of_your_own_comes_before_the_one_of_that_name(kits, tmp_path):
+    assert dirtypes.types_in(str(tmp_path))['notes'].path == str(SYS_DIR / 'TYPES' / 'notes')
+    kits('notes')
+    assert dirtypes.types_in(str(tmp_path))['notes'].path.startswith(str(tmp_path))
+
+
+def test_half_a_wildcard_and_a_pipe_do_no_harm(kits, tmp_path):
+    kits('odd', text='Odd\n{half\n', icon='no dots\n')
+    os.mkfifo(tmp_path / 'user_data/types/kit/index.type')
+    kind = dirtypes.types_in(str(tmp_path))['odd']
+    assert not kind.fits(['{half', 'half']) and kind.icon == ()
+    assert dirtypes.mark_in(str(tmp_path / 'user_data/types/kit')) == ''
+
+
+# ------------------------------------------------------------------ its page
+def test_cv_shows_the_page_that_the_script_writes(start, kits):
+    d = start()
+    d.type("cv 'my kit'\n")
+    assert d.wait(lambda: d.dm.formatted_window)
+    win = reading(d)
+    assert isinstance(win, TypeWindow) and d.lines[0] == 'Kit one'
+    assert win.title() == f'{kits.dir}  (kit)' and 'OPD shows' in d.dm.dm_output
+    assert sorted(os.listdir(kits.dir)) == ['index.type', 'name']  # nothing is written there
+    (kits.dir / 'name').write_text('two')
+    d.cmd(f'cv {kits.dir}')
+    assert d.wait(lambda: d.lines[0] == 'Kit two') and d.dm.cur is win
+    d.type('x')
+    assert 'made from the files' in d.dm.dm_output
+
+
+@pytest.mark.parametrize('here', [False, True])
+def test_the_page_goes_with_the_last_window_that_needs_it(start, kits, here):
+    kits('kit', show=PAGE + 'echo "all about it" >more.txt\n')
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    win = reading(d)
+    folder = win.folder.name
+    find(d, 'more')
+    if here:
+        d.cmd('cv -here')
+    else:
+        d.key(pygame.K_RETURN)
+    text = d.dm.cur
+    assert d.lines == ['all about it'] and text is not win
+    d.cmd('link more')
+    assert 'goes with the page' in d.dm.dm_output
+    d.cmd('wsave')
+    assert '1 not' in d.dm.dm_output
+    d.dm.remove_window(win)
+    win.doc.thread.join()
+    del win
+    assert os.path.exists(folder)
+    d.dm.remove_window(text)
+    del text
+    d.dm.draw()
+    # a window and its panes know each other, so Python takes them away in its own time
+    assert d.wait(lambda: gc.collect() is not None and not os.path.exists(folder))
+
+
+def test_an_aegis_script_gets_the_name_and_an_empty_directory(start, kits):
+    kits('kit', show='args "<p>^1" >index.html\nld >>index.html\nargs ^"wd" >>index.html\n')
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    win = reading(d)
+    said = ' '.join(d.lines)
+    assert str(kits.dir) in said and win.folder.name in said and 'more' not in said
+
+
+def test_the_directorys_own_page_comes_first_and_the_right_button_shows_files(start, kits):
+    d = start()
+    (kits.dir / 'index.html').write_text('<p>By hand')
+    d.cmd(f'cv {kits.dir}')
+    assert reading(d).pad.path == str(kits.dir / 'index.html')
+    (kits.dir / 'index.html').unlink()
+    d.dm.remove_window(d.dm.cur)
+    d.type("'my kit'")
+    d.dm.cur.active.go(0, 4)
+    d.cmd('cv -here')
+    assert files_shown(d)
+
+
+def test_a_second_window_on_the_page(start, kits):
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    first = reading(d)
+    d.cmd('cc')
+    second = reading(d)
+    assert second is not first and type(second) is TypeWindow and d.lines[0] == 'Kit one'
+
+
+# ------------------------------------------------------------------ when it goes wrong
+@pytest.mark.parametrize(
+    'show, why',
+    [
+        ('#!/bin/sh\necho first >&2; echo the disk is full >&2; exit 3\n', 'the disk is full'),
+        ('#!/bin/sh\ntrue\n', 'wrote no index.md'),
+        ('#!/no/such/program\n', 'needs /no/such/program'),
+        ('catf /no/such/file\n', 'no/such/file'),
+    ],
+)
+def test_a_script_that_fails_leaves_the_files_and_says_why(start, kits, show, why):
+    kits('kit', show=show)
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    assert d.wait(lambda: 'Type kit' in d.dm.dm_output and why in d.dm.dm_output), d.dm.dm_output
+    assert files_shown(d) and d.wait(lambda: 'name' in names(d))
+    assert not [w for w in d.dm.windows if isinstance(w, TypeWindow)]
+
+
+def test_a_script_that_takes_too_long_is_stopped_with_all_that_it_started(
+    start, kits, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(typed, 'PATIENCE', 1)
+    kits('kit', show=f'#!/bin/sh\nsleep 60 & echo $! >{tmp_path}/pid\nwait\n')
+    d = start()
+    shell = d.dm.cur
+    before = time.monotonic()
+    d.cmd(f'(100,100)dr;(900,700) cv {kits.dir}')
+    assert time.monotonic() - before < 0.9  # the DM goes on meanwhile
+    where = d.dm.cur.rect.copy()
+    assert isinstance(d.dm.cur, TypeWindow)
+    d.dm.pop(shell)
+    d.dm.go_view(shell.inp)
+    assert d.wait(lambda: 'more than 1 seconds' in d.dm.dm_output)
+    assert d.dm.cur is shell  # where you went on
+    new = next(w for w in d.dm.windows if w is not shell)
+    assert new.rect == where and d.wait(lambda: new.tree)
+    pid = int((tmp_path / 'pid').read_text())
+
+    def gone():
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        with open(f'/proc/{pid}/stat') as f:
+            return f.read().rpartition(')')[2].split()[0] == 'Z'
+
+    assert d.wait(gone)
+
+
+def test_closing_the_window_stops_the_script(start, kits, tmp_path):
+    kits('kit', show='#!/bin/sh\nexec sleep 60\n')
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    win = d.dm.cur
+    (script,) = win.doc._running
+    d.dm.remove_window(win)
+    assert script.process.wait(5) == -signal.SIGKILL
+    win.doc.thread.join(5)
+    assert not win.doc.thread.is_alive()
+
+
+def test_two_types_that_fit_and_one_that_is_not_there(start, kits):
+    kits('a', text='A\nname\n')
+    kits('b', text='B\nname\n')
+    (kits.dir / 'index.type').unlink()
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    assert 'any of a and b' in d.dm.dm_output and files_shown(d)
+    (kits.dir / 'index.type').write_text('nets')
+    d.cmd(f'cv {kits.dir}')
+    assert '"nets" in index.type - no such type' in d.dm.dm_output and files_shown(d)
+
+
+def test_with_the_homes_node_off_the_line_names_it(start, kits, far, tmp_path):  # noqa: F811
+    far.off = True
+    far.answers.set()
+    (kits.dir / 'index.type').write_text('mine')
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    assert d.wait(lambda: 'no such type' in d.dm.dm_output) and '//node_32d8' in d.dm.dm_output
+
+
+def test_the_types_in_a_home_on_another_node_are_waited_for_in_the_background(
+    start,
+    kits,
+    far,  # noqa: F811
+    tmp_path,
+):
+    (far.home / 'user_data').mkdir()
+    (tmp_path / 'user_data' / 'types').rename(far.home / 'user_data' / 'types')
+    d = start()
+    before = time.monotonic()
+    d.cmd(f'cv {kits.dir}')
+    assert time.monotonic() - before < 2 and not d.dm.formatted_window
+    far.answers.set()
+    assert d.wait(lambda: d.dm.formatted_window)
+    reading(d)
+    assert d.lines[0] == 'Kit one'
+
+
+# ------------------------------------------------------------------ the icon and the tree
+@pytest.mark.parametrize('size', [(1280, 1024), (640, 360)])
+def test_the_icon_is_the_types_own_under_the_directorys_name(start, kits, size):
+    d = start(size=size)
+    d.cmd(f'cv {kits.dir}')
+    win = reading(d)
+    d.cmd('icon')
+    assert win.icon and win.icon_label() == 'my kit'
+    dots = picture(d.dm, win)
+    k = 2 if size[0] == 1280 else 1
+    assert sum(map(sum, dots)) == ICON.count('#') * k * k
+    assert max(map(sum, dots)) == 24 * k
+
+
+def test_the_tree_names_the_type_and_sees_a_new_mark(start, kits, tmp_path):
+    (tmp_path / 'plain').mkdir()
+    d = start()
+    d.type('opd\n')
+    assert d.wait(lambda: d.dm.cur.tree)
+
+    def types():
+        return {r.name: r.type for r in d.dm.cur.tree.rows}
+
+    assert types()['my kit'] == 'kit' and types()['plain'] == 'dir'
+    d.dm.draw()
+    kits('drawings of kits')
+    (kits.dir / 'index.type').write_text('drawings of kits')
+    assert d.wait(lambda: types()['my kit'] == 'drawings of kits')
+    d.dm.draw()
+    d.prompt()
+    click(d, 'my kit', dx=-16)  # its box still opens it
+    assert d.wait(lambda: 'name' in names(d))
+
+
+def test_wsave_brings_the_page_back(login, kits, tmp_path):  # noqa: F811
+    d = login()
+    assert d.prompt()
+    d.cmd(f'(100,100)dr;(900,700) cv {kits.dir}')
+    reading(d)
+    d.cmd('wsave')
+    assert re.search(r"\(100,100\)dr; \(900,700\) cv '.*/my kit'", saved(tmp_path))
+    d = login()
+    assert d.wait(lambda: any(isinstance(w, TypeWindow) for w in d.dm.windows))
+    win = next(w for w in d.dm.windows if isinstance(w, TypeWindow))
+    assert d.wait(lambda: win.pad.lines[0] == 'Kit one') and win.rect.topleft == (100, 100)
+
+
+# ------------------------------------------------------------------ notes
+@needs_cmark
+def test_a_directory_of_notes_lists_them_by_their_first_lines(start, tmp_path):
+    notes = tmp_path / 'my notes'
+    (notes / 'old').mkdir(parents=True)
+    texts = {
+        'pay him.md': '\n# Pay *the* [man]\nsoon',
+        'b.txt': 'Buy <wood> & 1_000 nails\n',
+        'empty': '',
+        'b.txt.bak': 'Buy nothing\n',
+        'photo.jpg': '\xff\xd8\0',
+        'index.type': 'notes\n',
+        '.hidden': 'x',
+    }
+    for n, (name, text) in enumerate(texts.items()):
+        (notes / name).write_text(text)
+        os.utime(notes / name, (1.7e9 - n * 86400,) * 2)
+    d = start()
+    d.type("cv 'my notes'\n")
+    assert d.wait(lambda: d.dm.formatted_window)
+    reading(d)
+    said = '\n'.join(d.lines)
+    order = ['my notes', 'Pay *the* [man]', 'Buy <wood> & 1_000 nails', 'empty', 'Also here']
+    assert [said.index(s) for s in order] == sorted(said.index(s) for s in order)
+    assert 'old/' in said and 'photo.jpg' in said
+    assert not any(s in said for s in ('nothing', 'index.type', 'hidden'))
+    find(d, 'Pay')
+    d.key(pygame.K_RETURN)
+    assert reading(d).pad.path == str(notes / 'pay him.md')
+
+
+def test_the_types_that_come_with_idaios_are_whole():
+    for kind in dirtypes.types_in('/no/home').values():
+        folder = Path(kind.path)
+        lines = (folder / 'icon').read_text().splitlines()
+        assert len(lines) == dirtypes.ICON[1] and {len(s) for s in lines} == {dirtypes.ICON[0]}
+        assert set(''.join(lines)) == {'.', '#'} and os.path.isfile(kind.script)
+        assert (folder / 'type').read_text().splitlines()[0].strip()
+        assert all(wild._component_regex(s) for s in kind.signs)

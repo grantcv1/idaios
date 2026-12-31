@@ -32,7 +32,7 @@ from .picturewin import PictureWindow
 from .script import Command, Point, ScriptError
 from .session import ShellSession
 from .web import is_address
-from .window import DMError, EditWindow, ShellWindow, View
+from .window import OWN_ENV, DMError, EditWindow, ShellWindow, View
 
 
 def _card_settings(words: list[str]) -> dict[str, str]:
@@ -143,9 +143,6 @@ IN_A_WINDOW = {'CRP', 'DSPST', 'NETMAP'}
 
 #: The mail window's program (MAIL -MENU).
 MENU = [*AEGIS, '-c', 'mail -menu -here']
-
-#: Variables that tell a shell which pad it is in.
-OWN_ENV = {'IDAIOS_DM', 'IDAIOS_PAD'}
 
 #: Commands whose (x,y) point is a place on the screen, not in a pad.
 SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'LINKS', 'WDF', 'WG', 'WM'}
@@ -1186,6 +1183,8 @@ class Commands:
         said = address or name
         anchor = said.partition('#')[2] if names.file_name(said) else ''
         self.open_file(name, path, readonly, formatted, region, anchor)
+        if isinstance(before, FormattedWindow):
+            self.share_folder(before, path)
         if self.instead and not here and self.cur is not before:
             new = isinstance(self.cur, EditWindow) and self.cur.pad.new_file
             self.dm_output = f'{"New file: " if new else "This is "}{self.stand_in(path)}'
@@ -1206,7 +1205,10 @@ class Commands:
         if readonly and os.path.isdir(path):
             page = index_in(path) if formatted else ''
             if not page:
-                self.open_directory(path, region)
+                if formatted:
+                    self.show_directory(path, region)
+                else:
+                    self.open_directory(path, region)
                 return
             run = run and format_of(page) == 'HTML'
             self.open_file(name, page, readonly, formatted, region, anchor, run)

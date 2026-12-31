@@ -40,6 +40,7 @@ What it shows
   nor is a style sheet: the picture's description is shown in [ ].
   A directory with an index.html, index.md or index.adoc: cv and its name
   show that page. If there are several, it is the first in this order.
+  A directory of a type has a page that is made for it (HELP TYPES).
   Formulas and diagrams written as text stay text.
 
   Markdown is read by cmark-gfm and AsciiDoc by asciidoctor, which

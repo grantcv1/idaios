@@ -231,6 +231,11 @@ class FormattedWindow(EditWindow):
         self.pictures: dict[str, Picture | SVG | None] = {}  # None is one that can't be shown
         self.read()
 
+    @property
+    def page(self) -> str:
+        """The file that the text is from."""
+        return self.pad.path or ''
+
     def read(self) -> None:
         self.pad.stamp = stamp_of(self.pad.path)
         self.doc = Formatted(self.pad.path, self.wake, self.screen, self.run)
@@ -276,14 +281,14 @@ class FormattedWindow(EditWindow):
     def file_of(self, src: str) -> str:
         """Where a picture or a link in the file leads on this node, or ''."""
         try:
-            return file_from(self.pad.path, src)
+            return file_from(self.page, src)
         except OSError:
             return ''  # a node that isn't there
 
     def file_for(self, src: str) -> str:
         """The file that a picture is in.  This is asked while the screen is drawn."""
         try:
-            return file_from(self.pad.path, src, ask=False)
+            return file_from(self.page, src, ask=False)
         except OSError:
             return ''  # a node that isn't there
 
@@ -332,7 +337,7 @@ class FormattedWindow(EditWindow):
     def layout_for(self, cell: tuple[int, int]) -> markup.Layout:
         if self.doc.paper:
             return StyledLayout(self.size_of, cell, self.doc.paper)
-        html = format_of(self.pad.path) == 'HTML'
+        html = format_of(self.page) == 'HTML'
         return (webpage.WebLayout if html else markup.Layout)(self.size_of, cell)
 
     def says(self, problem: str) -> str:

@@ -17,7 +17,7 @@ Files and windows
       formatted (HELP MARKDOWN).
       [ext] A web address instead of a name shows that page (HELP WEB).
       [ext] So does the name of a directory that has an index.html, index.md
-      or index.adoc.
+      or index.adoc, or is of a type (HELP TYPES).
   BACK
       [ext] The page that this window showed before (HELP WEB).
       Key: Backspace, in a web page.
