@@ -77,6 +77,8 @@ IdaiOS does not run on macOS, and no Mac has been tried. What may work:
 | `--node-id 7ffa` | The node's ID. Without it, the installer takes it from a host name like `node-7ffa`, or asks. |
 | `--headless` | No screen: the shell and the network only. |
 | `--apps` | Also sets up the borrowed screen for a web browser and other desktop programs. |
+| `--chromium` | Installs Chromium, which `BROWSE` (extension) needs to show web pages that need JavaScript. It takes about 1.1 GB of disk. |
+| `--no-chromium` | Leaves Chromium out, without asking. It doesn't take out one that is there. |
 | `--keep-desktop` | Goes on starting the machine to its desktop; `dm` then runs in a window. |
 | `--no-autologin` | Leaves the console's login alone. |
 | `--no-network` | Leaves the node out of the network: no ssh server, no `//` names. |
@@ -85,6 +87,34 @@ IdaiOS does not run on macOS, and no Mac has been tried. What may work:
 | `--uninstall` | Undoes the automatic login, the start of `dm` and the commands. |
 
 `./install/install.sh --help` lists the rest. You can run it again at any time.
+
+## Chromium, for BROWSE (extension)
+
+`CV` shows most web pages by itself. `BROWSE` is for those that need JavaScript, and has Chromium or
+Google Chrome run them out of sight. Both commands are extensions of Aegis.
+
+On a node with a screen and no such browser, the installer asks whether to add Chromium. The answer is no
+unless you say yes, and it is asked only once. To add it later:
+
+```sh
+cd ~/idaios
+./install/install.sh --chromium
+```
+
+* **Disk:** about 1.1 GB, and as much to download, measured on a PC in December 2026 and much the same
+  for ARM by the sizes in the Snap Store. Chromium itself is 0.2 GB. The rest is the libraries that it brings along, which
+  other snaps can share. An update keeps the version before it as well, so leave room for 2 GB.
+* **It comes from Ubuntu's Snap Store**, as a snap, which keeps itself up to date.
+  `sudo snap remove --purge chromium` takes it out again.
+* **Pages in files:** Ubuntu lets this Chromium read only what is in your home on the same node, and no
+  hidden files. For a page elsewhere, or if your home is on another node, use `CV`.
+* **Google Chrome** does as well, and reads any file, if you would rather have that. Install it yourself, and the installer
+  doesn't ask.
+* **Memory and speed:** Chromium runs only while `BROWSE` fetches a page. Expect it to be slow on a uConsole
+  or a Raspberry Pi 4 or older. It hasn't been tried on any of them, nor on a Jetson.
+* **With `--apps`** it is also the browser for the borrowed screen, so Firefox isn't installed. Type `chromium`
+  there in place of `firefox`.
+* **Not needed** on a node without a screen, or on a Windows PC, where the Chrome or Edge of Windows does it.
 
 ## What it changes on the machine
 

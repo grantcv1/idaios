@@ -11,7 +11,6 @@ from __future__ import annotations
 import os
 import re
 import shutil
-import tempfile
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from itertools import pairwise
@@ -167,10 +166,8 @@ class Formatted(Document):
         return self.page.made(job.screen)
 
     def _after_running(self, address: str) -> str:
-        with tempfile.TemporaryDirectory(
-            prefix='idaios-browser-', ignore_cleanup_errors=True
-        ) as profile:
-            out = self._program(*browser.command(address, profile))
+        with browser.profile() as folder:
+            out = self._program(*browser.command(address, folder))
         if len(out) > web.MOST_PAGE:
             raise DocumentError('is too large to show')
         return out.decode('utf-8', 'replace')

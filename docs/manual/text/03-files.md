@@ -84,7 +84,7 @@ What the page is about comes first, and its menus are at the end. CV doesn't run
 Command: «browse hackaday.com»
 ```
 
-Chrome, Chromium or Edge then runs the page out of sight, and what comes of it opens in the same kind of window. A site that you work in, such as a map or your mail, still needs a real browser. `help web` and `help browse` have the rest.
+Chrome, Chromium or Edge then runs the page out of sight, and what comes of it opens in the same kind of window. If the node has none of them, run the installer again with the option `--chromium`. See Appendix A. A site that you work in, such as a map or your mail, still needs a real browser. `help web` and `help browse` have the rest.
 
 ### Reading Pages That Are Files
 
