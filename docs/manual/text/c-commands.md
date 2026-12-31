@@ -133,6 +133,8 @@ i{commands!lists of}
 | `icon` [*name*] | Turns a window into an icon, or back |
 | `wge`, `wme` | Grow, and move |
 | `wdf` *n* | Sets one of the five standard places |
+| `links` x{} | Shows the window with your links, or puts it away |
+| `link` [*name*] x{} | Makes a link there to what is in this window |
 | `wsave` x{} | Keeps the windows there are for the next log-in |
 | `ap`, `aa` | Turn off the bells: go to the window, or stay |
 | `/text/`, `\text\` | Search forward, backward |

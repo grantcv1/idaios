@@ -29,6 +29,7 @@ Commands that are all ours
   FONT         pick the font for all text
   KEYCARD      the key card on the screen: when it shows, and the keypad on it
   KEYPAD       a numeric keypad as the Apollo's left-hand keys
+  LINKS        a window with links to pages, files and directories
   LOCAL        a language model on one of your own nodes, for ASK
   MARKDOWN     Markdown, AsciiDoc and HTML files as they are meant to be read
   MCP          the tools IdaiOS offers to other programs

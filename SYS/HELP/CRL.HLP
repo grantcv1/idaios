@@ -14,7 +14,7 @@ moves the home. Type a // name to tie a link to one node.
 [ext] The resolution may be a web address too. CV (READ, F9) and BROWSE on
 the link show the page, and so does the right mouse button on its name. An
 address with ; & @ or ' in it goes in quotes. A directory of such links
-keeps the pages that you want to find again.
+keeps the pages that you want to find again: HELP LINKS.
 
 Options
   -R  Replace a link that already exists.
@@ -27,4 +27,4 @@ Examples
 Extensions to Aegis
   Links to web addresses.
 
-See also: DLL, CPL, LD, WEB
+See also: DLL, CPL, LD, LINKS, WEB

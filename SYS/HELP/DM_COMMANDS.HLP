@@ -246,6 +246,12 @@ Keys, files of commands and the rest
       [ext] The size of the text.
   FONT [7x13 | 6x10 | AUTO]
       [ext] The font.
+  LINKS
+      [ext] The window with ~/links in it, or away with it (HELP LINKS).
+      Key: Ctrl+D.
+  LINK [name] [-R]
+      [ext] Make a link in ~/links to the page, file or directory in this
+      window (HELP LINKS).
   CALC
       [ext] A calculator in a window, with keys to click or type.
   CLOCK [-S]
@@ -266,8 +272,8 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, STATUS, SAVER,
-  KEYCARD, WSAVE, CP -WD, ASIDE, BORROW, BACK, BROWSE, ZOOM, TURN, XD -HERE,
-  other programs' text in XC, XD and XP, CPSCR on the DM line (in Aegis it was
+  LINKS, LINK, KEYCARD, WSAVE, CP -WD, ASIDE, BORROW, BACK, BROWSE, ZOOM,
+  TURN, XD -HERE, other programs' text in XC, XD and XP, CPSCR on the DM line (in Aegis it was
   a shell command only) and SHUT -POWEROFF. Messages that go by themselves.
   ENV on the DM line: in Aegis it could only show a variable there, and set one
   in a start-up file.

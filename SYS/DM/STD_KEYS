@@ -42,6 +42,7 @@ kd R1   wp ke
 kd ^I   icon ke                             # into an icon, and back
 kd PAUSE  icon ke
 kd PAUSES tni ke                             # next icon
+kd ^D   links ke                            # the window with ~/links, and away (ours)
 kd ^F   rs ke
 kd PRTSCS  cpscr ke                         # a picture of the screen in ~/screens
 kd ^PRTSC  cpscr ke
