@@ -29,13 +29,14 @@ from ..aegis.node import local_node
 from ..mail.watch import Watch
 from ..net.away import Watch as Away
 from ..net.roll import Roll
-from . import clipboard, dark, editpad, keys, login, settings, status, tryout
+from . import clipboard, dark, editpad, iconfont, keys, login, settings, status, tryout
 from .calcwin import Calculating
 from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, DMError
 from .completing import Choices, Completing, Search
 from .cpo import Job, Jobs
 from .draw import Drawing
 from .editpad import Mark, Pad, PadError
+from .glyphpane import GlyphMouse
 from .keycard import CTRL, SHIFT, KeyCard
 from .links import Links
 from .lock import Lock
@@ -81,6 +82,7 @@ class DisplayManager(
     Links,
     Mouse,
     TreeMouse,
+    GlyphMouse,
     Drawing,
     Lock,
     Saving,
@@ -132,6 +134,7 @@ class DisplayManager(
         self.band: Band | None = None  # the outline, while growing or moving
         self.icon_press: tuple[float, float] | None = None  # the left button went down on an icon
         self.tree_press: Press | None = None  # or in the directory on top of a shell
+        self.glyph_press: ShellWindow | None = None  # or on the character in EDFONT
         self.own_slots: dict[int, pygame.Rect] = {}  # default positions set with WDF
         self.starting = False  # while startup_dm runs
         self.standing_in = False  # and its windows are only for the commands after them
@@ -170,6 +173,7 @@ class DisplayManager(
         self.nodes_off = Away()
         self.alarms = alarm.Listener(lambda: self.state != 'login', self._wake)
         self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
+        self.signed = False  # a picture is being made, which has the name in it
         self.asking: tuple[Ask, Callable[[], object]] | None = None
         self.waiting_commands: list[tuple[Window | Job, str]] = []
         self.mask_dm = False
@@ -368,6 +372,7 @@ class DisplayManager(
         self.input_h = ch + 8
         self.pad_x = 3
         self.icon_w, self.icon_h = (60, 60) if H >= 600 else (52, 40)
+        self.read_icons()
         # What a shell window that fills the screen holds: a transcript over one input line.
         self.cols = max(20, (self.win.w - 4 - 2 * self.pad_x) // cw)
         body = self.win.h - 4 - self.legend_h - 8
@@ -471,7 +476,7 @@ class DisplayManager(
         self.dm_prompt = 'Command: '
         self.mask_dm = False
         self.clear_dm_line()
-        problem = self.keys.load()
+        problem = self.keys.load() or self.read_icons()
         kept = settings.load()
         self.status.on = kept.get('status') != 'off'
         self.status.hours = 24 if kept.get('hours') == '24' else 12
@@ -495,6 +500,11 @@ class DisplayManager(
             self.open_saved(kept_windows, first)
         if problem:
             self.dm_output = problem
+
+    def read_icons(self) -> str:
+        """Read the icons' font, the user's own too.  Returns a complaint or ''."""
+        self.icons, problem = iconfont.load(small=self.icon_h < 60)
+        return problem
 
     def start_shell(
         self,
@@ -585,7 +595,7 @@ class DisplayManager(
         self.stack.clear()
         self.own_slots.clear()
         self.colors = 0
-        self.band = self.desk = self.icon_press = self.tree_press = None
+        self.band = self.desk = self.icon_press = self.tree_press = self.glyph_press = None
         self.cur = self.last = self.source = None
         self.cmd_cms(None)
         self.old_mark = self.echo = self.flash = self.drag = self.marking = None

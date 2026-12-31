@@ -194,6 +194,7 @@ def load_commands() -> None:
         calc,
         compare,
         cpscr,
+        edfont,
         files,
         format,
         help,

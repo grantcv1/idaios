@@ -13,7 +13,7 @@ arrow keys, the mouse and any key you define all work on it alike.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import pygame
 
@@ -322,12 +322,36 @@ class WindowManager:
         # else the only thing on the screen is this icon, and the cursor is on it
 
     def cmd_icon(self, cmd: Command) -> None:
-        """ICON [name] [-I|-W]: a window into an icon, or an icon into a window."""
+        """ICON [name] [-I|-W] [-C char]: a window into an icon, or an icon into a window.
+        ICON -R only reads the icons' font again.  With -C an icon stays one, and only
+        its picture changes."""
+        problem = self.read_icons()  # its owner may have just drawn a new one
+        if '-R' in cmd.options:  # that was all; EDFONT says this when it has saved them
+            self.dm_output = problem or self.dm_output
+            return
+        cmd, ch = self.icon_chosen(cmd)
         win = self.named(cmd)
-        if '-W' in cmd.options or (win.icon and '-I' not in cmd.options):
+        win.icon_char = ch or win.icon_char
+        if '-W' in cmd.options or (win.icon and not ch and '-I' not in cmd.options):
             self.open_window(win)
         else:
             self.make_icon(win)
+        if problem:
+            self.dm_output = problem
+
+    def icon_chosen(self, cmd: Command) -> tuple[Command, str]:
+        """The character after -C, and the command without it."""
+        if '-C' not in cmd.options:
+            return cmd, ''
+        at = [w.upper() for w in cmd.words].index('-C')
+        ch = cmd.words[at + 1] if at + 1 < len(cmd.words) else ''
+        if len(ch) != 1:
+            raise DMError("-C needs one character, such as ICON -C '!'")
+        if ch not in self.icons.glyphs:
+            there = ' '.join(sorted(self.icons.glyphs)) or 'none'
+            raise DMError(f'there is no icon "{ch}".  There are: {there}')
+        before = sum(w.upper() not in cmd.options for w in cmd.words[:at])
+        return replace(cmd, args=cmd.args[:before] + cmd.args[before + 1 :]), ch
 
     def cmd_wi(self, cmd: Command) -> None:
         """WI [name] [-I|-W]: out of sight altogether, and back."""

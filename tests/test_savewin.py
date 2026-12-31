@@ -176,6 +176,16 @@ def test_icons_hidden_windows_the_clock_and_markdown(login, tmp_path):
     assert all(w.pad.readonly for w in md_windows)
 
 
+@pytest.mark.parametrize('ch', ['$', '&'])
+def test_the_picture_that_icon_c_chose_comes_back(login, ch):
+    d = login()
+    d.cmd('calc')
+    d.cmd(f"icon -c '{ch}'")
+    d.cmd('wsave')
+    d = login()
+    assert [w.icon_char for w in d.dm.windows if w.icon] == [ch]
+
+
 def test_programs_are_written_with_a_hash_and_help_is_left_out(login, tmp_path):
     d = login()
     d.type('help wsave\n')

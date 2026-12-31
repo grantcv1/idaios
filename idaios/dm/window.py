@@ -119,6 +119,7 @@ class Window:
         self.color = 0
         self.icon = False
         self.icon_xy: tuple[int, int] | None = None
+        self.icon_char = ''  # the picture that ICON -C chose for it
         self.hidden = False  # WI: neither a window nor an icon
         self.text_size = (0, 0)
         self.saved_as = -1  # the line for it in the file that WSAVE wrote
@@ -251,6 +252,8 @@ class ShellWindow(Window):
         self.figures = None  # what DSPST or NETMAP shows here while it runs (see pictures)
         self.tree = None  # the directory on top (see treewin)
         self.links = False  # it is the window of LINKS
+        self.glyph = None  # the character that EDFONT is drawing (see glyphpane)
+        self.bare = False  # GRAPHICS has put away what is on top, for the transcript alone
         self.dragged = ''  # the command that a drag in it has typed
         self.autoclose = command is None  # close when the shell ends (WC -A, WC -S)
         self.crp = self.arrived = False
@@ -311,7 +314,25 @@ class ShellWindow(Window):
             return ('DOC ' if kind == 'docker' else '') + id.upper()
         if self.command:
             return os.path.basename(self.command[0]).upper()
-        return 'DIR' if self.tree else 'SHELL'
+        return 'EDFONT' if self.glyph else 'DIR' if self.tree else 'SHELL'
+
+    def has_graphics(self) -> bool:
+        """Is there something that GRAPHICS can put away?"""
+        return bool(self.glyph or self.tree)
+
+    def on_top(self):
+        """What is shown above the transcript: EDFONT's character, or OPD's directory."""
+        return None if self.bare else self.glyph or self.tree
+
+    def return_shows_graphics(self) -> bool:
+        """They are put away, and Return on the empty line is not an answer to a program."""
+        waits = self.transcript.partial_text == 'Edfont> ' if self.glyph else self.at_prompt
+        return self.bare and self.in_pad.lines == [''] and waits
+
+    def show_graphics(self, on: bool) -> None:
+        self.bare = not on
+        if self.text_size[1]:
+            self.layout(*self.text_size)
 
     def chatting(self) -> bool:
         return self.asking and self.session is not None
@@ -321,12 +342,12 @@ class ShellWindow(Window):
         input lines take their room from it."""
         super().layout(cols, rows)
         self.inp.rows = max(1, min(self.in_pad.count, rows // 3))
-        if self.tree:
-            rows = self.tree.share(rows)
+        if top := self.on_top():
+            rows = top.share(rows)
         self.out.rows = max(1, rows - (self.inp.rows - 1))
 
-    def tree_places(self, area: pygame.Rect, ch: int) -> tuple[pygame.Rect, int]:
-        """The transcript's rectangle under a tree.  ``area`` is what it has without one."""
+    def top_places(self, area: pygame.Rect, ch: int) -> tuple[pygame.Rect, int]:
+        """The transcript's rectangle under what is on top.  ``area`` is what it has without one."""
         grown = (self.inp.rows - 1) * ch
         tall = self.out.rows * ch + 7
         return pygame.Rect(area.x, area.bottom - grown - tall, area.w, tall), grown
@@ -411,8 +432,11 @@ class ShellWindow(Window):
             pass
         elif kind == 'tree':
             self.take_tree(what)
+        elif kind == 'edfont':
+            self.take_glyph(what)
         elif kind == 'node':  # CRP went there, or came back
             self.take_tree('')
+            self.take_glyph('')
             self.node, self.asking = what, False
             self.directories = _directories('')
         elif kind == 'ask':
@@ -441,8 +465,25 @@ class ShellWindow(Window):
             self.tree = tree
         else:
             self.tree = None
-        if had != (self.tree is not None) and self.text_size[1]:
-            self.layout(*self.text_size)
+        if had != (self.tree is not None):
+            self.show_graphics(True)
+
+    def take_glyph(self, what: str) -> None:
+        """EDFONT says what it is drawing, or that it has ended ('')."""
+        from .glyphpane import GlyphPane
+
+        had = self.glyph is not None
+        if what:
+            glyph = self.glyph or GlyphPane()
+            try:
+                glyph.take(what)
+            except (ValueError, KeyError, TypeError, IndexError, OverflowError):
+                return
+            self.glyph = glyph
+        else:
+            self.glyph = None
+        if had != (self.glyph is not None):
+            self.show_graphics(True)
 
     def set_hold(self, on: bool) -> None:
         """Hold freezes the output, and lines typed meanwhile wait in the input pad."""

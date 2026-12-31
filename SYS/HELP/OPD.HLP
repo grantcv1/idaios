@@ -59,6 +59,9 @@ Commands without a name
 
   Names that fit a wildcard are shown reversed while you type it.
 
+Ctrl+E puts the tree away and leaves the transcript. Return on an empty line
+brings it back. Meanwhile commands need their names typed.
+
 COPY (F2) at the prompt takes the selected names, in full, one to a line.
 
 The tree and the working directory go together: opening a directory with the

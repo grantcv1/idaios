@@ -66,6 +66,7 @@ class Links:
             self.cursor_leaves(win)
         else:
             self.open_window(win)
+            win.show_graphics(True)  # a window of links without them would be no answer
             self.go_view(win.inp)
             if region is not None:
                 self.set_rect(win, region)
@@ -107,7 +108,8 @@ class Links:
         if isinstance(win, EditWindow) and not (win.pad.new_file or win.pad.mail):
             path = win.pad.path
         elif isinstance(win, ShellWindow) and win.session:
-            chosen = win.tree.selected if win.tree else []
+            # names that are out of sight, by Ctrl+E or under EDFONT's drawing, aren't meant
+            chosen = win.tree.selected if win.tree and win.on_top() is win.tree else []
             if len(chosen) > 1:
                 raise DMError('LINK is for one name at a time')
             if chosen:
