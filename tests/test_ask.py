@@ -56,7 +56,7 @@ def test_commands_that_only_look_run_at_once(home, line):
     'line',
     [
         'dlt scratch',
-        'shut',
+        'xdmc shut',
         'chpat a b',
         'crd new',
         'catf a > b',
@@ -127,7 +127,7 @@ def test_a_yes_for_all_never_covers_deleting(home):
         'crd x; dlt y',
         'sudo x',
         'chpat a b',
-        'shut',
+        'xdmc shut',
         '^cmd x',
         'sigp 12 -s',
         'kill 12',

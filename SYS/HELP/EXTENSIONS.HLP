@@ -29,6 +29,7 @@ Commands that are all ours
   FONT         pick the font for all text
   KEYCARD      the key card on the screen: when it shows, and the keypad on it
   KEYPAD       a numeric keypad as the Apollo's left-hand keys
+  LINKS        a window with links to pages, files and directories
   LOCAL        a language model on one of your own nodes, for ASK
   MARKDOWN     Markdown, AsciiDoc and HTML files as they are meant to be read
   MCP          the tools IdaiOS offers to other programs
@@ -39,6 +40,7 @@ Commands that are all ours
   SCALE        make the text bigger or smaller
   SEL          select names in the tree that OPD shows
   STATUS       Wi-Fi, Bluetooth, battery and the time at the lower right
+  TYPES        directories that show what is in them, by a script and an icon
   UNSEL        let go of the names that SEL selected
   VERSION      show the version; idaios-update moves to another
   WEB          web pages in windows, with their style sheets and links
@@ -52,24 +54,28 @@ In every command
 
 The same name, but Aegis did something else
   CPT          -DU, and -R leaves the target's other files alone
+  CRTY         types are for directories, with a script and an icon; Aegis:
+               for files, with a program
+  DLTY         types of directories; Aegis: of files
+  INTY         types of directories, also from a zip file; Aegis: of files
+  LTY          types of directories; Aegis: of files
   LVOLFS       -A adds memory file systems; Aegis: the whole network
   SHUT         returns to Linux; Aegis: shut the node down. -POWEROFF
   ULKOB        -F ends the process that has the lock, after asking
 
 Additions to Aegis commands
   ACL          rights come from Linux permissions
-  CE           at the $ prompt, with wildcards and several names
   CHHDIR       a link in /user on every node
   CHN          -L
   CHPAT        -I, and -OUT = to change a file in place
   CPF          -L
-  CPSCR        PNG files, a name of its own, -R; also a DM command, with keys
+  CPSCR        PNG files, a name of its own, -R; keys for it
+  CRD          -TYPE
   CRL          A web address, which the link then leads to
-  CRP          Docker containers; //node without -ON; LO comes back
+  CRP          Docker containers; //node without -ON
   CSR          /SYS/COM and the Linux PATH in the default list
   CTNODE       -AT, -LOGIN, network codes, telling the other nodes
-  CV           directories, pictures, PDFs, Markdown, web pages; at the $
-               prompt, wildcards
+  CV           directories, pictures, PDFs, Markdown, web pages
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
   ED           the reason after the ?; a status for scripts
@@ -82,9 +88,8 @@ Additions to Aegis commands
   LCNODE       containers, silent nodes, nodes not added yet; the cable in -ME
   LD           types binary and elf; -DTC; containers in LD //
   LLKOB        the process that holds each lock
-  LO           at the $ prompt
   MAIL         Apollo's was a separate product; the options and window are ours
-  MTVOL        what W, S and F mean; the list; /windows and other drives; images
+  MTVOL        what W, S and F mean; the list; /windows, other drives; images
   MVF          -L
   PRF          finds printers itself, on any node; -SIDES; PDFs and pictures
   PST          -ALL, -U, -LONG
@@ -97,6 +102,7 @@ Additions to Aegis commands
   TZ           changes this shell, not the node
   UCTNODE      takes the node out on every node
   WBAK         a folder as the tape; incremental backups go by the tape
+  XDMC         what the shell says to a DM command typed at the $ prompt
 
 The shell, the DM and the network
   DM           the dm program and its options, two screens, rescued pads

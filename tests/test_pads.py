@@ -946,7 +946,7 @@ def test_edit_from_the_shell_uses_its_directory(d, tmp_path):
     assert d.prompt()
     d.type('wd sub\n')
     assert d.prompt()
-    d.type("ce 'a b;c'\n")
+    d.type('xdmc ce "\'a b;c\'"\n')
     assert d.wait(lambda: len(d.dm.windows) == 2), d.dm.dm_output
     assert d.lines == ['hi'] and d.dm.cur.pad.path == str(tmp_path / 'sub' / 'a b;c')
 

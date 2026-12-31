@@ -23,7 +23,7 @@ f{fkeys} shows Apollo's DM keys as they are on the function keys. x{} i{keys!tab
 | F9 | k{READ} | `cv` | read the name here | `cv -here` |
 | F10 | k{EDIT} | `ce` | k{SAVE} | `pw` |
 | F11 | k{EXIT} | `pw; wc -q` | k{ABORT} | `wc -q` |
-| F12 | k{HOLD} | `wh` | k{HELP} | `help dm_keys` |
+| F12 | k{HOLD} | `wh` | k{HELP} | `cv /SYS/HELP/DM_KEYS.HLP` |
 
 Apollo's own F1 to F8 are CTRL/F1 to CTRL/F8. They are free for you, except in the mail window, where they pick its boxes. There, CTRL and SHIFT pressed together write out a short command. x{}
 
@@ -56,6 +56,7 @@ Hold down Ctrl or Shift by itself to see all of this on the screen, as a key car
 | Key | What it does |
 |---|---|
 | CTRL/P | k{POP}: brings the window to the top, or sends it to the bottom |
+| CTRL/D x{} | The window with your links, and away with it |
 | CTRL/I | Turns the window into an icon, and back |
 | CTRL/Y | The same as k{EXIT} |
 | CTRL/N | The same as k{ABORT} |

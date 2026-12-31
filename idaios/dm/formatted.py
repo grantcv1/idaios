@@ -58,7 +58,7 @@ NOT_THE_TEXT = 'This is how the file reads.  EDIT (F10) opens its text.'
 PROGRAMS = {'Markdown': 'cmark-gfm', 'AsciiDoc': 'asciidoctor'}  # and the Ubuntu packages
 
 _FRONT_MATTER = re.compile(r'\A---[ \t]*\n(.*?\n)---[ \t]*(?:\n|\Z)', re.S)
-INDEXES = ('index.html', 'index.htm')
+INDEXES = ('index.html', 'index.htm', 'index.md', 'index.adoc')  # the first of these
 DARK = 0.18  # how light a paper is at most to be drawn black where there are no colors
 
 _ELSEWHERE = re.compile(r'[A-Za-z][A-Za-z0-9+.-]*:')  # https:, mailto:
@@ -80,7 +80,7 @@ def needs(what: str) -> str:
 
 
 def index_in(path: str) -> str:
-    """The page that a directory has for those who look at it with a browser, or ''."""
+    """The page that a directory has for those who come to read, or ''."""
     found = (os.path.join(path, name) for name in INDEXES)
     return next((f for f in found if os.path.isfile(f)), '')
 
@@ -231,6 +231,11 @@ class FormattedWindow(EditWindow):
         self.pictures: dict[str, Picture | SVG | None] = {}  # None is one that can't be shown
         self.read()
 
+    @property
+    def page(self) -> str:
+        """The file that the text is from."""
+        return self.pad.path or ''
+
     def read(self) -> None:
         self.pad.stamp = stamp_of(self.pad.path)
         self.doc = Formatted(self.pad.path, self.wake, self.screen, self.run)
@@ -276,14 +281,14 @@ class FormattedWindow(EditWindow):
     def file_of(self, src: str) -> str:
         """Where a picture or a link in the file leads on this node, or ''."""
         try:
-            return file_from(self.pad.path, src)
+            return file_from(self.page, src)
         except OSError:
             return ''  # a node that isn't there
 
     def file_for(self, src: str) -> str:
         """The file that a picture is in.  This is asked while the screen is drawn."""
         try:
-            return file_from(self.pad.path, src, ask=False)
+            return file_from(self.page, src, ask=False)
         except OSError:
             return ''  # a node that isn't there
 
@@ -332,7 +337,7 @@ class FormattedWindow(EditWindow):
     def layout_for(self, cell: tuple[int, int]) -> markup.Layout:
         if self.doc.paper:
             return StyledLayout(self.size_of, cell, self.doc.paper)
-        html = format_of(self.pad.path) == 'HTML'
+        html = format_of(self.page) == 'HTML'
         return (webpage.WebLayout if html else markup.Layout)(self.size_of, cell)
 
     def says(self, problem: str) -> str:

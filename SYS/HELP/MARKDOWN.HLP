@@ -6,7 +6,7 @@ READ (F9) and CV show a file whose name ends in .md, .markdown, .adoc,
 .asciidoc, .html, .htm or .xhtml formatted: with headings, lists, tables,
 links and pictures instead of the marks for them. The legend says (formatted).
 
-  $ cv README.md
+  Command: cv README.md
 
 For the text with its marks, use EDIT (F10), or the right mouse button or
 Shift+F9 on the name. Both forms can be open side by side. When you save
@@ -36,9 +36,11 @@ What it shows
   HTML as a page from the web is shown (HELP WEB): with its style sheets,
   if they are files, what it is about first, menus last, and no programs
   run. BROWSE runs them (HELP BROWSE). Links lead to files too.
-  A directory with an index.html: cv and its name show that page.
   Pictures that are files on your nodes. One from the web is not fetched,
   nor is a style sheet: the picture's description is shown in [ ].
+  A directory with an index.html, index.md or index.adoc: cv and its name
+  show that page. If there are several, it is the first in this order.
+  A directory of a type has a page that is made for it (HELP TYPES).
   Formulas and diagrams written as text stay text.
 
   Markdown is read by cmark-gfm and AsciiDoc by asciidoctor, which

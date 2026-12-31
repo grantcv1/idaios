@@ -4,7 +4,7 @@ Show a clock in a small window.
 
   [region] CLOCK [-S]
 
-A DM command: on the DM line (press CMD, F1) or typed in a shell pad. The
+A DM command: type it on the DM line (press CMD, F1). The
 clock goes to the right of the screen, and you go on where you were. It
 has no legend: drag it from anywhere inside to move it, and by an edge or
 a corner to grow it. As an icon it still shows the time.
@@ -12,10 +12,11 @@ a corner to grow it. As an icon it still shows the time.
   -S    With a hand for the seconds.
 
 WC CLOCK takes it away. To have one each time you log in, put a line that
-says clock in ~/user_data/startup_dm or ~/user_data/sh/login.
+says clock in ~/user_data/startup_dm.
 
 Examples
-  $ clock
+  Command: clock
+  $ xdmc clock
   Command: (900,20)dr; (1100,240) clock -s
 
 Extensions to Aegis

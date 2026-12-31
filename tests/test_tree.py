@@ -127,7 +127,7 @@ def test_two_quick_clicks_open_a_link_to_a_web_page(dm, monkeypatch):
     assert next(r for r in dm.dm.cur.tree.rows if r.name == name).kind == 'file'
     click(dm, name)
     click(dm, name)
-    assert said(dm, 'cv page') and dm.wait(lambda: opened == ['https://x.y/z'])
+    assert said(dm, 'xdmc cv page') and dm.wait(lambda: opened == ['https://x.y/z'])
 
 
 def test_a_click_types_nothing_into_a_program(dm):
@@ -258,7 +258,7 @@ def test_the_right_button_opens_a_directory_in_a_window_of_its_own(dm):
     first = dm.dm.cur
     click(dm, 'box', button=3)
     assert dm.wait(lambda: dm.dm.cur is not first and dm.dm.cur.tree and 'a.txt' in names(dm))
-    assert '$ cv box' in first.transcript.lines
+    assert '$ xdmc cv box' in first.transcript.lines
 
 
 def test_edit_and_read_take_the_selected_name(dm):
@@ -267,7 +267,7 @@ def test_edit_and_read_take_the_selected_name(dm):
     said(dm, 'sel z.txt')
     dm.key(driver.F[10])
     assert dm.wait(lambda: dm.dm.cur is not shell and dm.lines[:1] == ['z.txt'])
-    assert '$ ce z.txt' in shell.transcript.lines and not dm.dm.cur.pad.readonly
+    assert '$ xdmc ce z.txt' in shell.transcript.lines and not dm.dm.cur.pad.readonly
 
 
 def test_edit_asks_for_a_name_when_none_is_selected(dm):
@@ -434,3 +434,66 @@ def test_a_command_does_not_wait_for_the_node_that_the_tree_asks(dm, monkeypatch
     monkeypatch.setattr(ShellSession, 'shell_reads', lambda self, prompted: False)
     dm.type('args hello\n')
     assert dm.wait(lambda: 'hello' in dm.dm.transcript.lines, 3)
+
+
+def box(d, name):
+    click(d, name, dx=-8)
+
+
+def twice(d, name):
+    click(d, name)
+    click(d, name)
+
+
+def framed(key):
+    def press(d, name):
+        tree = d.dm.cur.tree
+        tree.go(next(i for i, r in enumerate(tree.rows) if r.name == name))
+        d.key(key)
+
+    return press
+
+
+def typed(verb):
+    def enter(d, name):
+        row = next(r for r in d.dm.cur.tree.rows if r.name == name)
+        d.type(f"{verb} '{row.full}'\n")
+
+    return enter
+
+
+@pytest.mark.parametrize(
+    'opens, closes',
+    [
+        (box, box),
+        (twice, twice),
+        (framed(pygame.K_RETURN), framed(pygame.K_RETURN)),
+        (framed(pygame.K_RIGHT), framed(pygame.K_LEFT)),
+        (typed('wd'), typed('cld')),
+        (typed('opd'), typed('cld')),
+    ],
+    ids=['box', 'two clicks', 'Return', 'arrows', 'wd', 'opd'],
+)
+@pytest.mark.parametrize('which', ['top', 'box', 'deep', 'road'])
+def test_what_was_closed_opens_again(dm, which, opens, closes):
+    """Also the directory that you are in, where WD goes nowhere new."""
+    (dm.home / 'road').symlink_to('other')
+    dm.type('opd box\n')
+    assert dm.wait(lambda: 'deep' in names(dm) and any(n.startswith('road') for n in names(dm)))
+    dm.prompt()
+    rows = dm.dm.cur.tree.rows
+    name = rows[0].name if which == 'top' else next(n for n in names(dm) if n.startswith(which))
+    inside = {'top': 'box', 'box': 'a.txt', 'deep': 'c.txt', 'road': 'x'}[which]
+    if which not in ('top', 'box'):
+        opens(dm, name)
+        assert dm.wait(lambda: inside in names(dm))
+        dm.prompt()
+    dm.type(f"wd '{next(r.full for r in dm.dm.cur.tree.rows if r.name == name)}'\n")
+    dm.prompt()
+    for _ in range(2):
+        closes(dm, name)
+        assert dm.wait(lambda: inside not in names(dm)), dm.dm.transcript.lines
+        dm.prompt()
+        opens(dm, name)
+        assert dm.wait(lambda: inside in names(dm)), dm.dm.transcript.lines
+        dm.prompt()

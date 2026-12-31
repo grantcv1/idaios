@@ -26,6 +26,9 @@ from .editpad import Pad, char_col, visual_col
 from .pad import Transcript
 from .session import ShellSession
 
+#: Variables that tell a shell which pad it is in.
+OWN_ENV = {'IDAIOS_DM', 'IDAIOS_PAD'}
+
 
 class DMError(Exception):
     """A command failed; the text goes to the DM output area."""
@@ -155,6 +158,8 @@ class Window:
 
 class EditWindow(Window):
     addresses: Collection[str] = ()  # on the web, if it is from there
+    # a TemporaryDirectory that the file is in, which lasts as long as the windows that have it
+    folder: object = None
 
     def __init__(self, pad: Pad) -> None:
         super().__init__()
@@ -245,6 +250,7 @@ class ShellWindow(Window):
         self.alarm = 0  # it wrote something while it was partly out of sight: which alarm that was
         self.figures = None  # what DSPST or NETMAP shows here while it runs (see pictures)
         self.tree = None  # the directory on top (see treewin)
+        self.links = False  # it is the window of LINKS
         self.dragged = ''  # the command that a drag in it has typed
         self.autoclose = command is None  # close when the shell ends (WC -A, WC -S)
         self.crp = self.arrived = False

@@ -4,7 +4,7 @@ Put IdaiOS aside, and have Ubuntu's desktop or Windows on the screen.
 
   ASIDE [-F]
 
-A DM command: on the DM line (press CMD, F1) or typed in a shell pad.
+A DM command: type it on the DM line (press CMD, F1).
 DESKTOP, its first name, does the same.
 
 On a node with Ubuntu's desktop, IdaiOS closes and the desktop's log-in

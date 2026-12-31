@@ -192,7 +192,7 @@ def test_the_status_command(d):
 
 def test_from_the_shell(d):
     assert d.prompt()
-    d.type('status -24\n')
+    d.type('xdmc status -24\n')
     assert d.wait(lambda: d.dm.status.hours == 24)
 
 

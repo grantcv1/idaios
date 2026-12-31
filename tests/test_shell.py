@@ -308,7 +308,7 @@ def test_extensions_to_aegis_are_marked():
     assert set(re.findall(row, listing.split(section)[0], re.M)) == marked
 
     commands = commands_text()
-    assert re.search(r'^  SCALE .*\[ext\]', commands, re.M)
+    assert re.search(r'^  NETMAP .*\[ext\]', commands, re.M)
     assert not re.search(r'^  LD .*\[ext\]', commands, re.M)
 
 
@@ -325,7 +325,8 @@ def test_dm_command_outside_dm(sh):
 
 def test_dm_command_under_dm(sh):
     sh.shell.under_dm, sh.shell.dm_token = True, 'idaios-k3y'
-    assert sh('lo') == '\x1b]idaios;idaios-k3y;dm;LO\x07'
+    note = '\x1b]idaios;idaios-k3y;{};{}\x07'
+    assert sh('xdmc lo') == note.format('from', sh.shell.cwd) + note.format('dm', 'lo')
 
 
 def test_casemode(sh, files):

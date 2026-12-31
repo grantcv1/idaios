@@ -63,7 +63,7 @@ What it can do here (Claude; a local model can only look)
   at things without asking: LD, CATF, FPAT, PST and the like. Anything
   else, Linux programs included, it shows you first and waits for y or n.
   g says yes to that command until the question is answered. Deleting,
-  CHPAT, SHUT and SIGP are asked about every time. A file it writes over
+  CHPAT, SIGP and XDMC are asked about every time. A file it writes over
   is kept as NAME.bak.
 
 What leaves this node

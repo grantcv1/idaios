@@ -5,8 +5,8 @@ The screen saver: a line that wanders over a black screen, with a trail.
   SAVER [n | OFF | -LOCK | -NOLOCK | -S]
 
 It starts by itself when nobody has touched the keyboard or the mouse for
-10 minutes. SAVER alone starts it now. It is a DM command: on the DM line
-(press CMD, F1) or typed in a shell pad.
+10 minutes. SAVER alone starts it now. It is a DM command: type it on the DM
+line (press CMD, F1).
 
   n       Start after n minutes.
   OFF     Don't start by itself. SAVER alone still works.
@@ -45,9 +45,9 @@ What it doesn't protect
   again. After SHUT, Linux is open to anybody.
 
 Examples
-  $ saver
-  $ saver 5
-  $ saver -nolock
+  Command: saver
+  Command: saver 5
+  Command: saver -nolock
 
 The settings are kept for next time. In a window on a Linux or Windows
 desktop the line comes only when you type SAVER. A browser or other

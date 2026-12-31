@@ -19,11 +19,15 @@ This appendix lists the commands that you need most, by what they are for. `help
 | CRD | CREATE_DIRECTORY | Creates a directory |
 | CRF | CREATE_FILE | Creates an empty file |
 | CRL | CREATE_LINK | Creates a link |
+| CRTY x{} | CREATE_TYPE | Makes a type of directory |
 | DLF | DELETE_FILE | Deletes files |
 | DLL | DELETE_LINK | Deletes links |
 | DLT | DELETE_TREE | Deletes a directory and what is in it |
+| DLTY x{} | DELETE_TYPE | Deletes a type of directory |
 | EDACL | EDIT_ACCESS_CONTROL_LIST | Changes who may use a file |
+| INTY x{} | INSTALL_TYPE | Installs a type of directory that somebody has made |
 | LD | LIST_DIRECTORY | Lists a directory |
+| LTY x{} | LIST_TYPES | Lists the types of directories |
 | MVF | MOVE_FILE | Moves files |
 | ND | NAMING_DIRECTORY | Shows or changes what `~` means |
 | OPD x{} | OPEN_DIRECTORY | Shows a directory at the top of the window, as a tree |
@@ -120,7 +124,8 @@ i{commands!lists of}
 | Command | What it does |
 |---|---|
 | `ce` *name* | Edits a file |
-| `cv` *name* | Reads a file, or shows a picture, an SVG drawing or a PDF x{}, or a Markdown, AsciiDoc or HTML file formatted x{}, or a web page x{}, or the `index.html` of a directory x{} |
+| `cpo` *command* | Runs a program or a shell command without a window |
+| `cv` *name* | Reads a file, or shows a picture, an SVG drawing or a PDF x{}, or a Markdown, AsciiDoc or HTML file formatted x{}, or a web page x{}, or the index page of a directory x{}, or the page of its type x{} |
 | `back` x{} | Shows the page that this window showed before |
 | `browse` *address* or *name* x{} | Shows a web page, or one in a file, after its programs have run |
 | `zoom`, `turn` x{} | Change how a picture or a PDF is seen |
@@ -133,6 +138,8 @@ i{commands!lists of}
 | `icon` [*name*] | Turns a window into an icon, or back |
 | `wge`, `wme` | Grow, and move |
 | `wdf` *n* | Sets one of the five standard places |
+| `links` x{} | Shows the window with your links, or puts it away |
+| `link` [*name*] [*address*] x{} | Makes a link there, to what is in this window or to a web address |
 | `wsave` x{} | Keeps the windows there are for the next log-in |
 | `ap`, `aa` | Turn off the bells: go to the window, or stay |
 | `/text/`, `\text\` | Search forward, backward |
@@ -150,7 +157,6 @@ i{commands!lists of}
 | `env` *name* [*value*] | Shows a variable, or sets it for the shells to come |
 | `mono` [`-on`] [`-off`] | Black and white, or colors |
 | `inv`, `bgc` [`-on`] [`-off`] | After `mono`: windows white on black; the desktop grey |
-| `cpscr` [*name*] x{} | Copies the screen to a file, as a picture |
 | `lo` | Logs off |
 | `shut` | Leaves IdaiOS |
 | `aside` x{}, `calc` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |

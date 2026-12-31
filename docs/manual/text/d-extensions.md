@@ -19,6 +19,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | CLOCK | Shows a clock |
 | FONT | Picks the font for all text |
 | KEYCARD | Shows the key card to stay, or sets which keys bring it up and whether the numeric keypad is on it |
+| LINKS, LINK | A window with the links you use most, and making one |
 | NETMAP | Draws a map of the nodes and their containers |
 | OPD, CLD, SEL, UNSEL | Show a directory at the top of a shell's window, open and close directories in it, and select names. The mouse types them. |
 | SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
@@ -29,7 +30,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 | WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
-Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is.
+Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
 
 ## Commands That Work Differently
 
@@ -40,6 +41,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | SHUT | Returns to Linux. -POWEROFF turns the node off. | Shut the node down |
 | CPT -R | Copies over the target and leaves its other files alone | Deleted the target first. -MS did what -R does here. |
 | CPT -DU | Copies only files that are newer | Not in CPT. In CPF, -DU meant something else. |
+| CRTY, INTY, LTY, DLTY | For types of directories, each with a script and an icon | For types of files, each with a program |
 | LVOLFS -A | Adds the file systems in memory | Reported on the whole network |
 | LD -DTC | When the attributes last changed | When the file was created |
 | CHN, CPF, MVF -L | Lists what is done | CHN used -S; CPF and MVF used -LF |
@@ -52,13 +54,14 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 
 | Command | What we added |
 |---|---|
-| CE, CV | At the `$` prompt, with wildcards and several names; CV shows directories, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the `index.html` of a directory |
+| CV | Shows directories, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the index page of a directory or the page of its type |
 | CHHDIR | Changes a link in `/user`, on every node |
 | CHPAT | -I, and -OUT = to change a file in place |
+| CRD | -TYPE |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
-| CPSCR | PNG files; a name with the node and the time; -R; the DM command and its keys |
+| CPSCR | PNG files; a name with the node and the time; -R; its keys |
 | CRL | A web address, which the link then leads to |
-| CRP | Containers; a `//` name without -ON; LO to come back; windows opening on your own screen |
+| CRP | Containers; a `//` name without -ON; windows opening on your own screen |
 | CSR | `/SYS/COM` and the Linux PATH |
 | CTNODE | -AT, -LOGIN, network codes, telling the other nodes |
 | DATE | -UTC |
@@ -71,7 +74,6 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
 | LD | The types `binary` and `elf`; containers in `ld //` |
 | LLKOB | The process that holds each lock |
-| LO, SHUT | At the `$` prompt |
 | MAIL | All of the options and what they do, and the mail window. Apollo's mail was a separate product (see the end of this appendix). |
 | MTVOL, DMTVOL | What the letters W, S and F stand for; the list of volumes; drives of Windows, with C: as `/windows`; images of disks; -FU ending the processes that use the volume |
 | PRF | Finding printers by itself; printing through another node without being told; part of a printer's name; PDF files and pictures; -SIDES; -READ and -CANCEL outside the prompt; HELP at the prompt; job, printer and cut lines in its messages |

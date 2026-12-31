@@ -27,6 +27,7 @@ from .pictures import (
 )
 from .picturewin import PictureWindow
 from .treewin import draw_tree_icon
+from .typed import TypeWindow, draw_type_icon
 from .window import EditWindow, ShellWindow, View, Window
 
 
@@ -153,6 +154,8 @@ class Drawing:
             draw_tree_icon(s, frame, edge)
         elif isinstance(win, PictureWindow):
             self.draw_picture_icon(win, frame, edge)
+        elif isinstance(win, TypeWindow) and win.kind.icon:
+            draw_type_icon(s, frame, edge, win.kind.icon)
         elif isinstance(win, EditWindow) and win.is_mail():
             draw_mail_icon(s, frame, edge, False)
         else:

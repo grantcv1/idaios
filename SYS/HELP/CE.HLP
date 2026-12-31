@@ -2,9 +2,11 @@ CE (CREATE_EDIT)                                            IdaiOS help
 
 Open a file in an edit pad.
 
-  CE pathname ...
+  CE pathname
 
-Typed in a shell pad, or on the DM line (EDIT, F10, asks for the name).
+A DM command: press EDIT (F10), which asks for the name, or type it on the DM
+line (CMD, F1). From a shell: xdmc ce name. A name starts from the shell's
+working directory.
 A name that doesn't exist yet starts a new, empty pad; the file is made
 when you save. A file that is already open is brought to the front.
 
@@ -16,11 +18,7 @@ kept as NAME.bak.
 HELP DM_EDIT explains the editing commands and HELP DM_KEYS the keys.
 
 Examples
-  $ ce notes.txt
-  $ ce ?*.c
-
-Extensions to Aegis
-  Typing CE at the $ prompt, and giving it wildcards or several names. In
-  Aegis it was a DM command only: XDMC CE name from a shell.
+  Command: ce notes.txt
+  $ xdmc ce notes.txt
 
 See also: CV, DM_EDIT, DM_KEYS

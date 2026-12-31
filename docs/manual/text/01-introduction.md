@@ -275,7 +275,7 @@ Two other commands go further: i{SHUT command} i{turning off a node}
 
 Always turn a node off this way before you unplug it. Like any computer, it may lose files if the power goes while it is writing.
 
-LO and SHUT also work at the `$` prompt. x{}
+LO and SHUT are commands of the Display Manager. In a shell, put XDMC in front: `xdmc lo`.
 
 ## Congratulations
 
@@ -290,7 +290,6 @@ You can now log in and out, give commands to the shell and the Display Manager, 
 * The pictures of Wi-Fi, Bluetooth, battery and time, and of a mailbox.
 * CTRL/up arrow, CTRL/down arrow and SHIFT/F8 to bring back earlier lines. The Aegis shell kept no list of them; k{AGAIN} was the way to use a line again. John Yates, who worked at Apollo, remembers keys that people made for themselves to bring back a command with its output.
 * A shell's window closing when the shell ends. In Aegis it stayed until you closed it.
-* LO and SHUT at the `$` prompt. In Aegis they were DM commands only.
 * HELP TOPICS, HELP EXTENSIONS, HELP -SEARCH, and Linux manual pages in HELP.
 
 The flashing blue cursor, the place of the first window and the line about the disk are not in the 1987 manuals. They come from a film of an Apollo 425t running SR10.4.

@@ -34,6 +34,12 @@ def quick(d, line):
     assert time.monotonic() - began < 2, line
 
 
+def shoot(d, line):
+    d.dm.dm_output = ''
+    quick(d, 'cpo ' + line)
+    assert d.wait(lambda: d.dm.dm_output and not d.dm.jobs)
+
+
 def answer(far, d, off=False):
     far.off = off
     far.answers.set()
@@ -59,7 +65,7 @@ def opened(far, d, name='notes', text='one\n'):
 
 # ------------------------------------------------------------------ CPSCR
 def test_cpscr_does_not_stop_the_screen(d, far, tmp_path):
-    quick(d, 'cpscr')
+    shoot(d, 'cpscr')
     assert 'Waiting for //node_32d8' in d.dm.dm_output
     d.type('ld')  # you go on
     assert d.dm.cur.inp.pad.lines[-1] == 'ld'
@@ -74,7 +80,7 @@ def test_cpscr_has_the_screen_as_it_was_when_you_asked(d, far):
     d.dm.dm_output = ''
     d.dm.draw()
     before = pygame.image.tobytes(d.dm.screen, 'RGB')
-    quick(d, 'cpscr')
+    shoot(d, 'cpscr')
     d.cmd('cp')
     answer(far, d)
     (made,) = (far.home / 'screens').iterdir()
@@ -82,16 +88,16 @@ def test_cpscr_has_the_screen_as_it_was_when_you_asked(d, far):
 
 
 def test_cpscr_says_where_the_picture_went_if_the_home_is_off(d, far, tmp_path):
-    quick(d, 'cpscr')
+    shoot(d, 'cpscr')
     answer(far, d, off=True)
     (made,) = (tmp_path / 'screens').iterdir()
     assert d.dm.dm_output == f'Screen copied to {made}  ({OFF})'
-    quick(d, 'cpscr ~/desk')
+    shoot(d, 'cpscr ~/desk')
     assert d.dm.dm_output == f'Screen copied to {tmp_path}/desk.png  ({OFF})'
 
 
 def test_a_picture_that_still_waits_at_the_end_is_kept_here(d, far, tmp_path):
-    quick(d, 'cpscr')
+    shoot(d, 'cpscr')
     d.cmd('lo')
     (made,) = (tmp_path / 'screens').iterdir()
     assert made.read_bytes().startswith(b'\x89PNG') and not d.dm.held
@@ -371,3 +377,26 @@ def test_a_shell_that_waits_for_the_home_can_start_without_it(tmp_path, monkeypa
     before = sh.cwd
     sh.go_home('sh')
     assert sh.cwd == before
+
+
+@pytest.mark.parametrize('off', [False, True])
+def test_the_right_button_on_a_link_to_another_node(d, far, tmp_path, off):
+    write(far.home / 'plan', 'far away\n')
+    (tmp_path / 'things').mkdir()
+    (tmp_path / 'things/to_far').symlink_to(far.home / 'plan')
+    assert d.prompt()
+    d.type(f'ld {tmp_path}/things\n')
+    d.prompt()
+    first, out = d.dm.cur, d.dm.cur.out
+    d.dm.go_view(out)
+    out.go(out.pad.lines.index('to_far'), 2)
+    d.dm.draw()
+    x, y = d.dm.cursor_pixel(out)
+    Mouse(d).click((x + 1, y + 1), 3)
+    assert 'Waiting for //node_32d8' in d.dm.dm_output  # and the screen goes on
+    answer(far, d, off=off)
+    if off:
+        assert d.dm.cur is first
+        assert d.dm.dm_output.endswith('//node_32d8 does not answer'), d.dm.dm_output
+    else:
+        assert any(w is not first and w.panes[0].pad.lines == ['far away'] for w in d.dm.windows)

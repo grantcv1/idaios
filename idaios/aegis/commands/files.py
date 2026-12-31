@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable
 
 from ... import volumes
-from .. import names, wild
+from .. import dirtypes, names, wild
 from ..node import catalogue, local_node
 from ..opts import QUERY, Parsed, parse
 from ..shell import ERROR, OK, WARNING, Arg, Ctx, ShellError, command
@@ -446,14 +446,21 @@ def cmd_flen(ctx: Ctx) -> int:
 
 @command('CRD', 'CREATE_DIRECTORY', 'make new directories')
 def cmd_crd(ctx: Ctx) -> int:
-    p = parse(ctx, {}, 'CRD pathname ...')
+    p = parse(ctx, {'-TYPE': 'value'}, 'CRD pathname ... [-TYPE type_name]')
     if not p.rest:
         raise ShellError('needs a directory name')
-    st = OK
+    kind, st = p.get('TYPE'), OK
+    if kind is not None:
+        home, off = names.home_to_use()
+        if kind not in dirtypes.types_in(home):
+            raise ShellError(f'"{kind}" - no such type{off and f": {off}"}.  LTY lists them')
     for a in p.rest:
         path = ctx.path(a)
         try:
             os.mkdir(path)
+            if kind is not None:
+                with open(os.path.join(path, dirtypes.MARK), 'w', encoding='utf-8') as f:
+                    f.write(f'{kind}\n')
         except FileExistsError:
             ctx.err(f'"{a}" - name already exists')
             st = ERROR
@@ -490,6 +497,10 @@ def cmd_crl(ctx: Ctx) -> int:
     st = OK
     for k in range(0, len(p.rest), 2):
         link, res = p.rest[k], p.rest[k + 1]
+        if names.web_address(link):
+            ctx.err(f'"{link}" - the name of the link comes first, and then the address')
+            st = ERROR
+            continue
         lpath = ctx.path(link, new_link=True)
         target = names.drive_path(names.file_name(str(res)) or str(res))
         if target.startswith(('//', '~', '/SYS')) or names.is_user_name(target):

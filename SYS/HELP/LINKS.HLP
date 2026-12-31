@@ -1,0 +1,52 @@
+LINKS                                                   Aegis extension
+
+A window with the links you use most: pages, files and directories.
+
+  [region] LINKS         show the window, or put it away. Key: Ctrl+D
+  LINK [name] [-R]       make a link to what is in this window
+  LINK name address      make one to a web address
+
+DM commands: type them on the DM line (press CMD, F1). At the $ prompt put
+XDMC in front (HELP XDMC).
+
+The window
+  Ctrl+D shows it wherever you are, and Ctrl+D again puts it away. It is a
+  shell in the directory ~/links with that directory on top (HELP OPD).
+  Two quick clicks on a name open it, and so does Return: the arrows move
+  the frame. A directory in it opens in the tree.
+
+Making a link
+  Go to a window with a web page, a file or a shell, and type LINK. The DM
+  line suggests a name: the page's title, or the name of the file or of the
+  shell's directory. Change it if you like, and press Return. With a name
+  selected in a tree, the link is to that.
+
+    Command: link apollo
+    Command: link news/bbc
+
+  The second one puts it in a directory in ~/links, made if need be. -R
+  replaces a link that is there.
+
+  With a web address after the name, it doesn't matter where you are:
+
+    Command: link boeing https://www.boeing.com
+    $ xdmc link boeing https://www.boeing.com
+
+The directory
+  ~/links is a directory like any other. CRL makes links in it too, CHN
+  renames them, DLL deletes them, and MVF moves them to directories of
+  their own:
+
+    $ crl ~/links/idaios https://idaios.org
+    $ dll ~/links/idaios
+
+  With CRL too, the name comes first. https:// may be left out before www,
+  but not elsewhere: boeing.com could be the name of a file.
+
+  A link to something in your home still works when CHHDIR has moved the
+  home. WSAVE keeps the window, also when it is put away.
+
+Extensions to Aegis
+  All of it. The links themselves are Aegis's, made with CRL.
+
+See also: CRL, OPD, WEB, WSAVE, DM_KEYS

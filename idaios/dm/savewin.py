@@ -31,6 +31,7 @@ from .mailwin import MailWindow
 from .pictures import ClockWindow
 from .picturewin import PictureWindow
 from .script import Command, ScriptError
+from .typed import TypeWindow
 from .web import is_address
 from .webwin import WebWindow
 from .window import EditWindow, ShellWindow, Window
@@ -250,6 +251,8 @@ class Saving:
             return 'clock -s' if win.seconds else 'clock'
         if isinstance(win, MailWindow):
             return 'cp mail -menu' if win.session else ''
+        if isinstance(win, ShellWindow) and win.links and win.session:
+            return 'links'
         if isinstance(win, ShellWindow):
             return self._shell_line(win) if win.session else ''
         if isinstance(win, EditWindow):
@@ -285,6 +288,8 @@ class Saving:
                 return f'{"browse" if win.run else "cv"} {quoted(win.address)}'
             return f'cv {quoted(win.pad.title)}'
         path = win.pad.path
+        if win.folder and not isinstance(win, TypeWindow):
+            return ''  # a file that was made for a page, and goes with it
         if not path or '\n' in path or win.pad.new_file or win.pad.mail:
             return ''  # help, an alarm, a draft, or a pad that was never saved
         name = quoted(names.to_aegis(path))

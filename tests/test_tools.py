@@ -346,7 +346,7 @@ def test_every_dm_command_is_explained(sh):
         'LOGOUT',
         'DESKTOP',
     } | {'='}
-    have.discard('MAIL')  # only the shell's MAIL gives it, never a person
+    have -= {'MAIL', 'HELP', 'CPSCR'}  # only the shell's commands give these, never a person
     entries = pages.dm_entries()
     assert set(entries) == have
     assert sh('help xc').startswith('XC (a DM command)') and 'paste buffer' in sh('help xc')
