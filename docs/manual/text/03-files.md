@@ -278,7 +278,30 @@ $ «edacl -c %.grant.% -none todo.txt»
 
 Aegis kept a list of rights as long as you liked for each file. These are Linux permissions, with just the three entries. x{}
 
+## Using Another Disk
+
+A USB stick, a memory card or a second disk is a **volume**. MTVOL mounts it, which means that its files are there under a name that you choose: i{MTVOL command} i{USB sticks} i{memory cards} i{disk!mounting}
+
+```
+$ «mtvol f /floppy»
+$ «ld /floppy»
+```
+
+The letter says what kind of disk it is: F for a USB stick or a card in a reader, S for a disk on a USB cable, and W for one inside the node. A number behind it is for the second and later ones, so `f1` is the second stick. Type `mtvol` alone to see which volumes there are. x{}
+
+Before you take the disk out, dismount it. Otherwise the last things you wrote may not be on it. i{DMTVOL command} i{disk!dismounting}
+
+```
+$ «dmtvol f»
+```
+
+IdaiOS remembers the name. Next time `mtvol f` is enough, and it tells you where the volume is. To take the name away as well, type `dmtvol f /floppy`.
+
+On a PC, the C: drive of Windows is `/windows` from the start. x{}
+
 !ext
+
+* What the letters of MTVOL and DMTVOL stand for, the list that MTVOL alone shows, and `/windows`. In Aegis, W was a Winchester disk, S a storage module and F a floppy disk.
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.

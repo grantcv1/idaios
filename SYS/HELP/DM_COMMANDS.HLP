@@ -266,10 +266,11 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, STATUS, SAVER,
-  KEYCARD, WSAVE, CP -WD, ASIDE, BORROW, ZOOM, TURN, XD -HERE, other programs'
-  text in XC, XD and XP, CPSCR on the DM line (in Aegis it was a shell command
-  only) and SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line:
-  in Aegis it could only show a variable there, and set one in a start-up file.
+  KEYCARD, WSAVE, CP -WD, ASIDE, BORROW, BACK, BROWSE, ZOOM, TURN, XD -HERE,
+  other programs' text in XC, XD and XP, CPSCR on the DM line (in Aegis it was
+  a shell command only) and SHUT -POWEROFF. Messages that go by themselves.
+  ENV on the DM line: in Aegis it could only show a variable there, and set one
+  in a start-up file.
 
 Not here from the 1987 DM: commands for font files, color maps and process
 priorities.

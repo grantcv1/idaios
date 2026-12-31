@@ -71,6 +71,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | LLKOB | The process that holds each lock |
 | LO, SHUT | At the `$` prompt |
 | MAIL | All of the options and what they do, and the mail window. Apollo's mail was a separate product (see the end of this appendix). |
+| MTVOL, DMTVOL | What the letters W, S and F stand for; the list of volumes; drives of Windows, with C: as `/windows`; images of disks; -FU ending the processes that use the volume |
 | PRF | Finding printers by itself; printing through another node without being told; part of a printer's name; PDF files and pictures; -SIDES; -READ and -CANCEL outside the prompt; HELP at the prompt; job, printer and cut lines in its messages |
 | RBAK | A folder as the tape; finding the backup that has the file; -BEF; -INDEX without a name, and for the versions of a file. Files keep their rights without -SACL, and -R deletes nothing until the saved copy is there. |
 | PST | -ALL, -U and -LONG |

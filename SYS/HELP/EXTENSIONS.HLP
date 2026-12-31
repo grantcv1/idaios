@@ -64,6 +64,7 @@ Additions to Aegis commands
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
   ED           the reason after the ?; a status for scripts
+  DMTVOL       -FU ends the processes that use the volume, after asking
   EDACL        rights are Linux permissions, for three entries
   EDSTR        /pat/ is every line with pat; several W to one file
   EQS          -I
@@ -74,6 +75,7 @@ Additions to Aegis commands
   LLKOB        the process that holds each lock
   LO           at the $ prompt
   MAIL         Apollo's was a separate product; the options and window are ours
+  MTVOL        what W, S and F mean; the list; /windows and other drives; images
   MVF          -L
   PRF          finds printers itself, on any node; -SIDES; PDFs and pictures
   PST          -ALL, -U, -LONG
