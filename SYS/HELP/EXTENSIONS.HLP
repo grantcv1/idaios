@@ -20,6 +20,7 @@ Commands that are all ours
   BACKUP       back up your home every night, by itself
   BLUETOOTH    connect a Bluetooth device, picked from a list
   BORROW       run a browser or other desktop program on the whole screen
+  BROWSE       read a web page after its JavaScript has run
   CALC         a pocket calculator in a window
   CASEMODE     have file names ignore case
   CLOCK        a clock in a small window
@@ -63,6 +64,7 @@ Additions to Aegis commands
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
   ED           the reason after the ?; a status for scripts
+  DMTVOL       -FU ends the processes that use the volume, after asking
   EDACL        rights are Linux permissions, for three entries
   EDSTR        /pat/ is every line with pat; several W to one file
   EQS          -I
@@ -73,6 +75,7 @@ Additions to Aegis commands
   LLKOB        the process that holds each lock
   LO           at the $ prompt
   MAIL         Apollo's was a separate product; the options and window are ours
+  MTVOL        what W, S and F mean; the list; /windows and other drives; images
   MVF          -L
   PRF          finds printers itself, on any node; -SIDES; PDFs and pictures
   PST          -ALL, -U, -LONG
@@ -93,7 +96,8 @@ The shell, the DM and the network
                other programs
   DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves
   DM_WINDOWS   shells that close by themselves, GROW and MOVE keys
-  NETWORK      containers as nodes, codes, passwords, ssh, cable or Wi-Fi, PCs
+  NETWORK      containers as nodes, codes, passwords, ssh, cable or Wi-Fi, PCs,
+               going on while a node doesn't answer
   SHELL        Linux programs, /bin/sh, /SYS, ~name as a user's home,
                questions without ASK, names finished with Tab
 

@@ -73,11 +73,13 @@ This appendix lists the commands that you need most, by what they are for. `help
 | CSR | COMMAND_SEARCH_RULES | Shows or sets where commands are looked for |
 | DATE | | Shows the date and time |
 | DCALC | DESK_CALCULATOR | Works out arithmetic |
+| DMTVOL | DISMOUNT_VOLUME | Dismounts a disk before you take it out |
 | DSPST | DISPLAY_PROCESS_STATUS | Shows how busy the node is |
 | HELP | | Shows a help page |
 | LKOB | LOCK_OBJECT | Locks a file |
 | LLKOB | LIST_LOCKED_OBJECTS | Lists what is locked, and by which process |
 | LVOLFS | LIST_VOLUME_FREE_SPACE | Shows how full the disks are |
+| MTVOL | MOUNT_VOLUME | Mounts a disk under a name of your own |
 | PST | PROCESS_STATUS | Lists processes |
 | SALVOL | SALVAGE_VOLUME | Checks a disk that is not in use, and repairs it |
 | SCRTO | SCREEN_TIMEOUT | Shows or sets when the screen goes dark |
@@ -115,6 +117,8 @@ i{commands!lists of}
 |---|---|
 | `ce` *name* | Edits a file |
 | `cv` *name* | Reads a file, or shows a picture, an SVG drawing or a PDF x{}, or a Markdown or AsciiDoc file formatted x{}, or a web page x{} |
+| `back` x{} | Shows the page that this window showed before |
+| `browse` *address* x{} | Shows a web page after its programs have run |
 | `zoom`, `turn` x{} | Change how a picture or a PDF is seen |
 | `cp` [*program*] | Opens a window with a program, or a shell |
 | `cc` | Opens a second window on the same pad |

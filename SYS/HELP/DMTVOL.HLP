@@ -1,0 +1,39 @@
+DMTVOL (DISMOUNT_VOLUME)                                    IdaiOS help
+
+Dismount a volume that MTVOL has mounted, before you take the disk out.
+
+  DMTVOL disk_type[unit] [log_vol_number] [pathname] [-FU] [-NW]
+
+  disk_type, unit, log_vol_number
+             As for MTVOL. MTVOL alone lists them [ext].
+  pathname   The volume's entry directory, if its name is to go too. Without
+             it the name stays, and MTVOL finds the volume by it next time.
+
+  -FU        Dismount it even if files on it are in use. Asks about each
+             process that uses them, and ends it.
+  -NW        Don't try to write to the disk, because it is out already.
+
+  $ dmtvol f             dismounts the stick and keeps its name
+  $ dmtvol f /floppy     the same, and takes the name /floppy away
+
+When the prompt comes back, everything has been written, and you can take the
+disk out. If something on the volume is in use, it stays mounted, and DMTVOL
+says by which process. Often that is a shell whose working directory is there:
+type WD and another directory in it.
+
+If a disk was taken out too early, name its entry directory as well:
+
+  $ dmtvol f /floppy -nw
+
+On a PC with Windows, DMTVOL C: /windows takes only the name away. Windows
+goes on using the drive.
+
+Only volumes that MTVOL mounted can be dismounted, never the disk that the
+node runs from.
+
+Extensions to Aegis
+  -FU ends the processes. Aegis took the locks away and let them run on;
+  Linux can't. -NW is refused while the disk is still there. Drives of
+  Windows, devices such as /dev/sda1 and images of disks.
+
+See also: MTVOL, SALVOL, SIGP, WD

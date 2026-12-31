@@ -2,12 +2,13 @@
 
 import getpass
 import os
+import shutil
 import threading
 import time
 
 import pygame
 import pytest
-from driver import SHIFT, F, make
+from driver import SHIFT, F, Mouse, make
 
 from idaios.aegis import names
 from idaios.aegis.shell import Shell
@@ -269,6 +270,26 @@ def test_a_command_for_two_nodes_and_two_for_one(d, far):
     answer(far, d)
     assert sorted(w.name().rsplit('/')[-1] for w in d.dm.windows)[:2] == ['a', 'b']
     assert len(d.dm.windows) == 3
+
+
+@pytest.mark.skipif(not shutil.which('cmark-gfm'), reason='needs cmark-gfm')
+def test_a_click_on_a_link_does_not_wait(d, far):
+    write(far.home / 'b.md', '# Second\n')
+    opened(far, d, 'a.md', '[second](b.md)\n')
+    far.answers.set()
+    d.cmd('cv ~/a.md')
+    win = d.dm.cur
+    assert d.wait(lambda: 'second' in win.pad.lines[0])
+    far.answers.clear()
+    mount._said.clear()
+    win.active.go(0, 1)
+    d.dm.draw()
+    x, y = d.dm.cursor_pixel(win.active)
+    began = time.monotonic()
+    Mouse(d).click((x + 2, y + 2))
+    assert time.monotonic() - began < 2 and d.dm.held
+    answer(far, d)
+    assert d.dm.cur.pad.path.endswith('/b.md')
 
 
 def test_file_under_the_cursor_in_a_folder_on_another_node(d, far, monkeypatch):

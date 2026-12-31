@@ -112,6 +112,27 @@ def _quoted(text: str) -> str:
     return "'" + re.sub("(['\u2018\u2019\u201a\u201b])", r'\1\1', text) + "'"
 
 
+def browser(switches: tuple[str, ...], address: str) -> list[str]:
+    """A command that has Chrome or Edge write down a web page (see ``dm/browser.py``).
+    Its profile is in Windows's folder for such things, and is taken away again."""
+    given = ' '.join(_quoted(s) for s in (*switches, '--dump-dom', address))
+    # Windows can't start in a Linux folder
+    script = (
+        "$exe = @('Google\\Chrome\\Application\\chrome.exe', "
+        "'Microsoft\\Edge\\Application\\msedge.exe') | ForEach-Object { $name = $_; "
+        '@($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA) | '
+        'Where-Object { $_ } | ForEach-Object { Join-Path $_ $name } } | '
+        'Where-Object { Test-Path $_ } | Select-Object -First 1; '
+        "if (-not $exe) { [Console]::Error.WriteLine('no Chrome or Edge in Windows'); exit 3 }; "
+        "$own = Join-Path $env:TEMP ('idaios-' + [guid]::NewGuid()); "
+        # through a pipe, or PowerShell doesn't wait for a program with windows
+        f"try {{ & $exe ('--user-data-dir=' + $own) {given} | "
+        'ForEach-Object { $_ } } '
+        'finally { Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $own }'
+    )
+    return ['env', '-C', str(WINDOWS), *_powershell(script)]
+
+
 def screen_width_cm() -> float | None:
     """How wide the picture is, if there is one screen and it says."""
     try:
@@ -284,4 +305,5 @@ def _for_windows(arg: str, cwd: str) -> str:
     path = os.path.join(cwd, arg)
     if arg.startswith('-') or not os.path.exists(path):
         return arg
-    return _run(['wslpath', '-w', path]).strip()
+    # /windows is a link, and Windows has its own name only for where that leads
+    return _run(['wslpath', '-w', os.path.realpath(path)]).strip()

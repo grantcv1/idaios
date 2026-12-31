@@ -133,6 +133,7 @@ class _Reader(HTMLParser):
             self.in_title = tag == 'title' and 'title' not in self.root.attrs
         if tag == 'base':
             self.root.attrs.setdefault('base', dict(attrs).get('href') or '')
+            self.root.attrs.setdefault('target', dict(attrs).get('target') or '')
         if self.unseen:
             return
         if tag in BLOCKS and self.open[-1].tag == 'p':
@@ -193,6 +194,22 @@ def _name_headings(root: Node) -> None:
 
 
 # ------------------------------------------------------------------ rows
+class Link(str):
+    """Where a link in a web page leads, and the window that the page wants it in."""
+
+    target = ''
+
+    @classmethod
+    def to(cls, address: str, target: str) -> Link:
+        link = cls(address)
+        link.target = target.strip()
+        return link
+
+
+class Shown(str):
+    """The address of a picture that isn't a link.  Return opens it, a click doesn't."""
+
+
 @dataclass
 class Span:
     start: int
@@ -707,7 +724,7 @@ class Layout:
                         flush()
                         out.extend(self.picture(src, size, link))
                     else:
-                        run.add(self.described(c), (style, link or src))
+                        run.add(self.described(c), (style, link or Shown(src)))
                 elif c.tag == 'br':
                     run.newline()
                 elif c.tag == 'input':
@@ -769,7 +786,7 @@ class Layout:
         rows = [Row() for _ in range(-(-size[1] // self.cell[1]))]
         rows[0].pictures.append(Picture(0, src, size))
         for r in rows:
-            r.spans.append(Span(0, self.columns(size[0]), 0, link or src))
+            r.spans.append(Span(0, self.columns(size[0]), 0, link or Shown(src)))
         return rows
 
 

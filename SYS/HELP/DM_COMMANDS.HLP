@@ -16,6 +16,11 @@ Files and windows
       [ext] Without -HERE, a Markdown or AsciiDoc file is shown formatted
       (HELP MARKDOWN).
       [ext] A web address instead of a name shows that page (HELP WEB).
+  BACK
+      [ext] The page that this window showed before (HELP WEB).
+      Key: Backspace, in a web page.
+  BROWSE [address | -HERE]
+      [ext] Show a web page after its JavaScript has run (HELP BROWSE).
   CP [-WD directory] [program] [-N name] [arguments]
       A new window with a program in it, or a shell. -N names the window.
       Key: SHELL.
@@ -261,10 +266,11 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, STATUS, SAVER,
-  KEYCARD, WSAVE, CP -WD, ASIDE, BORROW, ZOOM, TURN, XD -HERE, other programs'
-  text in XC, XD and XP, CPSCR on the DM line (in Aegis it was a shell command
-  only) and SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line:
-  in Aegis it could only show a variable there, and set one in a start-up file.
+  KEYCARD, WSAVE, CP -WD, ASIDE, BORROW, BACK, BROWSE, ZOOM, TURN, XD -HERE,
+  other programs' text in XC, XD and XP, CPSCR on the DM line (in Aegis it was
+  a shell command only) and SHUT -POWEROFF. Messages that go by themselves.
+  ENV on the DM line: in Aegis it could only show a variable there, and set one
+  in a start-up file.
 
 Not here from the 1987 DM: commands for font files, color maps and process
 priorities.

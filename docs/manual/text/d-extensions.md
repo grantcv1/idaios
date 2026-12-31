@@ -13,6 +13,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | BACKUP | Backs up your home every night, to another node or disk |
 | BLUETOOTH | Connects a Bluetooth device, picked from a list |
 | BORROW | Runs a browser or other desktop program on the whole screen |
+| BROWSE | Shows a web page after its JavaScript has run |
 | CALC | Opens a pocket calculator in a window |
 | CASEMODE | Has wildcards and the search for commands ignore case |
 | CLOCK | Shows a clock |
@@ -27,7 +28,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 | WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
-Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options.
+Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options.
 
 ## Commands That Work Differently
 
@@ -70,6 +71,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | LLKOB | The process that holds each lock |
 | LO, SHUT | At the `$` prompt |
 | MAIL | All of the options and what they do, and the mail window. Apollo's mail was a separate product (see the end of this appendix). |
+| MTVOL, DMTVOL | What the letters W, S and F stand for; the list of volumes; drives of Windows, with C: as `/windows`; images of disks; -FU ending the processes that use the volume |
 | PRF | Finding printers by itself; printing through another node without being told; part of a printer's name; PDF files and pictures; -SIDES; -READ and -CANCEL outside the prompt; HELP at the prompt; job, printer and cut lines in its messages |
 | RBAK | A folder as the tape; finding the backup that has the file; -BEF; -INDEX without a name, and for the versions of a file. Files keep their rights without -SACL, and -R deletes nothing until the saved copy is there. |
 | PST | -ALL, -U and -LONG |
@@ -109,6 +111,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 * Docker containers as nodes.
 * Going by cable where there is one and by Wi-Fi where there isn't, and addresses on the cable that follow from node IDs.
 * Reaching a node that runs inside Windows, through a call that it makes to the others.
+* Going on with your work while a node doesn't answer, and being told what a command waits for.
 * mDNS, ssh, sshfs and `/net` underneath the network, and CUPS underneath PRF.
 
 ## Not in the 1987 Manuals

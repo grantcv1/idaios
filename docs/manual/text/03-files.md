@@ -60,7 +60,7 @@ Many files that come with programs, `README.md` for instance, are written in Mar
 
 !fig(formatted | A Markdown File, Formatted and as Text | f_formatted.png | 5.0in)
 
-You can scroll, search and copy in it as in any other pad. A link has a line under it. Put the cursor on it and press RETURN to go where it leads: to another place, to another file, or to a web page. x{} i{links, following}
+You can scroll, search and copy in it as in any other pad. A link has a line under it. Click on it, or put the cursor on it and press RETURN, to go where it leads: to another place, to another file, or to a web page. x{} i{links, following}
 
 To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9. The two forms can be open side by side, and k{SAVE} brings the formatted one up to date. `help markdown` has the rest.
 
@@ -74,9 +74,15 @@ $ «cv https://en.wikipedia.org/wiki/Apollo_Computer»
 
 !fig(web | Two Web Pages in Windows | f_web.png | 5.0in)
 
-Put the cursor on a link and press RETURN, or point at it and press the right mouse button. The page it leads to opens in a window of its own. k{EXIT} closes that window, and you are back where you were. The right mouse button also opens an address that stands in a file or in a message. x{} i{links, following}
+Click on a link, or put the cursor on it and press RETURN. The page it leads to opens in the same window, or in a new one if the link asks for that. BACKSPACE goes back to the page before, at the place where you were, and k{EXIT} closes the window. To keep both pages in view, point at the link and press the right mouse button: the page then opens in a window of its own. The right mouse button also opens an address that stands in a file or in a message. x{} i{links, following}
 
-What the page is about comes first, and its menus are at the end. IdaiOS doesn't run the programs that a page may have in it, so a site that is a program, such as a map, needs a browser. `help web` has the rest.
+What the page is about comes first, and its menus are at the end. CV doesn't run the programs that a page may have in it. If a page comes up empty, use BROWSE instead: x{} i{BROWSE command} i{JavaScript}
+
+```
+$ «browse hackaday.com»
+```
+
+Chrome, Chromium or Edge then runs the page out of sight, and what comes of it opens in the same kind of window. A site that you work in, such as a map or your mail, still needs a real browser. `help web` and `help browse` have the rest.
 
 ## Editing a File
 
@@ -272,12 +278,35 @@ $ «edacl -c %.grant.% -none todo.txt»
 
 Aegis kept a list of rights as long as you liked for each file. These are Linux permissions, with just the three entries. x{}
 
+## Using Another Disk
+
+A USB stick, a memory card or a second disk is a **volume**. MTVOL mounts it, which means that its files are there under a name that you choose: i{MTVOL command} i{USB sticks} i{memory cards} i{disk!mounting}
+
+```
+$ «mtvol f /floppy»
+$ «ld /floppy»
+```
+
+The letter says what kind of disk it is: F for a USB stick or a card in a reader, S for a disk on a USB cable, and W for one inside the node. A number behind it is for the second and later ones, so `f1` is the second stick. Type `mtvol` alone to see which volumes there are. x{}
+
+Before you take the disk out, dismount it. Otherwise the last things you wrote may not be on it. i{DMTVOL command} i{disk!dismounting}
+
+```
+$ «dmtvol f»
+```
+
+IdaiOS remembers the name. Next time `mtvol f` is enough, and it tells you where the volume is. To take the name away as well, type `dmtvol f /floppy`.
+
+On a PC, the C: drive of Windows is `/windows` from the start. x{}
+
 !ext
+
+* What the letters of MTVOL and DMTVOL stand for, the list that MTVOL alone shows, and `/windows`. In Aegis, W was a Winchester disk, S a storage module and F a floppy disk.
 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
-* Markdown and AsciiDoc files shown formatted, and following their links with RETURN.
-* Web pages in windows. The web came after Aegis.
+* Markdown and AsciiDoc files shown formatted, and following their links with a click or RETURN.
+* Web pages in windows, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.

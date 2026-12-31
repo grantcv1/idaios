@@ -178,6 +178,7 @@ def load_commands() -> None:
         lineed,
         locks,
         mail,
+        mtvol,
         netmap,
         network,
         pattern,
@@ -869,7 +870,7 @@ class Shell:
                 except (AegisRegexError, OSError):
                     ms = []
                 if ms:
-                    out.extend(m.shown for m in ms)
+                    out.extend(names.drive_path(m.shown) for m in ms)
                     continue
             s = str(a)
             if s.startswith(('//', '~', '/SYS/')) or s == '/SYS':
@@ -881,7 +882,7 @@ class Shell:
                 path = names.to_linux(s, self.cwd, self.nd)
                 if not names.is_user_name(path):  # in /home; otherwise the name is right as typed
                     s = path + ('/' if s.endswith('/') else '')
-            out.append(s)
+            out.append(names.drive_path(s))
         return out
 
     def go_home(self, who: str) -> None:

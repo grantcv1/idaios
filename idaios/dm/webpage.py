@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import time
 
-from .markup import BLOCKS, Layout, Node, Row
+from .markup import BLOCKS, Layout, Link, Node, Row
 from .web import is_address, joined
 
 #: Controls.  They do nothing without the page's own programs, or aren't built yet (forms).
@@ -23,21 +23,34 @@ ASIDE = frozenset(
     'noprint sr-only visually-hidden screen-reader-text skip-link mw-editsection'.split()
 )
 SMALL = 40  # dots each way: an icon, which would only break up the text
+CARD = 300  # letters at most in a box that is one link
+MENU = 5  # links, from which on the head of a page is a menu
 LONGEST = 10  # seconds to lay a page out, while the DM does nothing else
 ENOUGH = 200  # letters in the main part, or the site has marked the wrong one
-NOTHING = 'This page has nothing to read without the programs in it.  It needs a browser.'
+NOTHING = 'This page has nothing to read without the programs in it.  BROWSE runs them.'
+NOTHING_YET = (
+    'This page has nothing to read, even after its programs ran.  It needs a real browser.'
+)
 _NOT_SHOWN = re.compile(r'(display\s*:\s*none|visibility\s*:\s*hidden)', re.I)
 
 
-def tidy(tree: Node, address: str) -> Node:
-    """The page as a new tree, with every address in it complete."""
+def tidy(tree: Node, address: str, ran: bool = False) -> Node:
+    """The page as a new tree, with every address in it complete.  If its programs ``ran``,
+    what it has for those without them is left out."""
+    if ran:
+        for node in [tree, *tree.walk()]:
+            node.children = [c for c in node.children if isinstance(c, str) or c.tag != 'noscript']
     base = joined(address, tree.attrs.get('base', '')) or address
+    for node in tree.walk():
+        if node.tag == 'a':
+            node.attrs.setdefault('target', tree.attrs.get('target', ''))
     _clean(tree, base, address)
     if not tree.text().strip() and not tree.first('img'):
-        tree.children = [Node('p', {}, [NOTHING])]
+        tree.children = [Node('p', {}, [NOTHING_YET if ran else NOTHING])]
     title = ' '.join(tree.attrs.get('title', '').split())
     main = _main_part(tree)
     if main is None:
+        _menus_last(tree)
         return tree if _headed(tree) or not title else _with_title(title, [tree])
     menus = _take_menus(main)
     parts: list[Node | str] = [Node('div', main.attrs, main.children)]
@@ -78,6 +91,27 @@ def _clean(node: Node, base: str, address: str) -> None:
         elif new := _made_plain(c, base, address):
             children.append(new)
     node.children = children
+    _find_empty_links(node)
+
+
+def _find_empty_links(box: Node) -> None:
+    """A link without text is an icon, or lies unseen over the box that it is in.  Then
+    what is in the box becomes the link; otherwise it gets the text for those who have the
+    page read aloud."""
+    empty = [c for c in box.nodes() if c.tag == 'a' and 'label' in c.attrs]
+    if not empty:
+        return
+    rest = Node(box.tag, {}, [c for c in box.children if c not in empty])
+    if (
+        len(empty) == 1
+        and box.tag in BLOCKS
+        and not any('href' in n.attrs for n in rest.walk())
+        and 0 < len(rest.text().strip()) <= CARD
+    ):
+        box.children = _each_linked(rest, empty[0].attrs['href'])
+        return
+    for link in empty:
+        link.children = [link.attrs.pop('label')]
 
 
 def _made_plain(node: Node, base: str, address: str) -> Node | None:
@@ -87,14 +121,22 @@ def _made_plain(node: Node, base: str, address: str) -> Node | None:
         return _elsewhere(node, base)
     if node.tag == 'img':
         return _picture(node, base)
+    label = ''
     if node.tag == 'a' and 'href' in a:
-        a['href'] = _link(a['href'], base, address)
+        a['href'] = Link.to(_link(a['href'], base, address), a.get('target', ''))
+        label = ' '.join((a.get('aria-label') or node.text() or a.get('title', '')).split())
+        for n in node.walk():
+            if n.tag == 'button':  # the link is what works
+                n.tag = 'span'
     if node.tag == 'table' and not _is_data(node):
         node = _as_rows(node)
     is_menu = _is_menu(node)  # by a control, which goes now
     _clean(node, base, address)
     if is_menu:
         node.attrs['role'] = 'navigation'
+    if label and is_address(a['href']) and not node.text().strip() and not node.first('img'):
+        a['label'] = label
+        node.children = []
     if node.tag == 'a' and Layout.has_block(node):
         return Node('div', {'id': a.get('id', '')}, _each_linked(node, a.get('href', '')))
     return node
@@ -117,6 +159,8 @@ def _each_linked(node: Node, href: str) -> list[Node | str]:
 
 def _link(href: str, base: str, address: str) -> str:
     full = joined(base, href)
+    if href.strip() == '#':  # for a program in the page
+        return ''
     if full.lower().startswith(('javascript:', 'data:', 'blob:')):
         return ''
     page, _, place = full.partition('#')
@@ -200,15 +244,32 @@ def _main_part(tree: Node) -> Node | None:
     return found[0] if len(found) == 1 and len(found[0].text()) >= ENOUGH else None
 
 
-def _take_menus(node: Node) -> list[Node | str]:
+def _menus_last(tree: Node) -> None:
+    """In a page that doesn't say what the main thing in it is.  Else all pages of a site
+    would look the same at the top."""
+    menus = _take_menus(tree, heads=True)
+    if len(tree.text()) >= ENOUGH:
+        tree.children += [Node('hr'), *menus] if menus else []
+    else:
+        tree.children = [*menus, *tree.children]
+
+
+def _is_site_head(node: Node) -> bool:
+    """What stands at the top of all pages of a site, and not the head of an article."""
+    links = sum('href' in n.attrs for n in node.walk())
+    return node.tag == 'header' and links >= MENU and not _headed(node)
+
+
+def _take_menus(node: Node, heads: bool = False) -> list[Node | str]:
+    """``heads`` is to take the heads of a site too."""
     out: list[Node | str] = []
     children = []
     for c in node.children:
-        if isinstance(c, Node) and _is_menu(c):
+        if isinstance(c, Node) and (_is_menu(c) or (heads and _is_site_head(c))):
             out.append(c)
             continue
         if isinstance(c, Node):
-            out += _take_menus(c)
+            out += _take_menus(c, heads)
         children.append(c)
     node.children = children
     return out

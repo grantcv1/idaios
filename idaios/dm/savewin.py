@@ -280,8 +280,9 @@ class Saving:
     @staticmethod
     def _file_line(win: EditWindow) -> str:
         if win.addresses:
-            page = win.address if isinstance(win, WebWindow) else win.pad.title
-            return f'cv {quoted(page)}'
+            if isinstance(win, WebWindow):
+                return f'{"browse" if win.run else "cv"} {quoted(win.address)}'
+            return f'cv {quoted(win.pad.title)}'
         path = win.pad.path
         if not path or '\n' in path or win.pad.new_file or win.pad.mail:
             return ''  # help, an alarm, a draft, or a pad that was never saved

@@ -57,7 +57,7 @@ $ «dm»
 | What you see | What to do |
 |---|---|
 | `name not found` | Check capitals and small letters. Type `wd` to see where you are. |
-| A memory card or USB disk has damaged files | Unmount it, and check it with SALVOL. It asks before it repairs anything. i{SALVOL command} i{disk!checking} |
+| A memory card or USB disk has damaged files | Dismount it with DMTVOL, and check it with SALVOL. It asks before it repairs anything. i{SALVOL command} i{disk!checking} |
 | `*` doesn't match anything | Use `?*` in place of `*`. |
 | You saved something you didn't want | The file as it was is there too, with `.bak` after its name. |
 | You deleted something, or an old version is better | If you have backups: `rbak` and its name. Chapter 6 tells you about them. |
@@ -74,6 +74,8 @@ $ «dm»
 | The network codes are not the same | Answer `n`. You have reached some other machine. Check the address. |
 | CTNODE can't log in | The other node may not take passwords. Type CTNODE on *that* node, with the name of this one. |
 | A node doesn't answer | Is it on? Is it on the network? `lcnode` on the node itself shows whether it can see the others. |
+| The DM says that it is waiting for a node | Go on working. The command finishes when the node answers, or the DM says that it doesn't. |
+| A picture or a file isn't in your home | The node your home is on was off when you made it. Look in `/local_user/` and your name, on the node where you made it. |
 | A node was off while others changed | Type `ctnode -update` on it. |
 | A shell starts in a home without your files | The node where your account lives is off. Turn it on, and open a new shell. |
 | MAIL says that the mail waits | The node your home is on is off or out of reach. Turn it on. `mail -waiting` tries again at once. |

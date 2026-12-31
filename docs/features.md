@@ -23,7 +23,7 @@ else than they did in Aegis.
   groups `(a b c)` and derived names (`=` and `@1`).
 * **About 75 commands**, including `LD`, `WD`, `ND`, `CATF`, `CPF`, `CPT`,
   `MVF`, `CHN`, `CRD`, `CRF`, `CRL`, `DLF`, `DLT`, `DLL`, `FPAT`, `CHPAT`, `ED`, `EDSTR`,
-  `PST`, `SIGP`, `LLKOB`, `ULKOB`, `SALVOL`, `DATE`, `LVOLFS`, `ACL`, `HELP`, the variable and
+  `PST`, `SIGP`, `LLKOB`, `ULKOB`, `MTVOL`, `SALVOL`, `DATE`, `LVOLFS`, `ACL`, `HELP`, the variable and
   flag built-ins, and `LO` / `SHUT` / `XDMC` to talk to the DM. Command names
   ignore case. Anything else runs as a Linux program (extension); `/bin/sh`
   drops into a Linux shell in the same pad (extension).
@@ -57,15 +57,16 @@ Everything is a pad, and the same keys work in all of them:
   pages, `/text/` searches a PDF, dragging over its text marks it for COPY, and the DM commands `ZOOM` and `TURN`,
   or the keys + - F W and T, change how you see it. EDIT opens an SVG file as text.
 * **Markdown and AsciiDoc, formatted** (extension): READ and `cv` show `.md` and `.adoc` files with
-  their headings, lists, tables, links and pictures. Return follows a link. EDIT, the right mouse button and
+  their headings, lists, tables, links and pictures. A click or Return follows a link. EDIT, the right mouse button and
   Shift+F9 open the text; with both windows open, SAVE brings the formatted one up to date. `HELP MARKDOWN` has the rest.
 
   ![A Markdown file, formatted and as text](formatted.png)
 
 * **Web pages** (extension): READ and `cv` take a web address too, and show the page as text in a pad,
-  with its links and pictures and no toolbar. Return, or the right mouse button, opens a link in a window of its
-  own, and EXIT goes back. It runs no JavaScript and keeps no cookies, so sites that are programs still need a
-  browser. `HELP WEB` has the rest.
+  with its links and pictures and no toolbar. A click or Return opens a link, in the same window or a new one, as
+  the link asks, and Backspace goes back. The right mouse button always opens a window of its own. It keeps no cookies and runs no JavaScript. For a page that needs it, `browse` (extension)
+  has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. Sites that are
+  programs, such as a map, still need a real browser. `HELP WEB` and `HELP BROWSE` have the rest.
 
   ![Two web pages in windows](web.png)
 
@@ -169,6 +170,11 @@ Everything is a pad, and the same keys work in all of them:
   nodes are reached which way. When a node leaves the cable, the others say so on the DM line,
   `//node_32d8 has left the cable.`, and again when it is back (extension). Apollo's ring had
   something like it: the node behind a break told the rest where to look. `wire -msg off` stops it.
+
+* **A node that doesn't answer** doesn't hold you up (extension). The DM says which one it is waiting
+  for, and you go on; the file opens, or is saved, when the node answers. At the `$`, a command says
+  the same, and Ctrl+Q stops it. If your home is out of reach, the DM uses the home on this node
+  and says where the file went.
 
 There is no IdaiOS daemon: everything goes over ssh, with keys kept in
 `~/.ssh/idaios`, and files over sshfs under `/net`. Plain `ssh node-9e00`, `scp` and
@@ -369,6 +375,7 @@ the details.
 wrote its own GMF and GPR files), upright and dot for dot the size of the screen. On the DM line, or
 on Shift+Print Screen or Ctrl+Print Screen (extensions), the command itself isn't in the picture.
 Without a name the picture goes to `~/screens` (extension), which is the same folder from every node.
+If the node with your home is off, it goes to your home on this one, and CPSCR says so (extension).
 On a Windows PC, `win -copy` (extension) puts the newest one in the Pictures folder of Windows, ready
 to upload to a web page.
 
@@ -399,6 +406,11 @@ start-up file; on the DM line that is an extension.
 running process, so `ulkob -f` offers to end the process instead, and asks first (an extension; Aegis
 took only the lock). `salvol` checks a disk that isn't mounted, writes nothing while it looks, and
 asks before it repairs. Checking first, and checking the image of a disk in a file, are extensions.
+
+`mtvol f /floppy` mounts a USB stick under a name of your own, as Aegis did with its disks, and
+`dmtvol f` dismounts it. A volume is known again by its name, whatever it is plugged in to. What the
+letters stand for (F a stick or card, S a USB disk, W a disk inside) is an extension, and so are the
+list that `mtvol` alone shows, and drives of Windows: on a PC the C: drive is `/windows`.
 
 ## Keys
 

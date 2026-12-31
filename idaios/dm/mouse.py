@@ -49,8 +49,11 @@ class Mouse:
 
     def on_release(self) -> None:
         """The left button came up."""
+        pressed = self.drag
         self.drag = self.panning = self.marking = None
         self.calc_up()
+        if pressed and not self.echo:
+            self.click_link(pressed[0])
         if self.band and self.band.button:
             b = self.band
             before = self.box(b.win).copy()
@@ -103,8 +106,8 @@ class Mouse:
             self._scroll(n, win.main)
 
     def click(self, ev: pygame.event.Event) -> None:
-        """M1 puts the cursor there, and marks text when dragged; on the edge
-        of a window it grows it, on the legend it moves it, on an icon it
+        """M1 puts the cursor there, follows a link, and marks text when dragged;
+        on the edge of a window it grows it, on the legend it moves it, on an icon it
         opens it.  M2 and M3 put the cursor there and run their key definitions."""
         if self.own_pointer:
             if self.pointer is None:
