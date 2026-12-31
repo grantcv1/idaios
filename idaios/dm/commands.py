@@ -97,6 +97,25 @@ def confirmed(prompt: str, yes: Callable[[], None], no: str, label: str = 'confi
     return Ask(prompt, then, label)
 
 
+#: What LD writes above the names in a directory, and below them.
+_LISTED = re.compile(r'Directory "(.+)":')
+_LISTED_END = re.compile(r'\d+ entr(?:y|ies)\b.*\.')
+LONGEST_LISTING = 5000  # lines to look back through for its heading
+
+
+def name_in_line(line: str, col: int, names_: list[str]) -> str:
+    """The longest of these names that the line has at this column."""
+    best = ''
+    for name in names_:
+        at = line.find(name, max(0, col - len(name) + 1)) if len(name) > len(best) else -1
+        if not 0 <= at <= col:
+            continue
+        before, after = line[:at][-1:], line[at + len(name) :][:1]
+        if not (_NAME_CHARS.match(before) or _NAME_CHARS.match(after)):
+            best = name  # not a part of a longer one
+    return best
+
+
 # Characters that can be part of a pathname under the cursor.
 _NAME_CHARS = re.compile(r'[\w/.~+\-=,@%\\]')
 
@@ -1059,12 +1078,12 @@ class Commands:
 
     def _open(self, cmd: Command, readonly: bool) -> None:
         if '-HERE' in cmd.options:
-            name = self.name_under_cursor()
+            name, path = self.file_under_cursor()
         elif cmd.args:
             name = ' '.join(cmd.args)
+            path = self.path(name)
         else:
             raise DMError(f'{cmd.name} needs a pathname')
-        path = self.path(name)
         kind = kind_of(path)
         if kind == 'svg' and not readonly:
             kind = None  # it is text: people write and change these by hand
@@ -1104,6 +1123,42 @@ class Commands:
 
     def cmd_cv(self, cmd: Command) -> None:
         self._open(cmd, readonly=True)
+
+    def file_under_cursor(self) -> tuple[str, str]:
+        """The name there, and its path.  A name in a listing may have any character
+        in it, and be from another directory than the shell's, so it is looked for
+        among the files that there are."""
+        v = self.v
+        line, col = v.pad.line(v.line), v.col
+        for directory in (self.listed_directory(), self.working_directory()):
+            try:
+                found = name_in_line(line, col, os.listdir(directory)) if directory else ''
+            except OSError:
+                continue  # gone, or its node is off
+            if found:
+                return found, os.path.join(directory, found)
+        name = self.name_under_cursor()
+        path = self.path(name)
+        plain = name.rstrip('.,')  # the end of a sentence
+        if plain and plain != name and not os.path.lexists(path):
+            name, path = plain, self.path(plain)
+        return name, path
+
+    def listed_directory(self) -> str | None:
+        """The directory whose listing by LD the cursor is in."""
+        v = self.v
+        if v.pad.kind != 'transcript':
+            return None
+        for n in range(v.line, max(-1, v.line - LONGEST_LISTING), -1):
+            line = v.pad.line(n)
+            if m := _LISTED.fullmatch(line):
+                try:
+                    return self.path(m[1])
+                except (DMError, OSError):
+                    return None
+            if n < v.line and (line.startswith('$ ') or _LISTED_END.fullmatch(line)):
+                return None  # it belongs to another command, or to a listing before this
+        return None
 
     def name_under_cursor(self) -> str:
         v = self.v

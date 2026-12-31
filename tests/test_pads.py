@@ -947,6 +947,53 @@ def test_mouse_marks_and_reads(d, tmp_path):
     assert d.dm.cur is win and win.active is win.inp
 
 
+def right_click(d, text, inside=0):
+    """The right button on the last place in the transcript that has this text."""
+    lines = d.dm.transcript.lines
+    row = max(i for i, line in enumerate(lines) if text in line)
+    rect = d.dm.pane_rects(d.dm.cur)[0][1]
+    top = d.dm.cur.out.top
+    x = rect.x + d.dm.pad_x + (lines[row].index(text) + inside) * d.dm.font.w + 2
+    y = rect.y + d.dm.pane_pad(d.dm.cur.out) + (row - top) * d.dm.font.h + 2
+    d.dm.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=(x, y), button=3))
+
+
+@pytest.mark.parametrize('inside', [0, 3, 8, 13])
+def test_right_button_takes_a_name_with_blanks(d, tmp_path, inside):
+    (tmp_path / 'my notes (2).txt').write_text('all of it\n')
+    (tmp_path / 'notes').write_text('a part of it\n')
+    assert d.prompt()
+    d.type('ld\n')
+    assert d.wait(lambda: 'my notes (2).txt' in '\n'.join(d.dm.transcript.lines)) and d.prompt()
+    right_click(d, 'my notes (2).txt', inside)
+    assert d.lines == ['all of it'], d.dm.dm_output
+
+
+def test_right_button_looks_in_the_directory_that_was_listed(d, tmp_path):
+    for name, text in (('', 'the top one'), ('docs/', 'the one in docs')):
+        (tmp_path / name).mkdir(exist_ok=True)
+        (tmp_path / f'{name}README.md').write_text(text + '\n')
+    assert d.prompt()
+    shell = d.dm.cur
+    for command, text in (('ld docs', 'the one in docs'), ('args README.md', 'the top one')):
+        d.type(command + '\n')
+        assert d.wait(lambda: d.dm.transcript.lines[-1:] != []) and d.prompt()
+        right_click(d, 'README.md', 2)
+        assert d.lines == [text], d.dm.dm_output
+        d.key(F[11])
+        assert d.dm.cur is shell
+
+
+def test_right_button_leaves_out_the_full_stop_of_a_sentence(d, tmp_path):
+    (tmp_path / 'sub').mkdir()
+    (tmp_path / 'sub' / 'a.txt').write_text('found\n')
+    assert d.prompt()
+    d.type("args 'It is in sub/a.txt.'\n")
+    assert d.wait(lambda: 'It is in sub/a.txt.' in d.dm.transcript.lines) and d.prompt()
+    right_click(d, 'It is', 12)
+    assert d.lines == ['found'], d.dm.dm_output
+
+
 def test_a_ctrl_key_types_no_letter(d):
     """On the Linux console the letter came as text, when the key repeated."""
     assert d.prompt()

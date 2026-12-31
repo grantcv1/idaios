@@ -13,7 +13,8 @@ EXIT (F11) closes it.
 
 Shift+F9, or the right mouse button, reads the file whose name is under
 the cursor, for instance in an LD listing. The name is looked up in the
-shell's working directory.
+directory that LD listed, then in the shell's working directory. A name
+with blanks in it is found there too, but not in a longer pathname.
 
 Examples
   $ cv /etc/hosts
