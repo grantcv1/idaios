@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from idaios import borrow
-from idaios.borrow import programs, runner
+from idaios.borrow import client, programs, runner
 
 INSTALL = Path(__file__).parent.parent / 'install'
 
@@ -271,6 +271,102 @@ def test_refusal_is_shown(pad):
     borrow.refusal().write_text('The screen could not be lent: no')
     pad.see('could not be lent')
     assert pad.proc.wait(10) == 1
+
+
+def test_ctrl_z_help_and_quit_by_force(pad):
+    pad.see(NOTE)
+    pad.serve()
+    pad.told()
+    pad.see('Firefox> ')
+    pad.type('help\n')
+    pad.see('QUIT -F without asking')
+    pad.see('Firefox> ')
+    pad.type("don't panic\n")  # half a quotation is taken as it is
+    assert pad.told() == {'open': ["don't", 'panic']}
+    pad.see('Firefox> ')
+    pad.type('\x04')  # a bare terminal's end of file; in a pad it is Ctrl+Z
+    assert pad.told() == {'quit': True, 'force': False}
+    pad.see('still open')
+    pad.see('Firefox> ')
+    pad.type('quit -f\n')
+    assert pad.told() == {'quit': True, 'force': True}
+    pad.conn.sendall(b'{"ended": 0}\n')
+    assert pad.proc.wait(10) == 0
+
+
+def test_ended_without_a_word(pad):
+    pad.see(NOTE)
+    pad.serve()
+    pad.told()
+    pad.see('Firefox> ')
+    pad.conn.close()
+    pad.see('Firefox is gone.')
+    assert pad.proc.wait(10) == 1
+
+
+def test_ended_before_it_knew_the_pad(pad):
+    pad.see(NOTE)
+    pad.serve()
+    pad.told()
+    pad.see('Firefox> ')
+    borrow.refusal().write_text('Firefox could not start: no.')
+    pad.conn.close()
+    pad.see('Firefox could not start: no.')
+    assert pad.proc.wait(10) == 1
+
+
+@pytest.fixture
+def told_dm(run_dir, tmp_path, monkeypatch):
+    """How often the DM was asked for the display, by a client in this process."""
+    asked = []
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(client, 'installed', lambda: True)
+    monkeypatch.setattr(client.Client, 'ask_dm', staticmethod(lambda: asked.append(1)))
+    return asked
+
+
+@pytest.fixture
+def running(run_dir):
+    """Firefox has the borrowed screen already."""
+    borrow.write_json(borrow.request(), {'argv': ['/bin/firefox'], 'cwd': '/', 'env': {}})
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+        listener.bind(str(borrow.socket_path()))
+        listener.listen()
+        yield listener
+
+
+def heard(listener):
+    conn = listener.accept()[0]
+    with conn, conn.makefile() as f:
+        return json.loads(f.readline())
+
+
+def test_a_second_firefox_opens_in_the_first(told_dm, running, tmp_path):
+    (tmp_path / 'page.html').touch()
+    assert client.Client('/bin/firefox', ['page.html', 'https://x.y/z']).run() == 0
+    assert heard(running) == {'open': [str(tmp_path / 'page.html'), 'https://x.y/z'], 'new': False}
+    assert client.Client('/usr/bin/firefox', []).run() == 0
+    assert heard(running) == {'open': [], 'new': True}
+    assert len(told_dm) == 2
+
+
+def test_only_one_program_has_the_screen(told_dm, running, capsys):
+    assert client.Client('/bin/xclock', []).run() == 1
+    assert 'Firefox has the borrowed screen.  QUIT at its prompt' in capsys.readouterr().err
+    assert not told_dm
+
+
+def test_says_what_to_install(run_dir, monkeypatch, capsys):
+    monkeypatch.setattr(client, 'installed', lambda: False)
+    assert client.Client('/bin/firefox', []).run() == 1
+    assert 'install.sh --apps' in capsys.readouterr().err
+    assert not borrow.request().exists()
+
+
+def test_does_not_wait_for_ever(told_dm, monkeypatch, capsys):
+    monkeypatch.setattr(client, 'START_TIME', 0.2)
+    assert client.Client('/bin/firefox', []).run() == 1
+    assert 'Firefox did not start.' in capsys.readouterr().err and told_dm
 
 
 # ------------------------------------------------------------------ the DM

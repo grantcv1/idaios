@@ -27,16 +27,18 @@ CARD = 300  # letters at most in a box that is one link
 MENU = 5  # links, from which on the head of a page is a menu
 LONGEST = 10  # seconds to lay a page out, while the DM does nothing else
 ENOUGH = 200  # letters in the main part, or the site has marked the wrong one
-NOTHING = 'This page has nothing to read without the programs in it.  BROWSE runs them.'
+NOTHING_IN_FILE = 'This page has nothing to read without the programs in it.'
+NOTHING = f'{NOTHING_IN_FILE}  BROWSE runs them.'
 NOTHING_YET = (
     'This page has nothing to read, even after its programs ran.  It needs a real browser.'
 )
 _NOT_SHOWN = re.compile(r'(display\s*:\s*none|visibility\s*:\s*hidden)', re.I)
 
 
-def tidy(tree: Node, address: str, ran: bool = False) -> Node:
+def tidy(tree: Node, address: str = '', ran: bool = False) -> Node:
     """The page as a new tree, with every address in it complete.  If its programs ``ran``,
-    what it has for those without them is left out."""
+    what it has for those without them is left out.  A page without an address is a file
+    here, and what it leads to is named from there."""
     if ran:
         for node in [tree, *tree.walk()]:
             node.children = [c for c in node.children if isinstance(c, str) or c.tag != 'noscript']
@@ -46,7 +48,8 @@ def tidy(tree: Node, address: str, ran: bool = False) -> Node:
             node.attrs.setdefault('target', tree.attrs.get('target', ''))
     _clean(tree, base, address)
     if not tree.text().strip() and not tree.first('img'):
-        tree.children = [Node('p', {}, [NOTHING_YET if ran else NOTHING])]
+        nothing = NOTHING_YET if ran else NOTHING if address else NOTHING_IN_FILE
+        tree.children = [Node('p', {}, [nothing])]
     title = ' '.join(tree.attrs.get('title', '').split())
     main = _main_part(tree)
     if main is None:
@@ -120,7 +123,7 @@ def _made_plain(node: Node, base: str, address: str) -> Node | None:
     if node.tag in ('iframe', 'video', 'audio'):
         return _elsewhere(node, base)
     if node.tag == 'img':
-        return _picture(node, base)
+        return _picture(node, base, address)
     label = ''
     if node.tag == 'a' and 'href' in a:
         a['href'] = Link.to(_link(a['href'], base, address), a.get('target', ''))
@@ -134,7 +137,12 @@ def _made_plain(node: Node, base: str, address: str) -> Node | None:
     _clean(node, base, address)
     if is_menu:
         node.attrs['role'] = 'navigation'
-    if label and is_address(a['href']) and not node.text().strip() and not node.first('img'):
+    if (
+        label
+        and (is_address(a['href']) or not address)
+        and not node.text().strip()
+        and not node.first('img')
+    ):
         a['label'] = label
         node.children = []
     if node.tag == 'a' and Layout.has_block(node):
@@ -169,14 +177,15 @@ def _link(href: str, base: str, address: str) -> str:
     return full
 
 
-def _picture(node: Node, base: str) -> Node | None:
+def _picture(node: Node, base: str, address: str) -> Node | None:
     a = node.attrs
     src = a.get('src', '')
     if not src or src.startswith('data:'):  # its program would put the picture in later
         src = a.get('data-src', '')
     full = joined(base, src) if src else ''
     sizes = [int(a[k]) for k in ('width', 'height') if a.get(k, '').isdecimal()]
-    if not is_address(full) or (sizes and max(sizes) < SMALL):
+    shown = is_address(full) or (full and not address)
+    if not shown or (sizes and max(sizes) < SMALL):
         alt = a.get('alt', '').strip()
         return Node('span', {}, [f'[{alt}]']) if alt else None
     a['src'] = full

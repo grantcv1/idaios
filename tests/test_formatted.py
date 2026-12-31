@@ -7,7 +7,7 @@ import pygame
 import pytest
 from driver import SHIFT, UCONSOLE, F, Mouse
 
-from idaios.dm import cpscr, formatted, markup
+from idaios.dm import cpscr, formatted, markup, webpage
 from idaios.dm.formatted import FormattedWindow
 from idaios.dm.look import HOLE
 
@@ -442,6 +442,63 @@ def test_asciidoc(start, tmp_path):
     find(d, 'another.')
     d.key(pygame.K_RETURN)
     assert reading(d).pad.path == str(tmp_path / 'other.adoc')
+
+
+PAGE = """<!doctype html><html><head><title>Kits</title><meta charset="iso-8859-1">
+<style>p { color: red }</style><script>document.write("no")</script></head><body>
+<nav><a href="index.html">Home</a></nav>
+<h1>Keypads</h1><p>Größe: <b>small</b>. <a href="more/two.htm#end">More</a>,
+<a href="#parts">parts</a>, <a href="https://idaios.org/">the web</a>.</p>
+<img src="keys.png" alt="keys"><img src="https://x.y/z.png" alt="far off">
+<p>@</p>
+<h2 id="parts">Parts</h2><table><tr><th>No</th></tr><tr><td>4</td></tr></table>
+</body></html>""".replace('@', 'Every keypad has legends of its own. ' * 8)
+
+
+def test_html(start, tmp_path):
+    d = start()
+    (tmp_path / 'test.html').write_text(PAGE, encoding='latin-1')
+    pygame.image.save(pygame.Surface((90, 60)), tmp_path / 'keys.png')
+    (tmp_path / 'more').mkdir()
+    (tmp_path / 'more/two.htm').write_text('<p>one<p id=end>The end')
+    d.type('cv test.html\n')
+    assert d.wait(lambda: d.dm.formatted_window)
+    win = reading(d)
+    assert win.title().endswith('test.html  (formatted)')
+    assert d.lines[0] == 'Keypads' and 'Größe: small. More, parts, the web.' in d.lines
+    assert '[far off]' in ' '.join(d.lines) and '│ No │' in d.lines
+    assert not any('no"' in s or 'color' in s for s in d.lines)
+    assert d.lines.index('Home') > d.lines.index('Parts')
+    assert d.wait(lambda: any(r.pictures for r in win.shown))
+    line = next(i for i, s in enumerate(d.lines) if 'More' in s)
+    win.active.go(line, d.lines[line].index('parts'))
+    assert win.link() == '#parts'
+    win.active.go(line, d.lines[line].index('web'))
+    assert win.link() == 'https://idaios.org/'
+    win.active.go(line, d.lines[line].index('More'))
+    d.type('\n')
+    assert d.wait(lambda: d.dm.cur is not win)
+    assert reading(d).title().endswith('two.htm  (formatted)') and 'The end' in d.lines
+
+
+def test_the_tags_of_html(start, tmp_path):
+    d = start()
+    (tmp_path / 'test.html').write_text('<p>One')
+    d.cmd('cv ~/test.html')
+    shown = reading(d)
+    d.cmd('ce ~/test.html')
+    assert d.lines[0] == '<p>One'
+    d.type('<p>Zero')
+    d.cmd('pw')
+    assert d.wait(lambda: shown.pad.lines[0] == 'Zero')
+
+
+def test_html_that_is_a_program(start, tmp_path):
+    d = start()
+    (tmp_path / 'app.html').write_text('<div id=root></div><script>go()</script>')
+    d.cmd('cv ~/app.html')
+    reading(d)
+    assert ' '.join(d.lines).strip() == webpage.NOTHING_IN_FILE
 
 
 @needs_asciidoctor

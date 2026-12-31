@@ -264,6 +264,41 @@ def test_cv_again_fetches_the_page_anew(start, site):
     assert d.dm.cur is win and d.wait(lambda: d.lines == ['News'])
 
 
+def test_a_link_to_a_page_is_opened_like_a_file(start, site, tmp_path):
+    d = start()
+    d.type(f'crl two {site.at}/two.html; crl again two\n')
+    assert d.prompt()
+    d.type('cv again\n')
+    win = reading(d)
+    assert win.title() == f'{site.at}/two.html'
+    d.cmd('wc')
+    d.type('ld -a\n')
+    assert d.prompt()
+    out, lines = d.dm.cur.out, d.dm.transcript.lines
+    line = next(i for i, s in enumerate(lines) if ' two -> ' in s)
+    d.dm.go_view(out)
+    out.go(line, lines[line].index('two -> '))
+    d.dm.draw()
+    Mouse(d).click(d.dm.cursor_pixel(out), 3)
+    assert reading(d).title() == f'{site.at}/two.html'
+    d.cmd('wc')
+    d.cmd('ce ~/two')
+    assert d.dm.dm_output.endswith('- is a link to a web page.  READ (CV) shows it')
+
+
+def test_browse_takes_a_link_too(start, site, chrome, tmp_path):
+    d = start()
+    (tmp_path / 'two').symlink_to(f'{site.at}/two.html')
+    for how in ('browse two\n', None):
+        if how:
+            d.type(how)
+        else:
+            d.cmd('browse ~/two')
+        win = reading(d)
+        assert win.run and win.address == f'{site.at}/two.html'
+        d.cmd('wc')
+
+
 def test_the_right_button_follows_an_address_in_any_pad(start, site, tmp_path):
     d = start()
     (tmp_path / 'notes').write_text(f'My page ({site.at}/two.html).\n')
