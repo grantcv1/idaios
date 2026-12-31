@@ -36,9 +36,10 @@ What it shows
   HTML as a page from the web is shown (HELP WEB): with its style sheets,
   if they are files, what it is about first, menus last, and no programs
   run. BROWSE runs them (HELP BROWSE). Links lead to files too.
-  A directory with an index.html: cv and its name show that page.
   Pictures that are files on your nodes. One from the web is not fetched,
   nor is a style sheet: the picture's description is shown in [ ].
+  A directory with an index.html, index.md or index.adoc: cv and its name
+  show that page. If there are several, it is the first in this order.
   Formulas and diagrams written as text stay text.
 
   Markdown is read by cmark-gfm and AsciiDoc by asciidoctor, which

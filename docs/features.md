@@ -72,7 +72,8 @@ Everything is a pad, and the same keys work in all of them:
   ![A page from the web, and one in a directory](web.png)
 
 * **Addresses with `file:`** (extension): `file:///home/grant/a.html` and `file://node_7ffa/user/grant/a.html` work
-  wherever a pathname does. A directory with an `index.html` opens as that page with READ and `cv`; `opd` shows its files.
+  wherever a pathname does. A directory with an `index.html`, `index.md` or
+  `index.adoc` opens as that page with READ and `cv`; `opd` shows its files.
 
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.

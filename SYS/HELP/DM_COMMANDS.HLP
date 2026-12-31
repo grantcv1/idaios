@@ -16,7 +16,8 @@ Files and windows
       [ext] Without -HERE, a Markdown, AsciiDoc or HTML file is shown
       formatted (HELP MARKDOWN).
       [ext] A web address instead of a name shows that page (HELP WEB).
-      [ext] So does the name of a directory that has an index.html.
+      [ext] So does the name of a directory that has an index.html, index.md
+      or index.adoc.
   BACK
       [ext] The page that this window showed before (HELP WEB).
       Key: Backspace, in a web page.

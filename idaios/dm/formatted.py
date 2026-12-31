@@ -58,7 +58,7 @@ NOT_THE_TEXT = 'This is how the file reads.  EDIT (F10) opens its text.'
 PROGRAMS = {'Markdown': 'cmark-gfm', 'AsciiDoc': 'asciidoctor'}  # and the Ubuntu packages
 
 _FRONT_MATTER = re.compile(r'\A---[ \t]*\n(.*?\n)---[ \t]*(?:\n|\Z)', re.S)
-INDEXES = ('index.html', 'index.htm')
+INDEXES = ('index.html', 'index.htm', 'index.md', 'index.adoc')  # the first of these
 DARK = 0.18  # how light a paper is at most to be drawn black where there are no colors
 
 _ELSEWHERE = re.compile(r'[A-Za-z][A-Za-z0-9+.-]*:')  # https:, mailto:
@@ -80,7 +80,7 @@ def needs(what: str) -> str:
 
 
 def index_in(path: str) -> str:
-    """The page that a directory has for those who look at it with a browser, or ''."""
+    """The page that a directory has for those who come to read, or ''."""
     found = (os.path.join(path, name) for name in INDEXES)
     return next((f for f in found if os.path.isfile(f)), '')
 

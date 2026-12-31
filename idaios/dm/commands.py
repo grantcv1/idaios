@@ -1205,8 +1205,10 @@ class Commands:
             if not page:
                 self.open_directory(path, region)
                 return
+            run = run and format_of(page) == 'HTML'
             self.open_file(name, page, readonly, formatted, region, anchor, run)
-            self.dm_output = 'The page of this directory.  OPD shows the files in it.'
+            if isinstance(self.cur, FormattedWindow):  # or it says what is missing for that
+                self.dm_output = 'The page of this directory.  OPD shows the files in it.'
             return
         if address := names.web_link(path):
             if not readonly:

@@ -6,7 +6,7 @@ import os
 import pygame
 import pytest
 from driver import SHIFT, F, Mouse
-from test_formatted import find, reading
+from test_formatted import find, needs_asciidoctor, needs_cmark, reading
 from test_web_pages import chrome, site  # noqa: F401  (fixtures)
 
 from idaios.aegis import names
@@ -136,6 +136,38 @@ def test_a_directory_with_an_index_is_shown_as_its_page(start, kits, tmp_path):
     assert reading(d).pad.path == str(kits / 'two.html')
     d.cmd(f'cv {tmp_path}/my kits/look')  # there is none in this one
     assert not d.dm.formatted_window
+
+
+@needs_cmark
+@needs_asciidoctor
+def test_a_directory_can_have_its_page_in_markdown_or_asciidoc(start, tmp_path):
+    d = start()
+    notes = tmp_path / 'notes'
+    notes.mkdir()
+    for name, text in [
+        ('index.adoc', '= From AsciiDoc'),
+        ('index.md', '# From *Markdown*'),
+        ('index.html', '<h1>From HTML</h1>'),
+    ]:  # each comes before those written so far
+        (notes / name).write_text(text)
+        d.cmd('cv ~/notes')
+        assert reading(d).pad.path == str(notes / name)
+        assert d.lines[0].startswith('From') and 'OPD shows the files' in d.dm.dm_output
+
+
+def test_the_page_of_a_directory_without_the_program_for_it(start, tmp_path, monkeypatch):
+    (tmp_path / 'index.md').write_text('# Notes')
+    monkeypatch.setenv('PATH', str(tmp_path))
+    d = start()
+    d.cmd('cv ~')
+    assert d.lines == ['# Notes'] and 'cmark-gfm' in d.dm.dm_output
+
+
+def test_browse_needs_html_in_a_directory(start, tmp_path, chrome):  # noqa: F811
+    (tmp_path / 'index.md').write_text('# Notes')
+    d = start()
+    d.cmd('browse ~')
+    assert 'not a web page' in d.dm.dm_output and not d.dm.formatted_window
 
 
 def test_the_right_button_on_a_directory_shows_its_files(start, kits, tmp_path):
