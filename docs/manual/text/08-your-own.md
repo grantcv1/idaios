@@ -95,10 +95,10 @@ If a definition needs to ask for something, use an ampersand and the question. Y
 Command: «kd F2 cp crp -on &'Node: ' ke»
 ```
 
-And this makes CTRL/F3 ask for a name and show its help page:
+And this makes CTRL/F3 go to the input line and type `help`, so that only the name is missing:
 
 ```
-Command: «kd F3 help &'Help on: ' ke»
+Command: «kd F3 ti; es 'help ' ke»
 ```
 
 `kd F1` by itself shows what a key does, and `kd F1 ke` takes your definition away. Your definitions are kept in `~/user_data/key_defs`. The standard ones are in `/SYS/DM/STD_KEYS`, which is worth reading for ideas.
@@ -160,6 +160,38 @@ $ «lty»
 
 `help types` has the rest.
 
+## Drawing Icons
+
+The mailbox, the calculator and the other fixed icons are characters of a font, as they were on the Apollo. The DM command ICON gives a window any of them. This makes the window an icon with the calculator on it: i{ICON command} i{icons!choosing}
+
+```
+Command: «icon -c $»
+```
+
+EDFONT, for EDIT_FONT, draws them. Type it in a shell, with the character to begin with: i{EDFONT command} i{icons!drawing} i{fonts!drawing}
+
+```
+$ «edfont icons $»
+```
+
+!fig(edfont | Drawing an Icon | f_edfont.png | 4.6in)
+
+Pick a tool in the menu Draw, and drag on the character. Each move becomes a command below, such as `line 2 3 9 3`, so you can also type it, and run a piece of the transcript again with SOURCE. x{} UNDO takes back the last one. `<<<` and `>>>` go to the character before and after. CTRL/E puts the drawing away for a longer look at the transcript, and k{RETURN} on an empty line brings it back. x{} i{CTRL/E}
+
+```
+Edfont> «quit -save»
+```
+
+This keeps your drawing in `~/user_data/fonts`, and the icons on the screen change at once. x{} The standard ones are never written over: DELETE brings the standard character back.
+
+The picture of a directory type is drawn in the same way: x{}
+
+```
+$ «edfont ~/user_data/types/photos/icon»
+```
+
+`help edfont` lists the commands, and `help icons` the characters.
+
 ## Choosing How It Looks
 
 SCALE and FONT x{} set the size of the text, and STATUS x{} the indicators, as Chapter 4 explained. The system remembers all three, and the minutes that you gave SAVER x{} and SCRTO.
@@ -205,6 +237,8 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 * ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.
 * Directory types in `~/user_data/types`, and CRTY, INTY, LTY and DLTY for them. On the Apollo these commands were for the types of files, and a compiled program stood behind each type.
+* In EDFONT, the commands in the transcript for what the mouse does, SAVE, CUT, PASTE, your own icons over the standard ones, BDF as the format, and the icons of directory types. The rest follows the manual of 1988, because the one of 1987 doesn't describe the menus.
+* CTRL/E for the transcript alone, and k{RETURN} to bring the rest back.
 * KEYCARD, and SHIFT/F6 for it.
 * SCALE, FONT, STATUS and SAVER, and that SCRTO's setting is remembered.
 

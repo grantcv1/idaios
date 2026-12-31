@@ -12,7 +12,8 @@ import json
 from .. import names
 from ..fontedit import PROMPT, EditError, Editor, Quit
 from ..opts import parse
-from ..shell import ERROR, OK, Ctx, command
+from ..shell import ERROR, OK, Ctx, ShellError, command
+from .help import show_help
 
 
 class Session:
@@ -52,8 +53,7 @@ class Session:
             self.told = ''  # whatever ran may have used the window
             return status == OK
         if line.lower() == 'help' and self.shown:
-            self.ctx.shell.dm_command('help edfont')
-            return True
+            return show_help(self.ctx, 'EDFONT')
         before = self.ed.saved
         try:
             return self.ed.command(line)
@@ -97,12 +97,14 @@ class Session:
 
 @command('EDFONT', 'EDIT_FONT', 'draw the characters of a font, such as the icons')
 def cmd_edfont(ctx: Ctx) -> int:
-    p = parse(ctx, {'-V': 'flag'}, 'EDFONT [fontfile] | -V')
+    p = parse(ctx, {'-V': 'flag'}, 'EDFONT [fontfile [character]] | -V')
     if p.has('V'):
         from ... import __version__
 
         ctx.stdout.write(f'edfont, IdaiOS {__version__}\n')
         return OK
+    if len(p.rest) > 2:
+        raise ShellError('takes a font and a character.  Usage: EDFONT [fontfile [character]] | -V')
     session = Session(ctx)
     if p.rest:
         try:
@@ -110,5 +112,7 @@ def cmd_edfont(ctx: Ctx) -> int:
         except (EditError, OSError) as exc:
             why = exc.strerror if isinstance(exc, OSError) else exc
             ctx.err(f'"{p.rest[0]}" - {why}' if isinstance(exc, OSError) else str(why))
+            return ERROR
+        if len(p.rest) > 1 and not session.ed.command(f'select {p.rest[1]}'):
             return ERROR
     return session.run()

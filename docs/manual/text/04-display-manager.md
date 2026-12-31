@@ -121,6 +121,8 @@ This is useful when you start something slow. Turn its window into an icon, do s
 
 ## Reading the Indicators {.ext}
 
+The symbol of IdaiOS, a mountain, stands at the left of the DM's messages. Click it to see the version and the node. x{} i{symbol of IdaiOS}
+
 At the right end of the bottom line, the DM output window shows a few small pictures when it has nothing to say. x{} i{status indicators} i{STATUS command}
 
 <div class="deflist" markdown="1">
@@ -225,9 +227,10 @@ Appendix C lists the DM commands you are most likely to need. `help dm_commands`
 * The keys CTRL/TAB and SHIFT/CTRL/TAB, dragging to mark text, and the mouse wheel.
 * A shell's window closing by itself when the shell ends. To have it stay, as in Aegis, type `wc -s` in it.
 * What the shell says when you type a DM command at the `$` prompt.
+* The symbol of IdaiOS on the bottom line.
 * The indicators, and the STATUS command.
 * The SCALE and FONT commands.
 * The SAVER command. The 1987 manuals have no screen saver, but somebody who used an Apollo remembers moving lines.
 * The password after the screen saver, or after the display was turned off.
 * In SCRTO, half an hour as the usual time, where Aegis had 15 minutes, and a setting that is still there after a restart. The Apollo manuals don't say what became of the key that lit the screen; ours does nothing else.
-* Icons that are small pictures of their windows, the ones of their own for DSPST, NETMAP, MAIL and ASK, and the node's ID under a shell on another node. Aegis drew a character from an icon font. CTRL/I for icons is not in the 1987 manuals; it is in a guide from 1990.
+* Icons that are small pictures of their windows, the ones of their own for DSPST, NETMAP, MAIL and ASK, and the node's ID under a shell on another node. Aegis drew a character from an icon font, as ours for these programs are. CTRL/I for icons is not in the 1987 manuals; it is in a guide from 1990.

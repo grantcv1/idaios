@@ -8,6 +8,7 @@ from __future__ import annotations
 import pygame
 import pygame.freetype
 
+from .. import __version__
 from .calcwin import CalcWindow
 from .document import PDF
 from .look import ARROW
@@ -145,6 +146,10 @@ class Mouse:
                 self.cancel_band()
             return
         if y >= self.cmd_rect.y:
+            box = self.mark_box()
+            if box and box.collidepoint(x, y) and not self.asking:
+                self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
+                return
             self.focus = 'dm'
             view, line, col = self.view_at(x, y)
             view.go(line, min(col, len(self.dm_input)))

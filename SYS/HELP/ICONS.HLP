@@ -14,7 +14,7 @@ The pictures that windows have as icons, and how to change them.
     t   directory tree           a shell with a directory on top
 
   Every other icon shows what is in its window: its text, the time, or a
-  picture.
+  picture. A directory of a type has the type's own (HELP TYPES).
 
 Another picture for a window
   ICON -C gives the window any of these characters:
@@ -47,4 +47,4 @@ Extensions to Aegis
   characters ! $ & + and ? stand for what they did in Apollo's font at SR10.4;
   m and t are ours.
 
-See also: EDFONT, DM_WINDOWS, DM_COMMANDS, WSAVE
+See also: EDFONT, DM_WINDOWS, DM_COMMANDS, TYPES, WSAVE

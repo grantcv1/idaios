@@ -2,20 +2,26 @@ EDFONT (EDIT_FONT)
 
 Draw the characters of a font, such as the icons.
 
-  EDFONT [fontfile]
+  EDFONT [fontfile [character]]
   EDFONT -V
 
 The character stands above the transcript, with a menu bar over it. The
 prompt is Edfont>. Whatever you do with the mouse becomes a command in the
 transcript. Copy the lines out of it, and SOURCE draws the same again.
 
-  edfont icons         the icons (HELP ICONS)
+  edfont icons         the icons (HELP ICONS); edfont icons $ begins with $
   edfont icons.small   those for screens less than 600 dots high
   edfont my.bdf        a font of your own
+  edfont ~/user_data/types/photos/icon
+                       [ext] the picture of a type of directory (HELP TYPES)
 
 The standard icons are never changed. SAVE writes the characters that you
 changed to ~/user_data/fonts, and the DM shows them at once. DELETE brings
 the standard one back.
+
+A type's icon is one picture, of 24 by 18 dots. The next CV of a directory
+shows the new one. The types that come with IdaiOS stay as they are: copy one
+with CPT, and draw in the copy. COPY brings a character of another font in.
 
 The mouse
   Draw has the tools: pixel, freehand, line, box, circle, cut, copy, paste and
@@ -74,13 +80,15 @@ Examples
   Edfont> quit -save
 
 Extensions to Aegis
-  The commands and menus are those of Domain/OS SR10.4.1, after its manual
-  page. Ours are SAVE, CUT, PASTE, OPEN -NEW, more than two points in LINE and
+  Aegis had EDFONT in 1987 too, with a font and a character after it. The
+  commands and menus here are those of Domain/OS SR10.4.1, after its manual
+  page. Ours are the icons of types, SAVE, CUT, PASTE, OPEN -NEW, more than two points in LINE and
   one in PIXEL, and the command in the transcript for each move of the mouse.
   That is after Mentor Graphics' programs on the Apollo. The page doesn't say
   where Apollo counted from, which way ROTATE turned, or whether a pattern had
   a line around it.
   Apollo's also had SET for the sizes and spacing of a font, and read its own
-  formats. This one keeps sizes and spacing as they are, and reads only BDF.
+  formats. This one keeps sizes and spacing as they are, and reads only BDF
+  and the icons of types.
 
-See also: ICONS, OPD, SCRIPTS
+See also: ICONS, OPD, SCRIPTS, TYPES

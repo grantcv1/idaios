@@ -208,3 +208,15 @@ def test_https_may_be_left_out_before_www(tmp_path):
     assert web_link(str(tmp_path / 'b')) == ''
     (tmp_path / 'www.boeing.com').write_text('a file')
     assert web_link(str(tmp_path / 'a')) == ''
+
+
+def test_the_key_brings_the_links_back_after_ctrl_e(start):
+    d = start()
+    press(d)
+    win = shown(d)
+    d.ctrl('e')
+    assert win.bare
+    press(d)
+    assert win.hidden
+    press(d)
+    assert d.dm.cur is win and not win.bare

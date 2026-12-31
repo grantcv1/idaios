@@ -42,6 +42,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | CHPAT | CHANGE_PATTERN | Changes text that matches a pattern |
 | DLDUPL | DELETE_DUPLICATE_LINES | Deletes repeated lines |
 | ED | LINE_EDITOR | Edits a file by lines, for scripts |
+| EDFONT | EDIT_FONT | Draws the characters of a font, such as the icons |
 | EDSTR | EDIT_STREAM | Edits text on its way through |
 | EXFLD | EXTRACT_FIELDS | Takes fields out of lines |
 | FLEN | FILE_LENGTH | Counts lines, words and characters |
@@ -135,7 +136,8 @@ i{commands!lists of}
 | `pn` *name* | Gives the pad a name |
 | `wc` [`-q`] [`-f`] | Closes the window. `-q`: without saving. `-f`: whatever is running |
 | `wp` [*name*] | Pops a window |
-| `icon` [*name*] | Turns a window into an icon, or back |
+| `icon` [*name*] [`-c` *character*] | Turns a window into an icon, or back. `-c`: with this picture |
+| `graphics` x{} | Puts away what is shown above the transcript, or brings it back |
 | `wge`, `wme` | Grow, and move |
 | `wdf` *n* | Sets one of the five standard places |
 | `links` x{} | Shows the window with your links, or puts it away |

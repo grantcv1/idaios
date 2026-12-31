@@ -11,7 +11,7 @@ import time
 import pygame
 import pygame.freetype
 
-from . import editpad, iconfont, status
+from . import editpad, iconfont, mark, status
 from .calcwin import CalcWindow
 from .formatted import FormattedWindow
 from .look import BELL, CURSOR_OFF, CURSOR_ON
@@ -400,13 +400,33 @@ class Drawing:
         pygame.draw.rect(s, p.cmd_border, ib, 2)
         f.draw(s, ib.x + (ib.w - cw + 1) // 2, ty, 'I', p.text)
         if not self.dm_output and self.status.on and self.state == 'session':
-            status.draw(s, out_rect.inflate(-4 * self.pad_x, 0), f, p.text, self.status)
-        f.draw(
-            s,
-            out_rect.x + self.pad_x,
-            ty,
-            self.dm_output[: max(0, (out_rect.w - 2 * self.pad_x) // cw)],
-            p.text,
+            room = out_rect.inflate(-4 * self.pad_x, 0)
+            taken = self.mark_room() + (len(mark.NAME) + 1) * cw * self.signed
+            room.x, room.w = room.x + taken, room.w - taken
+            status.draw(s, room, f, p.text, self.status)
+        text, x = self.dm_output, out_rect.x + self.pad_x
+        box = self.mark_box()
+        if box:
+            mark.draw(s, box.topleft, self.strip_h, p)
+            x += self.mark_room()
+        if self.signed:
+            text = f'{mark.NAME}  {text}'
+        f.draw(s, x, ty, text[: max(0, (out_rect.right - self.pad_x - x) // cw)], p.text)
+
+    def mark_room(self) -> int:
+        """What the symbol takes from the DM's output window, with the gap after it."""
+        return mark.width(self.strip_h) + self.font.w
+
+    def mark_box(self) -> pygame.Rect | None:
+        """Where the symbol is; None while a question or a long message needs its place.
+        A picture of the screen always has it."""
+        out = self.strip_cells()[2]
+        room = out.w - 2 * self.pad_x - self.mark_room()
+        if room < 0 or (len(self.dm_output) * self.font.w > room and not self.signed):
+            return None
+        h = mark.height(self.strip_h)
+        return pygame.Rect(
+            out.x + self.pad_x, out.y + (out.h - h) // 2, mark.width(self.strip_h), h
         )
 
     def strip_cells(self) -> tuple[pygame.Rect, pygame.Rect, pygame.Rect]:
@@ -418,7 +438,7 @@ class Drawing:
         if self.asking:
             cmd.w = min(right, max(cmd.w, (len(self.dm_prompt) + 9) * cw + 2 * self.pad_x))
         else:
-            need = len(self.dm_output) * cw + 2 * self.pad_x
+            need = len(self.dm_output) * cw + 2 * self.pad_x + self.mark_room()
             typed = (len(self.dm_prompt) + len(self.dm_input) + 6) * cw
             if need > out.w:  # but never over what is being typed
                 cmd.w = min(cmd.w, max(right - need - alarm.w, typed, 20 * cw))

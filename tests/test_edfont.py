@@ -4,10 +4,12 @@ import driver
 import pygame
 import pytest
 
-from idaios import bdf, dots
+from idaios import SYS_DIR, bdf, dots
+from idaios.aegis import dirtypes
 from idaios.aegis.fontedit import EditError, Editor, Quit, character, standard_for, turn
 from idaios.dm import iconfont
 from idaios.dm.glyphpane import MENUS, TOOLS, TYPES, strokes
+from idaios.dm.window import EditWindow
 
 E_ACUTE = """STARTFONT 2.1
 COMMENT kept as it is
@@ -368,3 +370,103 @@ def test_a_long_stroke_fits_the_terminals_lines():
     path = [(100 + i % 7, 100 + i * i % 50) for i in range(2000)]
     lines = strokes(path)
     assert len(lines) > 1 and all(len(s) < 4000 for s in lines)
+
+
+# ---------------------------------------------------------------------- the icon of a type
+PICTURE = '#' * 24 + '\n' + ('#' + '.' * 22 + '#\n') * 16 + '#' * 24 + '\n'
+
+
+@pytest.fixture
+def photos(tmp_path):
+    folder = tmp_path / 'user_data' / 'types' / 'photos'
+    folder.mkdir(parents=True)
+    (folder / 'type').write_text('Photos\n')
+    (folder / 'show').write_text('args "# Photos" >index.md\n')
+    return folder
+
+
+def test_a_types_icon_is_drawn_and_stays_the_text_it_was(ed, photos):
+    name = 'user_data/types/photos/icon'
+    (photos / 'icon').write_text(PICTURE)
+    do(ed, f'open {name}', 'pixel 1 1', 'save')
+    lines = PICTURE.splitlines()
+    lines[1] = '##' + lines[1][2:]
+    assert (photos / 'icon').read_text().splitlines() == lines and not ed.changed
+    assert not ed.command('select a') and 'one picture' in ed.said[-1]
+    do(ed, 'copy $ icons.small', 'save', 'close', 'open -new 24 18 f', f'copy i {name}', 'save')
+    types = dirtypes.types_in(str(ed.home))
+    assert any('#' in line for line in types['photos'].icon)
+    assert len(types['photos'].icon) == 18 and {len(s) for s in types['photos'].icon} == {24}
+
+
+def test_a_type_without_an_icon_gets_one_and_a_short_one_is_filled_up(ed, photos):
+    do(ed, 'open user_data/types/photos/icon', 'pixel 0 0', 'save')
+    assert (photos / 'icon').read_text().splitlines()[0] == '#' + '.' * 23
+    (photos / 'icon').write_text('.#\n\n#' + '.' * 30 + '#\n')
+    do(ed, 'close', 'open user_data/types/photos/icon')
+    assert black(ed) == {(1, 0), (0, 2)}
+
+
+def test_the_types_that_come_with_idaios_stay(ed):
+    icon = SYS_DIR / 'TYPES/notes/icon'
+    before = icon.read_text()
+    do(ed, f'open {icon}', 'pixel 0 0')
+    assert not ed.command('save') and 'CPT' in ed.said[-1] and icon.read_text() == before
+
+
+def test_a_character_may_follow_the_font_as_in_1987(sh, tmp_path, monkeypatch):
+    monkeypatch.setenv('HOME', str(tmp_path))
+    (tmp_path / 'draw').write_text('pixel 0 0\nquit -save\n')
+    sh('edfont icons $ <draw')
+    own = bdf.parse((tmp_path / 'user_data/fonts/icons').read_text())
+    assert sh.status == 0 and set(own.glyphs) == {'$'}
+    sh('edfont icons nonsense <draw')
+    assert sh.status != 0
+
+
+def test_the_next_cv_shows_the_new_icon(tmp_path, monkeypatch, photos):
+    d = driver.make(tmp_path, monkeypatch)
+    d.home = tmp_path
+    d.prompt()
+    (photos / 'icon').write_text(PICTURE)
+    (tmp_path / 'album').mkdir()
+    (tmp_path / 'album/index.type').write_text('photos\n')
+    d.type('edfont ~/user_data/types/photos/icon\n')
+    shell = d.dm.cur
+    assert d.wait(lambda: shell.glyph) and ready(d)
+    drag(d, (3, 3), (9, 9))
+    d.type('quit -save\n')
+    d.prompt()
+    d.cmd('cv ~/album')
+    assert d.dm.cur.kind.icon[4][4] == '#' and d.dm.cur is not shell
+    d.cmd('icon')
+    d.dm.draw()
+
+
+def test_help_opens_the_page_in_a_window(d):
+    d.type('help\n')
+    assert d.wait(lambda: isinstance(d.dm.cur, EditWindow))
+    assert d.dm.cur.pad.lines[0].startswith('EDFONT')
+
+
+def test_the_drawing_covers_a_tree_and_gives_it_back(tmp_path, monkeypatch):
+    """A name selected in the tree isn't meant while the drawing or Ctrl+E hides it."""
+    d = driver.make(tmp_path, monkeypatch)
+    d.home = tmp_path
+    (tmp_path / 'a.txt').write_text('a')
+    d.prompt()
+    d.type('opd; sel a.txt\n')
+    w = d.dm.cur
+    assert d.wait(lambda: w.tree and w.tree.selected)
+    d.prompt()
+    d.ctrl('e')
+    d.cmd('link hidden')
+    assert (tmp_path / 'links/hidden').readlink() == tmp_path
+    d.type('\n')
+    d.cmd('link seen')
+    assert (tmp_path / 'links/seen').readlink() == tmp_path / 'a.txt'
+    d.type('edfont icons\n')
+    assert d.wait(lambda: w.glyph) and ready(d) and w.on_top() is w.glyph
+    d.type('quit\n')
+    d.prompt()
+    assert w.on_top() is w.tree and w.tree.selected

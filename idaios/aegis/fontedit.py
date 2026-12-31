@@ -15,6 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .. import SYS_DIR, bdf, dots
+from . import dirtypes
 
 PROMPT = 'Edfont> '
 UNDOES = 10  # changes to each character, as in Apollo's
@@ -69,6 +70,32 @@ def standard_for(path: Path) -> Path | None:
     """The font of IdaiOS's own that a file is, or goes over."""
     std = sys_fonts() / path.name.upper()
     return std if path.parent in (sys_fonts(), own_fonts()) and std.is_file() else None
+
+
+class TypeIcon(bdf.Font):
+    """The picture of a directory type (see ``dirtypes.py``), as a font of one character.
+    Its file isn't BDF but has a letter for each dot."""
+
+    CH = 'i'
+
+    @classmethod
+    def read(cls, text: str) -> TypeIcon:
+        w, h = dirtypes.ICON
+        rows = [
+            int(''.join('01'[c == '#'] for c in line.ljust(w)), 2)
+            for line in dirtypes.icon_rows(text.splitlines())
+        ]
+        return cls(w, h, glyphs={cls.CH: rows + [0] * (h - len(rows))})
+
+    def text(self) -> str:
+        return ''.join(
+            ''.join('.#'[bits >> x & 1] for x in reversed(range(self.w))) + '\n'
+            for bits in self.glyphs[self.CH]
+        )
+
+
+def is_type_icon(path: Path) -> bool:
+    return path.name == 'icon' and (path.parent / 'type').is_file()
 
 
 def character(word: str) -> str:
@@ -142,6 +169,8 @@ class Editor:
     @staticmethod
     def read(path: Path) -> bdf.Font:
         try:
+            if is_type_icon(path):  # a type may have none yet
+                return TypeIcon.read(path.read_text(encoding='utf-8') if path.exists() else '')
             return bdf.parse(path.read_text(encoding='utf-8'))
         except UnicodeDecodeError:
             raise EditError(f'"{path.name}" is not a font in BDF') from None
@@ -372,6 +401,8 @@ class Editor:
         path = Path(self.place(' '.join(words[3:])))
         if path.exists() or standard_for(path):
             raise EditError(f'"{path.name}" is there already')
+        if is_type_icon(path):
+            raise EditError('that is the icon of a directory type: OPEN it without -NEW')
         self.take(bdf.new(w, h), path)
 
     def do_save(self, words: list[str]) -> None:
@@ -384,6 +415,11 @@ class Editor:
                 raise EditError(f'"{path.name}" is there already')
         if not self.font.glyphs:
             raise EditError('there is nothing in this font yet')
+        if (SYS_DIR / 'TYPES') in path.parents:
+            raise EditError(
+                f'type {path.parent.name} comes with IdaiOS, and stays.  Copy it into '
+                '~/user_data/types with CPT, and draw in the copy'
+            )
         self.write(path)
         self.say(f'Saved in {self.show(path)}.')
 
@@ -402,7 +438,10 @@ class Editor:
         self.having()
         if len(words) != 1:
             raise EditError(f'say {USAGE["select"]}')
-        self.ch = character(words[0])
+        ch = character(words[0])
+        if isinstance(self.font, TypeIcon) and ch != self.ch:
+            raise EditError('the icon of a directory type is one picture')
+        self.ch = ch
         if self.ch not in self.font.glyphs:
             self.say(f'{spelled(self.ch)} is not in this font yet.  Draw it, and it is.')
 

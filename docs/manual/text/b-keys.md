@@ -57,6 +57,7 @@ Hold down Ctrl or Shift by itself to see all of this on the screen, as a key car
 |---|---|
 | CTRL/P | k{POP}: brings the window to the top, or sends it to the bottom |
 | CTRL/D x{} | The window with your links, and away with it |
+| CTRL/E x{} | The transcript alone, without what OPD, EDFONT or MAIL -MENU shows above it. k{RETURN} on an empty line brings that back. |
 | CTRL/I | Turns the window into an icon, and back |
 | CTRL/Y | The same as k{EXIT} |
 | CTRL/N | The same as k{ABORT} |
