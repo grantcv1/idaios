@@ -28,6 +28,7 @@ from ..aegis.node import local_node
 from ..mail.watch import Watch
 from ..net.roll import Roll
 from . import clipboard, dark, editpad, keys, login, settings, status, tryout
+from .calcwin import Calculating
 from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, DMError
 from .completing import Choices, Completing, Search
 from .draw import Drawing
@@ -64,7 +65,16 @@ RESIZED = (
 
 
 class DisplayManager(
-    WindowManager, Commands, Completing, Viewing, Reading, Mouse, Drawing, Lock, Saving
+    WindowManager,
+    Commands,
+    Completing,
+    Viewing,
+    Reading,
+    Calculating,
+    Mouse,
+    Drawing,
+    Lock,
+    Saving,
 ):
     def __init__(
         self,
@@ -834,6 +844,7 @@ class DisplayManager(
         elif ev.type == pygame.KEYUP:
             self.key_down = (None, 0.0)
             self.swallow_text = False
+            self.calc_up()
         elif ev.type == pygame.TEXTINPUT:
             self.on_text(ev.text)
         elif ev.type == pygame.MOUSEWHEEL and self.state == 'session':
@@ -947,7 +958,7 @@ class DisplayManager(
             defn = self.keys.get(ch) if self.state == 'session' else None
             if defn:
                 self.execute(defn, prompts=True)
-            elif self.picture_letter(ch):
+            elif self.picture_letter(ch) or self.calc_letter(ch):
                 pass
             elif ch.isprintable():
                 self.group += 1
@@ -987,7 +998,7 @@ class DisplayManager(
         self.swallow_text = ctrl or ev.key in keys.KEYPAD
         if self.figures and not self.band and self.figures_key(name):
             return
-        if self.mail_key(name):
+        if self.mail_key(name) or self.calc_pad(name):
             return
         defn = self.keys.get(name)
         if defn:

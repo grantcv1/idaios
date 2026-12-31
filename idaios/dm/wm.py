@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 import pygame
 
+from .calcwin import CalcWindow
 from .commands import DMError
 from .editpad import Mark, Pad
 from .formatted import FormattedWindow
@@ -66,6 +67,8 @@ class WindowManager:
     def smallest(self, win: Window) -> tuple[int, int]:
         if isinstance(win, ClockWindow):
             return 40, 40
+        if isinstance(win, CalcWindow):
+            return 5 * (4 * self.font.w + 6) + 7, self.legend_h + 9 * (self.font.h + 5) + 24
         if isinstance(win, MailWindow):
             return 44 * self.font.w, 14 * self.font.h + 4 + self.legend_h + self.input_h
         h = 4 + self.legend_h + 8 + 3 * self.font.h

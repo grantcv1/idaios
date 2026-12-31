@@ -23,6 +23,7 @@ import pygame
 
 from ..aegis import names
 from . import editpad, script
+from .calcwin import CalcWindow
 from .commands import DMError, split_cp
 from .document import kind_in
 from .formatted import FormattedWindow, format_of
@@ -243,6 +244,8 @@ class Saving:
 
     def _opened_by(self, win: Window) -> str:
         """The command that opens this window again, or '' if none can."""
+        if isinstance(win, CalcWindow):
+            return 'calc'
         if isinstance(win, ClockWindow):
             return 'clock -s' if win.seconds else 'clock'
         if isinstance(win, MailWindow):

@@ -154,6 +154,7 @@ def test_icons_hidden_windows_the_clock_and_markdown(login, tmp_path):
     f = write(tmp_path / 'f', 'f\n')
     d = login()
     d.cmd('clock -s')
+    d.cmd('(700,300)dr;(900,650) calc')
     d.cmd(f'ce {md}')
     d.cmd('ro -on')
     d.cmd(f'(9,9)dr;(600,400) cv {md}')
@@ -170,7 +171,7 @@ def test_icons_hidden_windows_the_clock_and_markdown(login, tmp_path):
         )
 
     before = state(d)
-    assert d.dm.dm_output == '7 windows kept.'
+    assert d.dm.dm_output == '8 windows kept.'
     d = login()
     assert state(d) == before
     assert next(w for w in d.dm.windows if isinstance(w, ClockWindow)).seconds

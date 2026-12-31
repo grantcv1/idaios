@@ -144,7 +144,7 @@ MENU = [*AEGIS, '-c', 'mail -menu -here']
 OWN_ENV = {'IDAIOS_DM', 'IDAIOS_PAD'}
 
 #: Commands whose (x,y) point is a place on the screen, not in a pad.
-SCREEN_POINT = {'CLOCK', 'CP', 'CE', 'CV', 'CC', 'WDF', 'WG', 'WM'}
+SCREEN_POINT = {'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'WDF', 'WG', 'WM'}
 
 
 #: What CP may be given for the Aegis shell.
@@ -242,7 +242,7 @@ class Commands:
             cmd.args.insert(0, number)
         if cmd.point is not None and cmd.point.kind == 'screen' and self.at_screen_point(cmd):
             return
-        if self.picture_command(cmd) or self.formatted_command(cmd):
+        if self.picture_command(cmd) or self.formatted_command(cmd) or self.calc_command(cmd):
             return
         if cmd.name == '':
             if (
@@ -726,19 +726,23 @@ class Commands:
     def cmd_xd(self, cmd: Command) -> None:
         self._copy(cmd, cut=True)
 
-    def cmd_xp(self, cmd: Command) -> None:
-        v = self.writable()
+    def _to_paste(self, cmd: Command) -> str:
+        """The file or the paste buffer that XP names."""
         if '-F' in cmd.options:
             if not cmd.args:
                 raise DMError('-F needs a pathname')
-            text = editpad.read_text(self.path(cmd.args[0]))
-        else:
-            name = cmd.args[0].lower() if cmd.args else ''
-            if name and name not in self.buffers:
-                raise DMError(f'paste buffer "{name}" is empty')
-            text = self.buffers[name] if name else self._last_copied()
-            if not name and self.from_outside and isinstance(v.win, ShellWindow):
-                text = self._not_yet(text)
+            return editpad.read_text(self.path(cmd.args[0]))
+        name = cmd.args[0].lower() if cmd.args else ''
+        if name and name not in self.buffers:
+            raise DMError(f'paste buffer "{name}" is empty')
+        return self.buffers[name] if name else self._last_copied()
+
+    def cmd_xp(self, cmd: Command) -> None:
+        v = self.writable()
+        text = self._to_paste(cmd)
+        own = cmd.args or '-F' in cmd.options
+        if not own and self.from_outside and isinstance(v.win, ShellWindow):
+            text = self._not_yet(text)
         if '-R' in cmd.options and v is not self.dm_view:
             rows = text.split('\n')
             pad, col = v.pad, v.col

@@ -145,4 +145,4 @@ i{commands!lists of}
 | `cpscr` [*name*] x{} | Copies the screen to a file, as a picture |
 | `lo` | Logs off |
 | `shut` | Leaves IdaiOS |
-| `aside` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |
+| `aside` x{}, `calc` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |

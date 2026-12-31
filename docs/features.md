@@ -317,6 +317,12 @@ model it recommends for that; the pad shows which model answered.
   calculator, in any number base.
 * **DSPST**, the statistics display, draws bar charts of what the node is doing over the shell's
   window; `CLOCK` (extension) is a clock in a small one.
+* **CALC** (extension) is a pocket calculator in a window: trigonometry, logarithms, powers and a
+  memory, with keys to click or type. COPY takes its number, PASTE brings one, and UNDO takes
+  back a key.
+
+  ![The calculator](calc.png)
+
 * **WIFI** and **BLUETOOTH** (extensions) list what is near and join or connect the one you pick
   by its number, through NetworkManager and BlueZ.
 * **EDACL** changes rights (they are Linux permissions underneath), `UMASK` those of new files,
