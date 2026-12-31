@@ -164,6 +164,14 @@ def _volume(ctx: Ctx, name: str) -> tuple[str, Checker]:
     return path, CHECKERS[kind]
 
 
+def may_use_sudo(ctx: Ctx, refusal: str) -> list[str]:
+    """Have the password asked for now, if one is needed.  Returns how to begin a line."""
+    sudo = ['sudo', '-p', 'Linux password for %p: ']
+    if ctx.shell.run_linux([*sudo, '-v'], ctx.stdin, ctx.stdout, ctx.stderr):
+        raise ShellError(refusal)
+    return sudo
+
+
 def _run(ctx: Ctx, checker: Checker, argv: tuple[str, ...], path: str, access: int) -> int:
     """Run e2fsck or fsck.fat on a volume that nothing uses; returns its status."""
     use = in_use(path)
@@ -174,10 +182,8 @@ def _run(ctx: Ctx, checker: Checker, argv: tuple[str, ...], path: str, access: i
         raise ShellError(f'{argv[0]} is not installed: sudo apt install {checker.package}')
     line = [program, *argv[1:], path]
     if not os.access(path, access):
-        sudo = ['sudo', '-p', 'Linux password for %p: ']
-        if ctx.shell.run_linux([*sudo, '-v'], ctx.stdin, ctx.stdout, ctx.stderr):
-            raise ShellError(f'"{path}" - only a user who may use sudo can check it')
-        line = [*sudo, *line]
+        refusal = f'"{path}" - only a user who may use sudo can check it'
+        line = [*may_use_sudo(ctx, refusal), *line]
     with open(os.devnull) as nothing:  # the next line typed is an answer to SALVOL
         status = ctx.shell.run_linux(line, nothing, ctx.stdout, ctx.stderr)
     if status >= _FAILED:

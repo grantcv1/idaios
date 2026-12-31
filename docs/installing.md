@@ -234,7 +234,9 @@ installer changes no Windows setting: WSL itself puts Ubuntu's programs in the S
   the other way of taking the screen.
 * If nothing appears, `~/user_data/dm/messages` in Ubuntu says why.
 * The Windows key, Alt+Tab and Alt+F4 belong to Windows.
-* Windows's files are under `/mnt/c`, such as `/mnt/c/Users/<name>/Documents`.
+* Windows's C: drive is `/windows` (extension), so your documents are in
+  `/windows/Users/<name>/Documents`. The installer gives it that name, with `mtvol c: /windows`;
+  `mtvol d: /data` names another drive. Linux's own name, `/mnt/c`, works as well.
 
 *Undo:* `./install/install.sh --uninstall`.
 

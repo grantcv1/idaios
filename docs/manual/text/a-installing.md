@@ -146,7 +146,11 @@ $ «chhdir //node_7ffa/local_user/grant»
 * **Linux programs with windows don't borrow the screen.** They open in a window of their own, as Windows programs do.
 * **`wsl --shutdown` stops everything.** It ends IdaiOS, every other Ubuntu and Docker Desktop's Linux at once. Save your pads first.
 
-Your Windows files are under `/mnt/c`, such as `/mnt/c/Users/`*name*`/Documents`. i{Windows files}
+The C: drive of Windows is `/windows`, so your documents there are in `/windows/Users/`*name*`/Documents`. x{} i{Windows files} The installer gives the drive that name. For another drive, use MTVOL: i{MTVOL command}
+
+```
+$ «mtvol d: /data»
+```
 
 !extnone
 

@@ -13,6 +13,8 @@ Turns the pathnames people type in IdaiOS into Linux paths, and back.
 ``/user/grant``    a link to the node where grant's account lives (see
                    :mod:`..net.peers`), so it is one place from every node.
                    Without a link, the home of that name on the node itself
+``/windows/x``      ``/mnt/c/x`` in WSL: a drive of Windows that MTVOL has given
+                   a name (see :mod:`..volumes`)
 ``/SYS/...``       the IdaiOS install folder's ``SYS`` (help pages, DM files)
 
 Everything else is an ordinary Linux path, relative to the working directory.
@@ -25,7 +27,7 @@ import os
 import pwd
 from pathlib import Path
 
-from .. import SYS_DIR
+from .. import SYS_DIR, volumes
 from ..net import mount, peers
 from ..net.peers import HOME_ROOT, NET_MOUNTS, USER_ROOT, NetError, alias
 from .node import find_node, local_node
@@ -93,6 +95,22 @@ def _local_user(path: str) -> str:
 def local_name(path: str) -> str:
     """The other way: a path on its own node, with ``/home`` shown as ``/local_user``."""
     return f'{LOCAL_ROOT}{path[len(str(HOME_ROOT)) :]}' if _in(path, HOME_ROOT) else path
+
+
+def _drive(path: str) -> str:
+    """``/windows/x`` is ``/mnt/c/x``, where WSL has that drive."""
+    for entry, target in volumes.links().items():
+        if _in(path, entry):
+            return target + path[len(entry) :]
+    return path
+
+
+def drive_name(path: str) -> str:
+    """The other way: a file on a drive of Windows, by the name MTVOL gave the drive."""
+    for entry, target in volumes.links().items():
+        if _in(path, target):
+            return entry + path[len(target) :]
+    return path
 
 
 def _account(path: str) -> tuple[str, str] | None:
@@ -208,7 +226,7 @@ def follow(path: str) -> str:
 def to_linux(name: str, cwd: str, naming_dir: str, new_link: bool = False) -> str:
     """Translate an Aegis pathname into an absolute Linux path.  ``new_link``:
     the name is for a link about to be made, so /user/grant means just that."""
-    path = _reach(_local_user(_translate(name, cwd, naming_dir)), name)
+    path = _drive(_reach(_local_user(_translate(name, cwd, naming_dir)), name))
     if new_link:
         return path
     path = _user(path)
@@ -255,6 +273,7 @@ def _translate(name: str, cwd: str, naming_dir: str) -> str:
             if account and not account[1]:  # up from /user/grant is /user
                 base = str(USER_ROOT) if USER_ROOT.is_dir() else str(HOME_ROOT)
             elif os.path.dirname(base) != str(NET_MOUNTS):
+                base = drive_name(base)
                 # the top of another node is as far as it goes
                 base = os.path.dirname(base) or '/'
             i += 1
@@ -291,7 +310,7 @@ def place(path: str) -> str:
         node = find_node(host)
         if node is not None:
             return (node.path + local_name('/' + tail)).rstrip('/')
-    return local_name(path)
+    return local_name(drive_name(path))
 
 
 def leads_to(link: str) -> str:

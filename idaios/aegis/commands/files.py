@@ -9,8 +9,8 @@ import shutil
 import stat
 import time
 from collections.abc import Callable
-from pathlib import Path
 
+from ... import volumes
 from .. import names, wild
 from ..node import catalogue, local_node
 from ..opts import QUERY, Parsed, parse
@@ -753,6 +753,13 @@ def cmd_dlt(ctx: Ctx) -> int:
             ctx.err(f'"{m.shown}" - refusing to delete this directory')
             st = ERROR
             continue
+        volume = volumes.holds(m.path)
+        if volume:
+            ctx.err(
+                f'"{m.shown}" - a volume is mounted as "{ctx.show(volume)}": DMTVOL dismounts it'
+            )
+            st = ERROR
+            continue
         ans = confirm(ctx, mode, from_wild, f'Delete tree "{m.shown}"', state)
         if ans == 'q':
             break
@@ -998,22 +1005,14 @@ def cmd_lvolfs(ctx: Ctx) -> int:
     p = parse(ctx, {'-A': 'flag'}, 'LVOLFS [-A]')
     rows = []
     seen = set()
-    try:
-        mounts = Path('/proc/mounts').read_text().splitlines()
-    except OSError:
-        mounts = ['/ / ext4 rw 0 0']
-    for line in mounts:
-        parts = line.split()
-        if len(parts) < 3:
-            continue
-        dev, mnt, fstype = parts[0], parts[1].replace('\\040', ' '), parts[2]
-        if fstype not in _REAL_FS and not p.has('A'):
+    for mnt, m in volumes.mounts().items():
+        if m.kind not in _REAL_FS and not m.drive and not p.has('A'):
             continue
         try:
             sv = os.statvfs(mnt)
         except OSError:
             continue
-        key = (sv.f_blocks, sv.f_bfree, dev)
+        key = (sv.f_blocks, sv.f_bfree, m.source)
         if key in seen or sv.f_blocks == 0:
             continue
         seen.add(key)
@@ -1025,7 +1024,7 @@ def cmd_lvolfs(ctx: Ctx) -> int:
     for free, total, pct, mnt in rows:
         ctx.stdout.write(
             f'{_size(free):>9} {_size(total):>9} {pct:>4}%  '
-            f'{ctx.show(mnt) if mnt.startswith(f"{names.NET_MOUNTS}/") else mnt}\n'
+            f'{ctx.show(mnt) if mnt.startswith(f"{names.NET_MOUNTS}/") else names.drive_name(mnt)}\n'
         )
     return OK
 

@@ -177,6 +177,7 @@ def load_commands() -> None:
         lineed,
         locks,
         mail,
+        mtvol,
         netmap,
         network,
         pattern,

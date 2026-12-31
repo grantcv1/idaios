@@ -1,0 +1,63 @@
+MTVOL (MOUNT_VOLUME)                                        IdaiOS help
+
+Mount a volume, so that its files are there under a name of your own.
+
+  MTVOL disk_type[unit] [log_vol_number] [pathname] [-F | -NQ] [-PR]
+  MTVOL
+
+  disk_type  The kind of disk, a letter with its number right behind it.
+             Without a number it is 0, the first of its kind.
+               W   a disk inside the node. W0 is the one it runs from.
+               S   a disk on a USB cable [ext]
+               F   a USB stick, or a card in a reader [ext]
+  log_vol_number
+             Which volume on that disk, if it has several. 1 if you leave it
+             out. In Linux that is a partition.
+  pathname   A new name for the volume's top directory, its entry directory.
+             It can be anywhere, such as /floppy or ~/photos.
+
+  -F         Mount it even if it needs salvaging, and don't ask.
+  -NQ        Don't ask. If it needs salvaging, don't mount it.
+  -PR        Protect it: nothing can be written to it.
+
+MTVOL alone lists the volumes in the node and their names [ext]:
+
+  $ mtvol
+  $ mtvol f /floppy
+  $ ld /floppy
+
+You name a volume once. IdaiOS knows it again, whatever it is plugged in to:
+
+  $ mtvol f
+  Volume mounted, entry directory is "/floppy"
+
+Always type DMTVOL before you take a disk out. Otherwise what you wrote last
+may not be on it. A volume that was taken out too early, or has errors, needs
+salvaging, and MTVOL asks whether to mount it all the same. Say no, repair it
+with SALVOL, and mount it then.
+
+A volume stays mounted until DMTVOL, or until the node stops. After that,
+MTVOL without a pathname has it back under its name.
+
+You may be asked for your Linux password, since mounting takes the right to
+use sudo.
+
+On a PC with Windows
+  The C: drive is /windows, so your documents there are in
+  /windows/Users/<name>/Documents. Other drives go by their letter:
+
+    $ mtvol d: /data
+
+  This gives a name to a drive that Windows uses too. A USB stick belongs to
+  Windows there, so it is a letter as well, and not F.
+
+Extensions to Aegis
+  What the letters mean: in Aegis W was a Winchester disk, S a storage
+  module and F a floppy disk, and the units were 0 and 1. The list. Drives
+  of Windows, and /windows. A device such as /dev/sda1, or a file that holds
+  the image of a disk, in place of the letter. The disks are those of Linux:
+  ext2, ext3, ext4, xfs, btrfs, FAT, exFAT, NTFS, CDs and DVDs. Aegis disks
+  can't be read. Programs on a volume never run with the rights of another
+  user.
+
+See also: DMTVOL, SALVOL, LVOLFS, WIN
