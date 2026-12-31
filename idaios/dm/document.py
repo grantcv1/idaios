@@ -58,6 +58,11 @@ def kind_of(path: str) -> str | None:
             head = f.read(8192)  # an SVG file may begin with long comments
     except OSError:
         return None  # opening it as a pad says what is wrong
+    return kind_in(head)
+
+
+def kind_in(head: bytes) -> str | None:
+    """The same, by the first bytes."""
     if b'%PDF-' in head[:1024]:
         return 'pdf'
     if (
@@ -97,6 +102,8 @@ def size_in_head(head: bytes) -> Size | None:
             return struct.unpack('>II', head[16:24])
         if head.startswith(b'GIF8'):
             return struct.unpack('<HH', head[6:10])
+        if head[:4] == b'RIFF' and head[8:12] == b'WEBP':
+            return _webp_size(head)
         if head.startswith(b'BM'):
             w, h = struct.unpack('<ii', head[18:26])
             return w, abs(h)
@@ -107,6 +114,20 @@ def size_in_head(head: bytes) -> Size | None:
                     return w, h
     except struct.error:
         pass  # cut short: reading it will say so
+    return None
+
+
+def _webp_size(head: bytes) -> Size | None:
+    kind = head[12:16]
+    if kind == b'VP8X':
+        w, h = (int.from_bytes(head[i : i + 3], 'little') + 1 for i in (24, 27))
+        return w, h
+    if kind == b'VP8L':
+        (both,) = struct.unpack('<I', head[21:25])
+        return (both & 0x3FFF) + 1, (both >> 14 & 0x3FFF) + 1
+    if kind == b'VP8 ':
+        w, h = struct.unpack('<HH', head[26:30])
+        return w & 0x3FFF, h & 0x3FFF
     return None
 
 

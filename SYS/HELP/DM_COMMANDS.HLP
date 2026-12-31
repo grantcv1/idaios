@@ -15,6 +15,7 @@ Files and windows
       Read a file. Key: READ.
       [ext] Without -HERE, a Markdown or AsciiDoc file is shown formatted
       (HELP MARKDOWN).
+      [ext] A web address instead of a name shows that page (HELP WEB).
   CP [program] [-N name] [arguments]
       A new window with a program in it, or a shell. -N names the window.
       Key: SHELL.

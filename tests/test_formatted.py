@@ -23,7 +23,7 @@ NOTES = """\
 
 The **first** paragraph is long enough that it has to go on in the next line of the window, twice.
 
-See [the end](#the-end), [the other file](other.md#two) or [the web](https://example.com/).
+See [the end](#the-end), [the other file](other.md#two) or [a mailbox](mailto:a@example.com).
 
 | Node | Where |
 |------|------:|
@@ -288,9 +288,9 @@ def test_return_goes_where_a_link_leads(start, tmp_path):
     (tmp_path / 'other.md').write_text('# One\n' + 'text\n\n' * 40 + '## Two\n')
     d.cmd('cv ~/notes.md')
     win = reading(d)
-    find(d, 'the web')
+    find(d, 'a mailbox')
     d.key(pygame.K_RETURN)
-    assert 'https://example.com/' in d.dm.dm_output
+    assert 'mailto:a@example.com' in d.dm.dm_output
     find(d, 'the end')
     d.key(pygame.K_RETURN)
     assert d.lines[d.at[0]] == 'The end'

@@ -1,0 +1,400 @@
+"""Web pages in windows: CV, READ, the right mouse button, and links."""
+
+import gc
+import gzip
+import io
+import os
+import shutil
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pygame
+import pytest
+from driver import SHIFT, UCONSOLE, F, Mouse
+from test_formatted import RED, find
+
+from idaios.dm import cpscr, markup, web, webpage, webwin
+from idaios.dm.picturewin import PictureWindow
+from idaios.dm.webwin import WebWindow
+
+HOME = """<!doctype html><html><head><title>Home</title><style>p {}</style></head><body>
+<nav><ul><li><a href="/menu">Menu</a></ul></nav>
+<main><p>Welcome. See <a href="two.html#end">the second page</a>, <a href="#here">below</a>,
+<a href="file:///etc/passwd">a file</a>, <a href="javascript:alert(1)">a program</a>,
+<a href="mailto:a@example.com">a mailbox</a> or <a href="/red.png">the picture</a>.</p>
+<p>{words}</p><h2 id="here">Here</h2><p>It ends.</p></main>
+<footer>Small print</footer></body></html>""".replace('{words}', 'some words ' * 60)
+TWO = '<h1>Two</h1>' + '<p>text</p>' * 80 + '<h2 id="end">The end</h2><p><a href="/">Home</a></p>'
+
+
+class Site:
+    def __init__(self):
+        self.pages = {}
+        self.asked = []
+        self.hold = None
+
+    def add(self, path, body, kind='text/html', code=200, **headers):
+        self.pages[path] = code, body if isinstance(body, bytes) else body.encode(), kind, headers
+
+
+@pytest.fixture
+def site(monkeypatch):
+    for name in ('http_proxy', 'HTTP_PROXY', 'all_proxy', 'ALL_PROXY'):
+        monkeypatch.delenv(name, raising=False)
+    s = Site()
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            s.asked.append((self.path, dict(self.headers)))
+            if s.hold:
+                s.hold.wait(10)
+            missing = 404, b'gone', 'text/html', {}
+            code, body, kind, headers = s.pages.get(self.path, missing)
+            self.send_response(code)
+            self.send_header('Content-Type', kind)
+            self.send_header('Content-Length', str(len(body)))
+            for k, v in headers.items():
+                self.send_header(k.replace('_', '-'), v)
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except OSError:
+                pass  # they had enough
+
+        def log_message(self, *a):
+            pass
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    s.at = f'http://127.0.0.1:{server.server_port}'
+    s.add('/', HOME)
+    s.add('/two.html', TWO)
+    red = pygame.Surface((200, 100))
+    red.fill(RED)
+    s.add('/red.png', _png(red), 'image/png')
+    yield s
+    if s.hold:
+        s.hold.set()
+    server.shutdown()
+    server.server_close()
+
+
+def _png(pic):
+    out = io.BytesIO()
+    pygame.image.save(pic, out, 'x.png')
+    return out.getvalue()
+
+
+def reading(d):
+    """The web page the cursor is in, once all of it is there."""
+    assert d.wait(lambda: isinstance(d.dm.cur, WebWindow))
+    win = d.dm.cur
+
+    def settled():
+        d.dm.draw()
+        pics = [p for p in win.pictures.values() if p]
+        there = all(p.opened.is_set() and not p._jobs for p in pics)
+        return win.laid_for and not win.gallery.busy and there
+
+    assert d.wait(settled)
+    d.dm.draw()
+    return win
+
+
+def texts(html, address='https://x.org/a/b', width=60):
+    tree = webpage.tidy(markup.tree_of(html), address)
+    return [r.text.rstrip() for r in webpage.WebLayout(lambda s: None, (7, 13)).rows(tree, width)]
+
+
+# ------------------------------------------------------------------ in windows
+def test_cv_at_the_prompt_shows_the_page_with_its_main_part_first(start, site):
+    d = start()
+    d.type(f'cv {site.at}\n')
+    win = reading(d)
+    assert win.title() == f'{site.at}/'
+    assert d.lines[0] == 'Home' and d.lines[3].startswith('Welcome.')
+    menu, end = (next(i for i, s in enumerate(d.lines) if w in s) for w in ('Menu', 'It ends'))
+    assert menu > end and 'Small print' in d.lines[-1]
+    sent = site.asked[0][1]
+    assert sent['User-Agent'] == web.WHO and not {'Cookie', 'Referer'} & set(sent)
+
+
+def test_read_f9_takes_an_address_as_it_is(start, site):
+    d = start()
+    site.add('/@me?a=1;b=2&c=3', '<p>Asked')
+    d.key(F[9])
+    d.type(f'{site.at}/@me?a=1;b=2&c=3\n')
+    reading(d)
+    assert d.lines == ['Asked']
+
+
+def test_a_question_mark_at_the_prompt_is_not_a_wildcard(start, site):
+    d = start()
+    site.add('/x?a=1&b=2', '<p>Asked')
+    d.type(f'cv {site.at}/x?a=1&b=2\n')
+    reading(d)
+    assert d.lines == ['Asked']
+
+
+def test_return_opens_the_page_a_link_leads_to_and_exit_goes_back(start, site):
+    d = start()
+    d.cmd(f'cv {site.at}/')
+    home = reading(d)
+    find(d, 'the second page')
+    d.key(pygame.K_RETURN)
+    two = reading(d)
+    assert two is not home and d.lines[d.at[0]] == 'The end'
+    find(d, 'Home')
+    d.key(pygame.K_RETURN)  # it is open already, and isn't fetched again
+    assert d.dm.cur is home and [p for p, _ in site.asked].count('/') == 1
+    find(d, 'below')
+    d.key(pygame.K_RETURN)
+    assert d.lines[d.at[0]] == 'Here' and d.dm.cur is home
+    d.dm.show(two)
+    d.key(F[11])
+    assert d.dm.cur is home and two not in d.dm.windows
+
+
+def test_cv_again_fetches_the_page_anew(start, site):
+    d = start()
+    d.cmd(f'cv {site.at}/')
+    win = reading(d)
+    site.add('/', '<p>News')
+    d.cmd(f'cv {site.at}/')
+    assert d.dm.cur is win and d.wait(lambda: d.lines == ['News'])
+
+
+def test_the_right_button_follows_an_address_in_any_pad(start, site, tmp_path):
+    d = start()
+    (tmp_path / 'notes').write_text(f'My page ({site.at}/two.html).\n')
+    d.cmd('cv ~/notes')
+    d.dm.cur.active.go(0, 15)
+    Mouse(d).click(d.dm.cursor_pixel(d.dm.cur.active), 3)
+    assert reading(d).title() == f'{site.at}/two.html'
+
+
+@pytest.mark.skipif(not shutil.which('cmark-gfm'), reason='cmark-gfm is missing')
+def test_a_link_in_a_markdown_file_and_a_markdown_page(start, site, tmp_path):
+    d = start()
+    (tmp_path / 'n.md').write_text(f'[web]({site.at}/x/README.md)\n')
+    site.add('/x/README.md', '# Read *me*\n\n[next](../two.html)\n', 'text/plain')
+    d.cmd('cv ~/n.md')
+    assert d.wait(lambda: d.lines == ['web'])
+    d.key(F[9], SHIFT)
+    reading(d)
+    assert d.lines[0] == 'Read me'
+    find(d, 'next')
+    assert d.dm.cur.link() == f'{site.at}/two.html'
+
+
+def test_a_page_leads_to_no_file_here_and_runs_nothing(start, site):
+    d = start()
+    d.cmd(f'cv {site.at}/')
+    reading(d)
+    before = len(d.dm.windows)
+    find(d, 'a file')
+    d.key(pygame.K_RETURN)
+    assert d.dm.dm_output == 'It leads to file:///etc/passwd'
+    find(d, 'a mailbox')
+    d.key(pygame.K_RETURN)
+    assert 'mailto:' in d.dm.dm_output
+    find(d, 'a program')
+    assert d.dm.cur.link() == ''
+    assert len(d.dm.windows) == before
+
+
+def test_it_can_not_be_changed(start, site):
+    d = start()
+    d.cmd(f'cv {site.at}/')
+    reading(d)
+    before = list(d.lines)
+    d.type('x')
+    for line in ('ro', 's/a/b/', 'xd', 'pn ~/x', 'pw'):
+        d.cmd(line)
+    d.ctrl('m')
+    assert d.lines == before and 'web page' in d.dm.dm_output
+    d.cmd(f'ce {site.at}/')
+    assert 'READ (CV) shows it' in d.dm.dm_output
+
+
+def test_text_is_shown_as_it_is(start, site):
+    d = start()
+    site.add('/a.txt', 'one\n  <b>two</b>\n', 'text/plain')
+    d.cmd(f'cv {site.at}/a.txt')
+    reading(d)
+    assert d.lines == ['  one', '    <b>two</b>']
+
+
+@pytest.mark.parametrize('kind', [{'size': (1280, 1024)}, UCONSOLE])
+def test_pictures_are_in_the_text(start, site, kind):
+    d = start(**kind)
+    site.add('/p', '<p>a<img src="red.png" alt="red"><img src="gone.png" alt="gone"><img src="x">')
+    d.cmd(f'cv {site.at}/p')
+    win = reading(d)
+    assert [p.size for r in win.shown for p in r.pictures] == [(200, 100)]
+    assert d.lines[0] == 'a' and d.lines[-1] == '[gone]'
+    shot = cpscr.picture(d.dm)
+    seen = [
+        shot.get_at((x, y))[:3]
+        for x in range(shot.get_width())
+        for y in range(0, shot.get_height(), 10)
+    ]
+    assert sum(c == pytest.approx(RED, abs=6) for c in seen) == pytest.approx(200 * 10, abs=210)
+
+
+@pytest.mark.parametrize('slow', [False, True])
+def test_the_address_of_a_picture_opens_a_picture_window(start, site, slow, monkeypatch):
+    d = start()
+    if slow:
+        site.hold = threading.Event()
+    d.cmd(f'cv {site.at}/red.png')
+    if slow:
+        assert d.lines == ['Reading ...']
+        site.hold.set()
+    assert d.wait(lambda: isinstance(d.dm.cur, PictureWindow))
+    win = d.dm.cur
+    assert win.title() == f'{site.at}/red.png' and len(d.dm.windows) == 2
+    path = win.pad.path
+    d.cmd('cc')
+    d.key(F[11])
+    d.dm.show(win)
+    gc.collect()
+    assert os.path.exists(path)
+    d.key(F[11])
+    d.dm.last = None
+    del win
+    gc.collect()
+    assert not os.path.exists(path)
+
+
+def test_what_goes_wrong_is_said(start, site):
+    d = start()
+    site.add('/file', b'PK\0\0', 'application/zip')
+    for path, said in (('/none', 'not there'), ('/file', 'file to download')):
+        d.cmd(f'cv {site.at}{path}')
+        assert d.wait(lambda: said in d.dm.dm_output) and len(d.dm.windows) == 1
+    site.hold = threading.Event()
+    d.cmd(f'cv {site.at}/none')
+    site.hold.set()
+    assert d.wait(lambda: 'This page is not there' in d.lines[0])
+
+
+def test_closing_the_window_while_the_page_is_fetched(start, site):
+    d = start()
+    site.hold = threading.Event()
+    d.cmd(f'cv {site.at}/')
+    win = d.dm.cur
+    d.key(F[11])
+    assert win not in d.dm.windows
+    site.hold.set()
+    win.doc.thread.join(5)
+    assert not win.doc.thread.is_alive() and not win.gallery.asked
+
+
+# ------------------------------------------------------------------ fetching
+def test_a_page_passed_on_has_the_new_address(start, site):
+    d = start()
+    site.add('/old', '', code=302, Location='/two.html')
+    d.cmd(f'cv {site.at}/old')
+    win = reading(d)
+    assert win.title() == f'{site.at}/two.html'
+    d.cmd(f'cv {site.at}/old')
+    assert d.dm.cur is win
+
+
+@pytest.mark.parametrize('to', ['file:///etc/passwd', 'ftp://127.0.0.1/', 'data:text/html,x'])
+def test_it_is_not_passed_on_to_a_file(site, to):
+    site.add('/old', '', code=302, Location=to)
+    with pytest.raises(web.WebError):
+        web.fetch(f'{site.at}/old')
+
+
+def test_the_web_can_not_send_us_to_a_machine_at_home(site, monkeypatch):
+    with pytest.raises(web.WebError, match='own network'):
+        web.fetch(f'{site.at}/red.png', inside=False)
+    assert not site.asked  # it is noticed before anything is asked
+
+
+def test_a_small_file_that_unpacks_to_a_huge_one(site):
+    site.add('/', gzip.compress(bytes(web.MOST_PAGE + 1)), Content_Encoding='gzip')
+    with pytest.raises(web.WebError, match='too large'):
+        web.fetch(site.at)
+    site.add('/', gzip.compress(b'<p>small'), Content_Encoding='gzip')
+    assert web.fetch(site.at).data == b'<p>small'
+
+
+@pytest.mark.parametrize('address', ['http://', 'http://a:b@x.org/', 'http://[::1', 'http://x:y/'])
+def test_addresses_without_sense(address):
+    with pytest.raises(web.WebError):
+        web.fetch(address)
+
+
+def test_addresses_with_other_letters():
+    assert web.as_sent('HTTP://Bücher.example/a b/é?q=ü#x') == (
+        'http://xn--bcher-kva.example/a%20b/%C3%A9?q=%C3%BC'
+    )
+
+
+@pytest.mark.parametrize(
+    'data, said',
+    [
+        ('é'.encode(), ''),
+        ('é'.encode('cp1252'), ''),
+        ('<meta charset="koi8-r">Ж'.encode('koi8-r'), ''),
+        ('é'.encode('latin-1'), 'iso-8859-1'),
+        ('é'.encode(), 'idna'),
+        ('é'.encode('utf-16'), ''),
+    ],
+)
+def test_letters(data, said):
+    assert web.Reply('', 'text/html', said, data, False).text()[-1] in 'éЖ'
+
+
+def test_an_address_in_a_line():
+    line = 'See https://x.org/a_(b), or (http://y.org/).'
+    assert web.address_at(line, 10) == 'https://x.org/a_(b)'
+    assert web.address_at(line, 32) == 'http://y.org/'
+    assert web.address_at(line, 0) == web.address_at(line, len(line) - 1) == ''
+
+
+def test_a_picture_too_large_to_unpack_is_not_kept():
+    head = b'\x89PNG\r\n\x1a\n\0\0\0\rIHDR' + (30000).to_bytes(4, 'big') * 2 + bytes(20)
+    assert webwin.size_of(head, 'picture') is None
+
+
+# ------------------------------------------------------------------ what is shown
+def test_tables_that_only_put_things_in_place_are_not_drawn():
+    html = '<table border=0><tr><td>1.<td><a href=x>One</a></tr><tr><td>2.<td>Two</table>'
+    assert texts(html) == ['1. One', '2. Two']
+    assert texts('<table><tr><td>a<td>b<tr><td>c<td>d</table>')[1] == '│ a │ b │'
+
+
+def test_what_is_hidden_and_controls_are_left_out():
+    html = (
+        '<p>a<span hidden>b</span><i style="display: none">c</i><button>d</button>'
+        '<select><option>e</select><svg><text>f</text></svg><p class="noprint">g<p>h'
+    )
+    assert texts(html) == ['a', '', 'h']
+
+
+def test_a_link_around_a_box():
+    tree = webpage.tidy(markup.tree_of('<a href="c"><h2>Head</h2><p>text</a>'), 'https://x.org/a/b')
+    shown = webpage.WebLayout(lambda s: None, (7, 13)).rows(tree, 20)
+    assert [r.link_at(0) for r in shown if r.text in ('Head', 'text')] == ['https://x.org/a/c'] * 2
+
+
+def test_a_head_that_does_not_end_and_a_base():
+    tree = markup.tree_of('<head><title>T &amp; U</title><base href="/z/"><p><a href="c">text</a>')
+    tree = webpage.tidy(tree, 'https://x.org/a/b')
+    assert tree.first('h1').text() == 'T & U'
+    assert tree.first('a').attrs['href'] == 'https://x.org/z/c'
+
+
+def test_a_page_that_takes_too_long_is_given_up(monkeypatch):
+    monkeypatch.setattr(webpage, 'LONGEST', 0.05)
+    assert texts('<blockquote>' * 3000 + 'deep') == ['This page is too complicated to show.']
+
+
+def test_a_page_that_is_a_program():
+    assert 'It needs a browser.' in ' '.join(texts('<div id="root"></div><script>x()</script>'))

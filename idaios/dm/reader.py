@@ -1,7 +1,7 @@
-"""The commands that work in a window on a formatted Markdown or AsciiDoc file.
+"""The commands that work in a window on a formatted Markdown or AsciiDoc file, or a web page.
 
-An extension, like the window itself (see ``formatted.py``).  Return goes where a link
-leads.
+An extension, like the windows themselves (see ``formatted.py`` and ``webwin.py``).
+Return goes where a link leads.
 """
 
 from __future__ import annotations
@@ -13,8 +13,11 @@ import pygame
 
 from .commands import DMError
 from .document import AT_ONCE
-from .formatted import NOT_THE_TEXT, FormattedWindow, format_of, needs
+from .formatted import FormattedWindow, format_of, needs
 from .script import Command
+from .web import address_at, is_address
+from .webwin import WebWindow
+from .window import EditWindow
 
 
 class Reading:
@@ -42,15 +45,19 @@ class Reading:
         return ''
 
     def formatted_news(self) -> None:
-        for win in self.windows:
-            if isinstance(win, FormattedWindow) and win.news():
+        for win in [w for w in self.windows if isinstance(w, FormattedWindow)]:
+            if not win.news():
+                continue
+            self.dirty = True
+            if isinstance(win, WebWindow) and win.doc.file:
+                self.show_web_file(win)
+            else:
                 self.fit(win)
-                self.dirty = True
 
     def saved(self, path: str) -> None:
         """A window that shows this file formatted goes along with it."""
         for win in self.windows:
-            if isinstance(win, FormattedWindow) and _same(win.pad.path, path):
+            if isinstance(win, FormattedWindow) and win.pad.path and _same(win.pad.path, path):
                 win.read_again()
 
     def formatted_command(self, cmd: Command) -> bool:
@@ -64,7 +71,10 @@ class Reading:
         ):
             self.follow(win, link)
         elif cmd.name in ('PN', 'RO'):
-            raise DMError(NOT_THE_TEXT)
+            raise DMError(win.fixed)
+        elif cmd.name == 'CC' and isinstance(win, WebWindow):
+            self.new_web_window(win.address, self.region_for(cmd))
+            self.cur.start = win.here()
         elif cmd.name == 'CC':
             self.open_formatted(win.pad.path, self.region_for(cmd))
             new = self.cur
@@ -86,8 +96,72 @@ class Reading:
         file = win.file_of(link)
         if file:
             self.open_file(unquote(path), file, readonly=True, formatted=True, anchor=anchor)
+        elif is_address(link):
+            self.open_web(link)
         else:
             self.dm_output = f'It leads to {link}'
+
+    # -------------------------------------------------------------- the web
+    def address_for(self, cmd: Command) -> str:
+        """The web address that CV or CE is about, or ''."""
+        if '-HERE' in cmd.options:
+            return address_at(self.v.pad.line(self.v.line), self.v.col)
+        name = ' '.join(cmd.args)
+        return name if is_address(name) else ''
+
+    def open_web(
+        self, address: str, region: pygame.Rect | None = None, again: bool = False
+    ) -> None:
+        """``again`` is to fetch a page anew that is in a window already.  A link only
+        goes back to it."""
+        page, _, anchor = address.partition('#')
+        for win in self.windows:
+            if isinstance(win, EditWindow) and page in win.addresses:
+                self.open_window(win)
+                self.dm_output = 'This page was already open.'
+                if not isinstance(win, WebWindow):
+                    return
+                if again:
+                    win.start, win.anchor = None if anchor else win.here(), anchor
+                    win.read_again()
+                    self.dm_output = 'Reading it again ...'
+                elif anchor and not win.go_anchor(anchor):
+                    self.dm_output = f'There is no "{anchor}" here.'
+                return
+        self.new_web_window(page, region, anchor)
+
+    def new_web_window(self, page: str, region: pygame.Rect | None, anchor: str = '') -> None:
+        win = WebWindow(page, self._wake)
+        win.anchor = anchor
+        win.asked_for = region
+        win.doc.opened.wait(AT_ONCE)
+        if win.doc.problem:
+            win.close()
+            raise DMError(f'"{page}" - {win.doc.problem}')
+        self.dm_output = ''
+        if win.doc.file:
+            self.show_web_file(win)
+            return
+        self.add_window(win, region)
+        win.news()
+
+    def show_web_file(self, win: WebWindow) -> None:
+        """It isn't a page but a picture or a PDF, which has a window of another kind."""
+        file, page = win.doc.file, win.address
+        before = self.cur if win in self.windows else win
+        if win in self.windows:
+            self.remove_window(win)
+        else:
+            win.close()
+        try:
+            self.open_picture(file.path, file.kind, page, win.asked_for)
+        except DMError as exc:
+            self.complain(exc)
+            return
+        new = self.cur
+        new.pad.title, new.addresses, new.folder = page, win.addresses, file.folder
+        if before is not win and before in self.windows:
+            self.show(before)  # you went on with something else meanwhile
 
 
 def _same(a: str, b: str) -> bool:
