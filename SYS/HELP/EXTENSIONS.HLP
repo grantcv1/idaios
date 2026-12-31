@@ -54,6 +54,11 @@ In every command
 
 The same name, but Aegis did something else
   CPT          -DU, and -R leaves the target's other files alone
+  CRTY         types are for directories, with a script and an icon; Aegis:
+               for files, with a program
+  DLTY         types of directories; Aegis: of files
+  INTY         types of directories, also from a zip file; Aegis: of files
+  LTY          types of directories; Aegis: of files
   LVOLFS       -A adds memory file systems; Aegis: the whole network
   SHUT         returns to Linux; Aegis: shut the node down. -POWEROFF
   ULKOB        -F ends the process that has the lock, after asking
@@ -66,6 +71,7 @@ Additions to Aegis commands
   CHPAT        -I, and -OUT = to change a file in place
   CPF          -L
   CPSCR        PNG files, a name of its own, -R; also a DM command, with keys
+  CRD          -TYPE
   CRL          A web address, which the link then leads to
   CRP          Docker containers; //node without -ON; LO comes back
   CSR          /SYS/COM and the Linux PATH in the default list

@@ -1,0 +1,31 @@
+INTY (INSTALL_TYPE)                                         IdaiOS help
+
+Install a type of directory that somebody else has made.
+
+  INTY type_name source [-R] [-L]
+
+[ext] The source is a directory with the type in it, or the type's own
+directory, or a home, or [ext] a zip file. The type is copied to
+~/user_data/types.
+
+  -R  Replace a type of that name that you have. Its files are deleted.
+  -L  List the files.
+
+CV runs the script of a type with all the rights you have. So read the
+file show first, as you would any program from a stranger.
+
+A type that comes with IdaiOS can be installed too, to change it. Yours is
+then taken, and DLTY brings the other one back.
+
+Examples
+  $ inty kicad ~/downloads/kicad-type.zip
+  $ inty photos //node_32d8/user/dieter
+  $ inty notes /SYS/TYPES
+
+Extensions to Aegis
+  Types for directories, zip files, and a source that isn't a whole disk.
+  In Aegis a type was for files, and INTY copied it from one disk to
+  another, with the program that belonged to it. -N, the disk to copy it
+  to, is left out: your types are in your home.
+
+See also: TYPES, CRTY, DLTY, LTY

@@ -6,9 +6,13 @@ A directory can be of a type. A type has an icon and a script, and the
 script writes a page about the directory. CV and READ (F9) show that page.
 OPD shows the files, which stay plain files that every command works on.
 
-  $ crd ~/notes
-  $ args notes >~/notes/index.type
+  $ crd ~/notes -type notes
   $ cv ~/notes
+
+CRD -TYPE writes the word notes in a file index.type in the new directory.
+That is all there is to it: nothing has to be registered but the type, so
+such a directory can be copied, moved and renamed like any other. To make
+one that you have a directory of notes: args notes >index.type
 
 The page is made anew each time you give CV. Made into an icon, the
 window has the type's picture and the directory's name. OPD's tree gives
@@ -22,10 +26,17 @@ What CV shows of a directory, the first of these that there is
   If the files are those of several types, you see the tree, and the DM
   says which types. A file index.type settles it.
 
-The types there are
-  notes        the text files in it, the newest first, by their first lines
+The types
+  LTY lists them. One comes with IdaiOS: notes, for the text files in a
+  directory, the newest first, by their first lines.
+
+  crty photos               make a type, with files to change
+  inty kicad kicad.zip      install one that somebody else has made
+  dlty photos               delete one
 
 Making a type
+  CRTY makes one that works, and you change its files with CE.
+
   A type is a directory in ~/user_data/types, and its name is the type's.
   Those that come with IdaiOS are in /SYS/TYPES. If both have one of the
   same name, yours is taken. Three text files are in it:
@@ -40,11 +51,8 @@ Making a type
 
   This one shows the photos in a directory, one below the other:
 
-    eon
-    args "# Photos" >index.md
-    for f in ^"ld ^1/?*.jpg -c" by word
-      args "" "![^f](^f)" >>index.md
-    endfor
+    args "# Photos" "" >index.md
+    ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >>index.md
 
   A script in another language begins with #! and its program, for example
   #!/usr/bin/env python3. /SYS/TYPES/notes/show is one of those.
@@ -61,8 +69,9 @@ Whose script it is
   on yours, with your types.
 
 Extensions to Aegis
-  All of it. Aegis had types too, for files: each named a program that
-  could read and write them, and every disk had its own list. They had
-  no icon, no script, and nothing to do with directories.
+  All of it. Aegis had types too, with CRTY, INTY, LTY and DLTY, but for
+  files: each named a program that could read and write them, and every disk
+  had its own list. They had no icon, no script, and nothing to do with
+  directories.
 
-See also: CV, OPD, MARKDOWN, SCRIPTS, WSAVE
+See also: CRD, CRTY, DLTY, INTY, LTY, CV, OPD, MARKDOWN, SCRIPTS

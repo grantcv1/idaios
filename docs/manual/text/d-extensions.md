@@ -41,6 +41,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | SHUT | Returns to Linux. -POWEROFF turns the node off. | Shut the node down |
 | CPT -R | Copies over the target and leaves its other files alone | Deleted the target first. -MS did what -R does here. |
 | CPT -DU | Copies only files that are newer | Not in CPT. In CPF, -DU meant something else. |
+| CRTY, INTY, LTY, DLTY | For types of directories, each with a script and an icon | For types of files, each with a program |
 | LVOLFS -A | Adds the file systems in memory | Reported on the whole network |
 | LD -DTC | When the attributes last changed | When the file was created |
 | CHN, CPF, MVF -L | Lists what is done | CHN used -S; CPF and MVF used -LF |
@@ -56,6 +57,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | CE, CV | At the `$` prompt, with wildcards and several names; CV shows directories, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the index page of a directory or the page of its type |
 | CHHDIR | Changes a link in `/user`, on every node |
 | CHPAT | -I, and -OUT = to change a file in place |
+| CRD | -TYPE |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
 | CPSCR | PNG files; a name with the node and the time; -R; the DM command and its keys |
 | CRL | A web address, which the link then leads to |

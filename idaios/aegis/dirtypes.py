@@ -34,6 +34,7 @@ MOST_TEXT = 4096  # bytes that are read of these files
 class DirectoryType:
     name: str
     path: str  # its own directory
+    about: str = ''
     signs: tuple[str, ...] = ()
     icon: tuple[str, ...] = ()
 
@@ -69,9 +70,12 @@ def _text(path: str) -> list[str]:
 
 
 def _read(name: str, path: str) -> DirectoryType:
-    signs = tuple(line.strip() for line in _text(os.path.join(path, 'type'))[1:] if line.strip())
+    about, *more = _text(os.path.join(path, 'type')) or ['']
+    signs = tuple(line.strip() for line in more if line.strip())
     icon = tuple(line[: ICON[0]] for line in _text(os.path.join(path, 'icon'))[: ICON[1]])
-    return DirectoryType(name, path, signs, icon if any('#' in line for line in icon) else ())
+    return DirectoryType(
+        name, path, about.strip(), signs, icon if any('#' in line for line in icon) else ()
+    )
 
 
 def places(home: str) -> list[str]:

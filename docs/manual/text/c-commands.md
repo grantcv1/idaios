@@ -19,11 +19,15 @@ This appendix lists the commands that you need most, by what they are for. `help
 | CRD | CREATE_DIRECTORY | Creates a directory |
 | CRF | CREATE_FILE | Creates an empty file |
 | CRL | CREATE_LINK | Creates a link |
+| CRTY x{} | CREATE_TYPE | Makes a type of directory |
 | DLF | DELETE_FILE | Deletes files |
 | DLL | DELETE_LINK | Deletes links |
 | DLT | DELETE_TREE | Deletes a directory and what is in it |
+| DLTY x{} | DELETE_TYPE | Deletes a type of directory |
 | EDACL | EDIT_ACCESS_CONTROL_LIST | Changes who may use a file |
+| INTY x{} | INSTALL_TYPE | Installs a type of directory that somebody has made |
 | LD | LIST_DIRECTORY | Lists a directory |
+| LTY x{} | LIST_TYPES | Lists the types of directories |
 | MVF | MOVE_FILE | Moves files |
 | ND | NAMING_DIRECTORY | Shows or changes what `~` means |
 | OPD x{} | OPEN_DIRECTORY | Shows a directory at the top of the window, as a tree |

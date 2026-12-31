@@ -3,8 +3,10 @@
 import gc
 import os
 import re
+import shutil
 import signal
 import time
+import zipfile
 from pathlib import Path
 
 import pygame
@@ -349,3 +351,102 @@ def test_the_types_that_come_with_idaios_are_whole():
         assert set(''.join(lines)) == {'.', '#'} and os.path.isfile(kind.script)
         assert (folder / 'type').read_text().splitlines()[0].strip()
         assert all(wild._component_regex(s) for s in kind.signs)
+
+
+# ------------------------------------------------------------------ the commands
+@pytest.fixture
+def types_dir(sh, tmp_path, monkeypatch):
+    monkeypatch.setenv('HOME', str(tmp_path))
+    return tmp_path / 'user_data' / 'types'
+
+
+def test_crd_makes_a_directory_of_a_type(sh, types_dir, tmp_path):
+    sh('crd a b -type notes')
+    assert sh.status == 0
+    for name in 'ab':
+        assert (tmp_path / name / 'index.type').read_text() == 'notes\n'
+    sh('crd c -type nots')
+    assert '"nots" - no such type' in sh.errors and not (tmp_path / 'c').exists()
+    sh('crd plain')
+    assert os.listdir(tmp_path / 'plain') == []
+
+
+def test_a_new_type_works_as_it_is_made(start, sh, types_dir, tmp_path):
+    assert 'Type "photos" created' in sh('crty photos')
+    assert sorted(os.listdir(types_dir / 'photos')) == ['icon', 'show', 'type']
+    assert dirtypes.types_in(str(tmp_path))['photos'].icon
+    sh('crty photos')
+    assert 'already exists' in sh.errors
+    sh('crty notes')
+    assert 'already exists' in sh.errors and not (types_dir / 'notes').exists()
+    for name in ('../x', '.x', 'a/b', "' a'"):
+        sh(f'crty {name}')
+        assert 'not a name for a type' in sh.errors
+    sh('crd crete -type photos')
+    (tmp_path / 'crete' / 'a b.txt').write_text('hello')
+    d = start()
+    d.cmd('cv ~/crete')
+    reading(d)
+    find(d, 'a b.txt')
+    d.key(pygame.K_RETURN)
+    assert d.lines == ['hello']
+
+
+def test_the_photos_in_the_help_page_are_shown(sh, types_dir, tmp_path):
+    page = (SYS_DIR / 'HELP' / 'TYPES.HLP').read_text()
+    show = re.search(r'\n((?:    .*\n)*    ld .*jpg.*\n)', page)[1]
+    (tmp_path / 'p').mkdir()
+    (tmp_path / 'p' / 'a b.jpg').write_text('')
+    (tmp_path / 'show').write_text(show)
+    sh(f'sh show {tmp_path}/p')
+    assert (tmp_path / 'index.md').read_text() == f'# Photos\n\n![](<{tmp_path}/p/a b.jpg>)\n'
+
+
+def test_a_type_is_installed_from_wherever_it_is(sh, types_dir, tmp_path):
+    kit = tmp_path / 'from' / 'user_data' / 'types' / 'kit'
+    kit.mkdir(parents=True)
+    (kit / 'show').write_text('first')
+    (kit / 'type').write_text('A kit\n')
+    shutil.make_archive(str(tmp_path / 'kits'), 'zip', kit.parent)
+    for source in ('from', 'from/user_data/types', 'from/user_data/types/kit', 'kits.zip'):
+        assert 'Type "kit" installed' in sh(f'inty kit {source}'), sh.errors
+        assert (types_dir / 'kit' / 'show').read_text() == 'first'
+        sh('dlty kit')
+        assert os.listdir(types_dir) == []
+    sh('inty kit from')
+    (kit / 'show').write_text('second')
+    sh('inty kit from')
+    assert 'already exists' in sh.errors
+    assert 'show' in sh('inty kit from -r -l')
+    assert (types_dir / 'kit' / 'show').read_text() == 'second'
+    sh('inty kit ~/user_data/types -r')
+    assert 'where the type is installed' in sh.errors
+    sh('inty nets from')
+    assert 'no type "nets"' in sh.errors
+    sh('inty kit show_me')
+    assert 'name not found' in sh.errors
+    sh('inty kit from/user_data/types/kit/type')
+    assert 'not a directory or a zip file' in sh.errors
+    assert os.listdir(types_dir) == ['kit']
+
+
+def test_a_zip_file_can_not_write_elsewhere(sh, types_dir, tmp_path):
+    with zipfile.ZipFile(tmp_path / 'bad.zip', 'w') as z:
+        z.writestr('kit/show', 'x')
+        z.writestr('../../../../../../../../../../' + str(tmp_path / 'out'), 'x')
+    sh('inty kit bad.zip')
+    assert not (tmp_path / 'out').exists() and os.listdir(types_dir / 'kit') == ['show']
+
+
+def test_types_are_listed_with_what_they_are_and_deleted(sh, types_dir, tmp_path):
+    sh('inty notes /SYS/TYPES; crty kit')
+    listed = sh('lty')
+    assert listed.index('kit ') < listed.index('notes  ') and '/SYS/TYPES' not in listed
+    assert listed.count('newest first') == 1
+    assert sh('dlty notes -l') == '"notes" deleted.\n'
+    listed = sh('lty')
+    assert listed.index('kit ') < listed.index('/SYS/TYPES') < listed.index('notes  ')
+    sh('dlty notes')
+    assert 'comes with IdaiOS' in sh.errors and (SYS_DIR / 'TYPES/notes/show').exists()
+    sh('dlty nets')
+    assert 'no such type' in sh.errors

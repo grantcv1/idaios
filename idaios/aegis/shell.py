@@ -210,6 +210,7 @@ def load_commands() -> None:
         stcode,
         text,
         treecmd,
+        types,
         wired,
         wireless,
     )

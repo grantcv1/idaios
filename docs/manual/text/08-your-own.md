@@ -123,7 +123,14 @@ From then on, `help greet` shows it, and `help -search` finds it.
 
 ## Adding Directory Types {.ext}
 
-Chapter 3 showed a directory of notes that opens as a page. You can teach the system other kinds of directories. x{} A type is a directory in `~/user_data/types` with three text files in it: i{directory types!making} i{types!of directories}
+Chapter 3 showed a directory of notes that opens as a page. You can teach the system other kinds of directories. x{} CRTY makes a type, here one for photos: i{directory types!making} i{types!of directories} i{CRTY command}
+
+```
+$ «crty photos»
+Type "photos" created.  Edit its files in /user/grant/user_data/types/photos
+```
+
+It works as it is, and shows a list of the files. To make it your own, change its three text files with CE:
 
 <div class="deflist" markdown="1">
 
@@ -138,14 +145,20 @@ Chapter 3 showed a directory of notes that opens as a page. You can teach the sy
 This `show` puts the photos of a directory on a page:
 
 ```
-eon
-args "# Photos" >index.md
-for f in ^"ld ^1/?*.jpg -c" by word
-  args "" "![^f](^f)" >>index.md
-endfor
+args "# Photos" "" >index.md
+ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >>index.md
 ```
 
-If you call the type `photos`, a directory with the word `photos` in its file `index.type` opens as that page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files. `help types` has the rest.
+Now `crd ~/crete -type photos` makes a directory that opens as such a page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files.
+
+LTY lists the types, and DLTY deletes one. INTY installs one that somebody else has made, from a directory or a zip file. Read its script `show` first, since CV runs it with all the rights you have. i{INTY command} i{LTY command} i{DLTY command}
+
+```
+$ «inty kicad ~/downloads/kicad-type.zip»
+$ «lty»
+```
+
+`help types` has the rest.
 
 ## Choosing How It Looks
 
@@ -191,7 +204,7 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 * The black desktop after MONO. In Aegis it was grey until you gave BGC -OFF.
 * ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.
-* Directory types in `~/user_data/types`. On the Apollo, a type was for files, and a compiled program stood behind it.
+* Directory types in `~/user_data/types`, and CRTY, INTY, LTY and DLTY for them. On the Apollo these commands were for the types of files, and a compiled program stood behind each type.
 * KEYCARD, and SHIFT/F6 for it.
 * SCALE, FONT, STATUS and SAVER, and that SCRTO's setting is remembered.
 
