@@ -245,6 +245,7 @@ class ShellWindow(Window):
         self.alarm = 0  # it wrote something while it was partly out of sight: which alarm that was
         self.figures = None  # what DSPST or NETMAP shows here while it runs (see pictures)
         self.tree = None  # the directory on top (see treewin)
+        self.links = False  # it is the window of LINKS
         self.dragged = ''  # the command that a drag in it has typed
         self.autoclose = command is None  # close when the shell ends (WC -A, WC -S)
         self.crp = self.arrived = False

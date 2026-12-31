@@ -250,6 +250,8 @@ class Saving:
             return 'clock -s' if win.seconds else 'clock'
         if isinstance(win, MailWindow):
             return 'cp mail -menu' if win.session else ''
+        if isinstance(win, ShellWindow) and win.links and win.session:
+            return 'links'
         if isinstance(win, ShellWindow):
             return self._shell_line(win) if win.session else ''
         if isinstance(win, EditWindow):

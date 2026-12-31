@@ -92,8 +92,11 @@ SHOWN = (PictureWindow, FormattedWindow)
 class Ask(Exception):
     """A command needs an answer on the DM line before it can go on."""
 
-    def __init__(self, prompt: str, then: Callable[[str], None], label: str = '') -> None:
+    def __init__(
+        self, prompt: str, then: Callable[[str], None], label: str = '', said: str = ''
+    ) -> None:
         self.prompt, self.then, self.label = prompt, then, label
+        self.said = said  # an answer to begin with, which can be changed
 
 
 def confirmed(prompt: str, yes: Callable[[], None], no: str, label: str = 'confirm') -> Ask:
@@ -145,7 +148,7 @@ MENU = [*AEGIS, '-c', 'mail -menu -here']
 OWN_ENV = {'IDAIOS_DM', 'IDAIOS_PAD'}
 
 #: Commands whose (x,y) point is a place on the screen, not in a pad.
-SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'WDF', 'WG', 'WM'}
+SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'LINKS', 'WDF', 'WG', 'WM'}
 
 
 #: What CP may be given for the Aegis shell.

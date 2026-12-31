@@ -335,6 +335,8 @@ model it recommends for that; the pad shows which model answered.
   its lines can be run again as a script. A command that changes files waits for Return.
 
   ![A directory at the top of a shell's window](directory.png)
+* **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/links`:
+  web pages, files and directories. `LINK` on the DM line adds what is in the window you are in.
 * **CALC** (extension) is a pocket calculator in a window: trigonometry, logarithms, powers and a
   memory, with keys to click or type. COPY takes its number, PASTE brings one, and UNDO takes
   back a key.

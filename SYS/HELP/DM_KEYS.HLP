@@ -61,6 +61,7 @@ Moving
 Windows (HELP DM_WINDOWS says more)
   Ctrl+P   POP: bring the window to the top, or send it to the bottom
   Ctrl+I   turn the window into an icon, and back
+  Ctrl+D   [ext] the window with your links, and away with it (HELP LINKS)
   Shift+Print Screen, Ctrl+Print Screen   a picture of the screen, in the
            folder ~/screens (HELP CPSCR)
   GROW and MOVE show an outline. Arrows steer it, with Shift in bigger
@@ -121,6 +122,7 @@ Extensions to Aegis
     nothing on Shift there
     Tab finishing a name; it was only the next tab stop
     Ctrl+Tab and Shift+Ctrl+Tab; Shift+Tab (Ctrl+Tab was tab left)
+    Ctrl+D for LINKS
     Ctrl+J, Ctrl+W (F6 deleted a word), Ctrl+Up and Ctrl+Down
     Ctrl+G (it was WG, grow a window) and Ctrl+S (it was WS, scroll mode)
     the numeric keypad as the left-hand keys, F13 to F24, Print Screen, Pause

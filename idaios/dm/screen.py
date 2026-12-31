@@ -35,6 +35,7 @@ from .completing import Choices, Completing, Search
 from .draw import Drawing
 from .editpad import Mark, Pad, PadError
 from .keycard import CTRL, SHIFT, KeyCard
+from .links import Links
 from .lock import Lock
 from .look import BitmapFont
 from .mailwin import MailWindow
@@ -74,6 +75,7 @@ class DisplayManager(
     Viewing,
     Reading,
     Calculating,
+    Links,
     Mouse,
     TreeMouse,
     Drawing,
@@ -1049,6 +1051,9 @@ class DisplayManager(
         self.asking = (ask, resume)
         self.dm_prompt = ask.prompt
         self.clear_dm_line()
+        if ask.said:
+            self.dm_view.pad.lines[:] = [ask.said]
+            self.dm_view.go(0, len(ask.said))
         self.focus = 'dm'
 
     def dm_line_entered(self, line: str) -> None:

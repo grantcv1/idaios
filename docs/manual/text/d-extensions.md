@@ -19,6 +19,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | CLOCK | Shows a clock |
 | FONT | Picks the font for all text |
 | KEYCARD | Shows the key card to stay, or sets which keys bring it up and whether the numeric keypad is on it |
+| LINKS, LINK | A window with the links you use most, and making one |
 | NETMAP | Draws a map of the nodes and their containers |
 | OPD, CLD, SEL, UNSEL | Show a directory at the top of a shell's window, open and close directories in it, and select names. The mouse types them. |
 | SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
