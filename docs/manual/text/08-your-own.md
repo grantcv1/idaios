@@ -4,13 +4,14 @@ Sooner or later you will want the system to start the way you like it, and a key
 
 ## Files That Run When You Log In
 
-t{startup} lists three files that the system looks for. None of them is there until you make it. i{startup files} i{logging in!files that run}
+t{startup} lists four files that the system looks for. None of them is there until you make it. i{startup files} i{logging in!files that run}
 
 !table(startup | Startup Files)
 
 | File | What it holds | When it runs |
 |---|---|---|
 | `~/user_data/startup_dm` | DM commands | Each time you log in x{} |
+| `~/user_data/windows_dm` x{} | The windows that WSAVE kept | Each time you log in, after `startup_dm` |
 | `~/user_data/sh/startup` | Shell commands | In every shell you open |
 | `~/user_data/sh/login` | Shell commands | Once, in the first shell, when you log in |
 
@@ -41,6 +42,30 @@ To try the file without logging in again, close the windows it opened before, an
 ```
 Command: «cmdf ~/user_data/startup_dm»
 ```
+
+## Keeping the Windows You Have
+
+Instead of writing the places down, you can arrange the windows as you like them and have the system remember them. x{} i{WSAVE command} i{windows!keeping for the next log-in}
+
+```
+Command: «wsave»
+```
+
+They open again when you log in, in the same places: files at the line you were on, web pages from their address, and shells in the directory they were in. What was running in a shell does not come back. To keep the windows and leave at once, type `wsave; shut`.
+
+WSAVE writes DM commands to `~/user_data/windows_dm`, which you can read and edit: i{windows_dm file}
+
+```
+wsave -for 1280 994
+(0,500)dr; (800,955) cp -wd /user/grant/notes
+(606,0)dr; (1200,480) ce /user/grant/todo.txt; [12,1]
+```
+
+The first line is the size of the screen. On a screen of another size the places are adapted. CP takes the directory to start in after `-wd`. x{} The next WSAVE writes the file anew, and keeps the one before it as `windows_dm.bak`.
+
+Windows for files on another node open when that node answers. You can go on working meanwhile.
+
+While this file is there, `startup_dm` still sets keys, colors and standard places, but opens no windows. To go back to `startup_dm` alone, delete it: `dlf ~/user_data/windows_dm`.
 
 ## Defining Keys
 
@@ -136,6 +161,7 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 
 * `startup_dm` in `user_data`, run without being asked for. In 1987 the line that ran it was switched off until you changed the log-in script.
 * The clock.
+* WSAVE and `windows_dm`, and `-wd` for CP. When you logged off an Apollo, your windows were gone.
 * The black desktop after MONO. In Aegis it was grey until you gave BGC -OFF.
 * ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.

@@ -1,0 +1,65 @@
+WSAVE                                                   Aegis extension
+
+Keep the windows you have now, and have them back when you log in.
+
+  Command: wsave
+
+At your next log-in they open again, in the same places. Type it on the DM
+line (CMD, F1), or from the $ prompt as XDMC WSAVE. To save and leave at
+once: wsave; shut
+
+What comes back
+  Shells       in the directory they were in, with an empty transcript. What
+               was running in them doesn't come back, and a shell that CRP
+               had taken to another node is on this one again.
+  Files        in EDIT or READ, at the line the cursor was on. Pictures, PDFs
+               and formatted files too, from the start.
+  Web pages    fetched anew from their address, from the start.
+  CLOCK, MAIL -MENU, CP DSPST and CP NETMAP
+  CALC         as when it was switched on, without its number and memory.
+  Icons, invisible windows, and which window lies on top.
+
+What doesn't
+  Other programs that CP started. Each is in the file with a # in front.
+  Take out the # and it is started when you log in. The next WSAVE puts the
+  # back.
+  Help, alarms, drafts of mail, and a pad that was never written to a file.
+
+The DM says how many windows it kept, and how many it did not.
+
+The file
+  WSAVE writes DM commands to ~/user_data/windows_dm. You can read it and
+  change it, like startup_dm:
+
+    wsave -for 1280 994
+    (0,500)dr; (800,955) cp -wd /user/grant/notes
+    (606,0)dr; (1200,480) ce /user/grant/todo.txt; [12,1]
+
+  The first line says how big the screen was. On another size the windows are
+  moved and sized to match. A line that can't be done, such as one for a file
+  that is gone, doesn't stop the others; the DM tells you about it.
+
+  WSAVE writes the whole file anew. The one before it is windows_dm.bak.
+
+Files on another node
+  If that node doesn't answer at once, you can start working. The windows for
+  its files open when it does, and the cursor stays where you have it. If the
+  node is off, the DM says which one, and those windows stay away.
+
+With startup_dm
+  WSAVE never changes startup_dm. While there is a windows_dm, startup_dm
+  still sets your keys, colors and standard places, but the windows it opens
+  are left out: the ones you wanted are in windows_dm. To add a window, open
+  it and type WSAVE again.
+
+  To go back to startup_dm alone:
+    $ dlf ~/user_data/windows_dm
+
+Both files are kept on each node separately.
+
+Extensions to Aegis
+  All of it. When you logged off an Apollo your windows were gone, and
+  nothing in the manuals remembers them. The windows you always wanted went
+  into startup_dm, by hand.
+
+See also: DM_WINDOWS, DM_COMMANDS, LO, SHUT

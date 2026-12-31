@@ -41,6 +41,7 @@ Commands that are all ours
   WIFI         join a Wi-Fi network, picked from a list
   WIN          start a Windows program, where IdaiOS runs in Windows
   WIRE         show which nodes are reached by cable; say who leaves it
+  WSAVE        keep the windows there are, to have them back at log-in
 
 The same name, but Aegis did something else
   CPT          -DU, and -R leaves the target's other files alone

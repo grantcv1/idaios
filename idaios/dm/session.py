@@ -61,6 +61,7 @@ class ShellSession:
         token: str = '',
         pad: str = '',
         login: bool = False,
+        wd: str | None = None,
         extra: Mapping[str, str] | None = None,
     ) -> None:
         self.on_output = on_output
@@ -92,6 +93,7 @@ class ShellSession:
             '-m',
             'idaios.aegis.main',
             *(['--login'] if login else []),
+            *(['--wd', wd] if wd else []),
         ]
         self.proc = subprocess.Popen(
             cmd,

@@ -28,7 +28,7 @@ from pathlib import Path
 from .. import SYS_DIR
 from ..net import mount, peers
 from ..net.peers import HOME_ROOT, NET_MOUNTS, USER_ROOT, NetError, alias
-from .node import find_node, local_node
+from .node import Node, find_node, local_node
 
 NET_ROOT = '//'
 LOCAL_ROOT = Path(os.environ.get('IDAIOS_LOCAL_ROOT', '/local_user'))
@@ -38,8 +38,8 @@ class NameError_(OSError):
     """A name that cannot be translated (unknown node, node not reachable)."""
 
 
-def _reach(path: str, name: str) -> str:
-    """If a path leads to another node, make sure that node's files are there."""
+def _node_at(path: str) -> Node | None:
+    """The other node that a path leads to, if it does.  Asks nothing of that node."""
     where = path
     if path.startswith(f'{USER_ROOT}/'):  # /user/grant may be a link to the home node
         link = '/'.join(path.split('/')[: len(USER_ROOT.parts) + 1])
@@ -50,11 +50,29 @@ def _reach(path: str, name: str) -> str:
     if where.startswith(f'{NET_MOUNTS}/'):
         node = find_node(where[len(str(NET_MOUNTS)) + 1 :].partition('/')[0])
         if node is not None and node.id != local_node().id:
-            try:
-                mount.ensure(node.id)
-            except NetError as exc:
-                raise NameError_(f'"{name}" - {exc}') from None
+            return node
+    return None
+
+
+def _reach(path: str, name: str) -> str:
+    """If a path leads to another node, make sure that node's files are there."""
+    node = _node_at(path)
+    if node is not None:
+        try:
+            mount.ensure(node.id)
+        except NetError as exc:
+            raise NameError_(f'"{name}" - {exc}') from None
     return path
+
+
+def node_of(name: str) -> str:
+    """The ID of the other node that a name leads to, or '' if its file is on this one.
+    That node isn't asked, so this is quick even if it is off."""
+    try:
+        node = _node_at(_local_user(_translate(name, '/', account_place())))
+    except OSError:
+        return ''  # using the name says what is wrong with it
+    return node.id if node else ''
 
 
 def _in(name: str, root: Path) -> bool:
@@ -146,6 +164,16 @@ def account_home() -> str:
     if not os.path.isdir(path):
         raise NameError_(f'"{link}" - name not found')
     return path
+
+
+def account_place() -> str:
+    """Where :func:`account_home` is, without a look at whether its node answers."""
+    home = peers.load()['homes'].get(getpass.getuser())
+    if home and home['id'] != local_node().id:
+        if os.path.islink(f'{USER_ROOT}/{getpass.getuser()}'):
+            return peers.home_path(home, local_node().id)
+        return os.path.expanduser('~')
+    return account_home()  # it is on this node
 
 
 def _links_home(who: str) -> bool:
