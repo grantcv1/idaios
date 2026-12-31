@@ -102,12 +102,24 @@ class MailWindow(ShellWindow):
         self.at = max(0, min(i, len(self.rows) - 1))
         self.top = max(min(self.top, self.at), self.at - self.lines + 1, 0)
 
+    def has_graphics(self) -> bool:
+        return True
+
+    def return_shows_graphics(self) -> bool:
+        return self.bare and self.in_pad.lines == ['']
+
+    def show_graphics(self, on: bool) -> None:
+        self.panes = [self.text, self.out, self.inp] if on else [self.out, self.inp]
+        if self.active not in self.panes:
+            self.active = self.inp
+        super().show_graphics(on)
+
     # ------------------------------------------------------------------ typing commands
     def complete(self) -> None:
         """Return: an empty line reads the message that is selected, and a
         command about a message with no number means that one."""
         lines = self.in_pad.lines
-        if len(lines) < 2 or self.hold or self.selected is None:
+        if len(lines) < 2 or self.hold or self.bare or self.selected is None:
             return
         words = lines[-2].split()
         if not words:
@@ -157,7 +169,7 @@ class MailWindow(ShellWindow):
 
     def next_pane(self) -> View:
         return (
-            self.panes[(self.panes.index(self.active) + 1) % 3]
+            self.panes[(self.panes.index(self.active) + 1) % len(self.panes)]
             if self.active in self.panes
             else self.inp
         )
@@ -166,7 +178,9 @@ class MailWindow(ShellWindow):
         """The keys this window has of its own.  True if this was one."""
         if name in ('F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'):
             self.pick(BOXES[int(name[1]) - 1])
-        elif name in ('L8', 'LE') and self.active is self.inp and not self.waiting:
+        elif (
+            name in ('L8', 'LE') and self.active is self.inp and not self.waiting and not self.bare
+        ):
             self.select(self.at + (1 if name == 'LE' else -1))
         else:
             return False
@@ -186,6 +200,9 @@ class MailWindow(ShellWindow):
         return self.box_h + 5 + self.ch + 3
 
     def layout(self, cols: int, rows: int) -> None:
+        if self.bare:
+            super().layout(cols, rows)
+            return
         ch = self.ch
         # lines, without the boxes, the heading and the rules
         room = rows - -(-(self.list_y + 16) // ch)
@@ -201,8 +218,13 @@ class MailWindow(ShellWindow):
     def places(self, area: pygame.Rect, inp: pygame.Rect) -> list[tuple[View, pygame.Rect]]:
         """Each pane's rectangle.  ``area`` is what a shell's transcript has."""
         ch = self.ch
-        y = area.y + self.list_y + self.lines * ch + 4
         grown = (self.inp.rows - 1) * ch
+        if self.bare:
+            return [
+                (self.out, pygame.Rect(area.x, area.y, area.w, area.h - grown)),
+                (self.inp, pygame.Rect(inp.x, inp.y - grown, inp.w, inp.h + grown)),
+            ]
+        y = area.y + self.list_y + self.lines * ch + 4
         bottom = area.bottom - grown
         top = bottom - self.out.rows * ch - 7
         return [
@@ -221,6 +243,8 @@ class MailWindow(ShellWindow):
 
     def click(self, area: pygame.Rect, x: float, y: float) -> bool:
         """M1 on a box or in the list.  False if it was somewhere else."""
+        if self.bare:
+            return False
         for name, r in zip(BOXES, self.box_rects(area)):
             if r.collidepoint(x, y):
                 self.pick(name)
@@ -237,7 +261,7 @@ class MailWindow(ShellWindow):
 
     def wheel(self, area: pygame.Rect, y: float, n: int) -> bool:
         """Scroll the list, if the pointer is on it."""
-        if not area.y <= y < area.y + self.list_y + self.lines * self.ch:
+        if self.bare or not area.y <= y < area.y + self.list_y + self.lines * self.ch:
             return False
         self.top = max(0, min(self.top + n, len(self.rows) - self.lines))
         return True
@@ -245,6 +269,7 @@ class MailWindow(ShellWindow):
     # ------------------------------------------------------------------ drawing
     def look(self) -> tuple:
         return (
+            self.bare,
             self.head,
             self.at,
             self.top,
@@ -273,44 +298,3 @@ class MailWindow(ShellWindow):
             f.draw(s, x, y, '    No mail.'[:cols], ink)
         for _view, r in self.places(area, area)[:2]:
             pygame.draw.line(s, ink, (r.x, r.y - 1), (r.right - 1, r.y - 1))
-
-
-def draw_mail_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple, up: bool) -> None:
-    """A mailbox on its post, from the side, with its flag up for mail that
-    hasn't been read.  Apollo had a mail icon with a mailbox; this drawing is ours."""
-    small = area.h < 32
-    w, h = (28, 13) if small else (37, 21)
-    post, flag = (4, 5) if small else (8, 9)
-    x = area.x + (area.w - w) // 2
-    y = area.y + max(0, (area.h - h - post - flag) // 2) + flag
-    r = x + w - 1
-    b = y + h - 1
-    c = 3 if small else 6  # how far the round top comes down
-    pygame.draw.lines(
-        s,
-        ink,
-        False,
-        [
-            (x, b),
-            (x, y + c),
-            (x + c // 2, y + c // 3),
-            (x + c, y),
-            (r - c, y),
-            (r - c // 2, y + c // 3),
-            (r, y + c),
-            (r, b),
-        ],
-        1 if small else 2,
-    )
-    pygame.draw.line(s, ink, (x, b), (r, b), 1 if small else 2)
-    door = x + (8 if small else 12)
-    pygame.draw.lines(s, ink, False, [(x + c, y), (door - 2, y + c // 3), (door, y + c), (door, b)])
-    s.fill(ink, (x + 3, y + h // 2, 3, 1 if small else 2))
-    s.fill(ink, (x + w // 2 - 2, b + 1, 5, post))
-    at = r - (9 if small else 11)
-    if up:
-        s.fill(ink, (at, y - flag, 2, flag + h // 2))
-        s.fill(ink, (at + 2, y - flag, 6, 4 if small else 5))
-    else:
-        s.fill(ink, (at - 8, y + h // 2, 10, 2))
-        s.fill(ink, (at - 8, y + h // 2, 4, 4 if small else 5))

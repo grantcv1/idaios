@@ -81,10 +81,13 @@ Additions to Aegis commands
   ED           the reason after the ?; a status for scripts
   DMTVOL       -FU ends the processes that use the volume, after asking
   EDACL        rights are Linux permissions, for three entries
+  EDFONT       BDF fonts, your own icons over ours, the transcript, CUT, PASTE,
+               SAVE, OPEN -NEW, lines with many points
   EDSTR        /pat/ is every line with pat; several W to one file
   EQS          -I
   EXPORT       name=value; names keep their case
   HELP         Linux manual pages, your own pages, TOPICS, -SEARCH
+  ICONS        the two sizes, BDF as the format, and your own over ours
   LCNODE       containers, silent nodes, nodes not added yet; the cable in -ME
   LD           types binary and elf; -DTC; containers in LD //
   LLKOB        the process that holds each lock

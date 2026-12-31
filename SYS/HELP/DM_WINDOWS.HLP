@@ -113,6 +113,8 @@ Icons
     PICTURE     the picture itself, and PDF the page
   A shell that CRP took to another node has that node's ID as its name, such
   as 32D8. In a container it is DOC and the container's ID.
+  The fixed ones are characters of a font, and ICON -C gives a window another:
+  HELP ICONS.
 
 Names
   WP, ICON, WI and WC take a window's name: pad0001, or a file's name.
@@ -157,11 +159,11 @@ Extensions to Aegis
   other four windows everywhere.
   The # on each side of the bells is from a picture of Domain/OS. We don't
   know what it meant. The manuals speak of a tone too; IdaiOS is silent.
-  The icons are little pictures of the window; Aegis drew a character from an
-  icon font. DSPST has a bar chart, after an Apollo brochure of 1988, and
+  Most icons are little pictures of the window; Aegis always drew a character
+  from an icon font, as the ones with a picture of their own do here. DSPST has a bar chart, after an Apollo brochure of 1988, and
   MAIL has a mailbox, after the same one. The others in the list above, and a
   node's ID under the icon, are our own ideas.
   They are drawn in the color of the window's edge, as an Apollo user
   remembers; on a picture of SR10.4 the drawing is black.
 
-See also: DM, DM_KEYS, DM_EDIT, WSAVE
+See also: DM, DM_KEYS, DM_EDIT, ICONS, WSAVE

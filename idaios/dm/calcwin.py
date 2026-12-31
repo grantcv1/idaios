@@ -300,21 +300,6 @@ def draw_digit(s: pygame.Surface, r: pygame.Rect, c: str, lit: tuple) -> None:
         s.fill(lit, bars[bar])
 
 
-def draw_calc_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple) -> None:
-    """The calculator, small: its display and four rows of keys."""
-    h = area.h
-    w = min(area.w, h * 3 // 4)
-    r = pygame.Rect(area.x + (area.w - w) // 2, area.y, w, h)
-    pygame.draw.rect(s, ink, r, 1)
-    s.fill(ink, (r.x + 3, r.y + 3, w - 6, max(3, h // 5)))
-    top = r.y + 3 + max(3, h // 5) + 2
-    rows, step = 4, (w - 6 + 2) // 4
-    for n in range(rows):
-        y = top + (r.bottom - 1 - top) * n // rows
-        for i in range(4):
-            s.fill(ink, (r.x + 3 + i * step, y, max(1, step - 2), 2))
-
-
 class Calculating:
     # Mixed into the DisplayManager, like Commands.
 

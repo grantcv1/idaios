@@ -343,6 +343,13 @@ model it recommends for that; the pad shows which model answered.
   ![A directory at the top of a shell's window](directory.png)
 * **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/links`:
   web pages, files and directories. `LINK` adds what is in the window you are in, and `LINK name address` a web address.
+* **EDFONT**, the font editor, draws the icons, which are characters of a font as on an Apollo.
+  What the mouse draws is typed as a command (`circle 15 15 8`), so the transcript can be run
+  again.
+
+  ![EDFONT with the mail icon](edfont.png)
+* **Ctrl+E** (extension) puts away what EDFONT, `MAIL -MENU` or `OPD` shows and leaves the
+  transcript. Return on an empty line brings it back.
 * **CALC** (extension) is a pocket calculator in a window: trigonometry, logarithms, powers and a
   memory, with keys to click or type. COPY takes its number, PASTE brings one, and UNDO takes
   back a key.

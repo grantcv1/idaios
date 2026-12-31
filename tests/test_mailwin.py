@@ -454,3 +454,20 @@ def test_ctrl_z_closes_a_window_whose_program_has_ended(start):
 def test_only_in_a_pad(me, sh):
     sh('mail -menu')
     assert '-MENU is an IdaiOS window' in sh.errors
+
+
+def test_ctrl_e_leaves_the_transcript_and_return_brings_the_mail_back(d):
+    w = opened(d)
+    panes, rows = list(w.panes), w.out.rows
+    d.ctrl('e')
+    assert w.bare and w.out.rows > rows and w.active is w.inp and w.text not in w.panes
+    d.type('read\n')  # no message is in sight, so it needs a number
+    said(d, 'Mail> REAd')
+    assert any('needs the number' in line for line in w.transcript.lines)
+    d.type('read 2\n')
+    said(d, 'Mail> REAd 2')
+    n = len(w.transcript.lines)
+    assert w.bare
+    d.type('\n')
+    assert not w.bare and w.panes == panes and w.out.rows == rows
+    assert len(w.transcript.lines) == n and w.selected == 2
