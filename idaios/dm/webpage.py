@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import time
 
-from .markup import BLOCKS, Layout, Node, Row
+from .markup import BLOCKS, Layout, Link, Node, Row
 from .web import is_address, joined
 
 #: Controls.  They do nothing without the page's own programs, or aren't built yet (forms).
@@ -40,6 +40,9 @@ def tidy(tree: Node, address: str, ran: bool = False) -> Node:
         for node in [tree, *tree.walk()]:
             node.children = [c for c in node.children if isinstance(c, str) or c.tag != 'noscript']
     base = joined(address, tree.attrs.get('base', '')) or address
+    for node in tree.walk():
+        if node.tag == 'a':
+            node.attrs.setdefault('target', tree.attrs.get('target', ''))
     _clean(tree, base, address)
     if not tree.text().strip() and not tree.first('img'):
         tree.children = [Node('p', {}, [NOTHING_YET if ran else NOTHING])]
@@ -118,7 +121,7 @@ def _made_plain(node: Node, base: str, address: str) -> Node | None:
         return _picture(node, base)
     label = ''
     if node.tag == 'a' and 'href' in a:
-        a['href'] = _link(a['href'], base, address)
+        a['href'] = Link.to(_link(a['href'], base, address), a.get('target', ''))
         label = ' '.join((a.get('aria-label') or node.text() or a.get('title', '')).split())
         for n in node.walk():
             if n.tag == 'button':  # the link is what works
@@ -154,6 +157,8 @@ def _each_linked(node: Node, href: str) -> list[Node | str]:
 
 def _link(href: str, base: str, address: str) -> str:
     full = joined(base, href)
+    if href.strip() == '#':  # for a program in the page
+        return ''
     if full.lower().startswith(('javascript:', 'data:', 'blob:')):
         return ''
     page, _, place = full.partition('#')

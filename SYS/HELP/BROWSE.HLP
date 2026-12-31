@@ -16,7 +16,7 @@ kind of window. Everything in the window works as with CV.
 https:// in front may be left out. It takes some seconds longer than CV,
 so try CV first. When a page there has nothing to read, type BROWSE on the
 DM line, with the cursor in its window. CV and the address go back.
-A link in such a window is opened with BROWSE too.
+A link in such a window is opened with BROWSE too, and Backspace goes back.
 
 What it needs
   Google Chrome or Chromium on this node. On a PC where IdaiOS runs inside

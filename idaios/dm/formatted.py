@@ -95,6 +95,7 @@ class FormattedWindow(EditWindow):
         self.laid_for: tuple = ()  # what the rows were laid out for
         self.anchor = ''  # to go to when the file has been read
         self.start: tuple[int, int] | None = None  # likewise, a place
+        self.spot: tuple[tuple[int, int], int] | None = None  # and the cursor's, with its column
         self.version = 0
         self.seen = -1
         self.pictures: dict[str, Picture | SVG | None] = {}  # None is one that can't be shown
@@ -114,6 +115,10 @@ class FormattedWindow(EditWindow):
 
     def _forget(self) -> None:
         self.doc.close()
+        self._put_down()
+
+    def _put_down(self) -> None:
+        """The document may be shown again, but not now."""
         for pic in self.pictures.values():
             if pic:
                 pic.close()
@@ -222,6 +227,9 @@ class FormattedWindow(EditWindow):
         if self.start:
             self.go_line(new.row(self.start))
             self.start = None
+        if self.spot:
+            self.active.go(new.row(self.spot[0]), self.spot[1])
+            self.spot = None
         if self.anchor and not self.doc.problem:
             self.go_anchor(self.anchor)
             self.anchor = ''

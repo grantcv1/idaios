@@ -96,7 +96,8 @@ def reading(d):
         d.dm.draw()
         pics = [p for p in win.pictures.values() if p]
         there = all(p.opened.is_set() and not p._jobs for p in pics)
-        return win.laid_for and not win.gallery.busy and there
+        laid_out = win.laid_for and win.laid_for[2] == win.ready()
+        return laid_out and not win.gallery.busy and there
 
     assert d.wait(settled)
     d.dm.draw()
@@ -138,26 +139,99 @@ def test_a_question_mark_at_the_prompt_is_not_a_wildcard(start, site):
     assert d.lines == ['Asked']
 
 
-def test_return_opens_the_page_a_link_leads_to_and_exit_goes_back(start, site):
+def test_return_opens_the_page_a_link_leads_to_and_backspace_goes_back(start, site):
     d = start()
     d.cmd(f'cv {site.at}/')
     home = reading(d)
     find(d, 'the second page')
     d.key(pygame.K_RETURN)
-    two = reading(d)
-    assert two is not home and d.lines[d.at[0]] == 'The end'
-    find(d, 'Home')
-    d.key(pygame.K_RETURN)  # it is open already, and isn't fetched again
-    assert d.dm.cur is home and [p for p, _ in site.asked].count('/') == 1
+    assert reading(d) is home and d.lines[d.at[0]] == 'The end'
+    assert home.title() == f'{site.at}/two.html'
+    d.key(pygame.K_BACKSPACE)  # it isn't fetched again, and the cursor is where it was
+    d.dm.draw()
+    assert home.link() == f'{site.at}/two.html#end' and home.title() == f'{site.at}/'
+    assert [p for p, _ in site.asked].count('/') == 1
+    d.key(pygame.K_BACKSPACE)
+    assert 'no page before this one' in d.dm.dm_output
     d.dm.cur.active.go(1, 0)
     d.key(pygame.K_RETURN)
     assert d.dm.dm_output == 'There is no link under the cursor.' and d.dm.cur is home
     find(d, 'below')
     d.key(pygame.K_RETURN)
     assert d.lines[d.at[0]] == 'Here' and d.dm.cur is home
-    d.dm.show(two)
     d.key(F[11])
-    assert d.dm.cur is home and two not in d.dm.windows
+    assert home not in d.dm.windows
+
+
+def test_a_left_click_opens_a_link(start, site):
+    d = start()
+    d.cmd(f'cv {site.at}/')
+    win = reading(d)
+    mouse = Mouse(d)
+    find(d, 'the second page')
+    x, y = d.dm.cursor_pixel(win.active)
+    mouse.drag((x + 2, y + 2), (x + 60, y + 2))  # marks it
+    assert win.title() == f'{site.at}/' and d.dm.echo
+    d.dm.cmd_cms(None)
+    mouse.click((x - 20, y + 2))  # beside it
+    assert win.title() == f'{site.at}/'
+    mouse.click((x + 2, y + 2), 3)  # the right button opens a window of its own
+    assert reading(d) is not win
+    d.key(F[11])
+    mouse.click((x + 2, y + 2))
+    assert reading(d) is win and win.title() == f'{site.at}/two.html'
+    d.cmd('back')
+    assert win.title() == f'{site.at}/'
+
+
+def test_the_target_of_a_link_says_which_window(start, site):
+    d = start()
+    site.add(
+        '/t',
+        '<base target="side"><p><a href="/two.html">one</a> <a href="/n" target="_BLANK">new</a>'
+        ' <a href="/n" target="_top">here</a> <a href="/n">two</a> <a href="/red.png" target="_self">pic</a>',
+    )
+    site.add('/n', '<p>News')
+    d.cmd(f'cv {site.at}/t')
+    first = reading(d)
+    find(d, 'one')
+    d.key(pygame.K_RETURN)
+    side = reading(d)
+    assert side is not first and side.called == 'side'
+    d.dm.show(first)
+    find(d, 'two')
+    d.key(pygame.K_RETURN)
+    assert reading(d) is side and d.lines == ['News'] and len(side.behind) == 1
+    d.key(F[11])
+    find(d, 'new')
+    d.key(pygame.K_RETURN)
+    assert reading(d) is not first and not d.dm.cur.called
+    d.key(F[11])
+    find(d, 'pic')
+    d.key(pygame.K_RETURN)  # a picture has a window of its own kind, and the page stays
+    assert d.wait(lambda: isinstance(d.dm.cur, PictureWindow))
+    d.key(F[11])
+    assert reading(d) is first and first.title() == f'{site.at}/t'
+    find(d, 'here')
+    d.key(pygame.K_RETURN)
+    assert reading(d) is first and d.lines == ['News']
+
+
+def test_a_window_goes_back_past_the_pages_it_has_kept(start, site):
+    d = start()
+    for i in range(9):
+        site.add(f'/{i}', f'<p>page {i} <a href="/{i + 1}">next</a>')
+    d.cmd(f'cv {site.at}/0')
+    win = reading(d)
+    for _ in range(8):
+        find(d, 'next')
+        d.key(pygame.K_RETURN)
+        reading(d)
+    assert d.lines == ['page 8 next'] and sum(v.doc is not None for v in win.behind) == 5
+    for i in reversed(range(8)):
+        d.key(pygame.K_BACKSPACE)
+        reading(d)
+        assert d.lines == [f'page {i} next'] and win.link() == f'{site.at}/{i + 1}'
 
 
 def test_cv_again_fetches_the_page_anew(start, site):
@@ -419,6 +493,7 @@ def test_links_without_text_of_their_own():
     assert links(icons) == [('Find', '/f'), ('Go', '/g')]
     assert links('<a href="/b"><button>Learn more</button></a>') == [('Learn more', '/b')]
     assert links('<div><h2 id="s">Head</h2><a href="#s" aria-label="Link to Head"></a></div>') == []
+    assert links('<a href="#">a program</a> <a href="#x">place</a>') == [('place', '')]
     text = 'word ' * 100
     long = f'<div><p>{text}</p><a href="/m" aria-label="More"></a></div>'
     assert links(long) == [('More', '/m')]
@@ -469,7 +544,7 @@ def test_browse_shows_the_page_after_its_programs_have_run(start, site, chrome):
     assert chrome.read_text().split()[-2:] == ['--dump-dom', f'{site.at}/app']
     find(d, 'next')
     d.key(pygame.K_RETURN)  # its links are for the browser too
-    assert reading(d) is not win and chrome.read_text().split()[-1] == f'{site.at}/b'
+    assert reading(d) is win and chrome.read_text().split()[-1] == f'{site.at}/b'
 
 
 def test_browse_alone_is_for_the_page_in_this_window(start, site, chrome):

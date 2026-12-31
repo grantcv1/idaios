@@ -125,8 +125,8 @@ Extensions to Aegis
     Ctrl+G (it was WG, grow a window) and Ctrl+S (it was WS, scroll mode)
     the numeric keypad as the left-hand keys, F13 to F24, Print Screen, Pause
     Shift+Print Screen and Ctrl+Print Screen for CPSCR
-    with the mouse: dragging to mark text or move a window, clicking a legend
-    or an icon, and the wheel
+    with the mouse: dragging to mark text or move a window, clicking a legend,
+    an icon or a link, and the wheel; Backspace in a web page
   Not in the 1987 manuals, but not ours either: Ctrl+I for icons (in a 1990
   guide), and bringing back a command with its output (Shift+F8), or the
   output alone (Ctrl+G). John Yates, who worked at Apollo, remembers that

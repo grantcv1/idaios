@@ -16,6 +16,9 @@ Files and windows
       [ext] Without -HERE, a Markdown or AsciiDoc file is shown formatted
       (HELP MARKDOWN).
       [ext] A web address instead of a name shows that page (HELP WEB).
+  BACK
+      [ext] The page that this window showed before (HELP WEB).
+      Key: Backspace, in a web page.
   BROWSE [address | -HERE]
       [ext] Show a web page after its JavaScript has run (HELP BROWSE).
   CP [program] [-N name] [arguments]

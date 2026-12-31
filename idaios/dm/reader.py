@@ -16,10 +16,11 @@ from . import browser
 from .commands import DMError
 from .document import AT_ONCE
 from .formatted import FormattedWindow, format_of, needs
+from .markup import Shown
 from .script import Command
 from .web import address_at, is_address
 from .webwin import WebWindow
-from .window import EditWindow
+from .window import EditWindow, View
 
 
 class Reading:
@@ -71,7 +72,9 @@ class Reading:
         if (cmd.name == 'EN' and link) or (
             cmd.name == 'CV' and '-HERE' in cmd.options and link and not win.file_of(link)
         ):
-            self.follow(win, link)
+            self.follow(win, link, own=cmd.name == 'CV')
+        elif cmd.name == 'EE' and isinstance(win, WebWindow):
+            self.cmd_back(cmd)
         elif cmd.name == 'EN':
             raise DMError('There is no link under the cursor.')
         elif cmd.name in ('PN', 'RO'):
@@ -91,8 +94,24 @@ class Reading:
         self.dirty = True
         return True
 
-    def follow(self, win: FormattedWindow, link: str) -> None:
-        """Where the link leads: a place here, or a file, formatted if it can be."""
+    def click_link(self, view: View) -> None:
+        """The left button was pressed and let go here, and nothing was marked."""
+        win = self.formatted_window
+        if win is None or win.active is not view:
+            return
+        link = win.link()
+        below = self.pointer[1] - self.cursor_pixel(view)[1]
+        if not link or isinstance(link, Shown) or not 0 <= below < self.font.h:
+            return
+        try:
+            self.follow(win, link)
+        except (DMError, OSError) as exc:
+            self.complain(exc)
+        self.dirty = True
+
+    def follow(self, win: FormattedWindow, link: str, own: bool = False) -> None:
+        """Where the link leads: a place here, or a file, formatted if it can be.  ``own``
+        is for a window of its own, whatever a web page says."""
         path, _, anchor = link.partition('#')
         if not path:
             self.dm_output = '' if win.go_anchor(anchor) else f'There is no "{anchor}" here.'
@@ -100,10 +119,55 @@ class Reading:
         file = win.file_of(link)
         if file:
             self.open_file(unquote(path), file, readonly=True, formatted=True, anchor=anchor)
+        elif is_address(link) and isinstance(win, WebWindow):
+            self.follow_web(win, link, own or isinstance(link, Shown))
         elif is_address(link):
-            self.open_web(link, run=isinstance(win, WebWindow) and win.run)
+            self.open_web(link)
         else:
             self.dm_output = f'It leads to {link}'
+
+    def follow_web(self, win: WebWindow, link: str, own: bool) -> None:
+        """In this window, a new one or the one of that name, as HTML has it."""
+        target = getattr(link, 'target', '')
+        if own or target.lower() == '_blank':
+            self.open_web(link, run=win.run)
+            return
+        page, _, anchor = link.partition('#')
+        into: WebWindow | None = win
+        if target.lower() not in ('', '_self', '_parent', '_top'):  # there are no frames
+            into = next(
+                (w for w in self.windows if isinstance(w, WebWindow) and w.called == target), None
+            )
+        if win.run and not browser.found():
+            raise DMError(browser.NEEDS)
+        if into is None:
+            into = self.new_web_window(page, None, anchor, win.run)
+            into.called = target
+            return
+        if into is not win:
+            self.open_window(into)
+        self.forget_drag()
+        if page in into.addresses:
+            if not anchor:
+                into.go_line(0)
+            elif not into.go_anchor(anchor):
+                self.dm_output = f'There is no "{anchor}" here.'
+            return
+        into.go_on(page, anchor, win.run)
+        self.dm_output = ''
+        into.doc.opened.wait(AT_ONCE)  # a short wait, rather than "Reading ..." for a moment
+        if into.doc.file:
+            self.show_web_file(into)
+
+    def cmd_back(self, cmd: Command) -> None:
+        """BACK: the page that this window showed before."""
+        win = self.cur
+        if not isinstance(win, WebWindow):
+            raise DMError('BACK is for a window with a web page.')
+        self.forget_drag()
+        if not win.go_back():
+            raise DMError('There is no page before this one.')
+        self.dm_output = ''
 
     # -------------------------------------------------------------- the web
     def address_for(self, cmd: Command) -> str:
@@ -166,7 +230,7 @@ class Reading:
 
     def new_web_window(
         self, page: str, region: pygame.Rect | None, anchor: str = '', run: bool = False
-    ) -> None:
+    ) -> WebWindow:
         win = WebWindow(page, self._wake, run)
         win.anchor = anchor
         win.asked_for = region
@@ -177,25 +241,29 @@ class Reading:
         self.dm_output = ''
         if win.doc.file:
             self.show_web_file(win)
-            return
-        self.add_window(win, region)
-        win.news()
+        else:
+            self.add_window(win, region)
+            win.news()
+        return win
 
     def show_web_file(self, win: WebWindow) -> None:
         """It isn't a page but a picture or a PDF, which has a window of another kind."""
-        file, page = win.doc.file, win.address
+        file, page, addresses = win.doc.file, win.address, win.addresses
+        region = win.asked_for
         before = self.cur if win in self.windows else win
-        if win in self.windows:
+        if win.go_back():  # a link there led to it, so that page stays
+            region = None
+        elif win in self.windows:
             self.remove_window(win)
         else:
             win.close()
         try:
-            self.open_picture(file.path, file.kind, page, win.asked_for)
+            self.open_picture(file.path, file.kind, page, region)
         except DMError as exc:
             self.complain(exc)
             return
         new = self.cur
-        new.pad.title, new.addresses, new.folder = page, win.addresses, file.folder
+        new.pad.title, new.addresses, new.folder = page, addresses, file.folder
         if before is not win and before in self.windows:
             self.show(before)  # you went on with something else meanwhile
 

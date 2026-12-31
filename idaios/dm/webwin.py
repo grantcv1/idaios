@@ -28,6 +28,7 @@ MOST_DOTS = 40_000_000  # of a picture that a stranger has put there
 MOST_BYTES = 16 << 20  # of one, before it is unpacked
 MOST_TOGETHER = 100 << 20  # of a page's pictures; /tmp may be in memory
 AT_A_TIME = 4  # pictures that are fetched together
+KEPT = 5  # pages that a window goes back to without fetching them again
 EVERY = 1.0  # seconds between laying the text out anew while pictures come in
 
 PLAIN = ('application/json', 'application/xml', 'application/javascript', 'application/x-sh')
@@ -183,6 +184,25 @@ class Gallery:
         return keep(data, 'picture'), size
 
 
+@dataclass
+class Visit:
+    """A page that a window has shown, and where you were in it."""
+
+    addresses: set[str]
+    address: str
+    run: bool
+    top: tuple[int, int] | None = None
+    spot: tuple[tuple[int, int], int] | None = None
+    doc: WebPage | None = None  # until there are KEPT later ones
+    gallery: Gallery | None = None
+
+    def drop(self) -> None:
+        if self.doc and self.gallery:
+            self.doc.close()
+            self.gallery.close()
+        self.doc = self.gallery = None
+
+
 class WebWindow(FormattedWindow):
     fixed = "A web page can't be changed.  MARK, COPY and PASTE take text from it."
 
@@ -192,6 +212,8 @@ class WebWindow(FormattedWindow):
         self.gallery = Gallery(False, wake)
         self.laid_at = self.took = 0.0
         self.asked_for: pygame.Rect | None = None  # the region given for it
+        self.called = ''  # by a link's target, which later links to the same one look for
+        self.behind: list[Visit] = []  # the pages before this one
         super().__init__('', wake, title=address)
 
     @property
@@ -206,6 +228,44 @@ class WebWindow(FormattedWindow):
         self._forget()
         self.read()
         return True
+
+    def close(self) -> None:
+        super().close()
+        for visit in self.behind:
+            visit.drop()
+
+    # -------------------------------------------------------------- from page to page
+    def go_on(self, address: str, anchor: str, run: bool) -> None:
+        """Show another page in this window."""
+        v = self.active
+        spot = self.places.of(v.line), v.col
+        self.behind.append(
+            Visit(self.addresses, self.address, self.run, self.here(), spot, self.doc, self.gallery)
+        )
+        for visit in self.behind[:-KEPT]:
+            visit.drop()
+        self._put_down()
+        self._show(Visit({address}, address, run))
+        self.anchor = anchor
+
+    def go_back(self) -> bool:
+        if not self.behind:
+            return False
+        self._forget()
+        self._show(self.behind.pop())
+        return True
+
+    def _show(self, visit: Visit) -> None:
+        self.addresses, self.run = visit.addresses, visit.run
+        self.pad.title = visit.address
+        self.anchor, self.start, self.spot = '', None, None
+        self.show_rows([Row('Reading ...')])
+        self.start, self.spot = visit.top, visit.spot
+        if visit.doc and visit.gallery:
+            self.doc, self.gallery = visit.doc, visit.gallery
+        else:
+            self.gallery = Gallery(False, self.wake)
+            self.read()
 
     def _forget(self) -> None:
         super()._forget()
@@ -225,6 +285,10 @@ class WebWindow(FormattedWindow):
         return super().news()
 
     # -------------------------------------------------------------- the rows
+    def measure(self, dm) -> None:
+        if not (self.doc.opened.is_set() and self.doc.file):  # that gets another window soon
+            super().measure(dm)
+
     def _count(self) -> int:
         return super()._count() + len(self.gallery.got)
 
