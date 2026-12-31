@@ -8,6 +8,10 @@ The picture is a PNG file, so other programs can show it, PRF can print it
 and Facebook takes it. It is upright and dot for dot the size of the screen,
 also on the uConsole. CV shows it (HELP PICTURES). If the name doesn't end in .png, CPSCR adds that.
 
+  At the bottom the picture has the IdaiOS symbol with the name beside it, so
+  that nobody takes it for a picture of an Apollo. The name is in the file's
+  details too.
+
   pathname   [ext] Without it, the picture gets a name with the node and the
              time in it, in ~/screens. CPSCR says which. If your home is
              on a node that is off, it goes to /local_user/<name>/screens on
@@ -40,7 +44,7 @@ CPSCR can't take a picture of a program that has borrowed the whole screen,
 such as a browser.
 
 Extensions to Aegis
-  PNG files: Aegis wrote a GMF file, or a GPR bitmap of a color screen, for
+  The symbol and the name. PNG files: Aegis wrote a GMF file, or a GPR bitmap of a color screen, for
   its own programs. A picture without a name, the .png, -R, the keys, and
   not waiting for a node, and CPSCR on the DM line, where Aegis had
   CPO /COM/CPSCR. Aegis's -APPEND and -GPR belong to its kinds of file and are not here.

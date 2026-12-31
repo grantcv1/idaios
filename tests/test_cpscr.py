@@ -36,6 +36,10 @@ def test_dm_line_gives_a_png_without_the_command_in_it(start, tmp_path):
     assert pic.get_size() == (1280, 1024)
     d.dm.dm_output = ''
     d.dm.draw()
+    strip = d.dm.out_rect  # all but the name, which only the picture has
+    assert dots(pic.subsurface(strip)) != dots(d.dm.screen.subsurface(strip))
+    for s in (pic, d.dm.screen):
+        s.fill((0, 0, 0), strip)
     assert dots(pic) == dots(d.dm.screen)
 
 

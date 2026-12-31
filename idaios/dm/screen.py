@@ -162,6 +162,7 @@ class DisplayManager(
         self.cable = Roll()  # who leaves the cable
         self.alarms = alarm.Listener(lambda: self.state != 'login', self._wake)
         self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
+        self.signed = False  # a picture is being made, which has the name in it
         self.asking: tuple[Ask, Callable[[], object]] | None = None
         self.waiting_commands: list[tuple[Window, str]] = []
         self.mask_dm = False

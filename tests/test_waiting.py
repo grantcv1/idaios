@@ -12,6 +12,7 @@ from driver import SHIFT, F, Mouse, make
 
 from idaios.aegis import names
 from idaios.aegis.shell import Shell
+from idaios.dm import cpscr
 from idaios.dm.window import ShellWindow
 from idaios.net import mount, peers
 
@@ -72,8 +73,7 @@ def test_cpscr_does_not_stop_the_screen(d, far, tmp_path):
 def test_cpscr_has_the_screen_as_it_was_when_you_asked(d, far):
     assert d.prompt()
     d.dm.dm_output = ''
-    d.dm.draw()
-    before = pygame.image.tobytes(d.dm.screen, 'RGB')
+    before = pygame.image.tobytes(cpscr.picture(d.dm), 'RGB')
     quick(d, 'cpscr')
     d.cmd('cp')
     answer(far, d)
