@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import TextIO
 
 from .. import DN_HOME
+from ..net import mount
 from . import names, wild
 from .expr import ExprError, evaluate, to_text
 from .parser import (
@@ -618,7 +619,10 @@ class Shell:
                 try:
                     t.join(0.1)
                 except KeyboardInterrupt:
-                    pass  # the commands had the Ctrl+C too, and end by themselves
+                    # The commands had the Ctrl+C too, and end by themselves, unless
+                    # one is waiting for a node.
+                    if mount.leave(threads):
+                        raise
         return statuses[-1]
 
     # ------------------------------------------------------------- one command
@@ -891,6 +895,9 @@ class Shell:
             why = str(exc) if isinstance(exc, names.NameError_) else (exc.strerror or '').lower()
             self.report(who, f'{why}.  Starting in {names.to_aegis(self.cwd)}')
             return
+        except KeyboardInterrupt:  # no need to wait for a node that you know is off
+            self.report(who, f'quit.  Starting in {names.to_aegis(self.cwd)}')
+            return
         self.cwd = self.nd = home
 
     def start_in(self, name: str) -> None:
@@ -906,6 +913,9 @@ class Shell:
                 else f'"{name}" - {(exc.strerror or "").lower()}'
             )
             self.report('sh', f'{why}.  Starting in {names.to_aegis(self.cwd)}')
+            return
+        except KeyboardInterrupt:
+            self.report('sh', f'quit.  Starting in {names.to_aegis(self.cwd)}')
             return
         self.cwd = path
 

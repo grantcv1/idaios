@@ -9,7 +9,9 @@ and Facebook takes it. It is upright and dot for dot the size of the screen,
 also on the uConsole. CV shows it (HELP PICTURES). If the name doesn't end in .png, CPSCR adds that.
 
   pathname   [ext] Without it, the picture gets a name with the node and the
-             time in it, in ~/screens. CPSCR says which.
+             time in it, in ~/screens. CPSCR says which. If your home is
+             on a node that is off, it goes to /local_user/<name>/screens on
+             this one.
   -INV       White for black and black for white, for paper. Only when the
              screen is black and white (MONO).
   -R         [ext] Replace a file that is there already. Without -R, CPSCR
@@ -31,13 +33,16 @@ Taking pictures to Windows
   runs in Windows, WIN -COPY puts the newest one in the Pictures folder of
   Windows and shows it there (HELP WIN).
 
+[ext] If the node for the file takes a while to answer, you can go on. The
+picture is of the screen as it was when you gave the command.
+
 CPSCR can't take a picture of a program that has borrowed the whole screen,
 such as a browser.
 
 Extensions to Aegis
   PNG files: Aegis wrote a GMF file, or a GPR bitmap of a color screen, for
   its own programs. A picture without a name, the .png, -R, the keys, and
-  CPSCR on the DM line, where Aegis had CPO /COM/CPSCR. Aegis's -APPEND and
-  -GPR belong to its kinds of file and are not here.
+  not waiting for a node, and CPSCR on the DM line, where Aegis had
+  CPO /COM/CPSCR. Aegis's -APPEND and -GPR belong to its kinds of file and are not here.
 
 See also: MONO, PRF, WIN

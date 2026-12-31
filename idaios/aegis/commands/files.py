@@ -1009,7 +1009,10 @@ def cmd_lvolfs(ctx: Ctx) -> int:
         if m.kind not in _REAL_FS and not m.drive and not p.has('A'):
             continue
         try:
-            sv = os.statvfs(mnt)
+            sv = os.statvfs(names.reach(mnt))
+        except names.NameError_ as exc:
+            ctx.err(str(exc))
+            continue
         except OSError:
             continue
         key = (sv.f_blocks, sv.f_bfree, m.source)

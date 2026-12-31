@@ -171,6 +171,11 @@ Everything is a pad, and the same keys work in all of them:
   `//node_32d8 has left the cable.`, and again when it is back (extension). Apollo's ring had
   something like it: the node behind a break told the rest where to look. `wire -msg off` stops it.
 
+* **A node that doesn't answer** doesn't hold you up (extension). The DM says which one it is waiting
+  for, and you go on; the file opens, or is saved, when the node answers. At the `$`, a command says
+  the same, and Ctrl+Q stops it. If your home is out of reach, the DM uses the home on this node
+  and says where the file went.
+
 There is no IdaiOS daemon: everything goes over ssh, with keys kept in
 `~/.ssh/idaios`, and files over sshfs under `/net`. Plain `ssh node-9e00`, `scp` and
 `git` work too. `HELP NETWORK` has the details.
@@ -370,6 +375,7 @@ the details.
 wrote its own GMF and GPR files), upright and dot for dot the size of the screen. On the DM line, or
 on Shift+Print Screen or Ctrl+Print Screen (extensions), the command itself isn't in the picture.
 Without a name the picture goes to `~/screens` (extension), which is the same folder from every node.
+If the node with your home is off, it goes to your home on this one, and CPSCR says so (extension).
 On a Windows PC, `win -copy` (extension) puts the newest one in the Pictures folder of Windows, ready
 to upload to a web page.
 

@@ -20,6 +20,7 @@ from ..aegis import names
 from ..aegis.commands.help import write_handover
 from ..aegis.node import local_node
 from ..aegis.shell import Ctx
+from ..net import mount
 from . import MailError, box, post, watch
 from .words import in_full, trouble
 
@@ -323,6 +324,7 @@ class Menu:
 
     # ------------------------------------------------------------------
     def run(self) -> None:
+        mount.telling = None  # the window has its own way to say that a node is off
         if box.home_node() != local_node().id:
             self.say(f'Your mail is on //node_{box.home_node()}.')
         try:

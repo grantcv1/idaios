@@ -48,3 +48,4 @@
 0.51 WSAVE keeps the windows you have, and they are there again when you log in (HELP WSAVE)
 0.52 MTVOL and DMTVOL: disks mounted under names of your own; a PC's C: drive is /windows (HELP MTVOL)
 0.53 BROWSE shows a web page after its JavaScript has run, and a left click opens a link (HELP BROWSE)
+0.54 The DM goes on while a node doesn't answer; at the $, Ctrl+Q stops the wait (HELP NETWORK)

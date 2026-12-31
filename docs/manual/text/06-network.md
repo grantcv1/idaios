@@ -481,6 +481,20 @@ You need this section only if you are the person who takes care of the nodes.
 
 Names on that node fail after some ten seconds, with a message, and work again when it is back. You don't have to do anything. i{nodes!switched off}
 
+You can go on working during those seconds. x{} If you read, edit or save a file on a node that doesn't answer, the DM says:
+
+```
+Waiting for //node_9e00 ...  You can go on.
+```
+
+The command finishes by itself when the node answers. If it doesn't, the DM says so. A file that you wanted to save stays open, with your changes. At the `$` prompt, a command says what it is waiting for, and CTRL/Q stops it. x{}
+
+If your home is on the node that is off, the DM uses the home on the node you are at instead, and tells you where a file went: x{}
+
+```
+Screen copied to /local_user/grant/screens/screen_7ffa_20261231_101500.png  (//node_9e00 does not answer)
+```
+
 A node that is off can't be told about changes. If you added or removed a node in the meantime, type this when it is back:
 
 ```
@@ -538,6 +552,7 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 * NETMAP. The 1987 command reference has no command that draws a map.
 * WIRE, the choice between cable and Wi-Fi, and the messages about who leaves the cable. An Apollo had one network, a ring of cable from node to node. When it broke, the node behind the break told the others.
 * Reaching a node inside Windows through a call that it makes.
+* Going on with your work while the DM waits for a node, the messages about it at the `$`, and the home on this node in place of one that can't be reached.
 * The network code, the password, -AT and -LOGIN in CTNODE, and telling the other nodes. In Aegis you gave a name and a node ID, and the nodes on a ring trusted each other.
 * UCTNODE taking a node out everywhere. In Aegis it removed the name from one node's list.
 * LCNODE's lists of containers, silent nodes, and nodes not added yet, and what LCNODE -ME shows.

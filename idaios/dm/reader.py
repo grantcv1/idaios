@@ -6,12 +6,13 @@ Return goes where a link leads.
 
 from __future__ import annotations
 
-import os
+import functools
 import re
 from urllib.parse import unquote
 
 import pygame
 
+from ..aegis import names
 from . import browser
 from .commands import DMError
 from .document import AT_ONCE
@@ -37,6 +38,7 @@ class Reading:
         """Returns '', or why it can't be, and then there is no window."""
         if problem := needs(format_of(path)):
             return problem
+        names.reach(path)
         win = FormattedWindow(path, self._wake)
         win.anchor = anchor
         win.doc.opened.wait(AT_ONCE)
@@ -104,7 +106,7 @@ class Reading:
         if not link or isinstance(link, Shown) or not 0 <= below < self.font.h:
             return
         try:
-            self.follow(win, link)
+            self.attempt(functools.partial(self.follow, win, link), lambda: None)
         except (DMError, OSError) as exc:
             self.complain(exc)
         self.dirty = True
@@ -275,4 +277,4 @@ class Reading:
 
 
 def _same(a: str, b: str) -> bool:
-    return os.path.realpath(a) == os.path.realpath(b)
+    return names.real(a) == names.real(b)

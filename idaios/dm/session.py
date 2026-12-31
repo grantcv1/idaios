@@ -174,13 +174,15 @@ class ShellSession:
         except OSError:
             pass
 
+    def cwd_name(self) -> str | None:
+        """The same as an Aegis name, for which no other node has to be asked."""
+        return self.where or self.cwd()
+
     def cwd(self) -> str | None:
-        """The working directory of the program in front (the shell or what it runs)."""
+        """The working directory of the program in front (the shell or what it runs).  Raises
+        NameError_ if that is on a node that doesn't answer."""
         if self.where:
-            try:
-                return names.to_linux(self.where, '/', '/')
-            except OSError:
-                return None
+            return names.to_linux(self.where, '/', '/')
         try:
             fg = os.tcgetpgrp(self.master)
             return os.readlink(f'/proc/{fg}/cwd')

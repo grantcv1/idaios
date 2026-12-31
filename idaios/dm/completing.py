@@ -92,14 +92,14 @@ class Completing:
             if self.mask_dm:
                 return None
             return Place(
-                self.working_directory() or os.path.expanduser('~'),
+                self.directory_name() or os.path.expanduser('~'),
                 syntax=ANSWER if self.asking else DM_LINE,
                 commands=not self.asking,
             )
         win = v.win
         if not isinstance(win, ShellWindow) or v is not win.inp or not win.session or win.hiding():
             return None
-        cwd = win.session.where or win.session.cwd()
+        cwd = win.session.cwd_name()
         if not cwd or cwd.startswith('//docker_') or win.node.startswith('//docker_'):
             return None  # a container's files can't be seen from here
         home, search = win.directories

@@ -1,5 +1,6 @@
 import io
 import json
+import signal
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -8,11 +9,13 @@ import pygame
 import pytest
 from driver import UCONSOLE, make
 from fake_ollama import Ollama
+from far import far  # noqa: F401  (a fixture)
 from letters import MAIL, put
 from records import KEY, record
 
 from idaios.aegis.shell import Shell
 from idaios.ask import local
+from idaios.dm.main import STOPS
 from idaios.mail import post
 from idaios.net import connect, info, mount, peers, remote
 
@@ -38,6 +41,15 @@ class Run:
     @property
     def errors(self):
         return self.err.getvalue()
+
+
+@pytest.fixture(autouse=True)
+def signals_put_back():
+    """A test that runs dm's main() would leave its handlers to the tests after it."""
+    kept = {sig: signal.getsignal(sig) for sig in (*STOPS, signal.SIGTSTP)}
+    yield
+    for sig, handler in kept.items():
+        signal.signal(sig, handler)
 
 
 @pytest.fixture

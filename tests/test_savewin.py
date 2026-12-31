@@ -1,7 +1,6 @@
 """WSAVE: the windows you have now, open again after the next log-in."""
 
 import getpass
-import json
 import os
 import threading
 import time
@@ -9,10 +8,8 @@ import time
 import pygame
 import pytest
 from driver import F, make
-from records import record
 from test_web_pages import chrome, site  # noqa: F401  (fixtures)
 
-from idaios.aegis import names
 from idaios.dm.formatted import FormattedWindow
 from idaios.dm.pictures import ClockWindow
 from idaios.dm.picturewin import PictureWindow
@@ -20,7 +17,6 @@ from idaios.dm.savewin import quoted
 from idaios.dm.script import next_command, strip_comments
 from idaios.dm.webwin import WebWindow
 from idaios.dm.window import ShellWindow
-from idaios.net import mount, peers
 
 
 @pytest.fixture
@@ -342,48 +338,6 @@ def test_log_in_does_not_wait_for_a_slow_site(login, tmp_path, site):  # noqa: F
 
 
 # ------------------------------------------------------------------ another node
-class Far:
-    """Node 32d8, where the home of whoever runs this is."""
-
-    def __init__(self, root):
-        self.path = root / 'net' / 'node-32d8'
-        self.home = self.path / 'home' / 'grant'
-        self.home.mkdir(parents=True)
-        self.answers = threading.Event()
-        self.off = False
-        self.asked = 0
-
-    def ensure(self, node_id):
-        assert node_id == '32d8'
-        self.asked += 1
-        assert self.answers.wait(10)
-        if self.off:
-            raise peers.NetError('//node_32d8 does not answer')
-        return str(self.path)
-
-
-@pytest.fixture
-def far(tmp_path, monkeypatch):
-    f, me = Far(tmp_path), getpass.getuser()
-    for name in ('ssh', 'user'):
-        (tmp_path / name).mkdir()
-    # for the shells, which are programs of their own
-    monkeypatch.setenv('IDAIOS_SSH', str(tmp_path / 'ssh'))
-    monkeypatch.setenv('IDAIOS_NET', str(tmp_path / 'net'))
-    monkeypatch.setenv('IDAIOS_USER_ROOT', str(tmp_path / 'user'))
-    homes = {me: {'id': '32d8', 'path': '/home/grant', 'since': 1}}
-    data = {'nodes': {'32d8': record('32d8')}, 'gone': {}, 'homes': homes}
-    (tmp_path / 'ssh' / 'nodes.json').write_text(json.dumps(data))
-    (tmp_path / 'user' / me).symlink_to(f.home)
-    for module in (peers, names, mount):
-        monkeypatch.setattr(module, 'NET_MOUNTS', tmp_path / 'net')
-    for module in (peers, names):
-        monkeypatch.setattr(module, 'USER_ROOT', tmp_path / 'user')
-    monkeypatch.setattr(mount, 'ensure', f.ensure)
-    yield f
-    f.answers.set()
-
-
 def test_wsave_asks_no_other_node_for_anything(login, tmp_path, far):
     d = login()
     d.cmd('cp -wd /')

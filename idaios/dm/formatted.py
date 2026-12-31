@@ -16,6 +16,7 @@ from urllib.parse import unquote
 
 import pygame
 
+from ..aegis import names
 from . import markup
 from .document import SVG, Document, DocumentError, Job, Picture, kind_of
 from .editpad import Pad, PadError, read_text, stamp_of
@@ -161,7 +162,10 @@ class FormattedWindow(EditWindow):
             if any(p and not p.opened.is_set() for p in self.pictures.values()):
                 return None
             path = self.file_for(src)
-            kind = kind_of(path) if path else None
+            if path and names.leads_away(path):  # its thread may wait for that node, not this one
+                kind = 'svg' if path.lower().endswith('.svg') else 'picture'
+            else:
+                kind = kind_of(path) if path else None
             if kind == 'picture':
                 self.pictures[src] = Picture(path, self.wake)
             elif kind == 'svg' and SVG.can():

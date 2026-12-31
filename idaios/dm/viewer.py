@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 import pygame
 
-from ..aegis import regex
+from ..aegis import names, regex
 from .commands import DMError
 from .document import AT_ONCE, NEEDS_POPPLER, NEEDS_RSVG, PDF, PDF_DPI, SVG
 from .formatted import FormattedWindow
@@ -60,6 +60,7 @@ class Viewing:
             raise DMError(NEEDS_POPPLER)
         if kind == 'svg' and not SVG.can():
             raise DMError(NEEDS_RSVG)
+        names.reach(path)
         win = PictureWindow(path, kind, self._wake)
         win.doc.opened.wait(AT_ONCE)
         if win.doc.problem:

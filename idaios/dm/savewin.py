@@ -418,16 +418,7 @@ class Saving:
         """Open what had to wait for another node, once that node has answered or
         has been given up on.  You go on with what you were doing."""
         ready = [late for late in self.late if not late.look.is_alive()]
-        if (
-            not ready
-            or self.state != 'session'
-            or self.asking
-            or self.band
-            or self.marks
-            or self.drag
-            or self.lending
-            or self.away
-        ):
+        if not ready or self.busy_with_you():
             return
         self.late = [late for late in self.late if late not in ready]
         here, last, focus, said = self.cur, self.last, self.focus, self.dm_output

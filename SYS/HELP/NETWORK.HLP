@@ -73,16 +73,33 @@ How it works
   or IdaiOS closes there. Both ends need IdaiOS 0.37. To turn it off, on
   the PC:  sudo systemctl disable --now idaios-doors
 
-  When a node is switched off, names on it fail after some ten seconds, and
-  work again when it is back. If it goes just while a file on it is being
-  read, that can take half a minute, and Ctrl+Q has to wait too.
+When a node doesn't answer
+  Names on a node that is switched off fail after some ten seconds, and work
+  again when it is back.
+
+  [ext] The DM doesn't stand still meanwhile. It says "Waiting for //node_9e00"
+  and you go on working. READ, EDIT, SAVE, CPSCR and the others finish by
+  themselves when the node answers, in the window where you gave them. If it
+  is off, the DM says so. A file that wasn't saved stays open, with your
+  changes.
+
+  [ext] At the $ prompt a command says what it is waiting for. Ctrl+Q stops
+  it. In a new shell, that starts it in the home on this node.
+
+  [ext] If ~ can't be reached, the DM uses the home on this node, as the
+  shell does, and says so: "Screen copied to /local_user/grant/screens/...".
+  Such a file stays there. To move it when the node is back, type
+  MVF /local_user/grant/screens/name ~/screens/name.
+
+  If a node goes just while a file on it is being read or written, that can
+  still take half a minute, and Ctrl+Q has to wait too.
 
 Extensions to Aegis
   The idea of // and one set of names is Aegis's. These are ours: Docker
   containers as nodes, the map (NETMAP), network codes and passwords to add a
   node, telling the other nodes, choosing cable or Wi-Fi, the messages
-  about who leaves the cable, reaching a PC, and mDNS, ssh and /net
-  underneath.
+  about who leaves the cable, reaching a PC, going on with your work while a
+  node doesn't answer, and mDNS, ssh and /net underneath.
   /local_user and the links in /user are not in the 1987 manuals; they are a
   custom that an Apollo user remembers. In the manuals a home could be any
   directory on any node, as in //node/name. Here /local_user is Linux's
