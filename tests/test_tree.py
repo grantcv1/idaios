@@ -118,6 +118,18 @@ def test_two_quick_clicks_open_a_name(dm):
     assert dm.wait(lambda: dm.dm.cur.active.pad.lines[:1] == ['z.txt'])
 
 
+def test_two_quick_clicks_open_a_link_to_a_web_page(dm, monkeypatch):
+    opened = []
+    monkeypatch.setattr(dm.dm, 'open_web', lambda address, *a, **kw: opened.append(address))
+    dm.type('crl page https://x.y/z\n')
+    name = 'page -> https://x.y/z'
+    assert dm.wait(lambda: name in names(dm)) and dm.prompt()
+    assert next(r for r in dm.dm.cur.tree.rows if r.name == name).kind == 'file'
+    click(dm, name)
+    click(dm, name)
+    assert said(dm, 'cv page') and dm.wait(lambda: opened == ['https://x.y/z'])
+
+
 def test_a_click_types_nothing_into_a_program(dm):
     dm.type('sh -c "read x; echo got $x"\n')
     dm.wait(lambda: not dm.dm.cur.at_prompt)

@@ -15,6 +15,7 @@ lists, tables and pictures instead of the marks for them (HELP MARKDOWN).
 [ext] A directory opens in a window of its own, as a tree with a shell
 under it (HELP OPD).
 [ext] A web address shows the page: cv https://idaios.org (HELP WEB).
+[ext] So does the name of a link that leads to one (HELP CRL).
 
 Shift+F9, or the right mouse button, reads the file whose name is under
 the cursor, for instance in an LD listing. The name is looked up in the

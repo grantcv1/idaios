@@ -163,6 +163,13 @@ From now on `proj` means that directory. The files stay where they are, and only
 $ «dll proj»
 ```
 
+A link can also stand for a web address. CV and k{READ} then show the page, and a directory of such links keeps the pages that you want to find again: x{} i{web pages, links to}
+
+```
+$ «crl apollo https://en.wikipedia.org/wiki/Apollo_Computer»
+$ «cv apollo»
+```
+
 ## Finding What IdaiOS Keeps
 
 t{places} lists some places worth knowing. The directory `user_data` is made the first time something needs it. i{user_data directory} i{/SYS directory}
@@ -183,6 +190,7 @@ t{places} lists some places worth knowing. The directory `user_data` is made the
 * Docker containers listed in the network root directory.
 * `/SYS` as the name of IdaiOS's own folder.
 * `~`*name* as somebody's home directory.
+* Links that lead to web addresses.
 * CASEMODE, which chooses whether wildcards ignore case.
 
 The directory `/user`, with a home for each person, is not in the 1987 manuals. It is a custom that an Apollo user remembers. In the manuals a home could be any directory on any node.

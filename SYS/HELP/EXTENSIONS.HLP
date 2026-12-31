@@ -61,6 +61,7 @@ Additions to Aegis commands
   CHPAT        -I, and -OUT = to change a file in place
   CPF          -L
   CPSCR        PNG files, a name of its own, -R; also a DM command, with keys
+  CRL          A web address, which the link then leads to
   CRP          Docker containers; //node without -ON; LO comes back
   CSR          /SYS/COM and the Linux PATH in the default list
   CTNODE       -AT, -LOGIN, network codes, telling the other nodes

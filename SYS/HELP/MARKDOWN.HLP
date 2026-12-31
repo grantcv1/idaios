@@ -45,8 +45,8 @@ What it shows
     sudo apt install cmark-gfm asciidoctor
 
 Extensions to Aegis
-  All of it. Markdown is from 2004, AsciiDoc from 2002, HTML from 1990. On the Apollo,
-  documents with marks in them went through a formatter, FMT for one, and
-  what came out was plain text.
+  All of it. Markdown is from 2004, AsciiDoc from 2002 and HTML from 1990.
+  On the Apollo, documents with marks in them went through a formatter, FMT
+  for one, and what came out was plain text.
 
 See also: CV, CE, PICTURES, WEB, FMT, DM_EDIT

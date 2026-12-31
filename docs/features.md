@@ -67,6 +67,7 @@ Everything is a pad, and the same keys work in all of them:
   the link asks, and Backspace goes back. The right mouse button always opens a window of its own. It keeps no cookies and runs no JavaScript. For a page that needs it, `browse` (extension)
   has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. Sites that are
   programs, such as a map, still need a real browser. `HELP WEB` and `HELP BROWSE` have the rest.
+  `CRL` makes a link to a web address (extension): `crl idaios https://idaios.org`, and `cv idaios` shows the page.
 
   ![Two web pages in windows](web.png)
 

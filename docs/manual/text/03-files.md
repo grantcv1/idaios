@@ -342,7 +342,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown, AsciiDoc and HTML files shown formatted, and following their links with a click or RETURN.
-* Web pages in windows, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
+* Web pages in windows, links that lead to them, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * OPD, CLD, SEL and UNSEL, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.

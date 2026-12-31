@@ -217,12 +217,13 @@ class Reading:
         if cmd.options:
             link = win.link() if isinstance(win, WebWindow) else ''
             address = link if is_address(link) else self.address_for(cmd)
+            address = address or names.web_link(self.file_under_cursor()[1])
             if not address:
                 raise DMError('There is no web address under the cursor.')
         elif cmd.args:
             address = ' '.join(cmd.args)
             if not re.match(r'[a-z][a-z0-9+.-]*://', address, re.I):
-                address = f'https://{address}'
+                address = self._link_named(address) or f'https://{address}'
             if not is_address(address):
                 raise DMError(f'"{address}" - is not a web address')
         elif isinstance(win, WebWindow):
@@ -230,6 +231,13 @@ class Reading:
         else:
             raise DMError('BROWSE needs a web address')
         self.open_web(address, self.region_for(cmd), again=not cmd.options, run=True)
+
+    def _link_named(self, name: str) -> str:
+        """The address in a link that CRL has made, or ''."""
+        try:
+            return names.web_link(self.path(name))
+        except (DMError, OSError):
+            return ''
 
     def new_web_window(
         self, page: str, region: pygame.Rect | None, anchor: str = '', run: bool = False

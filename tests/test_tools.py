@@ -413,3 +413,20 @@ def test_a_pad_gives_lines_to_commands_that_have_no_prompt(tmp_path, monkeypatch
     finally:
         d.dm.end_session()
         pygame.quit()
+
+
+def test_a_link_to_a_web_page_is_not_a_file(sh, tmp_path):
+    (tmp_path / 'a').write_text('a\n')
+    sh('crl page https://x.y/z?a=1; crl loop loop')
+    assert os.readlink(tmp_path / 'page') == 'https://x.y/z?a=1'
+    said = '"page" - is a link to a web page.  CV shows it'
+    for line in ('catf page', 'fpat page -p a', 'srf page', 'wd page'):
+        sh(line)
+        assert said in sh.errors, line
+    sh('cpf page b')
+    assert '(use CPL to copy the link)' in sh.errors
+    sh('cpl page b; mvf b c; catf loop')
+    assert os.readlink(tmp_path / 'c') == 'https://x.y/z?a=1'
+    assert 'web page' not in sh.errors
+    sh('dll page c')
+    assert not os.path.lexists(tmp_path / 'page')

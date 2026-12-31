@@ -11,6 +11,11 @@ Write all of it, with https:// or http:// in front. An address with ; or @
 or ' in it means something else at the $ prompt: use READ, which takes it
 as it is.
 
+A link can lead to a page, and then its name is enough (HELP CRL):
+
+  $ crl apollo https://en.wikipedia.org/wiki/Apollo_Computer
+  $ cv apollo
+
 A page in a file here opens too: cv page.html (HELP MARKDOWN).
 
 In the window
@@ -54,4 +59,4 @@ Extensions to Aegis
   don't know of it. But the // in front of a web address is from Apollo:
   Tim Berners-Lee, who made the web, is quoted as having copied it.
 
-See also: BROWSE, CV, MARKDOWN, PICTURES, BORROW, DM_EDIT
+See also: BROWSE, CRL, CV, MARKDOWN, PICTURES, BORROW, DM_EDIT

@@ -411,7 +411,7 @@ def cmd_catf(ctx: Ctx) -> int:
                 ctx.err(f'"{m.shown}" - is a directory')
                 st = ERROR
             except OSError as exc:
-                ctx.err(f'"{m.shown}" - {exc.strerror.lower()}')
+                ctx.err(f'"{m.shown}" - {names.why_not(m.path, exc.strerror.lower())}')
                 st = ERROR
     return st
 
@@ -538,7 +538,8 @@ def cmd_cpf(ctx: Ctx) -> int:
             st = ERROR
             continue
         if not os.path.exists(m.path):
-            ctx.err(f'"{m.shown}" - name not found')
+            web = 'is a link to a web page (use CPL to copy the link)'
+            ctx.err(f'"{m.shown}" - {web if names.web_link(m.path) else "name not found"}')
             st = ERROR
             continue
         if os.path.abspath(m.path) == os.path.abspath(tpath):

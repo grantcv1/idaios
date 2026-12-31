@@ -25,6 +25,7 @@ from __future__ import annotations
 import getpass
 import os
 import pwd
+import re
 from pathlib import Path
 
 from .. import SYS_DIR, volumes
@@ -33,6 +34,7 @@ from ..net.peers import HOME_ROOT, NET_MOUNTS, USER_ROOT, NetError, alias
 from .node import Node, find_node, local_node
 
 NET_ROOT = '//'
+_WEB = re.compile(r'https?://\S+', re.I)
 LOCAL_ROOT = Path(os.environ.get('IDAIOS_LOCAL_ROOT', '/local_user'))
 
 
@@ -402,6 +404,25 @@ def leads_to(link: str) -> str:
     # On another node's disk, sshfs has made "/user/grant/x" "../../user/grant/x".
     top, there = _split(os.path.normpath(os.path.join(os.path.dirname(link), to)))
     return there if top and _in(there, USER_ROOT) else to
+
+
+def web_link(path: str) -> str:
+    """The web address that a link leads to, by way of others if need be, or ''.  A link
+    has only text in it, so CRL can put an address there."""
+    for _ in range(40):  # as many as Linux follows
+        try:
+            to = os.readlink(path)
+        except OSError:
+            return ''
+        if _WEB.fullmatch(to):
+            return to
+        path = os.path.join(os.path.dirname(path), to)
+    return ''
+
+
+def why_not(path: str, said: str) -> str:
+    """What to say when a file can't be read: ``said``, or that there is only a link."""
+    return 'is a link to a web page.  CV shows it' if web_link(path) else said
 
 
 def for_other_nodes(path: str) -> str:

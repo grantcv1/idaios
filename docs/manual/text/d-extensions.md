@@ -57,6 +57,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | CHPAT | -I, and -OUT = to change a file in place |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
 | CPSCR | PNG files; a name with the node and the time; -R; the DM command and its keys |
+| CRL | A web address, which the link then leads to |
 | CRP | Containers; a `//` name without -ON; LO to come back; windows opening on your own screen |
 | CSR | `/SYS/COM` and the Linux PATH |
 | CTNODE | -AT, -LOGIN, network codes, telling the other nodes |
