@@ -40,6 +40,7 @@ from .mouse import Mouse
 from .pictures import (
     ClockWindow,
 )
+from .reader import Reading
 from .session import ShellSession
 from .viewer import Viewing, enlarged
 from .window import AlarmWindow, EditWindow, ShellWindow, View, Window
@@ -61,7 +62,7 @@ RESIZED = (
 )
 
 
-class DisplayManager(WindowManager, Commands, Completing, Viewing, Mouse, Drawing, Lock):
+class DisplayManager(WindowManager, Commands, Completing, Viewing, Reading, Mouse, Drawing, Lock):
     def __init__(
         self,
         screen: pygame.Surface,
@@ -716,6 +717,7 @@ class DisplayManager(WindowManager, Commands, Completing, Viewing, Mouse, Drawin
             self.settle()
             self.dirty = True
         self.pictures_news()
+        self.formatted_news()
         for win in self.windows:
             if isinstance(win, ShellWindow):
                 win.forget_secret()

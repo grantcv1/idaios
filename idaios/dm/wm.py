@@ -19,6 +19,7 @@ import pygame
 
 from .commands import DMError
 from .editpad import Mark, Pad
+from .formatted import FormattedWindow
 from .mailwin import MailWindow
 from .pictures import ClockWindow
 from .picturewin import PictureWindow
@@ -75,7 +76,7 @@ class WindowManager:
     def fit(self, win: Window) -> None:
         """Lay out a window's panes for its size, and tell its program."""
         cols, rows = self.size_in_text(win)
-        if isinstance(win, (MailWindow, PictureWindow)):
+        if isinstance(win, (MailWindow, PictureWindow, FormattedWindow)):
             win.measure(self)
         win.layout(cols, rows)
         if isinstance(win, ShellWindow) and win.session and win.text_size != (cols, rows):

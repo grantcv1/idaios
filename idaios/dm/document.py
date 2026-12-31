@@ -35,6 +35,7 @@ KEEP_DOTS = 60_000_000  # of all pictures that are held in memory as they were r
 WHOLE_DOTS = 6_000_000  # a page larger than this is drawn in parts
 KEEP_PAGES = 4
 PATIENCE = 120  # seconds for one page
+AT_ONCE = 0.4  # seconds that CV waits, so that a window opens in its right shape at once
 PDF_DPI = 96  # what 100% means for a PDF
 WHITE = (255, 255, 255)
 
@@ -173,7 +174,7 @@ class PageText:
 
 
 class Document:
-    """What is common to pictures and PDFs: the thread, and the pages it has drawn."""
+    """What all kinds have in common: the thread, the programs, and the pages it has drawn."""
 
     def __init__(self, path: str, wake: Callable[[], object]) -> None:
         self.path = path
@@ -186,6 +187,7 @@ class Document:
         self._jobs: list[Job] = []
         self._change = threading.Condition()
         self._closed = False
+        self._running: set[subprocess.Popen] = set()
         self.thread = threading.Thread(target=self._run, name='document', daemon=True)
         self.thread.start()
 
@@ -202,6 +204,8 @@ class Document:
         with self._change:
             self._closed = True
             self._change.notify_all()
+        for p in list(self._running):
+            p.kill()
 
     def _run(self) -> None:
         try:
@@ -243,6 +247,37 @@ class Document:
     def _tell(self) -> None:
         self.news += 1
         self._wake()
+
+    def _program(
+        self, *command: str, keep: tuple[int, ...] = (), given: bytes | None = None
+    ) -> bytes:
+        """What it writes.  The files in keep stay open for it, and it can read what is given."""
+        p = subprocess.Popen(
+            command,
+            stdin=subprocess.DEVNULL if given is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            pass_fds=keep,
+        )
+        self._running.add(p)
+        if self._closed:  # while it was being started
+            p.kill()
+        try:
+            out, err = p.communicate(given, timeout=PATIENCE)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.communicate()
+            raise DocumentError(f'took more than {PATIENCE} seconds, and was stopped') from None
+        finally:
+            self._running.discard(p)
+        # It complains of small faults in many good files, and draws them all the same.
+        if p.returncode or not out:
+            raise DocumentError(self._fault(err.decode('utf-8', 'replace')))
+        return out
+
+    def _fault(self, said: str) -> str:
+        """What a program that failed has said, in our words."""
+        raise NotImplementedError
 
     def _open(self) -> None:
         raise NotImplementedError
@@ -325,7 +360,6 @@ def _resized(pic: pygame.Surface, size: Size) -> pygame.Surface:
 
 class PDF(Document):
     def __init__(self, path: str, wake: Callable[[], object]) -> None:
-        self._running: set[subprocess.Popen] = set()
         self.text: list[PageText] | None = None
         self.text_problem = ''
         self._reading: threading.Thread | None = None
@@ -334,36 +368,6 @@ class PDF(Document):
     @staticmethod
     def can() -> bool:
         return all(shutil.which(p) for p in ('pdfinfo', 'pdftoppm', 'pdftotext'))
-
-    def close(self) -> None:
-        super().close()
-        for p in list(self._running):
-            p.kill()
-
-    def _program(self, *command: str, keep: tuple[int, ...] = ()) -> bytes:
-        """What it writes.  The files in keep stay open for it."""
-        p = subprocess.Popen(
-            command,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            pass_fds=keep,
-        )
-        self._running.add(p)
-        if self._closed:  # while it was being started
-            p.kill()
-        try:
-            out, err = p.communicate(timeout=PATIENCE)
-        except subprocess.TimeoutExpired:
-            p.kill()
-            p.communicate()
-            raise DocumentError(f'took more than {PATIENCE} seconds, and was stopped') from None
-        finally:
-            self._running.discard(p)
-        # It complains of small faults in many good files, and draws them all the same.
-        if p.returncode or not out:
-            raise DocumentError(self._fault(err.decode('utf-8', 'replace')))
-        return out
 
     def _fault(self, said: str) -> str:
         if 'ncorrect password' in said:

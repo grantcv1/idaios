@@ -15,12 +15,15 @@ import shutil
 import sys
 from collections.abc import Callable
 
+import pygame
+
 from .. import borrow, screens, wsl
 from ..aegis import names, regex
 from ..mail import MailError, post
 from . import clipboard, editpad, script, settings
 from .document import kind_of
 from .editpad import Mark, Pad, PadError
+from .formatted import NOT_THE_TEXT, FormattedWindow, format_of
 from .mailwin import MailWindow
 from .picturewin import PictureWindow
 from .script import Command, Point, ScriptError
@@ -75,6 +78,10 @@ def _card_says(card) -> str:
     pad = {'on': ', with the keypad', 'k0': ', with the K0 Max keypad'}.get(card.pad, '')
     how = f'when you hold {keys}{wait}' if keys else 'only by the KEYCARD command'
     return f'Key card {how}{pad}.'
+
+
+#: Windows that show what is in a file in another way than as its text.
+SHOWN = (PictureWindow, FormattedWindow)
 
 
 class DMError(Exception):
@@ -209,7 +216,7 @@ class Commands:
             cmd.args.insert(0, number)
         if cmd.point is not None and cmd.point.kind == 'screen' and self.at_screen_point(cmd):
             return
-        if self.picture_command(cmd):
+        if self.picture_command(cmd) or self.formatted_command(cmd):
             return
         if cmd.name == '':
             if (
@@ -427,6 +434,8 @@ class Commands:
             raise DMError(
                 "Mail that has come can't be changed.  Esc goes back to the Mail> prompt."
             )
+        if v.pad.kind == 'formatted':
+            raise DMError(NOT_THE_TEXT)
         if v.pad.readonly:
             raise DMError('Read-only pad.  Ctrl+M (RO) lets you change it.')
         return v
@@ -1084,38 +1093,61 @@ class Commands:
             path = self.path(name)
         else:
             raise DMError(f'{cmd.name} needs a pathname')
+        here = '-HERE' in cmd.options
+        region = None if here else self.region_for(cmd)
+        self.open_file(name, path, readonly, formatted=readonly and not here, region=region)
+
+    def open_file(
+        self,
+        name: str,
+        path: str,
+        readonly: bool,
+        formatted: bool,
+        region: pygame.Rect | None = None,
+        anchor: str = '',
+    ) -> None:
+        """In a window of the kind that shows it.  ``formatted`` is for Markdown and AsciiDoc,
+        and ``anchor`` a place in one."""
         kind = kind_of(path)
         if kind == 'svg' and not readonly:
             kind = None  # it is text: people write and change these by hand
         if kind and not readonly:
             what = 'a PDF' if kind == 'pdf' else 'a picture'
             raise DMError(f'"{name}" - is {what}.  READ (CV) shows it')
+        formatted = formatted and not kind and format_of(path) is not None and os.path.isfile(path)
+        # an SVG file can be open as a drawing and as text, and a .md file in two ways too
+        shape = PictureWindow if kind else FormattedWindow if formatted else None
         for w in self.windows:
             if (
                 isinstance(w, EditWindow)
                 and w.pad.path
-                and isinstance(w, PictureWindow) == bool(kind)  # an SVG file can be both
+                and (isinstance(w, shape) if shape else not isinstance(w, SHOWN))
                 and os.path.realpath(w.pad.path) == os.path.realpath(path)
             ):
                 self.open_window(w)
                 if not readonly and w.pad.readonly:
                     w.pad.readonly = False
-                again = isinstance(w, PictureWindow) and w.read_again()
+                again = isinstance(w, SHOWN) and w.read_again()
+                if anchor and formatted and not again:
+                    w.go_anchor(anchor)
                 self.dm_output = '' if again else 'This file was already open.'
                 return
-        here = '-HERE' in cmd.options
         if kind:
-            self.open_picture(path, kind, name, None if here else self.region_for(cmd))
+            self.open_picture(path, kind, name, region)
+            return
+        problem = self.open_formatted(path, region, anchor) if formatted else ''
+        if formatted and not problem:
+            self.dm_output = ''
             return
         try:
             pad = Pad.open(path, readonly)
         except PadError as exc:
             raise DMError(f'"{name}" - {exc}') from None
-        note = 'New file.' if pad.new_file else ''
+        note = 'New file.' if pad.new_file else problem
         if not readonly and not pad.new_file and not os.access(path, os.W_OK):
             pad.readonly = True
             note = "You can't write to this file, so it is open read-only."
-        self.add_window(EditWindow(pad), None if here else self.region_for(cmd))
+        self.add_window(EditWindow(pad), region)
         self.dm_output = note
 
     def cmd_ce(self, cmd: Command) -> None:
@@ -1128,6 +1160,9 @@ class Commands:
         """The name there, and its path.  A name in a listing may have any character
         in it, and be from another directory than the shell's, so it is looked for
         among the files that there are."""
+        win = self.formatted_window
+        if win and (path := win.file_of(win.link())):
+            return os.path.basename(path), path
         v = self.v
         line, col = v.pad.line(v.line), v.col
         for directory in (self.listed_directory(), self.working_directory()):
@@ -1225,6 +1260,7 @@ class Commands:
 
         def write() -> None:
             note = pad.save()
+            self.saved(pad.path)
             if pad.mail:
                 self.dm_output = 'Draft kept.  MAIL -DRAFT opens it.'
                 return

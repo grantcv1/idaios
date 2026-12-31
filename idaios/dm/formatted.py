@@ -1,0 +1,338 @@
+"""Windows on Markdown and AsciiDoc files as they are meant to be read.
+
+An extension.  CV, and so READ, opens a .md or .adoc file in such a window; everything
+else, EDIT and CV -HERE among it, opens it as the text that it is.  The pad in the
+window has what is shown (see ``markup.py``) and not what is in the file, so it can
+never be changed or saved.  The commands for it are in ``reader.py``.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+from collections.abc import Callable, Iterator
+from urllib.parse import unquote
+
+import pygame
+
+from . import markup
+from .document import SVG, Document, DocumentError, Job, Picture, kind_of
+from .editpad import Pad, PadError, read_text, stamp_of
+from .look import HOLE
+from .markup import BOLD, CODE, HEAD, ITALIC, STRIKE, UNDERLINE, Places, Row, Span
+from .picturewin import dither
+from .window import EditWindow, View
+
+ENDINGS = {
+    '.md': 'Markdown',
+    '.markdown': 'Markdown',
+    '.adoc': 'AsciiDoc',
+    '.asciidoc': 'AsciiDoc',
+}
+NOT_THE_TEXT = 'This is how the file reads.  EDIT (F10) opens its text.'
+PROGRAMS = {'Markdown': 'cmark-gfm', 'AsciiDoc': 'asciidoctor'}  # and the Ubuntu package
+
+_FRONT_MATTER = re.compile(r'\A---[ \t]*\n(.*?\n)---[ \t]*(?:\n|\Z)', re.S)
+_ELSEWHERE = re.compile(r'[A-Za-z][A-Za-z0-9+.-]*:')  # https:, mailto:
+
+
+def format_of(path: str) -> str | None:
+    """'Markdown', 'AsciiDoc' or None.  Unlike a picture they can only be told by name."""
+    return ENDINGS.get(os.path.splitext(path)[1].lower())
+
+
+def needs(what: str) -> str:
+    """What to say when its program is missing, or ''."""
+    program = PROGRAMS[what]
+    return '' if shutil.which(program) else f'To see it formatted: sudo apt install {program}'
+
+
+class Formatted(Document):
+    """The file as a tree of headings, paragraphs and so on."""
+
+    def _open(self) -> None:
+        try:
+            text = read_text(self.path).replace('\r\n', '\n')
+        except PadError as exc:
+            raise DocumentError(str(exc)) from None
+        asciidoc = format_of(self.path) == 'AsciiDoc'
+        html = self._asciidoc() if asciidoc else self._markdown(text)
+        self.tree = markup.tree_of(html.decode('utf-8', 'replace'))
+
+    def _markdown(self, text: str) -> bytes:
+        # GitHub's own program.  --unsafe is for the HTML in the file; nothing here runs it.
+        text = _FRONT_MATTER.sub(lambda m: f'~~~~~~\n{m[1]}~~~~~~\n', text)
+        extensions = ('footnotes', 'table', 'strikethrough', 'autolink', 'tasklist')
+        # a blank line, because an empty file would look like a failure
+        return self._program(
+            *('cmark-gfm', '--unsafe', *(w for e in extensions for w in ('-e', e))),
+            given=(text + '\n\n<!-- -->\n').encode('utf-8', 'replace'),
+        )
+
+    def _asciidoc(self) -> bytes:
+        # Safe mode: include:: reads only files at or below the document's own directory.
+        settings = ('showtitle', 'source-highlighter!', 'icons!', 'relfilesuffix=.adoc')
+        return self._program(
+            *('asciidoctor', '-S', 'safe', '-s', '-o', '-'),
+            *(w for a in settings for w in ('-a', a)),
+            *('--', os.path.abspath(self.path)),
+        )
+
+    def _fault(self, said: str) -> str:
+        return 'cannot be formatted' + (f': {said.strip().splitlines()[-1]}' if said else '')
+
+
+class FormattedWindow(EditWindow):
+    def __init__(self, path: str, wake: Callable[[], object]) -> None:
+        super().__init__(Pad('formatted', ['Reading ...'], path=path, readonly=True))
+        self.wake = wake
+        self.shown: list[Row] = [Row('Reading ...')]
+        self.places = Places(self.shown)
+        self.laid_for: tuple = ()  # what the rows were laid out for
+        self.anchor = ''  # to go to when the file has been read
+        self.start: tuple[int, int] | None = None  # likewise, a place
+        self.version = 0
+        self.seen = -1
+        self.pictures: dict[str, Picture | SVG | None] = {}  # None is one that can't be shown
+        self.read()
+
+    def read(self) -> None:
+        self.pad.stamp = stamp_of(self.pad.path)
+        self.doc = Formatted(self.pad.path, self.wake)
+
+    def read_again(self) -> bool:
+        """If the file has changed.  It stays at the same place."""
+        if not self.pad.changed_on_disk():
+            return False
+        self._forget()
+        self.read()
+        return True
+
+    def _forget(self) -> None:
+        self.doc.close()
+        for pic in self.pictures.values():
+            if pic:
+                pic.close()
+        self.pictures, self.laid_for = {}, ()
+
+    def close(self) -> None:
+        super().close()
+        self._forget()
+
+    def title(self) -> str:
+        return self.name() + '  (formatted)'
+
+    def look(self) -> tuple:
+        """What it is drawn from, besides the text (see Drawing.look_of)."""
+        return self.version, sum(p.news for p in self.pictures.values() if p)
+
+    # -------------------------------------------------------------- pictures
+    def file_of(self, src: str) -> str:
+        """Where a picture or a link in the file leads on this node, or ''."""
+        src = src.split('#')[0].split('?')[0]
+        if src.startswith('file:///'):
+            src = src[7:]
+        if not src or _ELSEWHERE.match(src) or src.startswith('//'):
+            return ''
+        return os.path.join(os.path.dirname(os.path.abspath(self.pad.path)), unquote(src))
+
+    def size_of(self, src: str) -> tuple[int, int] | None:
+        """A picture's size, once it has been read.  They are read one after the other:
+        a page of photos would otherwise need the memory for all of them at once."""
+        if src not in self.pictures:
+            if any(p and not p.opened.is_set() for p in self.pictures.values()):
+                return None
+            path = self.file_of(src)
+            kind = kind_of(path) if path else None
+            if kind == 'picture':
+                self.pictures[src] = Picture(path, self.wake)
+            elif kind == 'svg' and SVG.can():
+                self.pictures[src] = SVG(path, self.wake)
+            else:
+                self.pictures[src] = None
+        pic = self.pictures[src]
+        return pic.pages[0] if pic and pic.opened.is_set() and pic.pages else None
+
+    # -------------------------------------------------------------- the rows
+    def news(self) -> bool:
+        """Has a thread done something since this was last asked?"""
+        before = self.seen
+        self.seen = self.doc.news + sum(p.news for p in self.pictures.values() if p)
+        return self.seen != before
+
+    def measure(self, dm) -> None:
+        """Lay the text out, if it isn't for this width and these pictures yet."""
+        if not self.doc.opened.is_set():
+            return
+        cols = dm.size_in_text(self)[0]
+        cell = dm.font.w * dm.scale, dm.font.h * dm.scale
+        ready = sum(p is None or p.opened.is_set() for p in self.pictures.values())
+        now = (cols, cell, ready, self.doc)
+        if now == self.laid_for:
+            return
+        if self.doc.problem:
+            rows = [Row(f'This file {self.doc.problem}.')]
+        else:
+            rows = markup.Layout(self.size_of, cell).rows(self.doc.tree, cols)
+        # reading the first pictures may have begun just now
+        ready = sum(p is None or p.opened.is_set() for p in self.pictures.values())
+        self.laid_for = (cols, cell, ready, self.doc)
+        self.show_rows(rows)
+
+    def show_rows(self, rows: list[Row]) -> None:
+        old, new = self.places, Places(rows)
+        for f in self.pad.followers:  # the cursor, and marks
+            f.line = new.row(old.of(f.line))
+            if isinstance(f, View):
+                f.top = new.row(old.of(f.top)) if f.top else 0
+                f.top = min(f.top, max(0, len(rows) - f.rows))
+                f.left = 0
+        self.shown, self.places = rows, new
+        self.pad.lines[:] = [r.text for r in rows]
+        self.version += 1
+        if self.start:
+            self.go_line(new.row(self.start))
+            self.start = None
+        if self.anchor and not self.doc.problem:
+            self.go_anchor(self.anchor)
+            self.anchor = ''
+
+    def here(self) -> tuple[int, int]:
+        """The place at the top of the window, whatever its width."""
+        return self.places.of(self.active.top)
+
+    def go_line(self, line: int) -> None:
+        v = self.active
+        v.go(line, 0)
+        v.top, v.left = min(line, v.last_top), 0
+
+    def go_anchor(self, name: str) -> bool:
+        name = unquote(name)
+        for want in (name, name.lower()):  # GitHub's links go by the small letters
+            for i, row in enumerate(self.shown):
+                if want in row.ids:
+                    self.go_line(i)
+                    return True
+        return False
+
+    def link(self) -> str:
+        """The one under the cursor."""
+        v = self.active
+        return self.shown[v.line].link_at(v.col) if v.line < len(self.shown) else ''
+
+    # -------------------------------------------------------------- drawing
+    def draw_row(self, dm, i: int, x0: int, y: int) -> None:
+        """A row of the text, with bold letters, shades and so on."""
+        row, v = self.shown[i], self.active
+        ink, paper = dm.colors_of(self)
+        if ink == paper:
+            ink = dm.pal.text
+        shade = tuple((9 * p + t) // 10 for p, t in zip(paper, dm.pal.text))
+        cw, ch, s = dm.font.w, dm.font.h, dm.screen
+
+        def visible(a: int, b: int) -> tuple[int, int, int]:
+            a, b = max(a, v.left), min(b, v.left + v.cols)
+            return x0 + (a - v.left) * cw, a, b
+
+        for a, b in row.shades:
+            x, a, b = visible(a, b)
+            if b > a and not dm.mono:
+                s.fill(shade, (x, y, (b - a) * cw, ch))
+        at = 0
+        for span in [*row.spans, Span(len(row.text), len(row.text), 0)]:
+            x, a, b = visible(at, span.start)
+            dm.font.draw(s, x, y, row.text[a:b], dm.pal.text)
+            at = span.end
+            x, a, b = visible(span.start, span.end)
+            text = row.text[a:b]
+            if not text:
+                continue
+            box = pygame.Rect(x, y, len(text) * cw, ch)
+            style = span.style
+            if style & CODE:
+                if dm.mono:  # there are no shades
+                    pygame.draw.rect(s, ink, box, 1)
+                else:
+                    s.fill(shade, box)
+            color = ink if style & HEAD or span.link else dm.pal.text
+            if style & HEAD and not dm.mono and dm.font_name != '7x13':
+                style &= ~BOLD  # the colour will do: bold runs together in small letters
+            draw_text(dm, x, y, text, color, style)
+            if span.link or style & UNDERLINE:
+                s.fill(color, (x, y + ch - 1, box.w, 1))
+            if style & STRIKE:
+                s.fill(color, (x, y + ch // 2, box.w, 1))
+
+    def pictures_in_view(self, dm) -> Iterator[tuple[pygame.Surface | None, pygame.Rect]]:
+        """Each with its place, in the display's own dots."""
+        v = self.active
+        rect = dm.pane_rects(self)[0][1]
+        k, cw, ch = dm.scale, dm.font.w, dm.font.h
+        jobs: dict[str, list[Job]] = {}
+        top = v.first_line()
+        for i, row in enumerate(self.shown[: top + v.rows]):
+            for p in row.pictures:
+                x = rect.x + dm.pad_x + (p.col - v.left) * cw
+                y = rect.y + dm.pane_pad(v) + (i - top) * ch
+                place = pygame.Rect((x * k, y * k), p.size)
+                doc = self.pictures.get(p.src)
+                if not doc or place.bottom <= rect.y * k:
+                    continue
+                job = Job(0, p.size)
+                jobs.setdefault(p.src, []).append(job)
+                pic = dict(doc.drawn).get(job)  # the thread may add to it meanwhile
+                yield pic, place
+        for src, wanted in jobs.items():
+            self.pictures[src].ask(*dict.fromkeys(wanted))
+
+    def draw_pictures(self, dm, onto: pygame.Surface) -> None:
+        """On a surface with the display's own dots."""
+        k, r = dm.scale, dm.pane_rects(self)[0][1]
+        area = pygame.Rect(r.x * k, r.y * k, r.w * k, r.h * k)
+        paper = dm.colors_of(self)[1]
+        for pic, place in self.pictures_in_view(dm):
+            seen = place.clip(area)
+            if not (seen.w and seen.h):
+                continue
+            hole = pygame.Rect(seen.x // k, seen.y // k, -(-seen.w // k), -(-seen.h // k))
+            if onto is dm.screen and k > 1:  # not yet: it is about to be enlarged
+                onto.fill(HOLE, hole)
+                continue
+            onto.fill(paper, (hole.x * k, hole.y * k, hole.w * k, hole.h * k))
+            if pic:
+                onto.blit(pic, seen, seen.move(-place.x, -place.y))
+                if dm.mono:
+                    dither(onto, seen)
+            else:
+                pygame.draw.rect(onto, dm.pal.text, seen, 1)
+
+
+def draw_text(dm, x: int, y: int, text: str, color: tuple, style: int) -> None:
+    """In the pad's font, which comes in bold only in one size, and never slanted."""
+    f = dm.font
+    if not style & ITALIC:
+        _draw_bold(dm, dm.screen, x, y, text, color) if style & BOLD else f.draw(
+            dm.screen, x, y, text, color
+        )
+        return
+    clear = (1, 2, 3)
+    upright = pygame.Surface((len(text) * f.w + 2, f.h))
+    upright.fill(clear)
+    upright.set_colorkey(clear)
+    if style & BOLD:
+        _draw_bold(dm, upright, 0, 0, text, color)
+    else:
+        f.draw(upright, 0, 0, text, color)
+    third = f.h // 3
+    for n, by in enumerate((1, 0, -1)):
+        h = third if n < 2 else f.h - 2 * third
+        dm.screen.blit(upright, (x + by, y + n * third), (0, n * third, upright.get_width(), h))
+
+
+def _draw_bold(dm, onto: pygame.Surface, x: int, y: int, text: str, color: tuple) -> None:
+    if dm.bold.w == dm.font.w and dm.font_name == '7x13' and text.isascii():
+        dm.bold.draw(onto, x, y, text, color)
+    else:
+        for by in (0, 1):
+            dm.font.draw(onto, x + by, y, text, color)

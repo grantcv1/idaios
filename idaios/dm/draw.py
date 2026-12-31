@@ -12,6 +12,7 @@ import pygame
 import pygame.freetype
 
 from . import editpad, status
+from .formatted import FormattedWindow
 from .look import BELL, CURSOR_OFF, CURSOR_ON
 from .mailwin import MailWindow, draw_mail_icon
 from .pictures import (
@@ -75,7 +76,7 @@ class Drawing:
                 win.autohold,
                 win.hiding(),
             ]
-        if isinstance(win, (MailWindow, PictureWindow)):
+        if isinstance(win, (MailWindow, PictureWindow, FormattedWindow)):
             parts.append(win.look())
         for v in win.panes:
             top = v.first_line()
@@ -267,11 +268,17 @@ class Drawing:
                 pygame.draw.rect(s, color, (x0 + (a - v.left) * cw, y, (b - a) * cw, ch))
                 f.draw(s, x0 + (a - v.left) * cw, y, text[a:b], paper)
 
+        formatted = v.win if isinstance(v.win, FormattedWindow) else None
+        if formatted:
+            formatted.draw_pictures(self, s)
         for i in range(top, min(v.pad.count, top + v.rows)):
             raw = v.pad.line(i)
             indent = v.indent(i)
             text = (v.prompt if indent else '') + ('' if hidden else editpad.expand(raw))
-            f.draw(s, x0, y, text[v.left : v.left + v.cols], p.text)
+            if formatted:
+                formatted.draw_row(self, i, x0, y)
+            else:
+                f.draw(s, x0, y, text[v.left : v.left + v.cols], p.text)
             span = self.marked(v, i) if here else None
             if span:
                 a, b = span

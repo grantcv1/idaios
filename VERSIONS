@@ -41,3 +41,4 @@
 0.41 Your password brings the screen back after the screen saver (HELP SAVER)
 0.42 Tab finishes the name you are typing: files, commands, nodes, help topics (HELP DM_EDIT)
 0.43 READ (F9) and CV show pictures, SVG files and PDFs in a window, with ZOOM and TURN (HELP PICTURES)
+0.44 CV and READ (F9) show Markdown and AsciiDoc files formatted, with links and pictures (HELP MARKDOWN)
