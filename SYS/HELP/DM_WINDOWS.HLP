@@ -131,14 +131,18 @@ Your own positions
 
   WDF by itself starts again from the first position.
 
+The windows you had
+  WSAVE keeps the windows that are open now, with their places, files and
+  directories, and they are there again when you log in (HELP WSAVE).
+
 Extensions to Aegis
   Shell windows closing by themselves (in Aegis WC -S was the usual way, WC -A
   the choice), Return opening an icon, steering GROW and MOVE with Tab, Home,
   End, PgUp and PgDn, dragging with the mouse on the bare desktop or a legend,
   a click on a legend to bring its window up, POP leaving a window that has
   just come up, one help window for all pages, CP CRP, CP NETMAP and CP
-  DSPST. So are CP without a program name, and CP's options coming after the
-  name (Aegis wanted them before it).
+  DSPST. So are WSAVE, CP without a program name, and CP's options coming
+  after the name (Aegis wanted them before it).
   startup_dm in ~/user_data runs without being asked for. The 1987 log-in
   script had that line switched off until you took out its #. For SR10
   (1988) one manual shows it on, as here, and another says it was still off.
@@ -159,4 +163,4 @@ Extensions to Aegis
   They are drawn in the color of the window's edge, as an Apollo user
   remembers; on a picture of SR10.4 the drawing is black.
 
-See also: DM, DM_KEYS, DM_EDIT
+See also: DM, DM_KEYS, DM_EDIT, WSAVE

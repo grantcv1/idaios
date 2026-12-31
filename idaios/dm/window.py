@@ -114,6 +114,7 @@ class Window:
         self.icon_xy: tuple[int, int] | None = None
         self.hidden = False  # WI: neither a window nor an icon
         self.text_size = (0, 0)
+        self.saved_as = -1  # the line for it in the file that WSAVE wrote
         self.picture: tuple[tuple, pygame.Surface] | None = None  # as last drawn without the cursor
 
     @property
@@ -224,6 +225,7 @@ class ShellWindow(Window):
         self.number = number
         self.process = name or f'pad{number - 1:04d}'  # the shell you log in to is pad0000
         self.command = command  # None is the Aegis shell
+        self.program: list[str] = []  # what CP was given to run here, none for a shell
         self.token = 'idaios-' + secrets.token_hex(8)  # marks its shell's notes to the DM
         self.transcript = Transcript(token=self.token)
         self.out_pad = Pad('transcript', self.transcript.lines, readonly=True)

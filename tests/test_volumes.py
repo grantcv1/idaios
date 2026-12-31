@@ -11,7 +11,7 @@ import pytest
 from idaios import volumes, wsl
 from idaios.aegis import names
 from idaios.aegis.commands import mtvol
-from idaios.aegis.shell import ERROR, FALSE, OK
+from idaios.aegis.shell import ERROR, FALSE, OK, Arg
 from idaios.ask import gate
 
 
@@ -227,6 +227,7 @@ def pc(sh, tmp_path, monkeypatch):
         f'2 1 0:50 / {c} rw,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\\n'
     )
     monkeypatch.setattr(volumes, 'MOUNTINFO', info)
+    monkeypatch.setattr(volumes, 'WINDOWS', str(tmp_path / 'windows'))
     monkeypatch.setattr(wsl, 'here', lambda: True)
 
     def as_root(ctx, *words):
@@ -270,13 +271,36 @@ def test_the_c_drive_is_never_deleted_or_dismounted(pc, tmp_path, disks):
     assert pc('ld mnt/c').count('Users') == 1
 
 
+def test_windows_is_there_without_the_installer(pc, tmp_path):
+    windows = f'{tmp_path}/windows'
+    assert not os.path.lexists(windows)
+    assert pc(f'wd {windows}; wd') == f'{windows}\n' and pc.status == OK, pc.errors
+    assert pc.shell.cwd == f'{tmp_path}/mnt/c'
+    assert 'from Windows' in pc(f'catf {windows}/Users/notes')
+    assert pc.shell.program_args([Arg(f'{windows}/Users')]) == [f'{tmp_path}/mnt/c/Users']
+    pc(f'wd {tmp_path}; dlt windows')
+    assert 'DMTVOL dismounts it' in pc.errors
+    # whoever takes the name away is rid of it, also after another drive gets one
+    pc(f'dmtvol c: {windows}; wd {windows}')
+    assert 'windows' in pc.errors and pc.status != OK
+    assert volumes.read() == {} and 'C:' in volumes.CATALOG.read_text()
+
+
+def test_a_wsl_that_does_not_tell_the_letter(pc, tmp_path, monkeypatch):
+    assert volumes._drive('virtiofs', 'drvfsa', '/mnt/c') == ''
+    (tmp_path / 'osrelease').write_text('6.6-microsoft-standard-WSL2')
+    monkeypatch.setattr(volumes, 'OSRELEASE', tmp_path / 'osrelease')
+    assert volumes._drive('virtiofs', 'drvfsa', '/mnt/c') == 'C:'
+    assert volumes._drive('9p', 'drivers', '/usr/lib/wsl/drivers') == ''
+
+
 def test_a_drive_that_wsl_has_not_mounted(pc, tmp_path, monkeypatch):
     done = []
     monkeypatch.setattr(volumes, '_run', lambda *argv: done.append(argv))
     pc('mtvol e: stick -pr')
     assert done[0][:3] == ('mount', '-t', 'drvfs') and done[0][-2:] == ('E:', f'{tmp_path}/stick')
     assert ',ro' in done[0][4]
-    assert volumes.read() == {'E:': f'{tmp_path}/stick'}
+    assert volumes.read()['E:'] == f'{tmp_path}/stick'
 
 
 def test_windows_is_told_the_real_path(pc, tmp_path, monkeypatch):

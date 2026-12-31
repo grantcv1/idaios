@@ -215,7 +215,11 @@ def _list(ctx: Ctx) -> int:
 def _mount_drive(ctx: Ctx, named: Named, p: Parsed) -> str:
     known = volumes.read().get(named.drive, '')
     entry = _agreed(ctx, named, known)
-    if known and (entry in volumes.mounts() or volumes.links().get(entry) in volumes.mounts()):
+    if (
+        known
+        and os.path.lexists(entry)
+        and (entry in volumes.mounts() or volumes.links().get(entry) in volumes.mounts())
+    ):
         raise ShellError(f'already mounted, entry directory is "{ctx.show(entry)}"')
     _root(ctx, 'drive', named.drive, entry, *(['--protect'] if p.has('PR') else []))
     return entry

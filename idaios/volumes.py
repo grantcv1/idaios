@@ -16,6 +16,7 @@ imports nothing else of IdaiOS, and answers in JSON.
 from __future__ import annotations
 
 import errno
+import functools
 import json
 import os
 import re
@@ -28,6 +29,9 @@ from pathlib import Path
 
 CATALOG = Path(os.environ.get('IDAIOS_ETC') or '/etc/idaios') / 'volumes'
 MOUNTINFO = Path('/proc/self/mountinfo')
+OSRELEASE = Path('/proc/sys/kernel/osrelease')
+#: The name that C: has until somebody gives it another, or takes this one away.
+WINDOWS = '/windows'
 
 #: File systems that don't know who owns a file: they are all given to one user.
 _OWNERLESS = {'vfat', 'exfat', 'ntfs'}
@@ -72,15 +76,39 @@ def _drive(kind: str, source: str, where: str) -> str:
     if kind not in ('9p', 'drvfs', 'virtiofs'):
         return ''
     letter = re.fullmatch(r'([A-Za-z]):\\?', source)
-    if letter is None and kind == 'virtiofs':  # its source has no letter
+    if letter is None and _in_wsl():  # not every WSL has the letter in the source
         letter = re.fullmatch(r'/mnt/([a-z])', where)
     return f'{letter[1].upper()}:' if letter else ''
+
+
+def _in_wsl() -> bool:
+    try:
+        return 'microsoft' in OSRELEASE.read_text().lower()
+    except OSError:
+        return False
+
+
+@functools.cache
+def _c_drive(mountinfo: Path) -> str:
+    """Where WSL has C:, or ''.  Asked for with every name, and it doesn't change."""
+    try:
+        return next((where for where, m in mounts().items() if m.drive == 'C:'), '')
+    except OSError:
+        return ''
 
 
 # ------------------------------------------------------------------ the catalog
 def read(catalog: Path | None = None) -> dict[str, str]:
     """``{volume: entry directory}``.  A volume is a UUID, a drive letter such as
     ``C:``, or the path of a volume that has no UUID."""
+    entries = _lines(catalog)
+    if 'C:' not in entries and _c_drive(MOUNTINFO) and not os.path.lexists(WINDOWS):
+        entries['C:'] = WINDOWS
+    return {volume: entry for volume, entry in entries.items() if entry}
+
+
+def _lines(catalog: Path | None) -> dict[str, str]:
+    """The catalog as it is written.  C: without a name is one that shall have none."""
     try:
         lines = (catalog or CATALOG).read_text().splitlines()
     except OSError:
@@ -103,6 +131,9 @@ def links() -> dict[str, str]:
         if volume.endswith(':'):
             try:
                 out[entry] = os.readlink(entry)
+            except FileNotFoundError:
+                if volume == 'C:' and _c_drive(MOUNTINFO):
+                    out[entry] = _c_drive(MOUNTINFO)  # until the installer has made the link
             except OSError:
                 continue  # a drive that is mounted under its name
     return out
@@ -217,7 +248,7 @@ def _mount_on(catalog: Path, volume: str, entry: str, *how: str) -> None:
         if made:
             os.rmdir(entry)
         raise
-    _write(catalog, {**read(catalog), volume: entry})
+    _write(catalog, {**_lines(catalog), volume: entry})
 
 
 def mount(
@@ -246,7 +277,7 @@ def mount_drive(
     elif os.path.lexists(entry):
         raise VolumeError(f'"{entry}" - name already exists')
     os.symlink(there, entry)
-    _write(catalog, {**read(catalog), drive: entry})
+    _write(catalog, {**_lines(catalog), drive: entry})
 
 
 def dismount(catalog: Path, entry: str, uncatalog: bool, gone: bool) -> None:
@@ -257,7 +288,8 @@ def dismount(catalog: Path, entry: str, uncatalog: bool, gone: bool) -> None:
         _run('umount', *(['-l'] if gone else []), entry)
     if not uncatalog:
         return
-    _write(catalog, {k: v for k, v in entries.items() if v != entry})
+    left = {k: v for k, v in entries.items() if v != entry}
+    _write(catalog, left | ({'C:': ''} if entries.get('C:') == entry else {}))
     try:
         if os.path.islink(entry):
             os.unlink(entry)

@@ -866,7 +866,7 @@ class Shell:
                 except (AegisRegexError, OSError):
                     ms = []
                 if ms:
-                    out.extend(m.shown for m in ms)
+                    out.extend(names.drive_path(m.shown) for m in ms)
                     continue
             s = str(a)
             if s.startswith(('//', '~', '/SYS/')) or s == '/SYS':
@@ -878,7 +878,7 @@ class Shell:
                 path = names.to_linux(s, self.cwd, self.nd)
                 if not names.is_user_name(path):  # in /home; otherwise the name is right as typed
                     s = path + ('/' if s.endswith('/') else '')
-            out.append(s)
+            out.append(names.drive_path(s))
         return out
 
     def go_home(self, who: str) -> None:
@@ -892,6 +892,22 @@ class Shell:
             self.report(who, f'{why}.  Starting in {names.to_aegis(self.cwd)}')
             return
         self.cwd = self.nd = home
+
+    def start_in(self, name: str) -> None:
+        """For CP -WD.  The shell goes there itself, since the DM must not wait for
+        a node that may be off."""
+        try:
+            path = names.to_linux(name, self.cwd, self.nd)
+            os.chdir(path)
+        except OSError as exc:
+            why = (
+                str(exc)
+                if isinstance(exc, names.NameError_)
+                else f'"{name}" - {(exc.strerror or "").lower()}'
+            )
+            self.report('sh', f'{why}.  Starting in {names.to_aegis(self.cwd)}')
+            return
+        self.cwd = path
 
     def run_script(
         self, path: str, args: list[str], stdin=None, stdout=None, stderr=None, flags: str = ''

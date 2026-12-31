@@ -502,7 +502,7 @@ fi
 
 # As on an Apollo, a disk has a name of its own: /windows, where WSL says /mnt/c.
 # Only the first time, so that whoever has taken the name away is rid of it.
-if [ $WSL = 1 ] && [ ! -e /etc/idaios/volumes ]; then
+if [ $WSL = 1 ] && ! grep -qs '^C:' /etc/idaios/volumes; then
     say "Naming the C: drive /windows (MTVOL)"
     SAID="$("$VENV/bin/python" -I "$DN_HOME/idaios/volumes.py" /etc/idaios/volumes drive C: /windows)" || SAID="error"
     case "$SAID" in *error*) echo "install.sh: that did not work; try: mtvol c: /windows  $SAID" >&2 ;; esac
