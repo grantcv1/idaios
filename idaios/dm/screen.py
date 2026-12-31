@@ -41,6 +41,7 @@ from .pictures import (
     ClockWindow,
 )
 from .reader import Reading
+from .savewin import Saving
 from .session import ShellSession
 from .viewer import Viewing, enlarged
 from .window import AlarmWindow, EditWindow, ShellWindow, View, Window
@@ -62,7 +63,9 @@ RESIZED = (
 )
 
 
-class DisplayManager(WindowManager, Commands, Completing, Viewing, Reading, Mouse, Drawing, Lock):
+class DisplayManager(
+    WindowManager, Commands, Completing, Viewing, Reading, Mouse, Drawing, Lock, Saving
+):
     def __init__(
         self,
         screen: pygame.Surface,
@@ -110,6 +113,9 @@ class DisplayManager(WindowManager, Commands, Completing, Viewing, Reading, Mous
         self.icon_press: tuple[float, float] | None = None  # the left button went down on an icon
         self.own_slots: dict[int, pygame.Rect] = {}  # default positions set with WDF
         self.starting = False  # while startup_dm runs
+        self.standing_in = False  # and its windows are only for the commands after them
+        self.first_shell: ShellWindow | None = None  # for the first CP in the windows WSAVE kept
+        self.missing: list[str] | None = None  # while those open: what went wrong
         self.colors = 0  # windows given a colour so far
         self.cur: Window | None = None  # the window (or icon) the cursor is in
         self.last: Window | None = None  # the one before it (TLW)
@@ -439,15 +445,20 @@ class DisplayManager(WindowManager, Commands, Completing, Viewing, Reading, Mous
         self.card.load()
         own = os.path.expanduser('~/user_data/startup_dm')
         self.preset_env(own)
-        self.start_shell(login=True)
+        kept_windows = self.saved_windows()
+        self.start_shell(login=True, cwd=self.folder_to_start_in(kept_windows))
+        first = self.cur
         if os.path.isfile(own):
             self.starting = True  # WDF in there places the first shell too
+            self.standing_in = kept_windows is not None
             try:
                 self.run_script(own)
             except (DMError, PadError, OSError) as exc:
                 self.complain(exc)
             finally:
-                self.starting = False
+                self.starting = self.standing_in = False
+        if kept_windows is not None:
+            self.open_saved(kept_windows, first)
         if problem:
             self.dm_output = problem
 
@@ -457,6 +468,7 @@ class DisplayManager(WindowManager, Commands, Completing, Viewing, Reading, Mous
         name: str = '',
         command: list[str] | None = None,
         login: bool = False,
+        cwd: str | None = None,
     ) -> None:
         """A program in a new window (the Aegis shell unless ``command`` says
         otherwise); or, if the shell in this window has ended, a new shell in it.
@@ -489,6 +501,8 @@ class DisplayManager(WindowManager, Commands, Completing, Viewing, Reading, Mous
             win.in_pad.lines[:] = [*self.startup, '']
             win.inp.go(len(self.startup), 0)
             self.startup = []
+        if self.standing_in:
+            return
         q = self.events
 
         def out(text: str) -> None:
@@ -504,6 +518,7 @@ class DisplayManager(WindowManager, Commands, Completing, Viewing, Reading, Mous
                 out,
                 ended,
                 *win.text_size,
+                cwd=cwd,
                 command=command,
                 token=win.token,
                 pad=win.process,

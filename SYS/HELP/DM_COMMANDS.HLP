@@ -15,9 +15,10 @@ Files and windows
       Read a file. Key: READ.
       [ext] Without -HERE, a Markdown or AsciiDoc file is shown formatted
       (HELP MARKDOWN).
-  CP [program] [-N name] [arguments]
+  CP [-WD directory] [program] [-N name] [arguments]
       A new window with a program in it, or a shell. -N names the window.
       Key: SHELL.
+      [ext] -WD, before the program, is the directory to start in.
   CC
       A second window on the same pad.
   PW
@@ -49,6 +50,9 @@ Files and windows
   WDF [n]
       Set default position n, 1 to 5, to the marked region. Alone: start
       again from the first position.
+  WSAVE
+      [ext] Keep the windows there are, to have them back at your next
+      log-in (HELP WSAVE).
 
 Going to another window
   TN
@@ -254,8 +258,8 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CLOCK, STATUS, SAVER, KEYCARD,
-  ASIDE, BORROW, ZOOM, TURN, XD -HERE, other programs' text in XC, XD and XP,
-  CPSCR on the DM line (in Aegis it was a shell command only)
+  WSAVE, CP -WD, ASIDE, BORROW, ZOOM, TURN, XD -HERE, other programs' text in
+  XC, XD and XP, CPSCR on the DM line (in Aegis it was a shell command only)
   and SHUT -POWEROFF. Messages that go by themselves. ENV on the DM line: in
   Aegis it could only show a variable there, and set one in a start-up file.
 

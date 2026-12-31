@@ -147,6 +147,32 @@ OWN_ENV = {'IDAIOS_DM', 'IDAIOS_PAD'}
 SCREEN_POINT = {'CLOCK', 'CP', 'CE', 'CV', 'CC', 'WDF', 'WG', 'WM'}
 
 
+#: What CP may be given for the Aegis shell.
+SHELLS = ('/com/sh', 'sh', 'aegis')
+
+
+def split_cp(words: list[str]) -> tuple[str, str, list[str]]:
+    """What CP was given: the folder to start in, the window's name, and the
+    program with its arguments, none for the Aegis shell."""
+    folder = name = ''
+    program: list[str] = []
+    i = 0
+    while i < len(words):
+        option = words[i].upper() if i + 1 < len(words) else ''
+        if option == '-N':
+            name = words[i + 1]
+            i += 1
+        elif option == '-WD' and not program:  # after its name it is the program's own
+            folder = words[i + 1]
+            i += 1
+        else:
+            program.append(words[i])
+        i += 1
+    if len(program) == 1 and program[0].lower() in SHELLS:
+        program = []
+    return folder, name, program
+
+
 def split_wdf(name: str) -> tuple[str, str] | None:
     """WDF3 is WDF 3; the manuals write it both ways."""
     return ('WDF', name[3]) if re.fullmatch('WDF[1-5]', name) else None
@@ -497,6 +523,8 @@ class Commands:
             return
         if isinstance(v.win, ShellWindow) and v is v.win.inp:
             win = v.win
+            if win.session is None and self.standing_in:
+                return
             if win.session is None:
                 raise DMError('No shell here.  SHELL (Shift+F1) starts a new one.')
             self.forget_drag()
@@ -1093,6 +1121,8 @@ class Commands:
             path = self.path(name)
         else:
             raise DMError(f'{cmd.name} needs a pathname')
+        if self.missing is not None and not os.path.exists(path):  # CE would make a new one
+            raise DMError(f'"{name}" - name not found')
         here = '-HERE' in cmd.options
         region = None if here else self.region_for(cmd)
         self.open_file(name, path, readonly, formatted=readonly and not here, region=region)
@@ -1217,18 +1247,15 @@ class Commands:
         new.active.line, new.active.col, new.active.top = old.line, old.col, old.top
 
     def cmd_cp(self, cmd: Command) -> None:
-        """[region] CP [program] [-N name] [arguments]: a program in a window of
-        its own.  With no program, or /COM/SH, that is the Aegis shell."""
-        words, name, i = [], '', 0
-        while i < len(cmd.words):
-            if cmd.words[i].upper() == '-N' and i + 1 < len(cmd.words):
-                name = cmd.words[i + 1]
-                i += 1
-            else:
-                words.append(cmd.words[i])
-            i += 1
-        if not words or words[0].lower() in ('/com/sh', 'sh', 'aegis'):
-            command = [*AEGIS, *words[1:]] if words[1:] else None
+        """[region] CP [-WD directory] [program] [-N name] [arguments]: a program in a
+        window of its own.  With no program, or /COM/SH, that is the Aegis shell."""
+        folder, name, words = split_cp(cmd.words)
+        cwd = self.start_directory(folder) if folder else None
+        if not words and not name and self.first_shell:
+            self.take_first_shell(self.region_for(cmd))
+            return
+        if not words or words[0].lower() in SHELLS:
+            command = [*AEGIS, *words[1:]] if words else None
         elif [w.lower() for w in words] == ['mail', '-menu']:
             old = next((w for w in self.windows if isinstance(w, MailWindow) and w.session), None)
             if old is not None:  # one mailbox, one window
@@ -1246,7 +1273,22 @@ class Commands:
             if os.path.isdir(path) or not os.access(path, os.X_OK):
                 raise DMError(f'"{words[0]}" - is not a program')
             command = [path, *words[1:]]
-        self.start_shell(self.region_for(cmd), name, command)
+        self.start_shell(self.region_for(cmd), name, command, cwd=cwd)
+        self.cur.program = words
+
+    def start_directory(self, name: str) -> str | None:
+        """Where CP -WD is to start its program."""
+        try:
+            path = self.path(name)
+            if os.path.isdir(path):
+                return path
+            problem = f'"{name}" - directory not found'
+        except OSError as exc:
+            problem = str(exc)
+        if self.missing is None:
+            raise DMError(problem)
+        self.missing.append(problem)  # at log-in, a shell in the home is better than none
+        return None
 
     def cmd_pw(self, cmd: Command) -> None:
         if self.cur is None or not isinstance(self.cur, EditWindow):
