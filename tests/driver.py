@@ -60,14 +60,17 @@ class Driver:
 
     def prompt(self):
         t = self.dm.transcript
-        sent = self.dm.cur._sent_at
-        return self.wait(
-            lambda: (
+
+        def back() -> bool:
+            # A line typed before the shell reads is sent later, so look at this each time
+            sent = self.dm.cur._sent_at
+            return (
                 t.partial_text == '$ '
                 and not self.dm.cur.waiting
                 and (sent is None or t.total > sent[0])
             )
-        )
+
+        return self.wait(back)
 
 
 def make(tmp_path, monkeypatch, size=(1280, 1024), **kw):

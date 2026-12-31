@@ -387,7 +387,7 @@ def test_the_right_button_on_a_link_to_another_node(d, far, tmp_path, off):
     (tmp_path / 'things/to_far').symlink_to(far.home / 'plan')
     assert d.prompt()
     d.type(f'ld {tmp_path}/things\n')
-    d.prompt()
+    assert d.prompt()
     first, out = d.dm.cur, d.dm.cur.out
     d.dm.go_view(out)
     out.go(out.pad.lines.index('to_far'), 2)
