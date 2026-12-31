@@ -472,6 +472,16 @@ def cmd_cv(ctx: Ctx) -> int:
     return _open_pad(ctx, 'CV')
 
 
+@command('BROWSE', 'BROWSE', 'read a web page after its JavaScript has run (a DM command)')
+def cmd_browse(ctx: Ctx) -> int:
+    if len(ctx.args) != 1 or ctx.args[0].startswith('-'):
+        raise ShellError('needs one web address')
+    address = str(ctx.args[0]).replace('@', '@@').replace("'", "@'")
+    if not ctx.shell.dm_command(f"BROWSE '{address}'"):
+        raise ShellError('not running under the IdaiOS Display Manager')
+    return OK
+
+
 @command('CLOCK', 'CLOCK', 'show a clock in a small window (a DM command)')
 @command('SAVER', 'SCREEN_SAVER', 'the screen saver, a moving line (a DM command)')
 @command('KEYCARD', 'KEY_CARD', 'what the DM keys do, on the screen (a DM command)')

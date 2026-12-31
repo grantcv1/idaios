@@ -64,8 +64,9 @@ Everything is a pad, and the same keys work in all of them:
 
 * **Web pages** (extension): READ and `cv` take a web address too, and show the page as text in a pad,
   with its links and pictures and no toolbar. Return, or the right mouse button, opens a link in a window of its
-  own, and EXIT goes back. It runs no JavaScript and keeps no cookies, so sites that are programs still need a
-  browser. `HELP WEB` has the rest.
+  own, and EXIT goes back. It keeps no cookies and runs no JavaScript. For a page that needs it, `browse` (extension)
+  has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. Sites that are
+  programs, such as a map, still need a real browser. `HELP WEB` and `HELP BROWSE` have the rest.
 
   ![Two web pages in windows](web.png)
 

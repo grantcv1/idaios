@@ -44,3 +44,4 @@
 0.44 CV and READ (F9) show Markdown and AsciiDoc files formatted, with links and pictures (HELP MARKDOWN)
 0.46 Drag over the text of a PDF to mark it, and COPY takes just that (HELP PICTURES)
 0.48 CV and READ (F9) show web pages, and Return follows their links (HELP WEB)
+0.49 BROWSE shows a web page after its JavaScript has run (HELP BROWSE)

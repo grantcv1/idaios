@@ -7,10 +7,12 @@ Return goes where a link leads.
 from __future__ import annotations
 
 import os
+import re
 from urllib.parse import unquote
 
 import pygame
 
+from . import browser
 from .commands import DMError
 from .document import AT_ONCE
 from .formatted import FormattedWindow, format_of, needs
@@ -73,7 +75,7 @@ class Reading:
         elif cmd.name in ('PN', 'RO'):
             raise DMError(win.fixed)
         elif cmd.name == 'CC' and isinstance(win, WebWindow):
-            self.new_web_window(win.address, self.region_for(cmd))
+            self.new_web_window(win.address, self.region_for(cmd), run=win.run)
             self.cur.start = win.here()
         elif cmd.name == 'CC':
             self.open_formatted(win.pad.path, self.region_for(cmd))
@@ -97,7 +99,7 @@ class Reading:
         if file:
             self.open_file(unquote(path), file, readonly=True, formatted=True, anchor=anchor)
         elif is_address(link):
-            self.open_web(link)
+            self.open_web(link, run=isinstance(win, WebWindow) and win.run)
         else:
             self.dm_output = f'It leads to {link}'
 
@@ -110,10 +112,16 @@ class Reading:
         return name if is_address(name) else ''
 
     def open_web(
-        self, address: str, region: pygame.Rect | None = None, again: bool = False
+        self,
+        address: str,
+        region: pygame.Rect | None = None,
+        again: bool = False,
+        run: bool = False,
     ) -> None:
         """``again`` is to fetch a page anew that is in a window already.  A link only
-        goes back to it."""
+        goes back to it.  ``run`` is to run its programs."""
+        if run and not browser.found():
+            raise DMError(browser.NEEDS)
         page, _, anchor = address.partition('#')
         for win in self.windows:
             if isinstance(win, EditWindow) and page in win.addresses:
@@ -122,16 +130,42 @@ class Reading:
                 if not isinstance(win, WebWindow):
                     return
                 if again:
+                    win.run = run
                     win.start, win.anchor = None if anchor else win.here(), anchor
                     win.read_again()
                     self.dm_output = 'Reading it again ...'
                 elif anchor and not win.go_anchor(anchor):
                     self.dm_output = f'There is no "{anchor}" here.'
                 return
-        self.new_web_window(page, region, anchor)
+        self.new_web_window(page, region, anchor, run)
 
-    def new_web_window(self, page: str, region: pygame.Rect | None, anchor: str = '') -> None:
-        win = WebWindow(page, self._wake)
+    def cmd_browse(self, cmd: Command) -> None:
+        """BROWSE [address | -HERE]: like CV, but the page's programs run first.
+        Alone it is for the page in this window."""
+        win = self.cur
+        if cmd.options not in ([], ['-HERE']) or (cmd.options and cmd.args):
+            raise DMError('say BROWSE, BROWSE -HERE or BROWSE and an address')
+        if cmd.options:
+            link = win.link() if isinstance(win, WebWindow) else ''
+            address = link if is_address(link) else self.address_for(cmd)
+            if not address:
+                raise DMError('There is no web address under the cursor.')
+        elif cmd.args:
+            address = ' '.join(cmd.args)
+            if not re.match(r'[a-z][a-z0-9+.-]*://', address, re.I):
+                address = f'https://{address}'
+            if not is_address(address):
+                raise DMError(f'"{address}" - is not a web address')
+        elif isinstance(win, WebWindow):
+            address = win.address
+        else:
+            raise DMError('BROWSE needs a web address')
+        self.open_web(address, self.region_for(cmd), again=not cmd.options, run=True)
+
+    def new_web_window(
+        self, page: str, region: pygame.Rect | None, anchor: str = '', run: bool = False
+    ) -> None:
+        win = WebWindow(page, self._wake, run)
         win.anchor = anchor
         win.asked_for = region
         win.doc.opened.wait(AT_ONCE)

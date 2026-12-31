@@ -25,16 +25,23 @@ ASIDE = frozenset(
 SMALL = 40  # dots each way: an icon, which would only break up the text
 LONGEST = 10  # seconds to lay a page out, while the DM does nothing else
 ENOUGH = 200  # letters in the main part, or the site has marked the wrong one
-NOTHING = 'This page has nothing to read without the programs in it.  It needs a browser.'
+NOTHING = 'This page has nothing to read without the programs in it.  BROWSE runs them.'
+NOTHING_YET = (
+    'This page has nothing to read, even after its programs ran.  It needs a real browser.'
+)
 _NOT_SHOWN = re.compile(r'(display\s*:\s*none|visibility\s*:\s*hidden)', re.I)
 
 
-def tidy(tree: Node, address: str) -> Node:
-    """The page as a new tree, with every address in it complete."""
+def tidy(tree: Node, address: str, ran: bool = False) -> Node:
+    """The page as a new tree, with every address in it complete.  If its programs ``ran``,
+    what it has for those without them is left out."""
+    if ran:
+        for node in [tree, *tree.walk()]:
+            node.children = [c for c in node.children if isinstance(c, str) or c.tag != 'noscript']
     base = joined(address, tree.attrs.get('base', '')) or address
     _clean(tree, base, address)
     if not tree.text().strip() and not tree.first('img'):
-        tree.children = [Node('p', {}, [NOTHING])]
+        tree.children = [Node('p', {}, [NOTHING_YET if ran else NOTHING])]
     title = ' '.join(tree.attrs.get('title', '').split())
     main = _main_part(tree)
     if main is None:

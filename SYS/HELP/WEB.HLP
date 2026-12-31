@@ -31,9 +31,10 @@ Links
 
 What it doesn't do
   Run JavaScript, the programs in a page. Articles, manuals and most news
-  can do without. A site that is a program itself, such as a map or a mail
-  service, comes up empty, or says that it needs JavaScript. It needs a
-  browser: see HELP BORROW, or HELP WIN on a PC.
+  can do without. If a page comes up empty, or says that it needs
+  JavaScript, BROWSE runs it (HELP BROWSE). A site that is a program
+  itself, such as a map or a mail service, needs a real browser: see
+  HELP BORROW, or HELP WIN on a PC.
   Forms, logging in, films and sound.
 
 What a page can do
@@ -48,4 +49,4 @@ Extensions to Aegis
   don't know of it. But the // in front of a web address is from Apollo:
   Tim Berners-Lee, who made the web, is quoted as having copied it.
 
-See also: CV, MARKDOWN, PICTURES, BORROW, DM_EDIT
+See also: BROWSE, CV, MARKDOWN, PICTURES, BORROW, DM_EDIT

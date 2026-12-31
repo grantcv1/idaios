@@ -13,6 +13,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | BACKUP | Backs up your home every night, to another node or disk |
 | BLUETOOTH | Connects a Bluetooth device, picked from a list |
 | BORROW | Runs a browser or other desktop program on the whole screen |
+| BROWSE | Shows a web page after its JavaScript has run |
 | CASEMODE | Has wildcards and the search for commands ignore case |
 | CLOCK | Shows a clock |
 | FONT | Picks the font for all text |

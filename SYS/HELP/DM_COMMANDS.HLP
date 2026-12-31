@@ -16,6 +16,8 @@ Files and windows
       [ext] Without -HERE, a Markdown or AsciiDoc file is shown formatted
       (HELP MARKDOWN).
       [ext] A web address instead of a name shows that page (HELP WEB).
+  BROWSE [address | -HERE]
+      [ext] Show a web page after its JavaScript has run (HELP BROWSE).
   CP [program] [-N name] [arguments]
       A new window with a program in it, or a shell. -N names the window.
       Key: SHELL.

@@ -76,7 +76,13 @@ $ «cv https://en.wikipedia.org/wiki/Apollo_Computer»
 
 Put the cursor on a link and press RETURN, or point at it and press the right mouse button. The page it leads to opens in a window of its own. k{EXIT} closes that window, and you are back where you were. The right mouse button also opens an address that stands in a file or in a message. x{} i{links, following}
 
-What the page is about comes first, and its menus are at the end. IdaiOS doesn't run the programs that a page may have in it, so a site that is a program, such as a map, needs a browser. `help web` has the rest.
+What the page is about comes first, and its menus are at the end. CV doesn't run the programs that a page may have in it. If a page comes up empty, use BROWSE instead: x{} i{BROWSE command} i{JavaScript}
+
+```
+$ «browse hackaday.com»
+```
+
+Chrome, Chromium or Edge then runs the page out of sight, and what comes of it opens in the same kind of window. A site that you work in, such as a map or your mail, still needs a real browser. `help web` and `help browse` have the rest.
 
 ## Editing a File
 
@@ -277,7 +283,7 @@ Aegis kept a list of rights as long as you liked for each file. These are Linux 
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown and AsciiDoc files shown formatted, and following their links with RETURN.
-* Web pages in windows. The web came after Aegis.
+* Web pages in windows, and BROWSE. The web came after Aegis.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.

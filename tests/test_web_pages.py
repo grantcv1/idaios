@@ -13,6 +13,7 @@ import pytest
 from driver import SHIFT, UCONSOLE, F, Mouse
 from test_formatted import RED, find
 
+from idaios import wsl
 from idaios.dm import cpscr, markup, web, webpage, webwin
 from idaios.dm.picturewin import PictureWindow
 from idaios.dm.webwin import WebWindow
@@ -397,4 +398,84 @@ def test_a_page_that_takes_too_long_is_given_up(monkeypatch):
 
 
 def test_a_page_that_is_a_program():
-    assert 'It needs a browser.' in ' '.join(texts('<div id="root"></div><script>x()</script>'))
+    assert 'BROWSE runs them.' in ' '.join(texts('<div id="root"></div><script>x()</script>'))
+
+
+# ------------------------------------------------------------------ BROWSE
+@pytest.fixture
+def chrome(tmp_path, monkeypatch):
+    """A browser that has run what is in the page."""
+    folder = tmp_path / 'bin'
+    folder.mkdir()
+    (folder / 'google-chrome').write_text(
+        '#!/bin/sh\nfor a; do case $a in --user-data-dir=*) test -d "${a#*=}" || exit 1;; esac; done\n'
+        f'echo "$@" >> {folder}/asked\n'
+        'echo "<title>App</title><noscript>Turn it on</noscript><p>Made <a href=b>next</a>"\n'
+    )
+    (folder / 'google-chrome').chmod(0o755)
+    monkeypatch.setenv('PATH', f'{folder}:{os.environ["PATH"]}')
+    return folder / 'asked'
+
+
+APP = '<title>App</title><div id="root"></div><script>x()</script>'
+
+
+def test_browse_shows_the_page_after_its_programs_have_run(start, site, chrome):
+    d = start()
+    site.add('/app', APP)
+    site.add('/b', APP)
+    d.type(f'browse {site.at}/app\n')
+    win = reading(d)
+    assert d.lines == ['App', '═' * len(d.lines[1]), '', 'Made next']
+    assert chrome.read_text().split()[-2:] == ['--dump-dom', f'{site.at}/app']
+    find(d, 'next')
+    d.key(pygame.K_RETURN)  # its links are for the browser too
+    assert reading(d) is not win and chrome.read_text().split()[-1] == f'{site.at}/b'
+
+
+def test_browse_alone_is_for_the_page_in_this_window(start, site, chrome):
+    d = start()
+    site.add('/app', APP)
+    d.cmd(f'cv {site.at}/app')
+    win = reading(d)
+    assert 'BROWSE runs them' in ' '.join(d.lines) and not chrome.exists()
+    d.cmd('browse')
+    assert d.dm.cur is win and d.wait(lambda: d.lines[-1] == 'Made next')
+    d.cmd(f'cv {site.at}/app')  # and back
+    assert d.wait(lambda: 'BROWSE runs them' in ' '.join(d.lines))
+
+
+def test_browse_here_and_what_it_can_not_do(start, site, chrome, monkeypatch):
+    d = start()
+    d.cmd('browse')
+    assert 'needs a web address' in d.dm.dm_output
+    d.cmd('browse file:///etc/passwd')
+    assert 'not a web address' in d.dm.dm_output
+    d.cmd(f'cv {site.at}/')
+    reading(d)
+    find(d, 'the second page')
+    d.cmd('browse -here')
+    assert reading(d).title() == f'{site.at}/two.html' and d.lines[-1] == 'Made next'
+    monkeypatch.setattr('idaios.dm.browser.found', lambda: '')
+    d.cmd(f'browse {site.at}/')
+    assert 'needs Google Chrome or Chromium' in d.dm.dm_output
+
+
+def test_browse_a_picture_and_a_page_that_refuses_us(start, site, chrome):
+    d = start()
+    site.add('/no', '', code=403)
+    d.cmd(f'browse {site.at}/no')
+    reading(d)
+    assert d.lines[-1] == 'Made next'
+    d.cmd(f'browse {site.at}/red.png')
+    assert d.wait(lambda: isinstance(d.dm.cur, PictureWindow))
+
+
+def test_the_browser_in_windows(monkeypatch):
+    import base64
+
+    argv = wsl.browser(('--headless',), "https://x.org/it's?a=$b&c")
+    script = base64.b64decode(argv[-1]).decode('utf-16-le')
+    assert "'--headless' '--dump-dom' 'https://x.org/it''s?a=$b&c' |" in script
+    assert "'Google\\Chrome\\Application\\chrome.exe'" in script and '\\\\' not in script
+    assert "& $exe ('--user-data-dir=' + $own) '--headless'" in script

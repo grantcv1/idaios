@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 import pygame
 
-from . import markup, web, webpage
+from . import browser, markup, web, webpage
 from .document import HEAD as FIRST_BYTES
 from .document import SVG, DocumentError, Picture, kind_in, size_in_head
 from .formatted import Formatted, FormattedWindow, format_of, needs
@@ -58,10 +58,12 @@ def size_of(data: bytes, kind: str) -> tuple[int, int] | None:
 
 
 class WebPage(Formatted):
-    """What is at an address, fetched and read in the document's thread."""
+    """What is at an address, fetched and read in the document's thread.  With ``run``, a
+    browser runs the page's programs first."""
 
-    def __init__(self, address: str, wake: Callable[[], object]) -> None:
+    def __init__(self, address: str, wake: Callable[[], object], run: bool = False) -> None:
         self.address = address
+        self.run = run
         self.inside = False
         self.file: File | None = None  # if it isn't a page but one of these
         super().__init__(address, wake)
@@ -69,6 +71,11 @@ class WebPage(Formatted):
     def _open(self) -> None:
         try:
             reply = web.fetch(self.address, lambda: self._closed)
+        except web.Refused as exc:
+            if not self.run:
+                raise DocumentError(str(exc)) from None
+            self.tree = self._after_running()
+            return
         except web.WebError as exc:
             raise DocumentError(str(exc)) from None
         self.address, self.inside = reply.address, reply.inside
@@ -82,14 +89,34 @@ class WebPage(Formatted):
         if b'\0' in reply.data[:8192] and not text:
             what = reply.kind or 'of an unknown kind'
             raise DocumentError(f'is a file to download, not a page ({what})')
-        self.tree = webpage.tidy(self._tree(reply), self.address)
-
-    def _tree(self, reply: web.Reply) -> Node:
         said = reply.text()
         if 'html' in reply.kind or said[:1024].lstrip().lower().startswith(
             ('<!doctype html', '<html')
         ):
-            return markup.tree_of(said)
+            # fetched first all the same: a browser doesn't say where it was passed on to
+            self.tree = (
+                self._after_running()
+                if self.run
+                else webpage.tidy(markup.tree_of(said), self.address)
+            )
+        else:
+            self.tree = webpage.tidy(self._from_text(reply, said), self.address)
+
+    def _after_running(self) -> Node:
+        with tempfile.TemporaryDirectory(
+            prefix='idaios-browser-', ignore_cleanup_errors=True
+        ) as profile:
+            out = self._program(*browser.command(web.as_sent(self.address), profile))
+        if len(out) > web.MOST_PAGE:
+            raise DocumentError('is too large to show')
+        return webpage.tidy(markup.tree_of(out.decode('utf-8', 'replace')), self.address, ran=True)
+
+    def _fault(self, said: str) -> str:
+        return 'cannot be read: the browser failed' + (
+            f' ({said.strip().splitlines()[-1][:200]})' if said.strip() else ''
+        )
+
+    def _from_text(self, reply: web.Reply, said: str) -> Node:
         # Not AsciiDoc: a page of it could ask for the files here.
         name = reply.address.partition('?')[0]
         if format_of(name) == 'Markdown' and not needs('Markdown'):
@@ -159,8 +186,9 @@ class Gallery:
 class WebWindow(FormattedWindow):
     fixed = "A web page can't be changed.  MARK, COPY and PASTE take text from it."
 
-    def __init__(self, address: str, wake: Callable[[], object]) -> None:
+    def __init__(self, address: str, wake: Callable[[], object], run: bool = False) -> None:
         self.addresses = {address}
+        self.run = run  # the page's programs, and those of pages its links lead to
         self.gallery = Gallery(False, wake)
         self.laid_at = self.took = 0.0
         self.asked_for: pygame.Rect | None = None  # the region given for it
@@ -171,7 +199,7 @@ class WebWindow(FormattedWindow):
         return self.pad.title
 
     def read(self) -> None:
-        self.doc = WebPage(self.address, self.wake)
+        self.doc = WebPage(self.address, self.wake, self.run)
 
     def read_again(self) -> bool:
         """The page may have changed: there is no telling without asking."""

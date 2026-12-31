@@ -1,0 +1,39 @@
+BROWSE                                                  Aegis extension
+
+Read a web page that needs JavaScript.
+
+  BROWSE address
+  BROWSE               the page in this window, on the DM line only
+  BROWSE -HERE         the link or address under the cursor, likewise
+
+CV shows a web page as the server sends it (HELP WEB). Some pages are only
+a program that makes the page, and come up empty. BROWSE lets a browser run
+the programs first, out of sight, and shows what came of it in the same
+kind of window. Everything in the window works as with CV.
+
+  $ browse hackaday.com
+
+https:// in front may be left out. It takes some seconds longer than CV,
+so try CV first. When a page there has nothing to read, type BROWSE on the
+DM line, with the cursor in its window. CV and the address go back.
+A link in such a window is opened with BROWSE too.
+
+What it needs
+  Google Chrome or Chromium on this node. On a PC where IdaiOS runs inside
+  Windows, the Chrome or Edge of Windows will do. Firefox won't.
+
+What it doesn't do
+  You see the page as it was after some seconds, and it does nothing more.
+  Buttons, forms and logging in don't work, so Slack, mail or a map still
+  need a real browser: HELP BORROW, or HELP WIN on a PC.
+  A few sites build their pages of parts that the browser doesn't write
+  down. They stay empty.
+
+The browser starts anew for each page, with a profile of its own that is
+thrown away. It has none of your log-ins or cookies. The programs in the
+page run in it as in any browser, and not in IdaiOS.
+
+Extensions to Aegis
+  All of it.
+
+See also: WEB, CV, BORROW, WIN

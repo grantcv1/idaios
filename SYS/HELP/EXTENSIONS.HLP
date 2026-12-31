@@ -20,6 +20,7 @@ Commands that are all ours
   BACKUP       back up your home every night, by itself
   BLUETOOTH    connect a Bluetooth device, picked from a list
   BORROW       run a browser or other desktop program on the whole screen
+  BROWSE       read a web page after its JavaScript has run
   CASEMODE     have file names ignore case
   CLOCK        a clock in a small window
   EXTENSIONS   this page
