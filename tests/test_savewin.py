@@ -10,7 +10,7 @@ import pygame
 import pytest
 from driver import F, make
 from records import record
-from test_web_pages import site  # noqa: F401  (a fixture)
+from test_web_pages import chrome, site  # noqa: F401  (fixtures)
 
 from idaios.aegis import names
 from idaios.dm.formatted import FormattedWindow
@@ -317,6 +317,18 @@ def test_web_pages_come_back_by_their_address(login, tmp_path, site):  # noqa: F
     d = login()
     assert d.wait(lambda: state(d) == before)
     assert {w.address for w in d.dm.windows if isinstance(w, WebWindow)} == {page}
+
+
+def test_a_page_opened_with_browse_comes_back_with_it(login, tmp_path, site, chrome):  # noqa: F811
+    d = login()
+    d.cmd(f'(10,10)dr;(500,400) cv {site.at}/')
+    d.cmd(f'(600,20)dr;(1000,500) browse {site.at}/two.html')
+    before = rects(d)
+    d.cmd('wsave')
+    d = login()
+    assert rects(d) == before
+    pages = {w.address: w.run for w in d.dm.windows if isinstance(w, WebWindow)}
+    assert pages == {f'{site.at}/': False, f'{site.at}/two.html': True}
 
 
 def test_log_in_does_not_wait_for_a_slow_site(login, tmp_path, site):  # noqa: F811

@@ -13,6 +13,7 @@ import pytest
 from driver import SHIFT, UCONSOLE, F, Mouse
 from test_formatted import RED, find
 
+from idaios import wsl
 from idaios.dm import cpscr, markup, web, webpage, webwin
 from idaios.dm.picturewin import PictureWindow
 from idaios.dm.webwin import WebWindow
@@ -95,7 +96,8 @@ def reading(d):
         d.dm.draw()
         pics = [p for p in win.pictures.values() if p]
         there = all(p.opened.is_set() and not p._jobs for p in pics)
-        return win.laid_for and not win.gallery.busy and there
+        laid_out = win.laid_for and win.laid_for[2] == win.ready()
+        return laid_out and not win.gallery.busy and there
 
     assert d.wait(settled)
     d.dm.draw()
@@ -137,23 +139,120 @@ def test_a_question_mark_at_the_prompt_is_not_a_wildcard(start, site):
     assert d.lines == ['Asked']
 
 
-def test_return_opens_the_page_a_link_leads_to_and_exit_goes_back(start, site):
+def test_return_opens_the_page_a_link_leads_to_and_backspace_goes_back(start, site):
     d = start()
     d.cmd(f'cv {site.at}/')
     home = reading(d)
     find(d, 'the second page')
     d.key(pygame.K_RETURN)
-    two = reading(d)
-    assert two is not home and d.lines[d.at[0]] == 'The end'
-    find(d, 'Home')
-    d.key(pygame.K_RETURN)  # it is open already, and isn't fetched again
-    assert d.dm.cur is home and [p for p, _ in site.asked].count('/') == 1
+    assert reading(d) is home and d.lines[d.at[0]] == 'The end'
+    assert home.title() == f'{site.at}/two.html'
+    d.key(pygame.K_BACKSPACE)  # it isn't fetched again, and the cursor is where it was
+    d.dm.draw()
+    assert home.link() == f'{site.at}/two.html#end' and home.title() == f'{site.at}/'
+    assert [p for p, _ in site.asked].count('/') == 1
+    d.key(pygame.K_BACKSPACE)
+    assert 'no page before this one' in d.dm.dm_output
+    d.dm.cur.active.go(1, 0)
+    d.key(pygame.K_RETURN)
+    assert d.dm.dm_output == 'There is no link under the cursor.' and d.dm.cur is home
     find(d, 'below')
     d.key(pygame.K_RETURN)
     assert d.lines[d.at[0]] == 'Here' and d.dm.cur is home
-    d.dm.show(two)
     d.key(F[11])
-    assert d.dm.cur is home and two not in d.dm.windows
+    assert home not in d.dm.windows
+
+
+def test_a_left_click_opens_a_link(start, site):
+    d = start()
+    d.cmd(f'cv {site.at}/')
+    win = reading(d)
+    mouse = Mouse(d)
+    find(d, 'the second page')
+    x, y = d.dm.cursor_pixel(win.active)
+    mouse.drag((x + 2, y + 2), (x + 60, y + 2))  # marks it
+    assert win.title() == f'{site.at}/' and d.dm.echo
+    d.dm.cmd_cms(None)
+    mouse.click((x - 20, y + 2))  # beside it
+    assert win.title() == f'{site.at}/'
+    mouse.click((x + 2, y + 2), 3)  # the right button opens a window of its own
+    assert reading(d) is not win
+    d.key(F[11])
+    mouse.click((x + 2, y + 2))
+    assert reading(d) is win and win.title() == f'{site.at}/two.html'
+    d.cmd('back')
+    assert win.title() == f'{site.at}/'
+
+
+def test_the_target_of_a_link_says_which_window(start, site):
+    d = start()
+    site.add(
+        '/t',
+        '<base target="side"><p><a href="/two.html">one</a> <a href="/n" target="_BLANK">new</a>'
+        ' <a href="/n" target="_top">here</a> <a href="/n">two</a> <a href="/red.png" target="_self">pic</a>',
+    )
+    site.add('/n', '<p>News')
+    d.cmd(f'cv {site.at}/t')
+    first = reading(d)
+    find(d, 'one')
+    d.key(pygame.K_RETURN)
+    side = reading(d)
+    assert side is not first and side.called == 'side'
+    d.dm.show(first)
+    find(d, 'two')
+    d.key(pygame.K_RETURN)
+    assert reading(d) is side and d.lines == ['News'] and len(side.behind) == 1
+    d.key(F[11])
+    find(d, 'new')
+    d.key(pygame.K_RETURN)
+    assert reading(d) is not first and not d.dm.cur.called
+    d.key(F[11])
+    find(d, 'pic')
+    d.key(pygame.K_RETURN)  # a picture has a window of its own kind, and the page stays
+    assert d.wait(lambda: isinstance(d.dm.cur, PictureWindow))
+    d.key(F[11])
+    assert reading(d) is first and first.title() == f'{site.at}/t'
+    find(d, 'here')
+    d.key(pygame.K_RETURN)
+    assert reading(d) is first and d.lines == ['News']
+
+
+@pytest.mark.skipif(not shutil.which('rsvg-convert'), reason='rsvg-convert is missing')
+def test_back_is_at_the_same_place_below_pictures_and_drawings(start, site):
+    d = start()
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="60"/>'
+    site.add('/d.svg', svg, 'image/svg+xml')
+    pics = '<img src="/d.svg" alt="a drawing"><img src="/red.png" alt="red">'
+    rows = ''.join(f'<p><a href="/n?{i}">link {i}</a>' for i in range(40))
+    site.add('/p', pics + rows)
+    site.add('/n?30', '<p>News')
+    d.cmd(f'cv {site.at}/p')
+    win = reading(d)
+    find(d, 'link 30')
+    win.active.show_cursor()
+    before = d.at, win.active.top
+    assert len([p for r in win.shown for p in r.pictures]) == 2
+    d.key(pygame.K_RETURN)
+    assert reading(d).title() == f'{site.at}/n?30'
+    d.key(pygame.K_BACKSPACE)
+    assert reading(d).link() == f'{site.at}/n?30' and (d.at, win.active.top) == before
+
+
+def test_a_window_goes_back_past_the_pages_it_has_kept(start, site):
+    d = start()
+    for i in range(9):
+        site.add(f'/{i}', f'<p>page {i} <a href="/{i + 1}">next</a>')
+    d.cmd(f'cv {site.at}/0')
+    win = reading(d)
+    for _ in range(8):
+        find(d, 'next')
+        d.key(pygame.K_RETURN)
+        reading(d)
+    assert d.lines == ['page 8 next'] and sum(v.doc is not None for v in win.behind) == 5
+    for i in reversed(range(8)):
+        d.key(pygame.K_BACKSPACE)
+        reading(d)
+        assert d.lines == [f'page {i} next'] and win.link() == f'{site.at}/{i + 1}'
 
 
 def test_cv_again_fetches_the_page_anew(start, site):
@@ -241,6 +340,24 @@ def test_pictures_are_in_the_text(start, site, kind):
         for y in range(0, shot.get_height(), 10)
     ]
     assert sum(c == pytest.approx(RED, abs=6) for c in seen) == pytest.approx(200 * 10, abs=210)
+
+
+def test_a_picture_that_comes_in_while_the_text_is_laid_out(start, site, monkeypatch):
+    laid_out = webpage.WebLayout.rows
+
+    def slowly(self, tree, width):
+        rows = laid_out(self, tree, width)
+        assert d.wait(lambda: site.asked[-1][0] == '/red.png' and not win().gallery.busy)
+        return rows
+
+    def win():
+        return next(w for w in d.dm.windows if isinstance(w, WebWindow))
+
+    monkeypatch.setattr(webpage.WebLayout, 'rows', slowly)
+    d = start()
+    site.add('/p', '<p>a<img src="red.png">')
+    d.cmd(f'cv {site.at}/p')
+    assert [p.size for r in reading(d).shown for p in r.pictures] == [(200, 100)]
 
 
 @pytest.mark.parametrize('slow', [False, True])
@@ -384,6 +501,33 @@ def test_a_link_around_a_box():
     assert [r.link_at(0) for r in shown if r.text in ('Head', 'text')] == ['https://x.org/a/c'] * 2
 
 
+def links(html):
+    tree = webpage.tidy(markup.tree_of(html), 'https://x.org/')
+    rows = webpage.WebLayout(lambda s: None, (7, 13)).rows(tree, 60)
+    return [(r.text[s.start : s.end], s.link[13:]) for r in rows for s in r.spans if s.link]
+
+
+def test_links_without_text_of_their_own():
+    over = '<div><h3>Card</h3><p>text</p><a href="/c" aria-label="Card"></a></div>'
+    assert links(over) == [('Card', '/c'), ('text', '/c')]
+    icons = '<p><a href="/f" aria-label="Find"><svg></svg></a> <a href="/g" title="Go"></a></p>'
+    assert links(icons) == [('Find', '/f'), ('Go', '/g')]
+    assert links('<a href="/b"><button>Learn more</button></a>') == [('Learn more', '/b')]
+    assert links('<div><h2 id="s">Head</h2><a href="#s" aria-label="Link to Head"></a></div>') == []
+    assert links('<a href="#">a program</a> <a href="#x">place</a>') == [('place', '')]
+    text = 'word ' * 100
+    long = f'<div><p>{text}</p><a href="/m" aria-label="More"></a></div>'
+    assert links(long) == [('More', '/m')]
+
+
+def test_menus_are_last_in_a_page_that_does_not_mark_its_main_part():
+    head = '<header>Site' + '<p><a href="/m">menu</a>' * 5 + '</header>'
+    page = f'{head}<div><header>An article</header><h1>Head</h1><p>{"word " * 60}</div>'
+    shown = texts(page)
+    assert shown[0] == 'An article' and shown.index('Site') > shown.index('Head')
+    assert texts(f'{head}<p>Little')[0] == 'Site'
+
+
 def test_a_head_that_does_not_end_and_a_base():
     tree = markup.tree_of('<head><title>T &amp; U</title><base href="/z/"><p><a href="c">text</a>')
     tree = webpage.tidy(tree, 'https://x.org/a/b')
@@ -397,4 +541,93 @@ def test_a_page_that_takes_too_long_is_given_up(monkeypatch):
 
 
 def test_a_page_that_is_a_program():
-    assert 'It needs a browser.' in ' '.join(texts('<div id="root"></div><script>x()</script>'))
+    assert 'BROWSE runs them.' in ' '.join(texts('<div id="root"></div><script>x()</script>'))
+
+
+# ------------------------------------------------------------------ BROWSE
+@pytest.fixture
+def chrome(tmp_path, monkeypatch):
+    """A browser that has run what is in the page."""
+    folder = tmp_path / 'bin'
+    folder.mkdir()
+    (folder / 'google-chrome').write_text(
+        '#!/bin/sh\nfor a; do case $a in --user-data-dir=*) test -d "${a#*=}" || exit 1;; esac; done\n'
+        f'echo "$@" >> {folder}/asked\n'
+        'echo "<title>App</title><noscript>Turn it on</noscript><p>Made <a href=b>next</a>"\n'
+    )
+    (folder / 'google-chrome').chmod(0o755)
+    monkeypatch.setenv('PATH', f'{folder}:{os.environ["PATH"]}')
+    return folder / 'asked'
+
+
+APP = '<title>App</title><div id="root"></div><script>x()</script>'
+
+
+def test_browse_shows_the_page_after_its_programs_have_run(start, site, chrome):
+    d = start()
+    site.add('/app', APP)
+    site.add('/b', APP)
+    d.type(f'browse {site.at}/app\n')
+    win = reading(d)
+    assert d.lines == ['App', '═' * len(d.lines[1]), '', 'Made next']
+    assert chrome.read_text().split()[-2:] == ['--dump-dom', f'{site.at}/app']
+    find(d, 'next')
+    d.key(pygame.K_RETURN)  # its links are for the browser too
+    assert reading(d) is win and chrome.read_text().split()[-1] == f'{site.at}/b'
+
+
+def test_browse_alone_is_for_the_page_in_this_window(start, site, chrome):
+    d = start()
+    site.add('/app', APP)
+    d.cmd(f'cv {site.at}/app')
+    win = reading(d)
+    assert 'BROWSE runs them' in ' '.join(d.lines) and not chrome.exists()
+    d.cmd('browse')
+    assert d.dm.cur is win and d.wait(lambda: d.lines[-1] == 'Made next')
+    d.cmd(f'cv {site.at}/app')  # and back
+    assert d.wait(lambda: 'BROWSE runs them' in ' '.join(d.lines))
+
+
+def test_browse_here_and_what_it_can_not_do(start, site, chrome, monkeypatch):
+    d = start()
+    d.cmd('browse')
+    assert 'needs a web address' in d.dm.dm_output
+    d.cmd('browse file:///etc/passwd')
+    assert 'not a web address' in d.dm.dm_output
+    d.cmd(f'cv {site.at}/')
+    reading(d)
+    find(d, 'the second page')
+    d.cmd('browse -here')
+    assert reading(d).title() == f'{site.at}/two.html' and d.lines[-1] == 'Made next'
+    monkeypatch.setattr('idaios.dm.browser.found', lambda: '')
+    d.cmd(f'browse {site.at}/')
+    assert 'needs Google Chrome or Chromium' in d.dm.dm_output
+
+
+def test_browse_a_page_that_does_not_answer_us(start, site, chrome, monkeypatch):
+    d = start()
+    site.hold = threading.Event()
+    monkeypatch.setattr('idaios.dm.web.SILENCE', 0.1)
+    d.cmd(f'browse {site.at}/slow')
+    reading(d)
+    assert d.lines[-1] == 'Made next'
+
+
+def test_browse_a_picture_and_a_page_that_refuses_us(start, site, chrome):
+    d = start()
+    site.add('/no', '', code=403)
+    d.cmd(f'browse {site.at}/no')
+    reading(d)
+    assert d.lines[-1] == 'Made next'
+    d.cmd(f'browse {site.at}/red.png')
+    assert d.wait(lambda: isinstance(d.dm.cur, PictureWindow))
+
+
+def test_the_browser_in_windows(monkeypatch):
+    import base64
+
+    argv = wsl.browser(('--headless',), "https://x.org/it's?a=$b&c")
+    script = base64.b64decode(argv[-1]).decode('utf-16-le')
+    assert "'--headless' '--dump-dom' 'https://x.org/it''s?a=$b&c' |" in script
+    assert "'Google\\Chrome\\Application\\chrome.exe'" in script and '\\\\' not in script
+    assert "& $exe ('--user-data-dir=' + $own) '--headless'" in script

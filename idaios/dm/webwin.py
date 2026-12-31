@@ -13,11 +13,11 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import pygame
 
-from . import markup, web, webpage
+from . import browser, markup, web, webpage
 from .document import HEAD as FIRST_BYTES
 from .document import SVG, DocumentError, Picture, kind_in, size_in_head
 from .formatted import Formatted, FormattedWindow, format_of, needs
@@ -28,6 +28,7 @@ MOST_DOTS = 40_000_000  # of a picture that a stranger has put there
 MOST_BYTES = 16 << 20  # of one, before it is unpacked
 MOST_TOGETHER = 100 << 20  # of a page's pictures; /tmp may be in memory
 AT_A_TIME = 4  # pictures that are fetched together
+KEPT = 5  # pages that a window goes back to without fetching them again
 EVERY = 1.0  # seconds between laying the text out anew while pictures come in
 
 PLAIN = ('application/json', 'application/xml', 'application/javascript', 'application/x-sh')
@@ -58,10 +59,12 @@ def size_of(data: bytes, kind: str) -> tuple[int, int] | None:
 
 
 class WebPage(Formatted):
-    """What is at an address, fetched and read in the document's thread."""
+    """What is at an address, fetched and read in the document's thread.  With ``run``, a
+    browser runs the page's programs first."""
 
-    def __init__(self, address: str, wake: Callable[[], object]) -> None:
+    def __init__(self, address: str, wake: Callable[[], object], run: bool = False) -> None:
         self.address = address
+        self.run = run
         self.inside = False
         self.file: File | None = None  # if it isn't a page but one of these
         super().__init__(address, wake)
@@ -69,6 +72,11 @@ class WebPage(Formatted):
     def _open(self) -> None:
         try:
             reply = web.fetch(self.address, lambda: self._closed)
+        except web.Refused as exc:
+            if not self.run:
+                raise DocumentError(str(exc)) from None
+            self.tree = self._after_running()
+            return
         except web.WebError as exc:
             raise DocumentError(str(exc)) from None
         self.address, self.inside = reply.address, reply.inside
@@ -82,14 +90,34 @@ class WebPage(Formatted):
         if b'\0' in reply.data[:8192] and not text:
             what = reply.kind or 'of an unknown kind'
             raise DocumentError(f'is a file to download, not a page ({what})')
-        self.tree = webpage.tidy(self._tree(reply), self.address)
-
-    def _tree(self, reply: web.Reply) -> Node:
         said = reply.text()
         if 'html' in reply.kind or said[:1024].lstrip().lower().startswith(
             ('<!doctype html', '<html')
         ):
-            return markup.tree_of(said)
+            # fetched first all the same: a browser doesn't say where it was passed on to
+            self.tree = (
+                self._after_running()
+                if self.run
+                else webpage.tidy(markup.tree_of(said), self.address)
+            )
+        else:
+            self.tree = webpage.tidy(self._from_text(reply, said), self.address)
+
+    def _after_running(self) -> Node:
+        with tempfile.TemporaryDirectory(
+            prefix='idaios-browser-', ignore_cleanup_errors=True
+        ) as profile:
+            out = self._program(*browser.command(web.as_sent(self.address), profile))
+        if len(out) > web.MOST_PAGE:
+            raise DocumentError('is too large to show')
+        return webpage.tidy(markup.tree_of(out.decode('utf-8', 'replace')), self.address, ran=True)
+
+    def _fault(self, said: str) -> str:
+        return 'cannot be read: the browser failed' + (
+            f' ({said.strip().splitlines()[-1][:200]})' if said.strip() else ''
+        )
+
+    def _from_text(self, reply: web.Reply, said: str) -> Node:
         # Not AsciiDoc: a page of it could ask for the files here.
         name = reply.address.partition('?')[0]
         if format_of(name) == 'Markdown' and not needs('Markdown'):
@@ -156,14 +184,41 @@ class Gallery:
         return keep(data, 'picture'), size
 
 
+@dataclass
+class Visit:
+    """A page that a window has shown, and where you were in it."""
+
+    addresses: set[str]
+    address: str
+    run: bool
+    top: tuple[int, int] | None = None
+    spot: tuple[tuple[int, int], int] | None = None
+    doc: WebPage | None = None  # until there are KEPT later ones
+    gallery: Gallery | None = None
+    rows: list[Row] = field(default_factory=list)
+    drawings: dict[str, SVG] = field(default_factory=dict)  # the rows depend on their sizes
+
+    def drop(self) -> None:
+        if self.doc and self.gallery:
+            self.doc.close()
+            self.gallery.close()
+        for drawing in self.drawings.values():
+            drawing.close()
+        self.doc = self.gallery = None
+        self.rows, self.drawings = [], {}
+
+
 class WebWindow(FormattedWindow):
     fixed = "A web page can't be changed.  MARK, COPY and PASTE take text from it."
 
-    def __init__(self, address: str, wake: Callable[[], object]) -> None:
+    def __init__(self, address: str, wake: Callable[[], object], run: bool = False) -> None:
         self.addresses = {address}
+        self.run = run  # the page's programs, and those of pages its links lead to
         self.gallery = Gallery(False, wake)
         self.laid_at = self.took = 0.0
         self.asked_for: pygame.Rect | None = None  # the region given for it
+        self.called = ''  # by a link's target, which later links to the same one look for
+        self.behind: list[Visit] = []  # the pages before this one
         super().__init__('', wake, title=address)
 
     @property
@@ -171,13 +226,56 @@ class WebWindow(FormattedWindow):
         return self.pad.title
 
     def read(self) -> None:
-        self.doc = WebPage(self.address, self.wake)
+        self.doc = WebPage(self.address, self.wake, self.run)
 
     def read_again(self) -> bool:
         """The page may have changed: there is no telling without asking."""
         self._forget()
         self.read()
         return True
+
+    def close(self) -> None:
+        super().close()
+        for visit in self.behind:
+            visit.drop()
+
+    # -------------------------------------------------------------- from page to page
+    def go_on(self, address: str, anchor: str, run: bool) -> None:
+        """Show another page in this window."""
+        v = self.active
+        spot = self.places.of(v.line), v.col
+        visit = Visit(self.addresses, self.address, self.run, self.here(), spot)
+        visit.doc, visit.gallery, visit.rows = self.doc, self.gallery, self.shown
+        visit.drawings = {k: p for k, p in self.pictures.items() if isinstance(p, SVG)}
+        for src in visit.drawings:
+            del self.pictures[src]  # or they are closed
+        self.behind.append(visit)
+        for visit in self.behind[:-KEPT]:
+            visit.drop()
+        self._put_down()
+        self._show(Visit({address}, address, run))
+        self.anchor = anchor
+
+    def go_back(self) -> bool:
+        if not self.behind:
+            return False
+        self._forget()
+        self._show(self.behind.pop())
+        return True
+
+    def _show(self, visit: Visit) -> None:
+        self.addresses, self.run = visit.addresses, visit.run
+        self.pad.title = visit.address
+        self.anchor, self.start, self.spot = '', None, None
+        self.show_rows([Row('Reading ...')])
+        self.start, self.spot = visit.top, visit.spot
+        if visit.doc and visit.gallery:
+            self.doc, self.gallery = visit.doc, visit.gallery
+            self.pictures.update(visit.drawings)
+            self.show_rows(visit.rows)
+        else:
+            self.gallery = Gallery(False, self.wake)
+            self.read()
 
     def _forget(self) -> None:
         super()._forget()
@@ -197,6 +295,10 @@ class WebWindow(FormattedWindow):
         return super().news()
 
     # -------------------------------------------------------------- the rows
+    def measure(self, dm) -> None:
+        if not (self.doc.opened.is_set() and self.doc.file):  # that gets another window soon
+            super().measure(dm)
+
     def _count(self) -> int:
         return super()._count() + len(self.gallery.got)
 

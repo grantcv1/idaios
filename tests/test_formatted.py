@@ -61,7 +61,8 @@ def reading(d):
     def settled():
         d.dm.draw()
         pics = [p for p in win.pictures.values() if p]
-        return win.laid_for and all(p.opened.is_set() and not p._jobs for p in pics)
+        laid_out = win.laid_for and win.laid_for[2] == win.ready()
+        return laid_out and all(p.opened.is_set() and not p._jobs for p in pics)
 
     assert d.wait(settled)
     d.dm.draw()

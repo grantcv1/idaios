@@ -19,7 +19,8 @@ In the window
   It can't be changed. What you see isn't what is in the file.
 
 Links
-  They are underlined. With the cursor on one, Return goes where it leads:
+  They are underlined. A click on one goes where it leads, and so does
+  Return with the cursor on it:
     to a place in the same file
     to another file, formatted if it can be. Shift+F9 and the right mouse
       button open its text

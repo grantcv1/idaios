@@ -18,22 +18,26 @@ In the window
   A page can't be changed. MARK and COPY take text from it.
 
 Links
-  They are underlined. With the cursor on one, Return goes where it leads,
-  and so do Shift+F9 and the right mouse button:
+  They are underlined. A click on one opens it, and so does Return with the
+  cursor on it. It leads:
     to another place in the page
-    to another page, in a window of its own. EXIT (F11) closes it, and you
-      are back where you were. A page that is still open isn't fetched
-      again: the link goes back to its window
+    to another page, in the same window, or in a new one if the link asks
+      for that (its target)
     to a picture or a PDF, in the window for those (HELP PICTURES)
     for a mail address, the address appears at the lower right
-  Shift+F9 and the right mouse button also open an address that stands in
-  a file, in mail or in what a command wrote.
+  Backspace goes back to the page before, at the place where you were. So
+  does BACK on the DM line. EXIT (F11) closes the window.
+  Shift+F9 and the right mouse button open the page in a window of its own.
+  They also open an address that stands in a file, in mail or in what a
+  command wrote. A page that is still open isn't fetched again for them:
+  they go to its window.
 
 What it doesn't do
   Run JavaScript, the programs in a page. Articles, manuals and most news
-  can do without. A site that is a program itself, such as a map or a mail
-  service, comes up empty, or says that it needs JavaScript. It needs a
-  browser: see HELP BORROW, or HELP WIN on a PC.
+  can do without. If a page comes up empty, or says that it needs
+  JavaScript, BROWSE runs it (HELP BROWSE). A site that is a program
+  itself, such as a map or a mail service, needs a real browser: see
+  HELP BORROW, or HELP WIN on a PC.
   Forms, logging in, films and sound.
 
 What a page can do
@@ -48,4 +52,4 @@ Extensions to Aegis
   don't know of it. But the // in front of a web address is from Apollo:
   Tim Berners-Lee, who made the web, is quoted as having copied it.
 
-See also: CV, MARKDOWN, PICTURES, BORROW, DM_EDIT
+See also: BROWSE, CV, MARKDOWN, PICTURES, BORROW, DM_EDIT

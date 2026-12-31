@@ -144,7 +144,7 @@ MENU = [*AEGIS, '-c', 'mail -menu -here']
 OWN_ENV = {'IDAIOS_DM', 'IDAIOS_PAD'}
 
 #: Commands whose (x,y) point is a place on the screen, not in a pad.
-SCREEN_POINT = {'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'WDF', 'WG', 'WM'}
+SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'WDF', 'WG', 'WM'}
 
 
 #: What CP may be given for the Aegis shell.

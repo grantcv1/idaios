@@ -57,15 +57,16 @@ Everything is a pad, and the same keys work in all of them:
   pages, `/text/` searches a PDF, dragging over its text marks it for COPY, and the DM commands `ZOOM` and `TURN`,
   or the keys + - F W and T, change how you see it. EDIT opens an SVG file as text.
 * **Markdown and AsciiDoc, formatted** (extension): READ and `cv` show `.md` and `.adoc` files with
-  their headings, lists, tables, links and pictures. Return follows a link. EDIT, the right mouse button and
+  their headings, lists, tables, links and pictures. A click or Return follows a link. EDIT, the right mouse button and
   Shift+F9 open the text; with both windows open, SAVE brings the formatted one up to date. `HELP MARKDOWN` has the rest.
 
   ![A Markdown file, formatted and as text](formatted.png)
 
 * **Web pages** (extension): READ and `cv` take a web address too, and show the page as text in a pad,
-  with its links and pictures and no toolbar. Return, or the right mouse button, opens a link in a window of its
-  own, and EXIT goes back. It runs no JavaScript and keeps no cookies, so sites that are programs still need a
-  browser. `HELP WEB` has the rest.
+  with its links and pictures and no toolbar. A click or Return opens a link, in the same window or a new one, as
+  the link asks, and Backspace goes back. The right mouse button always opens a window of its own. It keeps no cookies and runs no JavaScript. For a page that needs it, `browse` (extension)
+  has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. Sites that are
+  programs, such as a map, still need a real browser. `HELP WEB` and `HELP BROWSE` have the rest.
 
   ![Two web pages in windows](web.png)
 
