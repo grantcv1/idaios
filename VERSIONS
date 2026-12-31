@@ -57,3 +57,4 @@
 0.66 A directory opens as its index.md or index.adoc too (HELP CV)
 0.67 Directory types: CV shows a directory of notes as a page, and you can add types (HELP TYPES)
 0.68 CRD -TYPE makes a directory of a type; CRTY, INTY, LTY and DLTY look after the types (HELP TYPES)
+0.69 Each command where Aegis had it: CV, CE, LO, SHUT and others on the DM line or with XDMC; CPO (HELP XDMC)

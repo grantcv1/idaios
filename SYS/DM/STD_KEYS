@@ -29,7 +29,7 @@ kd R5S  wc -q ke                            # ABORT
 kd ^Y   pw; wc -q ke
 kd ^N   wc -q ke
 kd R6   wh ke                               # HOLD
-kd R6S  help dm_keys ke                     # HELP
+kd R6S  cv /SYS/HELP/DM_KEYS.HLP ke         # HELP
 kd LB   tn ke                               # NEXT WNDW
 kd ^TAB tn ke
 kd ^TABS tni ke                              # next icon
@@ -44,8 +44,8 @@ kd PAUSE  icon ke
 kd PAUSES tni ke                             # next icon
 kd ^D   links ke                            # the window with ~/links, and away (ours)
 kd ^F   rs ke
-kd PRTSCS  cpscr ke                         # a picture of the screen in ~/screens
-kd ^PRTSC  cpscr ke
+kd PRTSCS  cpo cpscr ke                     # a picture of the screen in ~/screens
+kd ^PRTSC  cpo cpscr ke
 
 # --- moving the cursor and the pad
 kd L8   au ke

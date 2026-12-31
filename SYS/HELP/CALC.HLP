@@ -4,7 +4,7 @@ A pocket calculator in a window, with keys to click or type.
 
   [region] CALC
 
-A DM command: on the DM line (press CMD, F1) or typed in a shell pad. The
+A DM command: type it on the DM line (press CMD, F1). The
 cursor goes to the calculator. EXIT (F11) closes it, ICON (Ctrl+I) makes an
 icon of it that keeps its numbers, and CALC goes back to it where it is.
 
@@ -41,7 +41,7 @@ very small numbers, the power of ten stands at the right. Error means there
 is no answer, or none below ten to the 100th; CE/C goes on from there.
 
 Examples
-  $ calc
+  Command: calc
   Command: (900,200)dr; (1150,600) calc
 
 Extensions to Aegis

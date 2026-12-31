@@ -32,6 +32,7 @@ from . import clipboard, dark, editpad, keys, login, settings, status, tryout
 from .calcwin import Calculating
 from .commands import AEGIS, DESKTOP_SWITCH, IN_A_WINDOW, MENU, Ask, Commands, DMError
 from .completing import Choices, Completing, Search
+from .cpo import Job, Jobs
 from .draw import Drawing
 from .editpad import Mark, Pad, PadError
 from .keycard import CTRL, SHIFT, KeyCard
@@ -72,6 +73,7 @@ class DisplayManager(
     WindowManager,
     Commands,
     Completing,
+    Jobs,
     Viewing,
     Reading,
     Calculating,
@@ -140,7 +142,9 @@ class DisplayManager(
         self.colors = 0  # windows given a colour so far
         self.cur: Window | None = None  # the window (or icon) the cursor is in
         self.last: Window | None = None  # the one before it (TLW)
-        self.source: Window | None = None  # the shell an XDMC command came from
+        self.source: Window | Job | None = None  # the shell an XDMC command came from
+        self.source_folder = ''  # and the directory that shell was in
+        self.jobs: list[Job] = []  # what CPO started
         # the key that is down, and since when
         self.key_down: tuple[int | None, float] = (None, 0.0)
         self.card = KeyCard()  # what the DM keys do, while Ctrl or Shift is held
@@ -165,7 +169,7 @@ class DisplayManager(
         self.alarms = alarm.Listener(lambda: self.state != 'login', self._wake)
         self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
         self.asking: tuple[Ask, Callable[[], object]] | None = None
-        self.waiting_commands: list[tuple[Window, str]] = []
+        self.waiting_commands: list[tuple[Window | Job, str]] = []
         self.mask_dm = False
 
         self.marks: list[Mark] = []
@@ -581,6 +585,7 @@ class DisplayManager(
         self.buffers.clear()
         self.clipboard.forget()
         self.env.clear()
+        self.end_jobs()
         self.waiting_commands.clear()
         self.late.clear()
 
@@ -735,6 +740,7 @@ class DisplayManager(
                 continue
             cmds, win.transcript.dm_commands = win.transcript.dm_commands, []
             self.waiting_commands += [(win, c) for c in cmds]
+        self.jobs_news()
         for win in ended:
             typing = self.focus == 'dm'
             self.remove_window(win)
@@ -746,8 +752,9 @@ class DisplayManager(
             and not (self.asking or self.band or self.lending or self.away)
         ):
             self.source, line = self.waiting_commands.pop(0)
+            self.source_folder = getattr(line, 'folder', '')
             self.execute(line)
-            self.source = None
+            self.source, self.source_folder = None, ''
             self.settle()
             self.dirty = True
         self.open_late()

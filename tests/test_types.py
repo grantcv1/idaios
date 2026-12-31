@@ -91,7 +91,7 @@ def test_half_a_wildcard_and_a_pipe_do_no_harm(kits, tmp_path):
 # ------------------------------------------------------------------ its page
 def test_cv_shows_the_page_that_the_script_writes(start, kits):
     d = start()
-    d.type("cv 'my kit'\n")
+    d.type("xdmc cv 'my kit'\n")
     assert d.wait(lambda: d.dm.formatted_window)
     win = reading(d)
     assert isinstance(win, TypeWindow) and d.lines[0] == 'Kit one'
@@ -330,7 +330,7 @@ def test_a_directory_of_notes_lists_them_by_their_first_lines(start, tmp_path):
         (notes / name).write_text(text)
         os.utime(notes / name, (1.7e9 - n * 86400,) * 2)
     d = start()
-    d.type("cv 'my notes'\n")
+    d.type("xdmc cv 'my notes'\n")
     assert d.wait(lambda: d.dm.formatted_window)
     reading(d)
     said = '\n'.join(d.lines)

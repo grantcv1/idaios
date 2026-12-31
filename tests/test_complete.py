@@ -162,8 +162,10 @@ def test_a_name_with_a_newline_is_never_typed(here, tmp_path):
 
 # ------------------------------------------------------------------ commands and topics
 def test_a_command(here, tmp_path):
-    assert tab(here, 'keyc')[0] == 'keycard '
-    assert tab(here, 'KEYC')[0] == 'KEYCARD '
+    assert tab(here, 'lcn')[0] == 'lcnode '
+    assert tab(here, 'LCN')[0] == 'LCNODE '
+    assert tab(here, 'keyc') == ('keyc', [])  # the DM's
+    assert tab(here, 'xdmc keyc')[0] == 'xdmc keycard '
     (tmp_path / 'com').mkdir()
     (tmp_path / 'com' / 'zebra').write_text('args x\n')
     assert tab(here, 'ld; zeb') == ('ld; zebra ', [])

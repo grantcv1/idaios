@@ -167,7 +167,7 @@ A link can also stand for a web address. CV and k{READ} then show the page, and 
 
 ```
 $ «crl apollo https://en.wikipedia.org/wiki/Apollo_Computer»
-$ «cv apollo»
+Command: «cv apollo»
 ```
 
 ### Keeping the Links You Use Most {.ext}

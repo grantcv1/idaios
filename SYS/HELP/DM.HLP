@@ -40,7 +40,7 @@ with 6x10, about 100 columns by 27 lines; on an ordinary monitor, SCALE
 1 with 7x13, and on a small sharp one (15 inches at 1920x1080, say)
 SCALE 2. Both commands take effect at once and are kept in
 ~/user_data/dm/settings for next time. SCALE alone only shows the
-current size. Both also work at the $ prompt.
+current size.
 
 Sideways panels: dm turns the picture to match the console's own
 rotation (the uConsole's panel is upright underneath). If it comes out
@@ -70,5 +70,5 @@ Extensions to Aegis
   BORROW and SHUT -POWEROFF; one DM for a panel and a monitor; pads rescued
   after a crash.
 
-See also: DM_COMMANDS, DM_KEYS, DM_WINDOWS, DM_EDIT, ASIDE, BORROW, CE, CV, FONT, LO,
-          SCALE, SHUT, VERSION
+See also: DM_COMMANDS, DM_KEYS, DM_WINDOWS, DM_EDIT, ASIDE, BORROW, CE, CV, FONT,
+          LO, SCALE, SHUT, VERSION

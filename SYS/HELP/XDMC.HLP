@@ -2,9 +2,40 @@ XDMC (EXECUTE_DM_COMMAND)                                   IdaiOS help
 
 Run a Display Manager command from the shell.
 
-  XDMC dm_command
+  XDMC dm_command [arguments]
 
-Only works in an IdaiOS shell pad.
+The shell works on things: files, directories, programs and nodes. The DM
+works on the screen: windows, pads, the cursor and the keys. Each has its own
+commands. The DM's are typed on the DM line (press CMD, F1), and XDMC is how a
+shell or a script gives one. HELP DM_COMMANDS lists them.
+
+A name starts from the shell's working directory. Wildcards go to the DM as
+they are, and it doesn't know them, so give one name at a time. For several,
+if there are no blanks in the names:
+
+  eon
+  for f in ^"ld ?*.c -c"
+    xdmc cv ^f
+  endfor
+
+The shell takes off the quotes around a name. The DM puts the words together
+again, so xdmc cv 'my notes' works. A name with a ' a ; or a @ in it needs
+quotes for the DM as well: xdmc cv "'a;b'"
+
+The other way round, CPO and CP on the DM line run a shell command, without a
+window or in one of its own.
+
+If you would rather type cv at the $ prompt, make a script of that name in
+your own ~/com with this line in it:  xdmc cv "^1"
 
 Examples
+  $ xdmc cv notes.txt
   $ xdmc lo
+  $ xdmc icon pad0000
+
+Extensions to Aegis
+  When you type a DM command at the $ prompt, the shell says where it is and
+  what to type. Aegis only had no such command there. LINK is a Linux program
+  too, so for that you are told only if you give it fewer than two names.
+
+See also: DM_COMMANDS, CE, CV, SCRIPTS

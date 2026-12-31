@@ -3,7 +3,7 @@
 The shell keeps it (``aegis/tree.py``) and sends the rows; this draws them.  As in Mentor
 Graphics' tools, whatever the mouse does becomes a command that is typed for you, so that
 the transcript tells the whole story and can be run again.  Looking around (SEL, OPD, CLD,
-CV) runs at once.  A command that changes files waits at the prompt for Return.
+XDMC CV) runs at once.  A command that changes files waits at the prompt for Return.
 
 The boxes are NETMAP's: a plain one can be opened, a filled one is open.
 """
@@ -11,14 +11,16 @@ The boxes are NETMAP's: a plain one can be opened, a filled one is open.
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass
 from typing import NamedTuple
 
 import pygame
 
-from ..aegis import wild
+from ..aegis import names, wild
 from ..aegis.complete import SHELL, spell
+from ..aegis.dmnames import for_xdmc
 from ..aegis.node import local_node
 from ..aegis.regex import AegisRegexError
 from ..aegis.tree import as_typed
@@ -28,11 +30,11 @@ STEP = 3  # columns to the right for each level
 TO_NAME = 18  # dots from the left of a directory's box to its name
 STARTS_DRAG = 4  # dots that a hand moves without meaning to
 #: Commands that take the selected names when they are given none, and run at once.
-ABOUT_NAMES = {'SEL', 'OPD', 'CLD', 'CV', 'CE', 'CATF'}
+ABOUT_NAMES = {'SEL', 'OPD', 'CLD', 'CATF'}
 #: These change files.  Return first writes the names out; the next one does it.
 DELETES = {'DLF', 'DLT', 'DLL'}
 #: What clicks type.  They may come faster than the shell gets through them.
-LOOKING = {'wd', 'sel', 'unsel', 'opd', 'cld', 'cv', 'ce'}
+LOOKING = {'wd', 'sel', 'unsel', 'opd', 'cld', 'xdmc cv', 'xdmc ce'}
 MOVES = {'MVF', 'CPF', 'CPT', 'CHN', 'CPL'}
 
 
@@ -154,10 +156,20 @@ class TreePane:
         """What Return and a second click do."""
         row = self.rows[i]
         if row.kind == 'file':
-            verb = 'cv'
-        else:
-            verb = 'cld' if row.kind == 'open' and row.full == self.wd else 'wd'
+            return self.show('cv', [row])
+        verb = 'cld' if row.kind == 'open' and row.full == self.wd else 'wd'
         return f'{verb} {self.word(row)}'
+
+    def show(self, verb: str, rows: list[Row]) -> str:
+        """CV or CE of these names.  They are the DM's commands, for one name each."""
+        lines = []
+        wd, nd = self.where()
+        home = names.to_aegis(os.path.expanduser('~'))  # the DM's ~, whatever ND says
+        for row in rows:
+            self.word(row)  # refuses a name with a control character in it
+            name = as_typed(row.full, wd, nd if nd == home else '')
+            lines.append(f'xdmc {verb} {for_xdmc(name)}')
+        return '; '.join(lines)
 
     def filled_in(self, line: str) -> tuple[str, bool]:
         """A line with the names that it leaves out, and whether to wait for another Return.
@@ -167,6 +179,8 @@ class TreePane:
             return self.open_or_read(self.here), False
         verb, names = words[0].upper(), [w for w in words[1:] if not w.startswith('-')]
         rows = self.selected or [self.rows[self.here]]
+        if verb == 'XDMC' and len(names) == 1 and names[0].upper() in ('CV', 'CE'):
+            return self.show(names[0], rows), False
         some = [self.word(r) for r in rows]
         if verb in ABOUT_NAMES | DELETES and not names and '-off' not in line.lower():
             return ' '.join([words[0], *some, *words[1:]]), verb in DELETES
@@ -328,6 +342,12 @@ def draw_tree_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple) -> None:
             pygame.draw.line(s, ink, (x + 11, at), (x + 26, at))
 
 
+def _verb(line: str) -> str:
+    """The command in a line, with the DM's that follows XDMC."""
+    words = line.lower().split()
+    return ' '.join(words[: 2 if words[:1] == ['xdmc'] else 1])
+
+
 def before(win: ShellWindow) -> list[str]:
     """The commands that the shell is still at, or has yet to do."""
     return win.in_pad.lines[:-1] + ([] if win.at_prompt else win.inp.history[-1:])
@@ -385,7 +405,7 @@ class TreeMouse:
             return True
         row = tree.rows[i]
         if button == 3:
-            self.tree_enter(win, f'cv {tree.word(row)}')
+            self.tree_enter(win, tree.show('cv', [row]))
             return True
         area = self.parts(win)[1]
         left = tree.name_x(row, area, self.font.w)
@@ -400,7 +420,7 @@ class TreeMouse:
 
     def tree_enter(self, win: ShellWindow, line: str) -> None:
         """Type a command for a click, unless a program would get it instead of the shell."""
-        if any(b.partition(' ')[0] not in LOOKING for b in before(win)):
+        if any(_verb(b) not in LOOKING for b in before(win)):
             self.dm_output = 'A command is still running in this window.'
             return
         self.dm_output = ''
@@ -551,7 +571,7 @@ class TreeMouse:
         rows = [r for r in win.tree.selected if r.kind == 'file' or verb.lower() == 'cv']
         if not rows or self.focus != 'pad' or win.in_pad.lines != [''] or not win.at_prompt:
             return False
-        self.tree_enter(win, ' '.join([verb.lower(), *(win.tree.word(r) for r in rows)]))
+        self.tree_enter(win, win.tree.show(verb.lower(), rows))
         return True
 
     def tree_names(self) -> str:

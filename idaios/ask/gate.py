@@ -96,7 +96,6 @@ EACH_TIME = {
     'SALVOL',
     'SET',
     'SH',
-    'SHUT',
     'SIGP',
     'SOURCE',
     'UCTNODE',

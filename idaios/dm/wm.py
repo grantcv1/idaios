@@ -628,27 +628,19 @@ class WindowManager:
 
     # -------------------------------------------------------------- help
     def cmd_help(self, cmd: Command) -> None:
-        """HELP [topic]: a page in the help window.  The shell's HELP hands
-        its text over in a file (-FILE name title)."""
+        """A page in the help window.  The shell's HELP hands its text over in a file
+        (-FILE name title)."""
         from ..aegis.commands import help as pages
+        from .cpo import not_here
 
-        if '-FILE' in cmd.options and cmd.args:
-            path, title = cmd.args[0], ' '.join(cmd.args[1:])
-            if not pages.is_handover(path):
-                raise DMError("HELP -FILE is for the shell's HELP command")
-            with open(path, encoding='utf-8', errors='replace') as f:
-                text = f.read()
-            os.unlink(path)
-        elif '-SEARCH' in cmd.options or '-S' in cmd.options:
-            if not cmd.args:
-                raise DMError('say what to look for: HELP -SEARCH rename files')
-            title, text = 'SEARCH', pages.search_text(' '.join(cmd.args))
-        else:
-            topics = cmd.args or ['HELP']
-            title = ' '.join(topics).upper()
-            text, missing = pages.help_text(topics)
-            if missing:
-                raise DMError(f'no help for "{missing[0]}"')
+        if '-FILE' not in cmd.options or not cmd.args:
+            raise DMError(not_here('HELP'))
+        path, title = cmd.args[0], ' '.join(cmd.args[1:])
+        if not pages.is_handover(path):
+            raise DMError("HELP -FILE is for the shell's HELP command")
+        with open(path, encoding='utf-8', errors='replace') as f:
+            text = f.read()
+        os.unlink(path)
         pad = Pad(
             'edit',
             text.rstrip('\n').split('\n'),

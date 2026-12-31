@@ -157,7 +157,9 @@ def test_every_name_fits_the_smallest_screen_and_is_a_key(dm):
 
 
 def test_the_standard_definitions_are_known_without_a_file_of_ones_own(dm):
-    assert not keys.user_keys_path().exists() and dm.keys.standard['R6S'] == 'help dm_keys'
+    assert (
+        not keys.user_keys_path().exists() and dm.keys.standard['R6S'] == 'cv /SYS/HELP/DM_KEYS.HLP'
+    )
 
 
 def test_it_has_the_colours_of_its_window(dm):

@@ -2,9 +2,11 @@ CV (CREATE_VIEW)                                            IdaiOS help
 
 Open a file to read in a pad.
 
-  CV pathname ...
+  CV pathname
 
-Typed in a shell pad, or on the DM line (READ, F9, asks for the name).
+A DM command: press READ (F9), which asks for the name, or type it on the DM
+line (CMD, F1). From a shell: xdmc cv name. A name starts from the shell's
+working directory.
 The pad scrolls, searches, marks and copies like any other, but can't be
 changed; the legend shows R. Ctrl+M (RO) turns it into an edit pad.
 EXIT (F11) closes it.
@@ -29,13 +31,13 @@ with blanks in it is found there too, but not in a longer pathname.
 [ext] On an address, of the web or with file:, they open the page.
 
 Examples
-  $ cv /etc/hosts
-  $ cv ~/site
+  Command: cv /etc/hosts
+  Command: cv ~/site
+  $ xdmc cv /etc/hosts
 
 Extensions to Aegis
-  Typing CV at the $ prompt, and giving it wildcards or several names. In
-  Aegis it was a DM command only: XDMC CV name from a shell. Shift+F9 is
-  Aegis's Shift+READ, but that took the name from the cursor on, not all of it.
+  Shift+F9 is Aegis's Shift+READ, but that took the name from the cursor on,
+  not all of it.
   Pictures, SVG drawings and PDFs: Aegis's CV showed only text.
   Markdown, AsciiDoc and HTML files, formatted.
   Web pages, and directories, with their index page or the page of their

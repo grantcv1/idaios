@@ -116,7 +116,7 @@ $ «csr -a ~/bin»
 If you write commands, write help for them. x{} A help page is a plain text file with a name in capitals that ends in `.HLP`. Put it in `~/user_data/help`. This makes a page for the command `greet`: i{help!writing pages}
 
 ```
-$ «ce ~/user_data/help/GREET.HLP»
+Command: «ce ~/user_data/help/GREET.HLP»
 ```
 
 From then on, `help greet` shows it, and `help -search` finds it.
@@ -170,7 +170,7 @@ Two more DM commands go with it. INV shows the windows white on black, and BGC m
 
 ## Setting Up the Key Card {.ext}
 
-The key card shows when you hold CTRL or SHIFT. x{} KEYCARD changes that, on the DM line or at the `$` prompt: i{KEYCARD command} i{key card!setting up}
+The key card shows when you hold CTRL or SHIFT. x{} KEYCARD changes that, on the DM line: i{KEYCARD command} i{key card!setting up}
 
 !table(keycardopts | Options of KEYCARD)
 

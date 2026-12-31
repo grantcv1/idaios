@@ -7,7 +7,7 @@ The key card: what the DM keys do, on the screen.
 Hold Ctrl or Shift down by itself and the card shows along the bottom of the
 screen until you let go. HELP DM_KEYS says what is on it. KEYCARD alone shows
 the card to stay, and the next KEYCARD sends it away. Shift+F6 does the same.
-It is a DM command: on the DM line (press CMD, F1) or typed in a shell pad.
+It is a DM command: type it on the DM line (press CMD, F1).
 
   -HOLD keys   The keys that bring the card up while they are held: CTRL,
                SHIFT, ALT, or more than one of them. ALT is the left Alt.
@@ -31,9 +31,9 @@ while you hold Ctrl. An empty line is a key that does nothing, so it is free
 for a definition of yours (HELP DM_KEYS, "Changing a key").
 
 Examples
-  $ keycard -off                 only when I ask, with Shift+F6
-  $ keycard -hold ctrl -wait 1   not with Shift, and later
-  $ keycard -pad k0              the keypad too
+  Command: keycard -off                 only when I ask, with Shift+F6
+  Command: keycard -hold ctrl -wait 1   not with Shift, and later
+  Command: keycard -pad k0              the keypad too
 
 The settings are kept for next time, on this node.
 

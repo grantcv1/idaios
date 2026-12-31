@@ -160,10 +160,10 @@ The shell you are talking to is now on node 32D8. The window is the same, its tr
 
 !fig(crp | A Shell on Another Node, and a File Opened From It | f_crp.png | 5.0in)
 
-Type LO, or press CTRL/Z, to come back: x{}
+Press CTRL/Z to come back.
 
 ```
-$ «lo»
+$ <CTRL/Z>
 Back on //node_7ffa.
 ```
 
@@ -386,13 +386,13 @@ $ «prf -read»
 
 ## Copying the Screen to a File
 
-CPSCR, for COPY_SCREEN, makes a picture of the screen. i{CPSCR command} i{screen!picture of} i{pictures of the screen} Give it on the DM line, so that the command isn't in the picture. Press k{CMD} and type:
+CPSCR, for COPY_SCREEN, makes a picture of the screen. i{CPSCR command} i{screen!picture of} i{pictures of the screen} CPO on the DM line runs a shell command without a window, so that the command isn't in the picture. i{CPO command} Press k{CMD} and type:
 
 ```
-Command: «cpscr»
+Command: «cpo cpscr»
 ```
 
-The picture is a PNG file x{} in the directory `screens` in your home, with the node and the time in its name. x{} SHIFT/Print Screen and CTRL/Print Screen do the same. x{} You can also give a name: `cpscr ~/desk`. At the `$` prompt CPSCR works too, and then you see the command in the picture.
+The picture is a PNG file x{} in the directory `screens` in your home, with the node and the time in its name. x{} SHIFT/Print Screen and CTRL/Print Screen do the same. x{} You can also give a name: `cpo cpscr ~/desk`. At the `$` prompt you type CPSCR without CPO, and then the command is in the picture.
 
 Your home is the same from every node, so a picture of one node's screen is there on all the others at once. Print it with PRF, or send it to somebody.
 
@@ -556,12 +556,12 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 * The network code, the password, -AT and -LOGIN in CTNODE, and telling the other nodes. In Aegis you gave a name and a node ID, and the nodes on a ring trusted each other.
 * UCTNODE taking a node out everywhere. In Aegis it removed the name from one node's list.
 * LCNODE's lists of containers, silent nodes, and nodes not added yet, and what LCNODE -ME shows.
-* LO to leave a process on another node (in Aegis you used CTRL/Z), and CP CRP.
+* CP CRP.
 * EDIT, READ and HELP opening on your own screen while you work on another node.
 * CHHDIR changing a link and telling every node. In Aegis it changed your home in a registry that the nodes shared.
 * mDNS, ssh, sshfs and `/net` underneath.
 * In MAIL, all of the options, the numbered files, the questions at k{EXIT}, drafts, mail that waits for a node, and the mailbox as a sign of unread mail. The mail window too, all of it. Its short commands, and CTRL with SHIFT to write them out, are as in the programs of Mentor Graphics.
-* CPSCR making PNG files, naming them itself, -R, and CPSCR as a DM command with keys. In Aegis it wrote files called GMF and GPR, which only Apollo's programs could read, and you typed CPO /COM/CPSCR on the DM line. WIN -COPY.
+* CPSCR making PNG files, naming them itself, -R, and its keys. In Aegis it wrote files called GMF and GPR, which only Apollo's programs could read. WIN -COPY.
 * BACKUP, all of it. In Aegis, somebody typed WBAK every night.
 * In WBAK and RBAK, a folder as the tape, finding the right backup without its number, -BEF and lists of versions in RBAK, incremental backups that go by what is on the tape, and tar as the format. In Aegis a file `backup_history` in each directory said when it was last saved, and RBAK needed the number of the backup.
 * In PRF, finding printers by itself, printing through another node without being told, part of a printer's name, PDF files and pictures, -SIDES, and -READ and -CANCEL outside the `PRF>` prompt. In Aegis a print server ran on a node with a printer, and you named the printer unless it was called P. The name `startup.prf` is from the manuals of 1988.

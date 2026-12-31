@@ -236,7 +236,7 @@ Make the directory, and then the file: i{example scripts}
 
 ```
 $ «crd ~/com»
-$ «ce ~/com/greet»
+Command: «ce ~/com/greet»
 ```
 
 Type these lines, and press k{EXIT}:

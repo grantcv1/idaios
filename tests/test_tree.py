@@ -127,7 +127,7 @@ def test_two_quick_clicks_open_a_link_to_a_web_page(dm, monkeypatch):
     assert next(r for r in dm.dm.cur.tree.rows if r.name == name).kind == 'file'
     click(dm, name)
     click(dm, name)
-    assert said(dm, 'cv page') and dm.wait(lambda: opened == ['https://x.y/z'])
+    assert said(dm, 'xdmc cv page') and dm.wait(lambda: opened == ['https://x.y/z'])
 
 
 def test_a_click_types_nothing_into_a_program(dm):
@@ -258,7 +258,7 @@ def test_the_right_button_opens_a_directory_in_a_window_of_its_own(dm):
     first = dm.dm.cur
     click(dm, 'box', button=3)
     assert dm.wait(lambda: dm.dm.cur is not first and dm.dm.cur.tree and 'a.txt' in names(dm))
-    assert '$ cv box' in first.transcript.lines
+    assert '$ xdmc cv box' in first.transcript.lines
 
 
 def test_edit_and_read_take_the_selected_name(dm):
@@ -267,7 +267,7 @@ def test_edit_and_read_take_the_selected_name(dm):
     said(dm, 'sel z.txt')
     dm.key(driver.F[10])
     assert dm.wait(lambda: dm.dm.cur is not shell and dm.lines[:1] == ['z.txt'])
-    assert '$ ce z.txt' in shell.transcript.lines and not dm.dm.cur.pad.readonly
+    assert '$ xdmc ce z.txt' in shell.transcript.lines and not dm.dm.cur.pad.readonly
 
 
 def test_edit_asks_for_a_name_when_none_is_selected(dm):

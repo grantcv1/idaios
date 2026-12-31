@@ -190,7 +190,7 @@ def test_it_is_a_window_like_the_others(d):
     dm.draw()
     assert win.icon and win.icon_label() == 'CALC'
     dm.show(shell)
-    d.type('calc\n')
+    d.type('xdmc calc\n')
     assert d.wait(lambda: dm.cur is win and win.on_screen)
     assert shown(d) == '42' and len(dm.windows) == 2
     d.cmd('(100,100)dr; (500,700) calc')

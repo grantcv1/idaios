@@ -4,20 +4,22 @@ Read a web page that needs JavaScript.
 
   BROWSE address
   BROWSE pathname      a page in a file, or a directory's index.html
-  BROWSE               the page in this window, on the DM line only
-  BROWSE -HERE         the link or address under the cursor, likewise
+  BROWSE               the page in this window
+  BROWSE -HERE         the link or address under the cursor
+
+A DM command: type it on the DM line (press CMD, F1).
 
 CV shows a web page as the server sends it (HELP WEB). Some pages are only
 a program that makes the page, and come up empty. BROWSE lets a browser run
 the programs first, out of sight, and shows what came of it in the same
 kind of window. Everything in the window works as with CV.
 
-  $ browse hackaday.com
-  $ browse ~/site/index.html
+  Command: browse hackaday.com
+  Command: browse ~/site/index.html
 
 https:// in front may be left out; a file of that name comes first. BROWSE
 takes some seconds longer than CV, so try CV first. When a page there has
-nothing to read, type BROWSE on the DM line, with the cursor in its window.
+nothing to read, type BROWSE alone, with the cursor in its window.
 CV and the address go back.
 A link in such a window is opened with BROWSE too, and Backspace goes back.
 

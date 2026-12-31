@@ -121,8 +121,10 @@ def test_link_to_the_name_selected_in_a_tree(start, tmp_path):
 
 def test_what_link_can_not_do(start):
     d = start()
+    assert d.prompt()
+    d.type('help cv\n')
+    assert d.wait(lambda: len(d.dm.windows) == 2)
     for line, said in (
-        ('help cv', None),
         ('link', 'go to its window first'),
         ('link -x', 'say LINK'),
         ('links now', 'takes nothing after it'),

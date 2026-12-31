@@ -4,7 +4,7 @@ Unread mail, Wi-Fi, Bluetooth, battery and the time, at the lower right.
 
   STATUS [-ON | -OFF] [-12 | -24]
 
-A DM command: on the DM line (press CMD, F1) or typed in a shell pad.
+A DM command: type it on the DM line (press CMD, F1).
 Alone it gives the numbers, for example:  WiFi 64%  BT 3  Bat 81%
 After the battery, + is charging and AC is on power but not charging.
 
@@ -32,8 +32,8 @@ that isn't connected while the node is on a cable.
 These are kept for next time.
 
 Examples
-  $ status
-  $ status -24
+  Command: status
+  Command: status -24
 
 Extensions to Aegis
   All of it. In the 1987 manuals that window held messages only, and

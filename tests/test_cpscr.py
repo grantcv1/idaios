@@ -22,13 +22,20 @@ def start(tmp_path, monkeypatch):
     pygame.quit()
 
 
+def shoot(d, line):
+    """On the DM line, by way of CPO.  Until the DM has said what came of it."""
+    d.dm.dm_output = ''
+    d.cmd('cpo ' + line)
+    assert d.wait(lambda: d.dm.dm_output and not d.dm.jobs), line
+
+
 def dots(surface):
     return pygame.image.tobytes(surface, 'RGB')
 
 
-def test_dm_line_gives_a_png_without_the_command_in_it(start, tmp_path):
+def test_cpo_gives_a_png_without_the_command_in_it(start, tmp_path):
     d = start()
-    d.cmd('cpscr ~/shot')
+    shoot(d, 'cpscr ~/shot')
     assert d.dm.dm_output == 'Screen copied to ~/shot.png'
     raw = (tmp_path / 'shot.png').read_bytes()
     assert raw.startswith(b'\x89PNG')
@@ -42,22 +49,23 @@ def test_dm_line_gives_a_png_without_the_command_in_it(start, tmp_path):
 def test_picture_is_never_written_over_unasked(start, tmp_path):
     d = start()
     (tmp_path / 'shot.png').write_text('mine')
-    d.cmd('cpscr ~/shot.png')
+    shoot(d, 'cpscr ~/shot.png')
     assert 'already exists' in d.dm.dm_output
     assert (tmp_path / 'shot.png').read_text() == 'mine'
-    d.cmd('cpscr ~/shot.png -r')
+    shoot(d, 'cpscr ~/shot.png -r')
     assert (tmp_path / 'shot.png').read_bytes().startswith(b'\x89PNG')
     assert [p.name for p in tmp_path.glob('shot*')] == ['shot.png']
 
 
 def test_without_a_name_and_from_the_keys(start, tmp_path):
     d = start()
-    d.cmd('cpscr')
+    shoot(d, 'cpscr')
     (made,) = (tmp_path / 'screens').iterdir()
     assert made.name.startswith('screen_4e0_') and made.suffix == '.png'
     for mod in (SHIFT, CTRL):
         made.unlink()
         d.key(pygame.K_PRINTSCREEN, mod)
+        assert d.wait(lambda: any((tmp_path / 'screens').iterdir()))
         (made,) = (tmp_path / 'screens').iterdir()
 
 
@@ -70,13 +78,19 @@ def test_key_card_can_be_in_the_picture(start, tmp_path):
 
 def test_uconsole_picture_is_upright_and_as_large_as_the_panel(start, tmp_path):
     d = start(**UCONSOLE)
-    d.cmd('cpscr ~/shot')
+    shoot(d, 'cpscr ~/shot')
     assert pygame.image.load(tmp_path / 'shot.png').get_size() == (1280, 720)
+
+
+def test_it_is_not_a_command_of_the_dm(start, tmp_path):
+    d = start()
+    d.cmd('cpscr ~/shot')
+    assert 'is a shell command' in d.dm.dm_output and not (tmp_path / 'shot.png').exists()
 
 
 def test_inverse_is_for_black_and_white(start, tmp_path):
     d = start()
-    d.cmd('cpscr ~/shot -inv')
+    shoot(d, 'cpscr ~/shot -inv')
     assert 'MONO -ON' in d.dm.dm_output and not (tmp_path / 'shot.png').exists()
     d.cmd('mono -on')
     plain, turned = dots(cpscr.picture(d.dm)), dots(cpscr.picture(d.dm, inverse=True))

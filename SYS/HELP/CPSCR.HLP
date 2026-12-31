@@ -6,7 +6,8 @@ Copy the screen to a file, as a picture.
 
 The picture is a PNG file, so other programs can show it, PRF can print it
 and Facebook takes it. It is upright and dot for dot the size of the screen,
-also on the uConsole. CV shows it (HELP PICTURES). If the name doesn't end in .png, CPSCR adds that.
+also on the uConsole. CV shows it (HELP PICTURES). If the name doesn't end
+in .png, CPSCR adds that.
 
   pathname   [ext] Without it, the picture gets a name with the node and the
              time in it, in ~/screens. CPSCR says which. If your home is
@@ -18,11 +19,12 @@ also on the uConsole. CV shows it (HELP PICTURES). If the name doesn't end in .p
              leaves it alone and says so.
 
 Typed at the $ prompt, the command is in the picture too. To keep it out,
-give it on the DM line (press CMD, F1), or by its keys:
+run it without a window: on the DM line (press CMD, F1) with CPO in front,
+or by its keys, which do that:
 
-  Command: cpscr ~/screens/desk
+  Command: cpo cpscr ~/screens/desk
 
-  Shift+Print Screen, Ctrl+Print Screen    [ext] the same as CPSCR alone
+  Shift+Print Screen, Ctrl+Print Screen    [ext] the same as cpo cpscr
 
 Hold the Ctrl key until the key card shows, then press Print Screen, and the
 card is in the picture. The uConsole has no Print Screen; use the DM line.
@@ -34,7 +36,7 @@ Taking pictures to Windows
   Windows and shows it there (HELP WIN).
 
 [ext] If the node for the file takes a while to answer, you can go on. The
-picture is of the screen as it was when you gave the command.
+picture is of the screen as it was when CPSCR started, a moment after the key.
 
 CPSCR can't take a picture of a program that has borrowed the whole screen,
 such as a browser.
@@ -42,7 +44,7 @@ such as a browser.
 Extensions to Aegis
   PNG files: Aegis wrote a GMF file, or a GPR bitmap of a color screen, for
   its own programs. A picture without a name, the .png, -R, the keys, and
-  not waiting for a node, and CPSCR on the DM line, where Aegis had
-  CPO /COM/CPSCR. Aegis's -APPEND and -GPR belong to its kinds of file and are not here.
+  not waiting for a node. Aegis's -APPEND and -GPR belong to its kinds of
+  file and are not here.
 
-See also: MONO, PRF, WIN
+See also: CPO, MONO, PRF, WIN
