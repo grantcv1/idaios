@@ -372,6 +372,22 @@ def test_another_node_is_never_waited_for_and_keeps_its_names(far):  # noqa: F81
     assert row[3] == '//node_32d8/home/grant/plan' and row[7] == '32d8'
 
 
+def test_what_is_typed_ahead_waits_while_the_shell_looks_for_the_home(
+    far,  # noqa: F811
+    tmp_path,
+    monkeypatch,
+):
+    """As WSAVE's windows do at log-in, while the node with the home is off."""
+    sshfs = tmp_path / 'bin' / 'sshfs'
+    sshfs.write_text('#!/bin/sh\nsleep 1\necho does not answer >&2; exit 1\n')
+    d = driver.make(tmp_path, monkeypatch)
+    d.dm.execute("(0,0)dr; (900,600) cp -wd /tmp; wc -s; es 'opd'; en")
+    win = d.dm.cur
+    assert d.wait(lambda: win.tree) and d.prompt()
+    assert win.transcript.lines[-1] == '$ opd' and win.transcript.partial_text == '$ '
+    d.dm.end_session()
+
+
 def test_what_goes_to_another_node_is_copied():
     pane = TreePane()
     pane.wd = pane.nd = '/user/g'
