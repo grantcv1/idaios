@@ -61,3 +61,4 @@
 0.70 A closed directory opens again in the tree; LINK name address; links say what is wrong with them (HELP LINKS)
 0.71 A node that is off is waited for once, not each time; the DM says when it is back (HELP NETWORK)
 0.72 EDFONT draws the icons, also a directory type's, and ICON -C picks one; Ctrl+E leaves the transcript alone (HELP EDFONT)
+0.73 BROWSE on every node with a screen: the installer offers Chromium (HELP BROWSE)
