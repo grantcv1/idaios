@@ -140,9 +140,11 @@ class Arg(str):
         self.raw = (
             raw if raw is not None else ''.join('@' + c if c in '?%*[]{}=@~\\' else c for c in text)
         )
-        # A leading "*" means "read names from this file", not a wildcard.
+        # A leading "*" means "read names from this file", not a wildcard.  In an address
+        # a % is for a letter that addresses can't have.
         self.wild = (
             not text.startswith('-')
+            and not names.file_name(text)
             and not self.raw.startswith('*')
             and wild.has_wildcards(self.raw)
         )

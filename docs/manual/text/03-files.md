@@ -66,15 +66,17 @@ To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9.
 
 ### Reading Web Pages
 
-k{READ} and CV take a web address as well as a file name. The page opens as text in a pad, as in f{web}, and you scroll, search and copy in it as in any other. x{} i{web pages} i{addresses on the web}
+k{READ} and CV take a web address as well as a file name. The page opens in a pad, as in f{web}, and you scroll, search and copy in it as in any other. x{} i{web pages} i{addresses on the web}
 
 ```
 $ «cv https://en.wikipedia.org/wiki/Apollo_Computer»
 ```
 
-!fig(web | Two Web Pages in Windows | f_web.png | 5.0in)
+!fig(web | A Page From the Web, and One in a Directory | f_web.png | 5.0in)
 
 Click on a link, or put the cursor on it and press RETURN. The page it leads to opens in the same window, or in a new one if the link asks for that. BACKSPACE goes back to the page before, at the place where you were, and k{EXIT} closes the window. To keep both pages in view, point at the link and press the right mouse button: the page then opens in a window of its own. The right mouse button also opens an address that stands in a file or in a message. x{} i{links, following}
+
+The page has its own colors, columns and boxes, as far as a pad can show them. The letters are the pad's, in one size, and where the window is too narrow, columns go below each other. Make the window wider, and they are side by side again. i{style sheets} i{CSS}
 
 What the page is about comes first, and its menus are at the end. CV doesn't run the programs that a page may have in it. If a page comes up empty, use BROWSE instead: x{} i{BROWSE command} i{JavaScript}
 
@@ -83,6 +85,24 @@ $ «browse hackaday.com»
 ```
 
 Chrome, Chromium or Edge then runs the page out of sight, and what comes of it opens in the same kind of window. A site that you work in, such as a map or your mail, still needs a real browser. `help web` and `help browse` have the rest.
+
+### Reading Pages That Are Files
+
+A directory that has a file `index.html` in it opens as that page with CV and k{READ}. OPD shows its files, and so does the right mouse button on its name. x{} i{index.html file} i{directories!shown as a page}
+
+```
+$ «cv ~/site»
+$ «opd ~/site»
+```
+
+A browser has an address for a file too, which begins with `file:`. You can type it wherever a file name goes. With three slashes the file is on the node you are on. After two comes the name of a node: x{} i{file: addresses} i{addresses of files}
+
+```
+$ «cv file:///home/grant/site/index.html»
+$ «cv file://node_7ffa/user/grant/site/index.html»
+```
+
+A page from the web can't lead you to a file here. Only your own files and what you type can.
 
 ## Editing a File
 
@@ -342,7 +362,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * CE and CV at the `$` prompt, with several names and wildcards. In Aegis they were DM commands.
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown, AsciiDoc and HTML files shown formatted, and following their links with a click or RETURN.
-* Web pages in windows, links that lead to them, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
+* Web pages in windows with their style sheets, a directory's `index.html` shown as its page, addresses with `file:`, links that lead to them, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * OPD, CLD, SEL and UNSEL, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.

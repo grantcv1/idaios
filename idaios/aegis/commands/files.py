@@ -491,7 +491,7 @@ def cmd_crl(ctx: Ctx) -> int:
     for k in range(0, len(p.rest), 2):
         link, res = p.rest[k], p.rest[k + 1]
         lpath = ctx.path(link, new_link=True)
-        target = names.drive_path(str(res))
+        target = names.drive_path(names.file_name(str(res)) or str(res))
         if target.startswith(('//', '~', '/SYS')) or names.is_user_name(target):
             typed, target = target, ctx.path(target)
             home = None if typed.startswith('//') else names.through_user(target)

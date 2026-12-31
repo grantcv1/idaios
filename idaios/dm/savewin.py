@@ -99,7 +99,7 @@ def files_in(line: str) -> list[str]:
     out = []
     for cmd in commands_in(line):
         name = ' '.join(cmd.args)
-        if cmd.name in ('CE', 'CV') and not is_address(name):
+        if cmd.name in ('CE', 'CV', 'BROWSE') and not is_address(name):
             out.append(name)
         elif cmd.name == 'CP':
             folder, _, program = split_cp(cmd.words)
@@ -288,6 +288,8 @@ class Saving:
         if not path or '\n' in path or win.pad.new_file or win.pad.mail:
             return ''  # help, an alarm, a draft, or a pad that was never saved
         name = quoted(names.to_aegis(path))
+        if isinstance(win, FormattedWindow) and win.run:
+            return f'browse {name}'
         if isinstance(win, (PictureWindow, FormattedWindow)):
             return f'cv {name}'
         if not win.pad.readonly:
