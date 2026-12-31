@@ -115,6 +115,20 @@ def test_capitals_count_only_if_a_name_has_them(here, files):
     assert tab(here, 'catf read') == ('catf reader ', [])
 
 
+def test_names_with_dashes(here, files):
+    files(**{'plan-a': '', 'plan-b': '', 'to_do': '', 'x\u2013y': '', 'Net-Plan': ''})
+    assert tab(here, 'catf pl') == ('catf plan-', ['plan-a', 'plan-b'])
+    assert tab(here, 'catf plan-b') == ('catf plan-b ', [])
+    assert tab(here, 'catf to-') == ('catf to_do ', [])
+    assert tab(here, 'catf x-') == ('catf x\u2013y ', [])
+    assert tab(here, 'catf net_') == ('catf Net-Plan ', [])
+
+
+def test_a_dash_as_typed_comes_first(here, files):
+    files(**{'a-1': '', 'a_2': ''})
+    assert tab(here, 'catf a-') == ('catf a-1 ', [])
+
+
 def test_names_with_a_dot_only_when_it_is_typed(here):
     assert '.secret' not in tab(here, 'ld ./')[1]
     assert tab(here, 'ld .s') == ('ld .secret ', [])
@@ -172,6 +186,7 @@ def test_help_takes_topics(here):
 def test_nodes_and_their_files(net, tmp_path):
     place = Place(str(tmp_path), str(tmp_path))
     assert tab(place, 'crp -on //node_9') == ('crp -on //node_9e00/', [])
+    assert tab(place, 'crp -on //node-9') == ('crp -on //node_9e00/', [])
     assert tab(place, 'ld //')[1] == ['node_7ffa/', 'node_9e00/']
     assert tab(place, 'catf //node_9e00/etc/m') == ('catf //node_9e00/etc/motd ', [])
 

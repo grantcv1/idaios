@@ -30,6 +30,8 @@ FOR_DIRECTORIES = {'WD', 'ND', 'WORKING_DIRECTORY', 'NAMING_DIRECTORY', 'CD', 'C
 PEOPLE = 1000
 #: Windows's own directories, which WSL puts on the PATH: thousands of files, slow to list.
 ON_WINDOWS = re.compile('/mnt/[a-z]/')
+#: What is easily taken for a dash.  A node is node-7ffa to Linux and node_7ffa here.
+DASHES = str.maketrans(dict.fromkeys('_\u2010\u2011\u2012\u2013\u2014\u2212', '-'))
 
 
 class Syntax:
@@ -203,11 +205,16 @@ def complete(line: str, col: int, place: Place) -> Completion | None:
 
 def _beginning(leaf: str, found: Iterable[str]) -> list[str]:
     """The names that begin with ``leaf``; if there are none, those that do but for
-    capitals.  Names with a dot in front only if it was typed.  Never one with a
-    newline or another control character: typed in a shell, it would run what follows."""
+    capitals and the kind of dash.  Names with a dot in front only if it was typed.
+    Never one with a newline or another control character: typed in a shell, it would
+    run what follows."""
     every = {n for n in found if n.isprintable() and (leaf[:1] == '.' or n[:1] != '.')}
     exact = [n for n in every if n.startswith(leaf)]
-    return sorted(exact or [n for n in every if n.lower().startswith(leaf.lower())])
+    return sorted(exact or [n for n in every if _alike(n).startswith(_alike(leaf))])
+
+
+def _alike(name: str) -> str:
+    return name.lower().translate(DASHES)
 
 
 def _look(word: Word, place: Place) -> tuple[str, str, Iterable[str]]:
@@ -235,8 +242,8 @@ def _files(head: str, leaf: str, place: Place, only_directories: bool) -> list[s
         found = {name: True for d in (path, names.beside_user_root(path)) for name in _names(d)}
     else:
         with os.scandir(path) as entries:
-            fits = re.compile(re.escape(leaf), re.I).match
-            found = {e.name: _is_dir(e) for e in entries if fits(e.name)}
+            typed = _alike(leaf)
+            found = {e.name: _is_dir(e) for e in entries if _alike(e.name).startswith(typed)}
     if head == '/':  # names that Linux doesn't have
         found |= dict.fromkeys(('SYS', names.USER_ROOT.name, names.LOCAL_ROOT.name), True)
     return [n + '/' * d for n, d in found.items() if d or not only_directories]
@@ -278,14 +285,16 @@ def _commands(leaf: str, place: Place) -> list[str]:
     if place.syntax is DM_LINE:
         return _in_case_of(leaf, (n for n in dm_entries() if n.isalpha()))
     load_commands()
-    out = _in_case_of(leaf, COMMANDS)
+    out, typed = _in_case_of(leaf, COMMANDS), _alike(leaf)
     for rule in place.search:
         try:
             folder = place.path(rule)
             if ON_WINDOWS.match(folder + '/'):
                 continue
             with os.scandir(folder) as entries:
-                out += [e.name for e in entries if e.name.startswith(leaf) and _runs(e, rule)]
+                out += [
+                    e.name for e in entries if _alike(e.name).startswith(typed) and _runs(e, rule)
+                ]
         except OSError:
             continue  # the shell passes over it too
     return out
