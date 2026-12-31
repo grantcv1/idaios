@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import TextIO
 
 from .. import DN_HOME
-from ..net import mount
+from ..net import away, mount
 from . import dmnames, names, wild
 from .expr import ExprError, evaluate, to_text
 from .parser import (
@@ -932,17 +932,23 @@ class Shell:
             out.append(names.drive_path(s))
         return out
 
-    def go_home(self, who: str) -> None:
+    def go_home(self, who: str, first: bool = False) -> None:
         """Start where the account lives, on whichever node that is, as an
-        Apollo did.  If that node is off, start in the home on this one."""
+        Apollo did.  If that node is off, start in the home on this one.  That is said
+        when it is found out and in the ``first`` shell after log-in, not in each one."""
+        node = names.account_node()
         try:
             home = names.account_home()
             os.chdir(home)
         except OSError as exc:
+            if node and away.is_off(node) and not away.to_be_said(node) and not first:
+                return
             why = str(exc) if isinstance(exc, names.NameError_) else (exc.strerror or '').lower()
             self.report(who, f'{why}.  Starting in {names.to_aegis(self.cwd)}')
             return
         except KeyboardInterrupt:  # no need to wait for a node that you know is off
+            if node:
+                away.went(node)  # nor in the next shell
             self.report(who, f'quit.  Starting in {names.to_aegis(self.cwd)}')
             return
         self.cwd = self.nd = home

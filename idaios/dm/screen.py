@@ -27,6 +27,7 @@ import pygame.freetype
 from .. import DN_HOME, __version__, alarm, borrow
 from ..aegis.node import local_node
 from ..mail.watch import Watch
+from ..net.away import Watch as Away
 from ..net.roll import Roll
 from . import clipboard, dark, editpad, keys, login, settings, status, tryout
 from .calcwin import Calculating
@@ -166,6 +167,7 @@ class DisplayManager(
         self.status = status.Status()  # the indicators at the lower right
         self.mail = Watch()  # mail as it arrives
         self.cable = Roll()  # who leaves the cable
+        self.nodes_off = Away()
         self.alarms = alarm.Listener(lambda: self.state != 'login', self._wake)
         self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
         self.asking: tuple[Ask, Callable[[], object]] | None = None
@@ -251,7 +253,12 @@ class DisplayManager(
             )
         ):
             return
-        news = self.cable.news() if self.mail.news.empty() else self.mail.news.get_nowait()
+        for told in (self.mail.news, self.nodes_off.news):
+            if not told.empty():
+                news = told.get_nowait()
+                break
+        else:
+            news = self.cable.news()
         if news:
             self.dm_output = news
             self.dirty = True
@@ -1122,6 +1129,7 @@ def run(
     dm.status.start()
     dm.mail.start()
     dm.cable.start()
+    dm.nodes_off.start()
     dm.alarms.start()
     try:
         loop(dm, screenshot, screenshot_after, started)

@@ -43,7 +43,12 @@ Home directories
   moves it, for every node.
 
   When the node your account lives on is off, a shell on another node
-  says so and starts in the home on that node instead.
+  starts in the home on that node instead. [ext] The first one says so, and
+  those you open after it don't repeat it. The DM says when the node is
+  back, and then new shells start in your home again.
+
+  If that node will be off for long, move your home to the node you are at:
+  CHHDIR /local_user/<name>. The other doesn't have to be on for it.
 
 For whoever looks after the nodes
   /user/<name> is a link on each node. The homes themselves are in
@@ -74,8 +79,11 @@ How it works
   the PC:  sudo systemctl disable --now idaios-doors
 
 When a node doesn't answer
-  Names on a node that is switched off fail after some ten seconds, and work
-  again when it is back.
+  The first name you use on a node that is switched off fails after some ten
+  seconds. [ext] From then on the node is known to be off, and names on it
+  fail at once, also in new shells and after you have shut this node down.
+  The DM looks for it every ten seconds and says when it is back. Without the
+  DM, a command has a quick look itself, once in twenty seconds.
 
   [ext] The DM doesn't stand still meanwhile. It says "Waiting for //node_9e00"
   and you go on working. READ, EDIT, SAVE, CPSCR and the others finish by
@@ -99,7 +107,8 @@ Extensions to Aegis
   containers as nodes, the map (NETMAP), network codes and passwords to add a
   node, telling the other nodes, choosing cable or Wi-Fi, the messages
   about who leaves the cable, reaching a PC, going on with your work while a
-  node doesn't answer, and mDNS, ssh and /net underneath.
+  node doesn't answer, remembering that it is off, and mDNS, ssh and /net
+  underneath.
   /local_user and the links in /user are not in the 1987 manuals; they are a
   custom that an Apollo user remembers. In the manuals a home could be any
   directory on any node, as in //node/name. Here /local_user is Linux's

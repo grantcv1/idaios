@@ -8,7 +8,7 @@ import shlex
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from . import peers, wire
+from . import away, peers, wire
 from .peers import NetError
 
 
@@ -68,7 +68,9 @@ def ask(node_id: str, argv: list[str], timeout: float = 10, data: str = '', sinc
         raise NetError(f'//node_{node_id} does not answer') from None
     except OSError as exc:
         raise NetError(f'cannot run ssh: {exc.strerror}') from None
-    return answer(node_id, r.returncode, r.stdout, r.stderr, since)
+    said = answer(node_id, r.returncode, r.stdout, r.stderr, since)
+    away.came(node_id)
+    return said
 
 
 def answer(node_id: str, code: int, out: str, err: str = '', since: str = '0.5'):
