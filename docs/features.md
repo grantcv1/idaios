@@ -56,7 +56,7 @@ Everything is a pad, and the same keys work in all of them:
 * **Pictures, SVG drawings and PDFs in a window** (extension): READ and `cv` show them too. PgDn goes through the
   pages, `/text/` searches a PDF, dragging over its text marks it for COPY, and the DM commands `ZOOM` and `TURN`,
   or the keys + - F W and T, change how you see it. EDIT opens an SVG file as text.
-* **Markdown and AsciiDoc, formatted** (extension): READ and `cv` show `.md` and `.adoc` files with
+* **Markdown, AsciiDoc and HTML, formatted** (extension): READ and `cv` show `.md`, `.adoc` and `.html` files with
   their headings, lists, tables, links and pictures. A click or Return follows a link. EDIT, the right mouse button and
   Shift+F9 open the text; with both windows open, SAVE brings the formatted one up to date. `HELP MARKDOWN` has the rest.
 
@@ -67,6 +67,7 @@ Everything is a pad, and the same keys work in all of them:
   the link asks, and Backspace goes back. The right mouse button always opens a window of its own. It keeps no cookies and runs no JavaScript. For a page that needs it, `browse` (extension)
   has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. Sites that are
   programs, such as a map, still need a real browser. `HELP WEB` and `HELP BROWSE` have the rest.
+  `CRL` makes a link to a web address (extension): `crl idaios https://idaios.org`, and `cv idaios` shows the page.
 
   ![Two web pages in windows](web.png)
 

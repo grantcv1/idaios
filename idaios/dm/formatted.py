@@ -1,6 +1,6 @@
-"""Windows on Markdown and AsciiDoc files as they are meant to be read.
+"""Windows on Markdown, AsciiDoc and HTML files as they are meant to be read.
 
-An extension.  CV, and so READ, opens a .md or .adoc file in such a window; everything
+An extension.  CV, and so READ, opens a .md, .adoc or .html file in such a window; everything
 else, EDIT and CV -HERE among it, opens it as the text that it is.  The pad in the
 window has what is shown (see ``markup.py``) and not what is in the file, so it can
 never be changed or saved.  The commands for it are in ``reader.py``.
@@ -17,7 +17,7 @@ from urllib.parse import unquote
 import pygame
 
 from ..aegis import names
-from . import markup
+from . import markup, web, webpage
 from .document import SVG, Document, DocumentError, Job, Picture, kind_of
 from .editpad import Pad, PadError, read_text, stamp_of
 from .look import HOLE
@@ -30,23 +30,30 @@ ENDINGS = {
     '.markdown': 'Markdown',
     '.adoc': 'AsciiDoc',
     '.asciidoc': 'AsciiDoc',
+    '.html': 'HTML',
+    '.htm': 'HTML',
+    '.xhtml': 'HTML',
 }
 NOT_THE_TEXT = 'This is how the file reads.  EDIT (F10) opens its text.'
-PROGRAMS = {'Markdown': 'cmark-gfm', 'AsciiDoc': 'asciidoctor'}  # and the Ubuntu package
+PROGRAMS = {'Markdown': 'cmark-gfm', 'AsciiDoc': 'asciidoctor'}  # and the Ubuntu packages
 
 _FRONT_MATTER = re.compile(r'\A---[ \t]*\n(.*?\n)---[ \t]*(?:\n|\Z)', re.S)
 _ELSEWHERE = re.compile(r'[A-Za-z][A-Za-z0-9+.-]*:')  # https:, mailto:
 
 
 def format_of(path: str) -> str | None:
-    """'Markdown', 'AsciiDoc' or None.  Unlike a picture they can only be told by name."""
+    """'Markdown', 'AsciiDoc', 'HTML' or None.  Unlike a picture they can only be told by name."""
     return ENDINGS.get(os.path.splitext(path)[1].lower())
 
 
 def needs(what: str) -> str:
     """What to say when its program is missing, or ''."""
-    program = PROGRAMS[what]
-    return '' if shutil.which(program) else f'To see it formatted: sudo apt install {program}'
+    program = PROGRAMS.get(what)
+    return (
+        ''
+        if not program or shutil.which(program)
+        else f'To see it formatted: sudo apt install {program}'
+    )
 
 
 class Formatted(Document):
@@ -57,7 +64,14 @@ class Formatted(Document):
             text = read_text(self.path).replace('\r\n', '\n')
         except PadError as exc:
             raise DocumentError(str(exc)) from None
-        asciidoc = format_of(self.path) == 'AsciiDoc'
+        kind = format_of(self.path)
+        if kind == 'HTML':
+            # its letters by the rules for a page from the web, which sent no word on them
+            data = text.encode('utf-8', 'surrogateescape')
+            said = web.Reply('', 'text/html', '', data, False).text()
+            self.tree = webpage.tidy(markup.tree_of(said))
+            return
+        asciidoc = kind == 'AsciiDoc'
         html = self._asciidoc() if asciidoc else self._markdown(text)
         self.tree = markup.tree_of(html.decode('utf-8', 'replace'))
 
@@ -194,7 +208,8 @@ class FormattedWindow(EditWindow):
         return False
 
     def layout_for(self, cell: tuple[int, int]) -> markup.Layout:
-        return markup.Layout(self.size_of, cell)
+        html = format_of(self.pad.path) == 'HTML'
+        return (webpage.WebLayout if html else markup.Layout)(self.size_of, cell)
 
     def says(self, problem: str) -> str:
         return f'This file {problem}.'

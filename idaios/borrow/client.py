@@ -115,7 +115,22 @@ class Client:
         if not data:
             raise Gone
 
-    code = 0
+    code: int | None = None  # what the program ended with, once the runner has said it
+
+    def last_words(self) -> int:
+        """It is over.  Show what the runner said, and the program's status."""
+        try:
+            while self.code is None:  # it may have said it while we were busy
+                self.receive()
+        except Gone:
+            pass
+        if self.code is None:  # it went without a word, or before it knew this pad
+            why = f'{self.name} is gone.  {runtime()}/sway.log may say why.'
+            self.said.append(refusal().read_text() if refusal().exists() else why)
+            self.code = 1
+        for line in self.said:
+            print(line)
+        return self.code
 
     # ------------------------------------------------------------------ the start
     def start(self) -> int | None:
@@ -245,9 +260,7 @@ class Client:
         except Gone:
             if self.prompting:
                 print()
-            for line in self.said:
-                print(line)
-            return self.code
+            return self.last_words()
 
 
 def main() -> int:

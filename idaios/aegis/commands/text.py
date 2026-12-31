@@ -17,6 +17,7 @@ import time
 from collections.abc import Iterator
 
 from .. import regex
+from ..names import why_not
 from ..opts import parse, split_at_marker
 from ..shell import ERROR, FALSE, OK, Arg, Ctx, ShellError, command
 from .files import expand_all
@@ -256,7 +257,7 @@ def cmd_lamf(ctx: Ctx) -> int:
                             m.path, encoding='utf-8', errors='replace', newline=''
                         )
                     except OSError as exc:
-                        ctx.err(f'"{m.shown}" - {exc.strerror.lower()}')
+                        ctx.err(f'"{m.shown}" - {why_not(m.path, exc.strerror.lower())}')
                         st = ERROR
                         continue
                     opened.append(f)

@@ -75,7 +75,7 @@ def _one_dir(ctx: Ctx, arg: Arg) -> str:
     if not os.path.isdir(path):
         if os.path.exists(path):
             raise ShellError(f'"{arg}" - not a directory')
-        raise ShellError(f'"{arg}" - name not found')
+        raise ShellError(f'"{arg}" - {names.why_not(path, "name not found")}')
     return path
 
 
@@ -476,7 +476,10 @@ def cmd_cv(ctx: Ctx) -> int:
 def cmd_browse(ctx: Ctx) -> int:
     if len(ctx.args) != 1 or ctx.args[0].startswith('-'):
         raise ShellError('needs one web address')
-    address = str(ctx.args[0]).replace('@', '@@').replace("'", "@'")
+    address = str(ctx.args[0])
+    if not re.match('https?://', address, re.I):  # a link of that name comes first
+        address = names.web_link(ctx.path(ctx.args[0])) or address
+    address = address.replace('@', '@@').replace("'", "@'")
     if not ctx.shell.dm_command(f"BROWSE '{address}'"):
         raise ShellError('not running under the IdaiOS Display Manager')
     return OK

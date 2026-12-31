@@ -10,17 +10,18 @@ changed; the legend shows R. Ctrl+M (RO) turns it into an edit pad.
 EXIT (F11) closes it.
 
 [ext] A picture, an SVG drawing or a PDF is shown as one (HELP PICTURES).
-[ext] A Markdown or AsciiDoc file is shown formatted: headings, lists,
-tables and pictures instead of the marks for them (HELP MARKDOWN).
+[ext] A Markdown, AsciiDoc or HTML file is shown formatted: headings,
+lists, tables and pictures instead of the marks for them (HELP MARKDOWN).
 [ext] A directory opens in a window of its own, as a tree with a shell
 under it (HELP OPD).
 [ext] A web address shows the page: cv https://idaios.org (HELP WEB).
+[ext] So does the name of a link that leads to one (HELP CRL).
 
 Shift+F9, or the right mouse button, reads the file whose name is under
 the cursor, for instance in an LD listing. The name is looked up in the
 directory that LD listed, then in the shell's working directory. A name
 with blanks in it is found there too, but not in a longer pathname.
-[ext] They show a Markdown or AsciiDoc file as its text.
+[ext] They show a Markdown, AsciiDoc or HTML file as its text.
 [ext] On a web address, in any pad, they open the page.
 
 Examples
@@ -31,7 +32,7 @@ Extensions to Aegis
   Aegis it was a DM command only: XDMC CV name from a shell. Shift+F9 is
   Aegis's Shift+READ, but that took the name from the cursor on, not all of it.
   Pictures, SVG drawings and PDFs: Aegis's CV showed only text.
-  Markdown and AsciiDoc files, formatted.
+  Markdown, AsciiDoc and HTML files, formatted.
   Web pages, and directories.
 
 See also: CE, MARKDOWN, OPD, PICTURES, WEB, DM_EDIT, DM_KEYS

@@ -1168,7 +1168,8 @@ class Commands:
             path = self.file(name) if readonly else self.path(name)
         else:
             raise DMError(f'{cmd.name} needs a pathname')
-        if self.missing is not None and not os.path.exists(path):  # CE would make a new one
+        there = os.path.exists(path) or names.web_link(path)
+        if self.missing is not None and not there:  # CE would make a new one
             raise DMError(f'"{name}" - name not found')
         here = '-HERE' in cmd.options
         region = None if here else self.region_for(cmd)
@@ -1187,11 +1188,16 @@ class Commands:
         region: pygame.Rect | None = None,
         anchor: str = '',
     ) -> None:
-        """In a window of the kind that shows it.  ``formatted`` is for Markdown and AsciiDoc,
-        and ``anchor`` a place in one."""
+        """In a window of the kind that shows it.  ``formatted`` is for Markdown, AsciiDoc
+        and HTML, and ``anchor`` a place in one."""
         names.reach(path)
         if readonly and os.path.isdir(path):
             self.open_directory(path, region)
+            return
+        if address := names.web_link(path):
+            if not readonly:
+                raise DMError(f'"{name}" - is a link to a web page.  READ (CV) shows it')
+            self.open_web(address, region, again=formatted)
             return
         kind = kind_of(path)
         if kind == 'svg' and not readonly:

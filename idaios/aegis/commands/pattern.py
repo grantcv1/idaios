@@ -12,6 +12,7 @@ from collections.abc import Iterable
 from typing import TextIO
 
 from .. import regex, wild
+from ..names import why_not
 from ..opts import parse, split_at_marker
 from ..shell import ERROR, FALSE, OK, Arg, Ctx, ShellError, command
 from .files import expand_all
@@ -29,7 +30,7 @@ def _inputs(ctx: Ctx, names: list[Arg] | None) -> Iterable[tuple[wild.Match | No
         try:
             f = open(m.path, encoding='utf-8', errors='replace', newline='')  # noqa: SIM115
         except OSError as exc:
-            ctx.err(f'"{m.shown}" - {exc.strerror.lower()}')
+            ctx.err(f'"{m.shown}" - {why_not(m.path, exc.strerror.lower())}')
             continue
         with f:
             yield m, f

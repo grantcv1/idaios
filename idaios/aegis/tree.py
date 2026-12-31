@@ -143,6 +143,8 @@ class Tree:
                 what = 'link'
                 # what is on another node is taken for a directory: asking could mean waiting
                 kind = 'dir' if names.leads_away(path) or os.path.isdir(path) else 'file'
+                if names.web_link(path):
+                    kind = 'file'  # something to read
                 try:
                     name += ' -> ' + names.leads_to(path)
                 except OSError:

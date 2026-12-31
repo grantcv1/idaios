@@ -298,7 +298,8 @@ class Printing:
                             data = f.read(queue.LARGEST + 1)
                             changed = os.fstat(f.fileno()).st_mtime
                     except OSError as exc:
-                        raise ShellError(f'"{m.shown}" - {(exc.strerror or "").lower()}') from None
+                        why = names.why_not(m.path, (exc.strerror or '').lower())
+                        raise ShellError(f'"{m.shown}" - {why}') from None
                     self.send(data, names.to_aegis(m.path), changed, place)
             except (ShellError, PrintError) as exc:
                 self.ctx.err(str(exc))

@@ -51,3 +51,4 @@
 0.54 The DM goes on while a node doesn't answer; at the $, Ctrl+Q stops the wait (HELP NETWORK)
 0.56 OPD: a directory at the top of a shell, where clicks and drags type the commands (HELP OPD)
 0.58 Lines typed ahead go to the program that reads them, or wait for the $ (HELP DM_EDIT)
+0.60 HTML files are shown as pages (HELP MARKDOWN), and CRL makes links to web addresses (HELP CRL)
