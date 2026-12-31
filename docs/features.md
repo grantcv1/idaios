@@ -23,7 +23,7 @@ else than they did in Aegis.
   groups `(a b c)` and derived names (`=` and `@1`).
 * **About 75 commands**, including `LD`, `WD`, `ND`, `CATF`, `CPF`, `CPT`,
   `MVF`, `CHN`, `CRD`, `CRF`, `CRL`, `DLF`, `DLT`, `DLL`, `FPAT`, `CHPAT`, `ED`, `EDSTR`,
-  `PST`, `SIGP`, `LLKOB`, `ULKOB`, `SALVOL`, `DATE`, `LVOLFS`, `ACL`, `HELP`, the variable and
+  `PST`, `SIGP`, `LLKOB`, `ULKOB`, `MTVOL`, `SALVOL`, `DATE`, `LVOLFS`, `ACL`, `HELP`, the variable and
   flag built-ins, and `LO` / `SHUT` / `XDMC` to talk to the DM. Command names
   ignore case. Anything else runs as a Linux program (extension); `/bin/sh`
   drops into a Linux shell in the same pad (extension).
@@ -399,6 +399,11 @@ start-up file; on the DM line that is an extension.
 running process, so `ulkob -f` offers to end the process instead, and asks first (an extension; Aegis
 took only the lock). `salvol` checks a disk that isn't mounted, writes nothing while it looks, and
 asks before it repairs. Checking first, and checking the image of a disk in a file, are extensions.
+
+`mtvol f /floppy` mounts a USB stick under a name of your own, as Aegis did with its disks, and
+`dmtvol f` dismounts it. A volume is known again by its name, whatever it is plugged in to. What the
+letters stand for (F a stick or card, S a USB disk, W a disk inside) is an extension, and so are the
+list that `mtvol` alone shows, and drives of Windows: on a PC the C: drive is `/windows`.
 
 ## Keys
 

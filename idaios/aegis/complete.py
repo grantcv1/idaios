@@ -245,6 +245,7 @@ def _files(head: str, leaf: str, place: Place, only_directories: bool) -> list[s
             typed = _alike(leaf)
             found = {e.name: _is_dir(e) for e in entries if _alike(e.name).startswith(typed)}
     if head == '/':  # names that Linux doesn't have
+        found |= {entry[1:]: True for entry in names.drives() if entry.count('/') == 1}
         found |= dict.fromkeys(('SYS', names.USER_ROOT.name, names.LOCAL_ROOT.name), True)
     return [n + '/' * d for n, d in found.items() if d or not only_directories]
 

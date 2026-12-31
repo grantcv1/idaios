@@ -44,6 +44,9 @@ type cpscr on the uConsole's DM line, then here, on the PC:
 
 and pick that file on the page, or drag it there from the window that opens.
 
+Your files in Windows are in /windows, such as /windows/Users/tom/Documents
+(HELP MTVOL).
+
 CHROME and EDGE take an address or a file:
 
   $ chrome wikipedia.org
@@ -59,4 +62,4 @@ they are installed; they don't borrow the screen here (HELP BORROW).
 Extensions to Aegis
   All of it.
 
-See also: ASIDE, BORROW, CPSCR, DM, DM_EDIT
+See also: ASIDE, BORROW, CPSCR, DM, DM_EDIT, MTVOL

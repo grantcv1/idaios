@@ -17,8 +17,10 @@ repair it checks once more.
 It never works on a volume that is mounted or in use in another way. To
 check a memory card or a USB disk, take it out of use first:
 
-  $ sudo umount /dev/sda1
+  $ dmtvol f
   $ salvol /dev/sda1
+
+If Linux mounted it and not MTVOL, it is: sudo umount /dev/sda1
 
 The disk that Linux itself runs from is always in use. Linux looks after
 that one when it starts. To check it here, put it in another node.
@@ -36,4 +38,4 @@ Extensions to Aegis
   question about repairs. Aegis's SALVOL also gave back the space of
   temporary files; Linux does that by itself.
 
-See also: LVOLFS, WBAK
+See also: LVOLFS, MTVOL, WBAK

@@ -500,6 +500,14 @@ if [ $WSL = 1 ] && [ $HEADLESS = 0 ]; then
     install -D -m 644 "$DN_HOME/install/idaios-wsl.desktop" /usr/local/share/applications/idaios.desktop
 fi
 
+# As on an Apollo, a disk has a name of its own: /windows, where WSL says /mnt/c.
+# Only the first time, so that whoever has taken the name away is rid of it.
+if [ $WSL = 1 ] && ! grep -qs '^C:' /etc/idaios/volumes; then
+    say "Naming the C: drive /windows (MTVOL)"
+    SAID="$("$VENV/bin/python" -I "$DN_HOME/idaios/volumes.py" /etc/idaios/volumes drive C: /windows)" || SAID="error"
+    case "$SAID" in *error*) echo "install.sh: that did not work; try: mtvol c: /windows  $SAID" >&2 ;; esac
+fi
+
 # A desktop program borrows the display from IdaiOS: its console service, and
 # the root half that changes consoles, as a root-owned copy like the one above.
 APPS_NOTE=""
