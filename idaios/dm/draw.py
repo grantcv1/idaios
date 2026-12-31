@@ -12,6 +12,7 @@ import pygame
 import pygame.freetype
 
 from . import editpad, status
+from .calcwin import CalcWindow, draw_calc_icon
 from .formatted import FormattedWindow
 from .look import BELL, CURSOR_OFF, CURSOR_ON
 from .mailwin import MailWindow, draw_mail_icon
@@ -76,7 +77,7 @@ class Drawing:
                 win.autohold,
                 win.hiding(),
             ]
-        if isinstance(win, (MailWindow, PictureWindow, FormattedWindow)):
+        if isinstance(win, (MailWindow, PictureWindow, FormattedWindow, CalcWindow)):
             parts.append(win.look())
         for v in win.panes:
             top = v.first_line()
@@ -134,6 +135,8 @@ class Drawing:
         frame = pygame.Rect(box.x + 4, box.y + 4, box.w - 8, box.h - 6 - label_h)
         if isinstance(win, ClockWindow):
             draw_clock(s, frame.inflate(2, 2), edge)
+        elif isinstance(win, CalcWindow):
+            draw_calc_icon(s, frame, edge)
         elif isinstance(win, MailWindow):
             draw_mail_icon(s, frame, edge, win.new > 0)
         elif isinstance(getattr(win, 'figures', None), Figures):
@@ -211,6 +214,8 @@ class Drawing:
                 ('H', 8, win.hold),
                 ('S', 5, True),
             )
+        elif isinstance(win, CalcWindow):
+            modes = ()
         else:
             pad = win.active.pad
             modes = (('R', 11, pad.readonly), ('I', 11, pad.insert and not pad.readonly))
@@ -241,6 +246,9 @@ class Drawing:
         ink = border if border != paper else p.text
         if isinstance(win, PictureWindow):
             self.draw_picture(win, ink, paper)
+            return
+        if isinstance(win, CalcWindow):
+            win.draw(self, area, ink, paper)
             return
         if isinstance(win, ShellWindow) and win.figures:
             win.figures.draw(self, win, area)  # over the input line too, as on the Apollo

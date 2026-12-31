@@ -21,7 +21,7 @@ The rest of the block goes around them. With Shift, the second name:
 Shift+/ is SHELL. Ctrl+0 marks a rectangle (HELP DM_EDIT). Shift+8 and
 Shift+2 scroll a line, and Shift+1 and Shift+3 go to the top and bottom line
 of the window. The keypad doesn't type digits, whatever NumLock says, except
-on the "Please log in:" line.
+on the "Please log in:" line and in the calculator (HELP CALC).
 
 Keychron K0 Max
   All of the above works as it comes, but for NumLock. The other keys have to

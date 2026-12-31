@@ -22,6 +22,7 @@ class Palette:
     cursor: tuple
     mark: tuple  # marked text, and the label of the icon the cursor is on
     clock: tuple = ((0, 0, 0), (255, 255, 255))  # the clock's hands and its face
+    led: tuple = ((0, 0, 0), (255, 255, 255))  # the calculator's display and its digits
 
 
 COLOR = Palette(
@@ -43,6 +44,7 @@ COLOR = Palette(
     msg_border=(0x5F, 0x45, 0x96),
     cursor=(0x22, 0x2A, 0xB0),
     mark=(0x1B, 0x1B, 0x1B),
+    led=((0x1C, 0x04, 0x06), (0xFF, 0x45, 0x35)),
 )
 MONO = Palette(
     desktop=(0, 0, 0),
@@ -82,6 +84,7 @@ def black_and_white(inv: bool = True, bgc: bool = False) -> Palette:
             cursor=WHITE,
             mark=WHITE,
             clock=(WHITE, BLACK),
+            led=(WHITE, BLACK),
         )
     elif bgc:  # white boxes on grey need a line around them
         p = replace(p, cmd_border=BLACK, out_border=BLACK, msg_border=BLACK)

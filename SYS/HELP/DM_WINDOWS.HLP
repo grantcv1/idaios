@@ -107,6 +107,7 @@ Icons
     MAIL        a mailbox, its flag up while you have unread mail. A message
                 in a pad has one too, with the flag down: READ or EDIT
     ASK         a question mark
+    CALC        a calculator
     CLOCK       the clock, with the time
     PICTURE     the picture itself, and PDF the page
   A shell that CRP took to another node has that node's ID as its name, such
