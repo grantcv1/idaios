@@ -99,6 +99,7 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 * Icons that are pictures of their windows.
 * The standard places of the second to fifth windows, and the size of the first on a small screen.
 * `startup_dm` in `user_data`, run without being asked for.
+* WSAVE, which keeps the windows there are for the next log-in, and CP's `-wd`.
 * One DM for a built-in screen and a monitor, and unsaved pads that survive an accident.
 
 ## Extensions in the Shell and the Network

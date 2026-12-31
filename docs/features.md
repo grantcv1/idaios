@@ -122,6 +122,10 @@ Everything is a pad, and the same keys work in all of them:
   used again for every page (extension).
 * **`CP program`** runs a program in a window of its own, and
   `~/user_data/startup_dm` can lay out your screen with `WDF` and `CP`.
+* **`WSAVE`** keeps the windows you have now, with their places, files and directories, and they
+  are there again at your next log-in (extension; an Apollo forgot them). They are DM commands in
+  `~/user_data/windows_dm`, to read and edit. What was running in a shell doesn't come back.
+  `HELP WSAVE` has the rest.
 * **Mouse**: drag an edge or corner to grow, the legend to move (extension), click the legend to bring the window up (extension), the
   bare desktop to mark out a new window (extension); middle button pops, right button reads the file
   under the pointer. Everything can also be done from the keyboard.
