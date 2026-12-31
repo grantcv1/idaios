@@ -1,0 +1,47 @@
+ICONS
+
+The pictures that windows have as icons, and how to change them.
+
+  An icon with a picture of its own is a character of a font, the file
+  /SYS/DM/FONTS/ICONS. These are in it:
+
+    !   mailbox, its flag up     MAIL with unread mail
+    m   mailbox, its flag down   MAIL, and a message in a pad
+    $   calculator               CALC
+    &   bar chart                DSPST
+    +   nodes on a line          NETMAP
+    ?   question mark            ASK
+    t   directory tree           a shell with a directory on top
+
+  Every other icon shows what is in its window: its text, the time, or a
+  picture.
+
+Another picture for a window
+  ICON -C gives the window any of these characters:
+    Command: icon -c $
+    Command: icon pad0001 -c '&'
+  & and ; need the quotes. The window keeps the picture until you close it,
+  and WSAVE writes it down for a window that is an icon.
+
+Your own pictures
+  Put them in ~/user_data/fonts/icons. Yours go over the standard ones,
+  character by character, so the file needs only what you change or add. ICON
+  reads it again each time.
+
+  The files are in BDF, a text format for bitmap fonts: one line of
+  hexadecimal digits for each row of dots. Start from a copy:
+    $ crd ~/user_data/fonts
+    $ cpf /sys/dm/fonts/icons ~/user_data/fonts/icons
+
+  There is a second font, icons.small, for screens less than 600 dots high.
+  Pictures are 52 by 41 dots in icons and 44 by 26 in icons.small. In a file
+  with another size, or with a mistake in it, nothing is used, and the DM says
+  what is wrong.
+
+Extensions to Aegis
+  Apollo had one font, in a format of its own. Two sizes, BDF, and a file of
+  your own that goes over the standard one are ours. So are the drawings. The
+  characters ! $ & + and ? stand for what they did in Apollo's font at SR10.4;
+  m and t are ours.
+
+See also: DM_WINDOWS, DM_COMMANDS, WSAVE

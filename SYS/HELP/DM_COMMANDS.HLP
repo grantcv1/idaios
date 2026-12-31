@@ -41,8 +41,9 @@ Files and windows
       Make the pad read-only, or let it be changed. Key: Ctrl+M.
   WP [name] [-T | -B]
       Bring the window to the top, or send it to the bottom. Key: Ctrl+P.
-  ICON [name] [-I | -W]
+  ICON [name] [-I | -W] [-C char]
       Turn the window into an icon, or back into a window. Key: Ctrl+I.
+      -C picks the picture, a character of the icons' font (HELP ICONS).
   WI [name] [-I | -W]
       Make the window invisible, or bring it back.
   WGE

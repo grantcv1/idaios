@@ -11,23 +11,42 @@ import time
 import pygame
 import pygame.freetype
 
-from . import editpad, status
-from .calcwin import CalcWindow, draw_calc_icon
+from . import editpad, iconfont, status
+from .calcwin import CalcWindow
 from .formatted import FormattedWindow
 from .look import BELL, CURSOR_OFF, CURSOR_ON
-from .mailwin import MailWindow, draw_mail_icon
+from .mailwin import MailWindow
 from .pictures import (
     ClockWindow,
     Figures,
     NetMap,
-    draw_ask_icon,
     draw_clock,
-    draw_figures_icon,
-    draw_map_icon,
 )
 from .picturewin import PictureWindow
-from .treewin import draw_tree_icon
 from .window import EditWindow, ShellWindow, View, Window
+
+
+def icon_of(win: Window) -> str:
+    """The window's character in the icons' font, '' for one that shows what is in it."""
+    figures = getattr(win, 'figures', None)
+    ch = ''
+    if win.icon_char:  # ICON -C
+        ch = win.icon_char
+    elif isinstance(win, CalcWindow):
+        ch = iconfont.CALC
+    elif isinstance(win, MailWindow):
+        ch = iconfont.MAIL if win.new > 0 else iconfont.LETTER
+    elif isinstance(figures, Figures):
+        ch = iconfont.FIGURES
+    elif isinstance(figures, NetMap):
+        ch = iconfont.NETWORK
+    elif isinstance(win, ShellWindow) and win.chatting():
+        ch = iconfont.QUESTION
+    elif isinstance(win, ShellWindow) and win.tree:
+        ch = iconfont.TREE
+    elif isinstance(win, EditWindow) and win.is_mail():
+        ch = iconfont.LETTER
+    return ch
 
 
 class Drawing:
@@ -128,8 +147,8 @@ class Drawing:
             pygame.draw.rect(self.screen, (255, 255, 255), (x + 1, y + 1, 8, 8))
 
     def draw_icon(self, win: Window, box: pygame.Rect) -> None:
-        """The window's text, a dot to a character, over its label, all in the
-        colour of the edge."""
+        """A character of the icons' font, or the window's text with a dot to a
+        character, over its label, all in the colour of the edge."""
         p, s = self.pal, self.screen
         border, pad = self.colors_of(win)
         edge = border if border not in (p.desktop, pad) else p.text
@@ -137,24 +156,13 @@ class Drawing:
         pygame.draw.rect(s, edge if pad != edge else p.legend_text, box, 1)
         label_h = self.font.h
         frame = pygame.Rect(box.x + 4, box.y + 4, box.w - 8, box.h - 6 - label_h)
-        if isinstance(win, ClockWindow):
+        ch = icon_of(win)
+        if ch in self.icons:
+            self.icons.draw(s, frame, ch, edge)
+        elif isinstance(win, ClockWindow):
             draw_clock(s, frame.inflate(2, 2), edge)
-        elif isinstance(win, CalcWindow):
-            draw_calc_icon(s, frame, edge)
-        elif isinstance(win, MailWindow):
-            draw_mail_icon(s, frame, edge, win.new > 0)
-        elif isinstance(getattr(win, 'figures', None), Figures):
-            draw_figures_icon(s, frame, edge)
-        elif isinstance(getattr(win, 'figures', None), NetMap):
-            draw_map_icon(s, frame, edge)
-        elif isinstance(win, ShellWindow) and win.chatting():
-            draw_ask_icon(s, frame, edge)
-        elif isinstance(win, ShellWindow) and win.tree:
-            draw_tree_icon(s, frame, edge)
         elif isinstance(win, PictureWindow):
             self.draw_picture_icon(win, frame, edge)
-        elif isinstance(win, EditWindow) and win.is_mail():
-            draw_mail_icon(s, frame, edge, False)
         else:
             self.draw_small_window(win, frame, edge)
         here = win is self.cur and self.focus == 'pad'

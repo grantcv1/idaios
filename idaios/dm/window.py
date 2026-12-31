@@ -116,6 +116,7 @@ class Window:
         self.color = 0
         self.icon = False
         self.icon_xy: tuple[int, int] | None = None
+        self.icon_char = ''  # the picture that ICON -C chose for it
         self.hidden = False  # WI: neither a window nor an icon
         self.text_size = (0, 0)
         self.saved_as = -1  # the line for it in the file that WSAVE wrote

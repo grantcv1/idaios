@@ -311,21 +311,6 @@ def draw_mark(s: pygame.Surface, ink: tuple, paper: tuple, x: int, y: int, row: 
         pygame.draw.rect(s, ink, box, 1)
 
 
-def draw_tree_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple) -> None:
-    """A directory with two others and a file in it.  The drawing is ours."""
-    step = 6 if area.h < 32 else 8
-    x, y = area.centerx - 13, area.centery - (9 + 3 * step) // 2
-    pygame.draw.rect(s, ink, (x, y, 9, 7))
-    pygame.draw.line(s, ink, (x + 4, y + 7), (x + 4, y + 6 + 3 * step))
-    for i in (1, 2, 3):
-        at = y + 6 + i * step
-        pygame.draw.line(s, ink, (x + 4, at), (x + 11, at))
-        if i < 3:
-            pygame.draw.rect(s, ink, (x + 12, at - 2, 6, 5), 1)
-        else:
-            pygame.draw.line(s, ink, (x + 11, at), (x + 26, at))
-
-
 def before(win: ShellWindow) -> list[str]:
     """The commands that the shell is still at, or has yet to do."""
     return win.in_pad.lines[:-1] + ([] if win.at_prompt else win.inp.history[-1:])

@@ -79,6 +79,7 @@ Additions to Aegis commands
   EQS          -I
   EXPORT       name=value; names keep their case
   HELP         Linux manual pages, your own pages, TOPICS, -SEARCH
+  ICONS        the two sizes, BDF as the format, and your own over ours
   LCNODE       containers, silent nodes, nodes not added yet; the cable in -ME
   LD           types binary and elf; -DTC; containers in LD //
   LLKOB        the process that holds each lock
