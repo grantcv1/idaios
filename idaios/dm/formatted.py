@@ -204,8 +204,8 @@ class FormattedWindow(EditWindow):
             rows = [Row(self.says(self.doc.problem))]
         else:
             rows = self.layout_for(cell).rows(self.doc.tree, cols)
-        # reading the first pictures may have begun just now
-        self.laid_for = (cols, cell, self.ready(), self.doc)
+        # not what is ready by now: a picture may have come in since its size was asked for
+        self.laid_for = now
         self.show_rows(rows)
 
     def show_rows(self, rows: list[Row]) -> None:

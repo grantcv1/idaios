@@ -50,7 +50,7 @@ class WebError(Exception):
 
 
 class Refused(WebError):
-    """The server would rather have a browser ask, perhaps."""
+    """The server turned us away, or did not answer.  Perhaps it would answer a browser."""
 
 
 # ------------------------------------------------------------------ addresses
@@ -224,10 +224,10 @@ def fetch(
         said = ANSWERS.get(exc.code) or 'cannot be had'
         kind = Refused if exc.code == 403 else WebError
         raise kind(f'{said} (the server says {exc.code})') from None
-    except urllib.error.URLError as exc:
-        raise WebError(_why(exc.reason)) from None
     except (OSError, http.client.HTTPException, ValueError, zlib.error) as exc:
-        raise WebError(_why(exc)) from None
+        why = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+        silent = isinstance(why, (TimeoutError, ConnectionResetError))
+        raise (Refused if silent else WebError)(_why(why)) from None
 
 
 def _read(answer, stopped: Callable[[], bool], most: int) -> bytes:

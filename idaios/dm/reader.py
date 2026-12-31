@@ -72,6 +72,8 @@ class Reading:
             cmd.name == 'CV' and '-HERE' in cmd.options and link and not win.file_of(link)
         ):
             self.follow(win, link)
+        elif cmd.name == 'EN':
+            raise DMError('There is no link under the cursor.')
         elif cmd.name in ('PN', 'RO'):
             raise DMError(win.fixed)
         elif cmd.name == 'CC' and isinstance(win, WebWindow):

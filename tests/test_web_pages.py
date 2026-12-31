@@ -149,6 +149,9 @@ def test_return_opens_the_page_a_link_leads_to_and_exit_goes_back(start, site):
     find(d, 'Home')
     d.key(pygame.K_RETURN)  # it is open already, and isn't fetched again
     assert d.dm.cur is home and [p for p, _ in site.asked].count('/') == 1
+    d.dm.cur.active.go(1, 0)
+    d.key(pygame.K_RETURN)
+    assert d.dm.dm_output == 'There is no link under the cursor.' and d.dm.cur is home
     find(d, 'below')
     d.key(pygame.K_RETURN)
     assert d.lines[d.at[0]] == 'Here' and d.dm.cur is home
@@ -242,6 +245,24 @@ def test_pictures_are_in_the_text(start, site, kind):
         for y in range(0, shot.get_height(), 10)
     ]
     assert sum(c == pytest.approx(RED, abs=6) for c in seen) == pytest.approx(200 * 10, abs=210)
+
+
+def test_a_picture_that_comes_in_while_the_text_is_laid_out(start, site, monkeypatch):
+    laid_out = webpage.WebLayout.rows
+
+    def slowly(self, tree, width):
+        rows = laid_out(self, tree, width)
+        assert d.wait(lambda: site.asked[-1][0] == '/red.png' and not win().gallery.busy)
+        return rows
+
+    def win():
+        return next(w for w in d.dm.windows if isinstance(w, WebWindow))
+
+    monkeypatch.setattr(webpage.WebLayout, 'rows', slowly)
+    d = start()
+    site.add('/p', '<p>a<img src="red.png">')
+    d.cmd(f'cv {site.at}/p')
+    assert [p.size for r in reading(d).shown for p in r.pictures] == [(200, 100)]
 
 
 @pytest.mark.parametrize('slow', [False, True])
@@ -385,6 +406,24 @@ def test_a_link_around_a_box():
     assert [r.link_at(0) for r in shown if r.text in ('Head', 'text')] == ['https://x.org/a/c'] * 2
 
 
+def links(html):
+    tree = webpage.tidy(markup.tree_of(html), 'https://x.org/')
+    rows = webpage.WebLayout(lambda s: None, (7, 13)).rows(tree, 60)
+    return [(r.text[s.start : s.end], s.link[13:]) for r in rows for s in r.spans if s.link]
+
+
+def test_links_without_text_of_their_own():
+    over = '<div><h3>Card</h3><p>text</p><a href="/c" aria-label="Card"></a></div>'
+    assert links(over) == [('Card', '/c'), ('text', '/c')]
+    icons = '<p><a href="/f" aria-label="Find"><svg></svg></a> <a href="/g" title="Go"></a></p>'
+    assert links(icons) == [('Find', '/f'), ('Go', '/g')]
+    assert links('<a href="/b"><button>Learn more</button></a>') == [('Learn more', '/b')]
+    assert links('<div><h2 id="s">Head</h2><a href="#s" aria-label="Link to Head"></a></div>') == []
+    text = 'word ' * 100
+    long = f'<div><p>{text}</p><a href="/m" aria-label="More"></a></div>'
+    assert links(long) == [('More', '/m')]
+
+
 def test_a_head_that_does_not_end_and_a_base():
     tree = markup.tree_of('<head><title>T &amp; U</title><base href="/z/"><p><a href="c">text</a>')
     tree = webpage.tidy(tree, 'https://x.org/a/b')
@@ -459,6 +498,15 @@ def test_browse_here_and_what_it_can_not_do(start, site, chrome, monkeypatch):
     monkeypatch.setattr('idaios.dm.browser.found', lambda: '')
     d.cmd(f'browse {site.at}/')
     assert 'needs Google Chrome or Chromium' in d.dm.dm_output
+
+
+def test_browse_a_page_that_does_not_answer_us(start, site, chrome, monkeypatch):
+    d = start()
+    site.hold = threading.Event()
+    monkeypatch.setattr('idaios.dm.web.SILENCE', 0.1)
+    d.cmd(f'browse {site.at}/slow')
+    reading(d)
+    assert d.lines[-1] == 'Made next'
 
 
 def test_browse_a_picture_and_a_page_that_refuses_us(start, site, chrome):

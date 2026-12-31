@@ -23,6 +23,7 @@ ASIDE = frozenset(
     'noprint sr-only visually-hidden screen-reader-text skip-link mw-editsection'.split()
 )
 SMALL = 40  # dots each way: an icon, which would only break up the text
+CARD = 300  # letters at most in a box that is one link
 LONGEST = 10  # seconds to lay a page out, while the DM does nothing else
 ENOUGH = 200  # letters in the main part, or the site has marked the wrong one
 NOTHING = 'This page has nothing to read without the programs in it.  BROWSE runs them.'
@@ -85,6 +86,27 @@ def _clean(node: Node, base: str, address: str) -> None:
         elif new := _made_plain(c, base, address):
             children.append(new)
     node.children = children
+    _find_empty_links(node)
+
+
+def _find_empty_links(box: Node) -> None:
+    """A link without text is an icon, or lies unseen over the box that it is in.  Then
+    what is in the box becomes the link; otherwise it gets the text for those who have the
+    page read aloud."""
+    empty = [c for c in box.nodes() if c.tag == 'a' and 'label' in c.attrs]
+    if not empty:
+        return
+    rest = Node(box.tag, {}, [c for c in box.children if c not in empty])
+    if (
+        len(empty) == 1
+        and box.tag in BLOCKS
+        and not any('href' in n.attrs for n in rest.walk())
+        and 0 < len(rest.text().strip()) <= CARD
+    ):
+        box.children = _each_linked(rest, empty[0].attrs['href'])
+        return
+    for link in empty:
+        link.children = [link.attrs.pop('label')]
 
 
 def _made_plain(node: Node, base: str, address: str) -> Node | None:
@@ -94,14 +116,22 @@ def _made_plain(node: Node, base: str, address: str) -> Node | None:
         return _elsewhere(node, base)
     if node.tag == 'img':
         return _picture(node, base)
+    label = ''
     if node.tag == 'a' and 'href' in a:
         a['href'] = _link(a['href'], base, address)
+        label = ' '.join((a.get('aria-label') or node.text() or a.get('title', '')).split())
+        for n in node.walk():
+            if n.tag == 'button':  # the link is what works
+                n.tag = 'span'
     if node.tag == 'table' and not _is_data(node):
         node = _as_rows(node)
     is_menu = _is_menu(node)  # by a control, which goes now
     _clean(node, base, address)
     if is_menu:
         node.attrs['role'] = 'navigation'
+    if label and is_address(a['href']) and not node.text().strip() and not node.first('img'):
+        a['label'] = label
+        node.children = []
     if node.tag == 'a' and Layout.has_block(node):
         return Node('div', {'id': a.get('id', '')}, _each_linked(node, a.get('href', '')))
     return node
