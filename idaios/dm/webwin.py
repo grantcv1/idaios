@@ -104,10 +104,8 @@ class WebPage(Formatted):
             self.tree = webpage.tidy(self._from_text(reply, said), self.address)
 
     def _after_running(self) -> Node:
-        with tempfile.TemporaryDirectory(
-            prefix='idaios-browser-', ignore_cleanup_errors=True
-        ) as profile:
-            out = self._program(*browser.command(web.as_sent(self.address), profile))
+        with browser.profile() as folder:
+            out = self._program(*browser.command(web.as_sent(self.address), folder))
         if len(out) > web.MOST_PAGE:
             raise DocumentError('is too large to show')
         return webpage.tidy(markup.tree_of(out.decode('utf-8', 'replace')), self.address, ran=True)

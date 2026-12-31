@@ -65,7 +65,8 @@ Everything is a pad, and the same keys work in all of them:
 * **Web pages** (extension): READ and `cv` take a web address too, and show the page as text in a pad,
   with its links and pictures and no toolbar. A click or Return opens a link, in the same window or a new one, as
   the link asks, and Backspace goes back. The right mouse button always opens a window of its own. It keeps no cookies and runs no JavaScript. For a page that needs it, `browse` (extension)
-  has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. Sites that are
+  has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. The installer
+  offers Chromium for it. Sites that are
   programs, such as a map, still need a real browser. `HELP WEB` and `HELP BROWSE` have the rest.
 
   ![Two web pages in windows](web.png)
@@ -251,7 +252,7 @@ one that doesn't have one. `HELP BORROW` has the details.
 
 It is set up once with `./install/install.sh --apps`, which adds Sway (a small Wayland
 window system that shows just the one program), wl-clipboard (for copy and paste between it and the
-pads) and Firefox if there is no browser. The
+pads) and Firefox if there is no browser. With `--chromium` as well it is Chromium, started with `chromium`. The
 program runs as you, on a console and in a log-in session of its own; a sudo rule
 lets you do two things without a password, show that console and go back.
 

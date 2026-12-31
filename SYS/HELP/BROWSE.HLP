@@ -19,8 +19,13 @@ DM line, with the cursor in its window. CV and the address go back.
 A link in such a window is opened with BROWSE too, and Backspace goes back.
 
 What it needs
-  Google Chrome or Chromium on this node. On a PC where IdaiOS runs inside
-  Windows, the Chrome or Edge of Windows will do. Firefox won't.
+  Chromium or Google Chrome on this node. Firefox won't do. To add
+  Chromium, type this at the $ in the IdaiOS folder:
+
+    install/install.sh --chromium
+
+  It takes about 1.1 GB of disk. On a PC where IdaiOS runs inside Windows, the
+  Chrome or Edge of Windows is used, and there is nothing to add.
 
 What it doesn't do
   You see the page as it was after some seconds, and it does nothing more.

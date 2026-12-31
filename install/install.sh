@@ -24,6 +24,9 @@
 #   --apps           set up the borrowed screen for desktop programs (firefox and
 #                    others typed in a shell), and Firefox if there is no browser;
 #                    later installs keep it, --no-apps takes it out again
+#   --chromium       install Chromium, which BROWSE needs to run a page's JavaScript
+#                    (about 1.1 GB of disk).  Without this or --no-chromium you are
+#                    asked, once, if the node has a screen and no such browser
 #   --keep-desktop   on a machine that boots to a desktop, keep doing so (IdaiOS
 #                    then runs only in a window; by default the machine is
 #                    switched to boot to the console, and --uninstall undoes it)
@@ -35,7 +38,7 @@ set -euo pipefail
 
 DN_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ORIG_ARGS=("$@")
-APPS="" ASK=1 PRINT=1 KEEP_DESKTOP=0 NETWORK=1 MAN_PAGES=1 HEADLESS=0 AUTOLOGIN=1 SET_HOSTNAME=0 UNINSTALL=0 NODE_ID="" OWNER=""
+APPS="" CHROMIUM="" ASK=1 PRINT=1 KEEP_DESKTOP=0 NETWORK=1 MAN_PAGES=1 HEADLESS=0 AUTOLOGIN=1 SET_HOSTNAME=0 UNINSTALL=0 NODE_ID="" OWNER=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -46,6 +49,8 @@ while [ $# -gt 0 ]; do
         --set-hostname) SET_HOSTNAME=1 ;;
         --apps) APPS=1 ;;
         --no-apps) APPS=0 ;;
+        --chromium) CHROMIUM=1 ;;
+        --no-chromium) CHROMIUM=0 ;;
         --no-network) NETWORK=0 ;;
         --no-print) PRINT=0 ;;
         --no-ask) ASK=0 ;;
@@ -191,6 +196,33 @@ if ! echo "$NODE_ID" | grep -Eq '^[0-9a-f]{1,8}$'; then
     exit 2
 fi
 
+# ---------------------------------------------------------------- a browser for BROWSE
+# An answer is kept, so that a later install doesn't ask again.  Chrome or Edge of
+# Windows does the work on a PC, and a node without a screen has no window for a page.
+CHROMIUM_ANSWER=/etc/idaios/chromium
+has_browser() {
+    local name
+    for name in google-chrome google-chrome-stable chromium chromium-browser microsoft-edge; do
+        ! PATH="$PATH:/snap/bin" command -v "$name" >/dev/null || return 0
+    done
+    return 1
+}
+if [ $HEADLESS = 1 ] || [ $WSL = 1 ]; then
+    [ "$CHROMIUM" != 1 ] || echo "install.sh: --chromium is for a node with a screen of its own; left out" >&2
+    CHROMIUM=0
+elif has_browser; then
+    CHROMIUM=0
+else
+    if [ -z "$CHROMIUM" ] && [ ! -f "$CHROMIUM_ANSWER" ] && [ -t 0 ]; then
+        echo "The BROWSE command shows web pages that need JavaScript.  It needs Chromium, a web"
+        echo "browser that takes about 1.1 GB of disk.  Everything else works without it."
+        read -r -p "Install Chromium? [y/N] " REPLY || REPLY=""
+        case "$REPLY" in [Yy]*) CHROMIUM=1 ;; *) CHROMIUM=0 ;; esac
+    fi
+    if [ "$CHROMIUM" = 0 ]; then mkdir -p /etc/idaios; echo no > "$CHROMIUM_ANSWER"; fi
+    CHROMIUM="${CHROMIUM:-0}"
+fi
+
 # ---------------------------------------------------------------- packages
 say "Installing packages"
 export DEBIAN_FRONTEND=noninteractive
@@ -228,6 +260,19 @@ if [ $MAN_PAGES = 1 ]; then
         fi
     fi
     apt-get install -y -qq man-db manpages
+fi
+
+# Before the borrowed screen, which can use it too and then needs no Firefox.
+CHROMIUM_NOTE=""
+if [ "$CHROMIUM" = 1 ]; then
+    say "Installing Chromium for BROWSE (this takes a while)"
+    # Ubuntu has it only as a snap, which needs the user's own D-Bus to start.
+    if apt-get install -y -qq snapd dbus-user-session && snap wait system seed.loaded && snap install chromium; then
+        rm -f "$CHROMIUM_ANSWER"
+        CHROMIUM_NOTE="BROWSE shows web pages that need JavaScript: HELP BROWSE."
+    else
+        CHROMIUM_NOTE="Chromium did not install, so BROWSE won't work yet.  To retry: install.sh --chromium"
+    fi
 fi
 
 if [ $APPS = 1 ]; then
@@ -552,6 +597,7 @@ else
     if [ -n "$SWITCH_NOTE" ]; then echo "$SWITCH_NOTE"; fi
     if [ -n "$APPS_NOTE" ]; then echo "$APPS_NOTE"; fi
 fi
+if [ -n "$CHROMIUM_NOTE" ]; then echo "$CHROMIUM_NOTE"; fi
 if [ -n "$ASK_NOTE" ]; then echo "$ASK_NOTE"; fi
 if [ -n "$SCREEN_NOTE" ]; then echo "$SCREEN_NOTE" >&2; fi
 if [ -n "$NETWORK_NOTE" ]; then printf '\n%s\n' "$NETWORK_NOTE"; fi
