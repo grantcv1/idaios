@@ -19,7 +19,8 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TextIO
@@ -59,9 +60,25 @@ ERROR = 3
 def dm_note(token: str, kind: str, text: str) -> str:
     """A note to the DM, written to standard output: the pad's own token (so that
     text in a file can't pass for one), the kind of note, and what it says.
-    ``dm`` runs a DM command (XDMC), ``help`` shows a page, ``where`` and
-    ``echo`` are a shell on another node telling of its directory and terminal."""
+    ``dm`` runs a DM command (XDMC), ``help`` shows a page, ``program`` says who
+    has the terminal (see lend_terminal), and ``where`` and ``echo`` are a shell
+    on another node telling of its directory and terminal."""
     return f'\x1b]idaios;{token};{kind};{text}\x07'
+
+
+@contextmanager
+def lend_terminal() -> Iterator[None]:
+    """Around a program that whoever is at the terminal may type to.  Without it the DM
+    keeps what is typed until the next prompt, or until the shell itself reads."""
+    token = os.environ.get('IDAIOS_DM', '')
+    if not (token and _is_terminal(sys.stdin) and _is_terminal(sys.stdout)):
+        yield
+        return
+    try:
+        print(dm_note(token, 'program', '1'), end='', flush=True)
+        yield
+    finally:
+        print(dm_note(token, 'program', ''), end='', flush=True)
 
 
 #: What programs in a pad are told about it.
@@ -808,6 +825,10 @@ class Shell:
         return self.run_linux([*python, path, *args], self.stdin, self.stdout, self.stderr)
 
     def run_linux(self, argv: list[str], stdin: TextIO, stdout: TextIO, stderr: TextIO) -> int:
+        with lend_terminal():
+            return self._run_linux(argv, stdin, stdout, stderr)
+
+    def _run_linux(self, argv: list[str], stdin: TextIO, stdout: TextIO, stderr: TextIO) -> int:
         for f in (stdout, stderr, self.stdout):
             try:
                 f.flush()
@@ -1169,6 +1190,13 @@ def _is_text(path: str) -> bool:
     except OSError:
         return False
     return b'\0' not in head
+
+
+def _is_terminal(f) -> bool:
+    try:
+        return f.isatty()
+    except (AttributeError, ValueError):
+        return False
 
 
 def _fd_or_pipe(f) -> int | None:

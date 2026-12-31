@@ -442,7 +442,7 @@ def test_a_password_asked_for_on_dev_tty_is_handed_over(tmp_path):
         while 'ask' not in ''.join(out) and time.time() < end:
             time.sleep(0.05)
         time.sleep(0.2)
-        assert s.wants_input(True)
+        assert s.program_reads()
     finally:
         s.close()
 

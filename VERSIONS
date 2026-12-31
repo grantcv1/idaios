@@ -50,4 +50,5 @@
 0.53 BROWSE shows a web page after its JavaScript has run, and a left click opens a link (HELP BROWSE)
 0.54 The DM goes on while a node doesn't answer; at the $, Ctrl+Q stops the wait (HELP NETWORK)
 0.56 OPD: a directory at the top of a shell, where clicks and drags type the commands (HELP OPD)
-0.57 BROWSE on every node with a screen: the installer offers Chromium (HELP BROWSE)
+0.58 Lines typed ahead go to the program that reads them, or wait for the $ (HELP DM_EDIT)
+0.59 BROWSE on every node with a screen: the installer offers Chromium (HELP BROWSE)

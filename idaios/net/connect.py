@@ -278,7 +278,6 @@ def alive(node_id: str) -> bool:
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                     timeout=4,
-                    start_new_session=True,  # or the DM takes it for one that asks something
                 ).returncode
                 == 0
             )

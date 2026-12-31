@@ -91,7 +91,7 @@ def test_a_program_of_another_user_gets_its_line(d, monkeypatch):
     monkeypatch.setattr(builtins, 'open', guarded)
     front = os.tcgetpgrp(d.dm.cur.session.master)
     assert os.getpgid(shell) == front  # the shell is in the same group: it alone says nothing
-    assert d.dm.cur.session.wants_input(True)
+    assert d.dm.cur.session.program_reads()
     d.type('apollo\n')
     assert d.wait(lambda: 'right' in d.dm.transcript.lines, 5)
 
@@ -118,4 +118,4 @@ def test_a_program_that_has_just_ended_is_not_a_password_prompt(monkeypatch):
     monkeypatch.setattr(os, 'listdir', lambda path: [str(shell), str(ended)])
     monkeypatch.setattr(os, 'getpgid', group)
     monkeypatch.setattr(builtins, 'open', opened)
-    assert not session.wants_input(False)
+    assert not session.program_reads()

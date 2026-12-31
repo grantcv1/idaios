@@ -258,6 +258,7 @@ class ShellWindow(Window):
         # for each line in inp.history, where it is in the transcript
         self.line_places: list[int] = []
         self.at_prompt = False  # the next line goes to a shell, not to a program
+        self.programs = 0  # that the shell has lent the terminal to
         # the shell's naming directory and command search rules, for completing names
         self.directories: tuple[str, tuple[str, ...]] = _directories('')
         self.last_command: int | None = None  # where the last line for a shell is
@@ -362,25 +363,29 @@ class ShellWindow(Window):
         for kind, what in notes:
             self.take_note(kind, what)
 
+    def take_page(self, kind: str, what: str) -> None:
+        """A help page to show, or the draft of a mail to write in."""
+        try:
+            if kind == 'mail':
+                self.transcript.dm_commands.append(f"mail -file '{write_handover(what)}'")
+                return
+            title, _, page = what.partition(';')
+            path = write_handover(base64.b64decode(page).decode('utf-8', 'replace'))
+        except (OSError, ValueError):
+            return
+        self.transcript.dm_commands.append(f"help -file '{path}' '{title}'")
+
     def take_note(self, kind: str, what: str) -> None:
         """What a shell that CRP made on another node tells this DM."""
         if kind == 'prompt':
             self.at_prompt = True
-            if self.session:
-                self.session.started = True
+            if not self.node:
+                self.programs = 0  # also if the end of one got lost
             self.directories = _directories(what)
-        elif kind == 'help':
-            title, _, page = what.partition(';')
-            try:
-                path = write_handover(base64.b64decode(page).decode('utf-8', 'replace'))
-            except (OSError, ValueError):
-                return
-            self.transcript.dm_commands.append(f"help -file '{path}' '{title}'")
-        elif kind == 'mail':  # MAIL wants a pad to write in
-            try:
-                self.transcript.dm_commands.append(f"mail -file '{write_handover(what)}'")
-            except OSError:
-                return
+        elif kind == 'program':
+            self.programs = max(0, self.programs + (1 if what else -1))
+        elif kind in ('help', 'mail'):
+            self.take_page(kind, what)
         elif kind == 'mailmenu':  # only for the window MAIL -MENU is in (see mailwin)
             pass
         elif kind in ('stats', 'netmap'):
@@ -464,6 +469,21 @@ class ShellWindow(Window):
             self.secret = False
             self.in_pad.clear()
 
+    def wants_line(self) -> bool:
+        """Is somebody asking for a line?  Our shell says when it is at its prompt, and when
+        it lends the terminal to a program.  In between it is at work itself, maybe with
+        programs that nobody types to, such as the ssh that looks for another node.  Only
+        a program has to be watched, or a shell on another node, behind ssh."""
+        prompted = bool(self.transcript.partial)
+        if self.at_prompt and prompted:
+            return True
+        if self.session.is_shell and not self.programs and not self.node:
+            return self.session.shell_reads(prompted)
+        # in a pipe, one of the shell's own commands may read beside a program
+        return self.session.program_reads() or (
+            self.session.is_shell and self.session.shell_reads(False)
+        )
+
     def send_waiting(self) -> bool:
         """Give the program its next line, if it is asking for one."""
         if self.hold or not self.waiting or not self.session or not self.session.alive:
@@ -473,9 +493,7 @@ class ShellWindow(Window):
             total, when = self._sent_at
             if self.transcript.total == total and time.monotonic() - when < 0.5:
                 return False
-        prompted = bool(self.transcript.partial)
-        # at its prompt the shell takes a line even while it asks another node for the tree
-        if not (self.at_prompt and prompted) and not self.session.wants_input(prompted):
+        if not self.wants_line():
             return False
         line = self.in_pad.lines[0]
         place = self.transcript.total  # the line it will be on, after the prompt

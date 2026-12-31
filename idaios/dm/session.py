@@ -84,7 +84,6 @@ class ShellSession:
         env['PYTHONPATH'] = os.pathsep.join(filter(None, [str(DN_HOME), env.get('PYTHONPATH')]))
         self.env = env
         self.is_shell = command is None
-        self.started = False  # our shell has shown its first prompt
         # While CRP has this pad on another node, its shell says where it is
         # and whether its terminal echoes; this node's terminal can't tell.
         self.where = ''
@@ -204,16 +203,9 @@ class ShellSession:
             pass
         return False
 
-    def wants_input(self, prompted: bool) -> bool:
-        """Is the program in front asking for a line?  ``prompted`` says it has
-        written part of a line, which is a prompt.  At the shell's own prompt
-        that is enough; while a program runs, look at what it is waiting for,
-        so that lines typed ahead stay in the input pad until they are read."""
-        # Before its first prompt the shell may look for the home on another node.  The
-        # programs that do that are not for whoever types, and some, such as ping, don't
-        # let us see what they wait for.
-        if self.is_shell and (not self.started or not self.busy()):
-            return prompted or self._shell_reads()
+    def program_reads(self) -> bool:
+        """Is the program in front asking for a line?  Look at what it is waiting for, so
+        that lines typed ahead stay in the input pad until they are read."""
         try:
             front = os.tcgetpgrp(self.master)
         except OSError:
@@ -239,6 +231,8 @@ class ShellSession:
                     secret = True  # another user's, such as sudo asking for a password
                 continue
             known = True
+            if self.is_shell and int(entry) == self.proc.pid:
+                continue  # it waits for the program
             if not call or not call[0].isdigit():
                 continue  # running, not waiting
             n = int(call[0])
@@ -265,11 +259,7 @@ class ShellSession:
         return True  # can't tell here: hand it over at once
 
     def _may_read_here(self, pid: str) -> bool:
-        """This process waits for one of several things.  Can the terminal be among them?  Not
-        if it is the shell, which waits for a program, nor for a program that has no terminal,
-        such as the ssh that looks for another node."""
-        if self.is_shell and int(pid) == self.proc.pid:
-            return False
+        """This process waits for one of several things.  Can the terminal be among them?"""
         try:
             fds = [os.readlink(f'/proc/{pid}/fd/{fd}') for fd in os.listdir(f'/proc/{pid}/fd')]
         except FileNotFoundError:
@@ -278,10 +268,10 @@ class ShellSession:
             return True  # can't tell
         return self.tty in fds or '/dev/tty' in fds
 
-    def _shell_reads(self) -> bool:
-        """Is one of the shell's own commands, such as DCALC, reading from the
-        terminal?  Those write no prompt.  In a pipe it is one of the shell's
-        threads that reads."""
+    def shell_reads(self, prompted: bool) -> bool:
+        """Is one of the shell's own commands, such as DCALC or READLN, reading from
+        the terminal?  In a pipe it is one of the shell's threads that reads.
+        ``prompted``: part of a line is there, a prompt if we can't look."""
         here = f'/proc/{self.proc.pid}'
         try:
             for task in os.listdir(f'{here}/task'):
@@ -292,7 +282,7 @@ class ShellSession:
                 if os.readlink(f'{here}/fd/{int(call[1], 16)}') in (self.tty, '/dev/tty'):
                     return True
         except (OSError, ValueError):
-            pass  # can't tell: wait for the prompt
+            return prompted
         return False
 
     def close(self, timeout: float = 1.0) -> None:

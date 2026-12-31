@@ -405,10 +405,9 @@ def test_a_name_from_a_window_here_means_the_same_in_a_shell_elsewhere(monkeypat
     assert everywhere(here, '//node_1/tmp') == '//node_1/tmp'
 
 
-def test_what_is_typed_ahead_waits_for_the_first_prompt_whatever_runs(tmp_path, monkeypatch, far):  # noqa: F811
+def test_programs_that_the_shell_runs_for_itself_get_nothing_typed(tmp_path, monkeypatch, far):  # noqa: F811
     """Not every program lets us see what it waits for: ping doesn't, unless you are root."""
-    monkeypatch.setattr(ShellSession, 'busy', lambda self: True)
-    monkeypatch.setattr(ShellSession, '_may_read_here', lambda self, pid: True)
+    monkeypatch.setattr(ShellSession, 'program_reads', lambda self: True)
     sshfs = tmp_path / 'bin' / 'sshfs'
     sshfs.write_text('#!/bin/sh\nsleep 1\necho does not answer >&2; exit 1\n')
     d = driver.make(tmp_path, monkeypatch)
@@ -420,6 +419,6 @@ def test_what_is_typed_ahead_waits_for_the_first_prompt_whatever_runs(tmp_path, 
 
 
 def test_a_command_does_not_wait_for_the_node_that_the_tree_asks(dm, monkeypatch):
-    monkeypatch.setattr(ShellSession, 'busy', lambda self: True)
+    monkeypatch.setattr(ShellSession, 'shell_reads', lambda self, prompted: False)
     dm.type('args hello\n')
     assert dm.wait(lambda: 'hello' in dm.dm.transcript.lines, 3)

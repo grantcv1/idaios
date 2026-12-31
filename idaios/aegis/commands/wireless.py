@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 from ... import wsl
 from ..opts import Parsed, parse
-from ..shell import ERROR, OK, WARNING, Ctx, ShellError, command
+from ..shell import ERROR, OK, WARNING, Ctx, ShellError, command, lend_terminal
 
 SCAN = 10  # seconds BLUETOOTH looks for devices
 _ENV = {'LC_ALL': 'C.UTF-8', 'TERM': 'dumb'}
@@ -114,8 +114,8 @@ def _nmcli(*args: str, secret: str | None = None, timeout: int = 60) -> tuple[in
         and re.search(r'not authorized|insufficient privileges', err, re.I)
         and shutil.which('sudo')
     ):
-        # a person is typing
-        code, out, err = go(['sudo', '-p', 'Linux password for %p: ', 'nmcli', *args], None)
+        with lend_terminal():  # a person is typing
+            code, out, err = go(['sudo', '-p', 'Linux password for %p: ', 'nmcli', *args], None)
     return code, out, err
 
 
