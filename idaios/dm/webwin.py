@@ -13,7 +13,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import pygame
 
@@ -195,12 +195,17 @@ class Visit:
     spot: tuple[tuple[int, int], int] | None = None
     doc: WebPage | None = None  # until there are KEPT later ones
     gallery: Gallery | None = None
+    rows: list[Row] = field(default_factory=list)
+    drawings: dict[str, SVG] = field(default_factory=dict)  # the rows depend on their sizes
 
     def drop(self) -> None:
         if self.doc and self.gallery:
             self.doc.close()
             self.gallery.close()
+        for drawing in self.drawings.values():
+            drawing.close()
         self.doc = self.gallery = None
+        self.rows, self.drawings = [], {}
 
 
 class WebWindow(FormattedWindow):
@@ -239,9 +244,12 @@ class WebWindow(FormattedWindow):
         """Show another page in this window."""
         v = self.active
         spot = self.places.of(v.line), v.col
-        self.behind.append(
-            Visit(self.addresses, self.address, self.run, self.here(), spot, self.doc, self.gallery)
-        )
+        visit = Visit(self.addresses, self.address, self.run, self.here(), spot)
+        visit.doc, visit.gallery, visit.rows = self.doc, self.gallery, self.shown
+        visit.drawings = {k: p for k, p in self.pictures.items() if isinstance(p, SVG)}
+        for src in visit.drawings:
+            del self.pictures[src]  # or they are closed
+        self.behind.append(visit)
         for visit in self.behind[:-KEPT]:
             visit.drop()
         self._put_down()
@@ -263,6 +271,8 @@ class WebWindow(FormattedWindow):
         self.start, self.spot = visit.top, visit.spot
         if visit.doc and visit.gallery:
             self.doc, self.gallery = visit.doc, visit.gallery
+            self.pictures.update(visit.drawings)
+            self.show_rows(visit.rows)
         else:
             self.gallery = Gallery(False, self.wake)
             self.read()

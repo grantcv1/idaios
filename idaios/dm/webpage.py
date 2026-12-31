@@ -24,6 +24,7 @@ ASIDE = frozenset(
 )
 SMALL = 40  # dots each way: an icon, which would only break up the text
 CARD = 300  # letters at most in a box that is one link
+MENU = 5  # links, from which on the head of a page is a menu
 LONGEST = 10  # seconds to lay a page out, while the DM does nothing else
 ENOUGH = 200  # letters in the main part, or the site has marked the wrong one
 NOTHING = 'This page has nothing to read without the programs in it.  BROWSE runs them.'
@@ -49,6 +50,7 @@ def tidy(tree: Node, address: str, ran: bool = False) -> Node:
     title = ' '.join(tree.attrs.get('title', '').split())
     main = _main_part(tree)
     if main is None:
+        _menus_last(tree)
         return tree if _headed(tree) or not title else _with_title(title, [tree])
     menus = _take_menus(main)
     parts: list[Node | str] = [Node('div', main.attrs, main.children)]
@@ -242,15 +244,32 @@ def _main_part(tree: Node) -> Node | None:
     return found[0] if len(found) == 1 and len(found[0].text()) >= ENOUGH else None
 
 
-def _take_menus(node: Node) -> list[Node | str]:
+def _menus_last(tree: Node) -> None:
+    """In a page that doesn't say what the main thing in it is.  Else all pages of a site
+    would look the same at the top."""
+    menus = _take_menus(tree, heads=True)
+    if len(tree.text()) >= ENOUGH:
+        tree.children += [Node('hr'), *menus] if menus else []
+    else:
+        tree.children = [*menus, *tree.children]
+
+
+def _is_site_head(node: Node) -> bool:
+    """What stands at the top of all pages of a site, and not the head of an article."""
+    links = sum('href' in n.attrs for n in node.walk())
+    return node.tag == 'header' and links >= MENU and not _headed(node)
+
+
+def _take_menus(node: Node, heads: bool = False) -> list[Node | str]:
+    """``heads`` is to take the heads of a site too."""
     out: list[Node | str] = []
     children = []
     for c in node.children:
-        if isinstance(c, Node) and _is_menu(c):
+        if isinstance(c, Node) and (_is_menu(c) or (heads and _is_site_head(c))):
             out.append(c)
             continue
         if isinstance(c, Node):
-            out += _take_menus(c)
+            out += _take_menus(c, heads)
         children.append(c)
     node.children = children
     return out

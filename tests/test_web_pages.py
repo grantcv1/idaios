@@ -217,6 +217,27 @@ def test_the_target_of_a_link_says_which_window(start, site):
     assert reading(d) is first and d.lines == ['News']
 
 
+@pytest.mark.skipif(not shutil.which('rsvg-convert'), reason='rsvg-convert is missing')
+def test_back_is_at_the_same_place_below_pictures_and_drawings(start, site):
+    d = start()
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="60"/>'
+    site.add('/d.svg', svg, 'image/svg+xml')
+    pics = '<img src="/d.svg" alt="a drawing"><img src="/red.png" alt="red">'
+    rows = ''.join(f'<p><a href="/n?{i}">link {i}</a>' for i in range(40))
+    site.add('/p', pics + rows)
+    site.add('/n?30', '<p>News')
+    d.cmd(f'cv {site.at}/p')
+    win = reading(d)
+    find(d, 'link 30')
+    win.active.show_cursor()
+    before = d.at, win.active.top
+    assert len([p for r in win.shown for p in r.pictures]) == 2
+    d.key(pygame.K_RETURN)
+    assert reading(d).title() == f'{site.at}/n?30'
+    d.key(pygame.K_BACKSPACE)
+    assert reading(d).link() == f'{site.at}/n?30' and (d.at, win.active.top) == before
+
+
 def test_a_window_goes_back_past_the_pages_it_has_kept(start, site):
     d = start()
     for i in range(9):
@@ -497,6 +518,14 @@ def test_links_without_text_of_their_own():
     text = 'word ' * 100
     long = f'<div><p>{text}</p><a href="/m" aria-label="More"></a></div>'
     assert links(long) == [('More', '/m')]
+
+
+def test_menus_are_last_in_a_page_that_does_not_mark_its_main_part():
+    head = '<header>Site' + '<p><a href="/m">menu</a>' * 5 + '</header>'
+    page = f'{head}<div><header>An article</header><h1>Head</h1><p>{"word " * 60}</div>'
+    shown = texts(page)
+    assert shown[0] == 'An article' and shown.index('Site') > shown.index('Head')
+    assert texts(f'{head}<p>Little')[0] == 'Site'
 
 
 def test_a_head_that_does_not_end_and_a_base():
