@@ -106,7 +106,9 @@ cd ~/idaios
   other snaps can share. An update keeps the version before it as well, so leave room for 2 GB.
 * **It comes from Ubuntu's Snap Store**, as a snap, which keeps itself up to date.
   `sudo snap remove --purge chromium` takes it out again.
-* **Google Chrome** does as well, if you would rather have that. Install it yourself, and the installer
+* **Pages in files:** Ubuntu lets this Chromium read only what is in your home on the same node, and no
+  hidden files. For a page elsewhere, or if your home is on another node, use `CV`.
+* **Google Chrome** does as well, and reads any file, if you would rather have that. Install it yourself, and the installer
   doesn't ask.
 * **Memory and speed:** Chromium runs only while `BROWSE` fetches a page. Expect it to be slow on a uConsole
   or a Raspberry Pi 4 or older. It hasn't been tried on any of them, nor on a Jetson.

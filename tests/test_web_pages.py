@@ -15,6 +15,7 @@ from test_formatted import RED, find
 
 from idaios import wsl
 from idaios.dm import browser, cpscr, markup, web, webpage, webwin
+from idaios.dm.document import DocumentError
 from idaios.dm.picturewin import PictureWindow
 from idaios.dm.webwin import WebWindow
 
@@ -628,7 +629,7 @@ def test_browse_here_and_what_it_can_not_do(start, site, chrome, monkeypatch):
     d.cmd('browse')
     assert 'needs a web address' in d.dm.dm_output
     d.cmd('browse file:///etc/passwd')
-    assert 'not a web address' in d.dm.dm_output
+    assert 'not a web page' in d.dm.dm_output
     d.cmd(f'cv {site.at}/')
     reading(d)
     find(d, 'the second page')
@@ -655,6 +656,10 @@ def test_a_browser_that_is_a_snap(tmp_path, monkeypatch):
         argv = browser.command('https://x.org/', folder)
     assert f'HOME={home}' in argv and f'--user-data-dir={folder}' in argv
     assert not os.path.exists(folder)
+    assert browser.file_address(f'{home}/site/a b.html') == f'file://{home}/site/a%20b.html'
+    for hidden in (f'{home}/.site/x.html', '/net/node-7ffa/home/grant/x.html', '/tmp/x.html'):
+        with pytest.raises(DocumentError, match='only your home on this node'):
+            browser.file_address(hidden)
 
 
 def test_browse_a_page_that_does_not_answer_us(start, site, chrome, monkeypatch):

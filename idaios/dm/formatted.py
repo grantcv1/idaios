@@ -12,16 +12,35 @@ import os
 import re
 import shutil
 from collections.abc import Callable, Iterator
+from dataclasses import replace
+from itertools import pairwise
 from urllib.parse import unquote
 
 import pygame
 
 from ..aegis import names
-from . import markup, web, webpage
+from . import browser, markup, web, webpage
+from .boxes import StyledLayout
+from .cssvalue import Color, Screen, lightness, readable
 from .document import SVG, Document, DocumentError, Job, Picture, kind_of
+from .dressed import Look, Made, Page, from_files
 from .editpad import Pad, PadError, read_text, stamp_of
 from .look import HOLE
-from .markup import BOLD, CODE, HEAD, ITALIC, STRIKE, UNDERLINE, Places, Row, Span
+from .markup import (
+    BOLD,
+    CODE,
+    HEAD,
+    ITALIC,
+    STRIKE,
+    UNDERLINE,
+    WIDEST,
+    Node,
+    Places,
+    Row,
+    Span,
+    ink_of,
+    paper_of,
+)
 from .picturewin import dither
 from .window import EditWindow, View
 
@@ -38,6 +57,9 @@ NOT_THE_TEXT = 'This is how the file reads.  EDIT (F10) opens its text.'
 PROGRAMS = {'Markdown': 'cmark-gfm', 'AsciiDoc': 'asciidoctor'}  # and the Ubuntu packages
 
 _FRONT_MATTER = re.compile(r'\A---[ \t]*\n(.*?\n)---[ \t]*(?:\n|\Z)', re.S)
+INDEXES = ('index.html', 'index.htm')
+DARK = 0.18  # how light a paper is at most to be drawn black where there are no colors
+
 _ELSEWHERE = re.compile(r'[A-Za-z][A-Za-z0-9+.-]*:')  # https:, mailto:
 
 
@@ -56,8 +78,44 @@ def needs(what: str) -> str:
     )
 
 
+def index_in(path: str) -> str:
+    """The page that a directory has for those who look at it with a browser, or ''."""
+    found = (os.path.join(path, name) for name in INDEXES)
+    return next((f for f in found if os.path.isfile(f)), '')
+
+
+def file_from(page: str, link: str, ask: bool = True) -> str:
+    """Where a link in the file ``page`` leads on our nodes, or ''.  Raises NameError_ if
+    it names a node that isn't there.  Without ``ask`` that node isn't asked."""
+    file = names.file_name(link)
+    link = link.partition('#')[0].partition('?')[0]
+    if names.node_name(link):  # or it is a page of the web without its https:
+        file = unquote(link)
+    if file:
+        return names.to_linux(file, '/', '/') if ask else names.unasked(file)
+    if not link or link.startswith('//') or _ELSEWHERE.match(link):
+        return ''
+    return os.path.join(os.path.dirname(os.path.abspath(page)), unquote(link))
+
+
 class Formatted(Document):
-    """The file as a tree of headings, paragraphs and so on."""
+    """The file as a tree of headings, paragraphs and so on.  With ``run``, a browser runs
+    the programs of an HTML page first."""
+
+    def __init__(
+        self,
+        path: str,
+        wake: Callable[[], object],
+        screen: Screen | None = None,
+        run: bool = False,
+    ) -> None:
+        self.run = run
+        self.screen = replace(screen or Screen(), scripts=run)
+        self.tree = Node('body')
+        self.paper: Color | None = None  # that of a page with style sheets
+        self.page: Page | None = None
+        self.look: Look | None = None
+        super().__init__(path, wake)
 
     def _open(self) -> None:
         try:
@@ -69,12 +127,52 @@ class Formatted(Document):
             # its letters by the rules for a page from the web, which sent no word on them
             data = text.encode('utf-8', 'surrogateescape')
             said = web.Reply('', 'text/html', '', data, False).text()
-            self.tree = webpage.tidy(markup.tree_of(said))
+            if self.run:
+                said = self._after_running(browser.file_address(self.path))
+            self._show(said, '', self.run, from_files(self._sheet_at))
             return
         asciidoc = kind == 'AsciiDoc'
         html = self._asciidoc() if asciidoc else self._markdown(text)
         self.tree = markup.tree_of(html.decode('utf-8', 'replace'))
 
+    def _sheet_at(self, link: str) -> str:
+        path = file_from(self.path, link)
+        return names.reach(path) if path else ''
+
+    # -------------------------------------------------------------- pages of HTML
+    def _show(self, html: str, address: str, ran: bool, fetch: Callable) -> None:
+        self.page = Page(html, address, ran, fetch, lambda: self._closed)
+        look = self.page.look(self.screen)
+        self.wear(look, self.page.made(self.screen))
+
+    def wear(self, look: Look, made: Made) -> None:
+        self.look, self.tree, self.paper = look, made.tree, made.paper
+
+    def fits(self, screen: Screen) -> bool:
+        """Do the same rules hold there?  If not, they are looked at in the thread."""
+        if self.page is None or self.look is None:
+            return True
+        look = self.page.look(replace(screen, scripts=self.run))
+        if look == self.look:
+            return True
+        made = dict(self.drawn).get(look)
+        if made is None:
+            self.ask(look)
+            return False
+        self.wear(look, made)
+        return True
+
+    def _draw(self, job: Look) -> Made:
+        return self.page.made(job.screen)
+
+    def _after_running(self, address: str) -> str:
+        with browser.profile() as folder:
+            out = self._program(*browser.command(address, folder))
+        if len(out) > web.MOST_PAGE:
+            raise DocumentError('is too large to show')
+        return out.decode('utf-8', 'replace')
+
+    # -------------------------------------------------------------- Markdown and AsciiDoc
     def _markdown(self, text: str) -> bytes:
         # GitHub's own program.  --unsafe is for the HTML in the file; nothing here runs it.
         text = _FRONT_MATTER.sub(lambda m: f'~~~~~~\n{m[1]}~~~~~~\n', text)
@@ -95,13 +193,27 @@ class Formatted(Document):
         )
 
     def _fault(self, said: str) -> str:
+        if self.run:
+            last = said.strip().splitlines()[-1:]
+            return 'cannot be read: the browser failed' + (f' ({last[0][:200]})' if last else '')
         return 'cannot be formatted' + (f': {said.strip().splitlines()[-1]}' if said else '')
 
 
 class FormattedWindow(EditWindow):
     fixed = NOT_THE_TEXT  # to say when someone tries to change it
 
-    def __init__(self, path: str, wake: Callable[[], object], title: str = '') -> None:
+    run = False  # the page's programs, and those of pages its links lead to
+
+    def __init__(
+        self,
+        path: str,
+        wake: Callable[[], object],
+        title: str = '',
+        run: bool = False,
+        screen: Screen | None = None,
+    ) -> None:
+        self.run = run
+        self.screen = screen  # what it will probably be shown on
         pad = Pad('formatted', ['Reading ...'], path=path or None, readonly=True, title=title)
         super().__init__(pad)
         self.wake = wake
@@ -118,7 +230,7 @@ class FormattedWindow(EditWindow):
 
     def read(self) -> None:
         self.pad.stamp = stamp_of(self.pad.path)
-        self.doc = Formatted(self.pad.path, self.wake)
+        self.doc = Formatted(self.pad.path, self.wake, self.screen, self.run)
 
     def read_again(self) -> bool:
         """If the file has changed.  It stays at the same place."""
@@ -127,6 +239,12 @@ class FormattedWindow(EditWindow):
         self._forget()
         self.read()
         return True
+
+    def show_run(self, run: bool) -> None:
+        """The same page anew, with its programs run or without."""
+        self.start, self.run = self.here(), run
+        self._forget()
+        self.read()
 
     def _forget(self) -> None:
         self.doc.close()
@@ -154,16 +272,17 @@ class FormattedWindow(EditWindow):
     # -------------------------------------------------------------- pictures
     def file_of(self, src: str) -> str:
         """Where a picture or a link in the file leads on this node, or ''."""
-        src = src.split('#')[0].split('?')[0]
-        if src.startswith('file:///'):
-            src = src[7:]
-        if not src or _ELSEWHERE.match(src) or src.startswith('//'):
-            return ''
-        return os.path.join(os.path.dirname(os.path.abspath(self.pad.path)), unquote(src))
+        try:
+            return file_from(self.pad.path, src)
+        except OSError:
+            return ''  # a node that isn't there
 
     def file_for(self, src: str) -> str:
-        """The file that a picture is in."""
-        return self.file_of(src)
+        """The file that a picture is in.  This is asked while the screen is drawn."""
+        try:
+            return file_from(self.pad.path, src, ask=False)
+        except OSError:
+            return ''  # a node that isn't there
 
     def drawing(self, src: str) -> Picture | SVG | None:
         """One that is in view."""
@@ -208,6 +327,8 @@ class FormattedWindow(EditWindow):
         return False
 
     def layout_for(self, cell: tuple[int, int]) -> markup.Layout:
+        if self.doc.paper:
+            return StyledLayout(self.size_of, cell, self.doc.paper)
         html = format_of(self.pad.path) == 'HTML'
         return (webpage.WebLayout if html else markup.Layout)(self.size_of, cell)
 
@@ -220,14 +341,20 @@ class FormattedWindow(EditWindow):
             return
         cols = dm.size_in_text(self)[0]
         cell = dm.font.w * dm.scale, dm.font.h * dm.scale
-        now = (cols, cell, self.ready(), self.doc)
-        same = self.laid_for[:2] == now[:2] and self.laid_for[3] is self.doc
+        self.screen = Screen(min(cols, WIDEST), dm.mono)
+        if not self.doc.problem and not self.doc.fits(self.screen) and not self.laid_for:
+            return  # it is not worth while to show it in another shape for a moment
+        now = (cols, cell, self.ready(), self.doc, self.doc.tree)
+        same = self.laid_for[:2] == now[:2] and self.laid_for[3:] == now[3:]
         if now == self.laid_for or (same and self.can_wait()):
             return
         if self.doc.problem:
             rows = [Row(self.says(self.doc.problem))]
         else:
-            rows = self.layout_for(cell).rows(self.doc.tree, cols)
+            try:
+                rows = self.layout_for(cell).rows(self.doc.tree, cols)
+            except RecursionError:  # boxes in boxes without end; the text is there all the same
+                rows = webpage.WebLayout(self.size_of, cell).rows(self.doc.tree, cols)
         # not what is ready by now: a picture may have come in since its size was asked for
         self.laid_for = now
         self.show_rows(rows)
@@ -277,27 +404,37 @@ class FormattedWindow(EditWindow):
         return self.shown[v.line].link_at(v.col) if v.line < len(self.shown) else ''
 
     # -------------------------------------------------------------- drawing
+    def papers(self, dm, row: Row) -> _Papers:
+        return _Papers(row, dm.colors_of(self)[1], dm.pal.text, dm.mono)
+
+    def draw_shades(self, dm, i: int, x0: int, y: int) -> None:
+        """What is behind the pictures and the text of a row."""
+        v, cw = self.active, dm.font.w
+        for a, b, color in self.papers(dm, self.shown[i]).all:
+            a, b = max(a, v.left), min(b, v.left + v.cols)
+            if b > a:
+                dm.screen.fill(color, (x0 + (a - v.left) * cw, y, (b - a) * cw, dm.font.h))
+
     def draw_row(self, dm, i: int, x0: int, y: int) -> None:
         """A row of the text, with bold letters, shades and so on."""
         row, v = self.shown[i], self.active
         ink, paper = dm.colors_of(self)
         if ink == paper:
             ink = dm.pal.text
-        shade = tuple((9 * p + t) // 10 for p, t in zip(paper, dm.pal.text))
+        papers = self.papers(dm, row)
+        shade = papers.shade
         cw, ch, s = dm.font.w, dm.font.h, dm.screen
 
         def visible(a: int, b: int) -> tuple[int, int, int]:
             a, b = max(a, v.left), min(b, v.left + v.cols)
             return x0 + (a - v.left) * cw, a, b
 
-        for a, b in row.shades:
-            x, a, b = visible(a, b)
-            if b > a and not dm.mono:
-                s.fill(shade, (x, y, (b - a) * cw, ch))
         at = 0
         for span in [*row.spans, Span(len(row.text), len(row.text), 0)]:
-            x, a, b = visible(at, span.start)
-            dm.font.draw(s, x, y, row.text[a:b], dm.pal.text)
+            for start, end in papers.pieces(at, span.start):
+                x, a, b = visible(start, end)
+                color = papers.ink_for(dm.pal.text, papers.at(start))
+                dm.font.draw(s, x, y, row.text[a:b], color)
             at = span.end
             x, a, b = visible(span.start, span.end)
             text = row.text[a:b]
@@ -305,12 +442,21 @@ class FormattedWindow(EditWindow):
                 continue
             box = pygame.Rect(x, y, len(text) * cw, ch)
             style = span.style
-            if style & CODE:
+            below = papers.at(span.start)
+            if said := paper_of(style):
+                below = papers.shown(said)
+                s.fill(below, box)
+            elif style & CODE:
                 if dm.mono:  # there are no shades
-                    pygame.draw.rect(s, ink, box, 1)
+                    pygame.draw.rect(s, readable(ink, below), box, 1)
                 else:
+                    below = shade
                     s.fill(shade, box)
             color = ink if style & HEAD or span.link else dm.pal.text
+            if said := None if dm.mono else ink_of(style):
+                color = readable(said, below)
+            else:
+                color = papers.ink_for(color, below)
             if style & HEAD and not dm.mono and dm.font_name != '7x13':
                 style &= ~BOLD  # the colour will do: bold runs together in small letters
             draw_text(dm, x, y, text, color, style)
@@ -319,8 +465,8 @@ class FormattedWindow(EditWindow):
             if style & STRIKE:
                 s.fill(color, (x, y + ch // 2, box.w, 1))
 
-    def pictures_in_view(self, dm) -> Iterator[tuple[pygame.Surface | None, pygame.Rect]]:
-        """Each with its place, in the display's own dots."""
+    def pictures_in_view(self, dm) -> Iterator[tuple[pygame.Surface | None, pygame.Rect, Color]]:
+        """Each with its place, in the display's own dots, and the color behind it."""
         v = self.active
         rect = dm.pane_rects(self)[0][1]
         k, cw, ch = dm.scale, dm.font.w, dm.font.h
@@ -337,7 +483,7 @@ class FormattedWindow(EditWindow):
                 job = Job(0, p.size)
                 jobs.setdefault(p.src, []).append(job)
                 pic = dict(doc.drawn).get(job)  # the thread may add to it meanwhile
-                yield pic, place
+                yield pic, place, self.papers(dm, row).at(p.col)
         for src, wanted in jobs.items():
             self.pictures[src].ask(*dict.fromkeys(wanted))
 
@@ -345,8 +491,7 @@ class FormattedWindow(EditWindow):
         """On a surface with the display's own dots."""
         k, r = dm.scale, dm.pane_rects(self)[0][1]
         area = pygame.Rect(r.x * k, r.y * k, r.w * k, r.h * k)
-        paper = dm.colors_of(self)[1]
-        for pic, place in self.pictures_in_view(dm):
+        for pic, place, paper in self.pictures_in_view(dm):
             seen = place.clip(area)
             if not (seen.w and seen.h):
                 continue
@@ -361,6 +506,39 @@ class FormattedWindow(EditWindow):
                     dither(onto, seen)
             else:
                 pygame.draw.rect(onto, dm.pal.text, seen, 1)
+
+
+class _Papers:
+    """What is behind a row of text: the window's own paper, and the shades on it."""
+
+    def __init__(self, row: Row, paper: Color, text: Color, mono: bool) -> None:
+        self.paper, self.text, self.mono = paper, text, mono
+        self.shade = tuple((9 * p + t) // 10 for p, t in zip(paper, text))
+        self.all = [
+            (a, b, self.shown(color[0]) if color else self.shade)
+            for a, b, *color in row.shades
+            if color or not mono
+        ]
+
+    def shown(self, said: Color | None) -> Color:
+        """A color from a style sheet as this screen has it: there is black and white on
+        some, and nothing in between."""
+        if said is None:
+            return self.paper
+        return (self.text if lightness(said) <= DARK else self.paper) if self.mono else said
+
+    def at(self, col: int) -> Color:
+        return next((c for a, b, c in reversed(self.all) if a <= col < b), self.paper)
+
+    def ink_for(self, ink: Color, paper: Color) -> Color:
+        if self.mono:
+            return ink if paper == self.paper else self.paper
+        return ink if paper in (self.paper, self.shade) else readable(ink, paper)
+
+    def pieces(self, a: int, b: int) -> Iterator[tuple[int, int]]:
+        """These columns, in parts that each have one color behind them."""
+        cuts = {c for start, end, _ in self.all for c in (start, end) if a < c < b}
+        yield from pairwise([a, *sorted(cuts), b])
 
 
 def draw_text(dm, x: int, y: int, text: str, color: tuple, style: int) -> None:

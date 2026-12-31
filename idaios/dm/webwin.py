@@ -17,9 +17,11 @@ from dataclasses import dataclass, field
 
 import pygame
 
-from . import browser, markup, web, webpage
+from . import markup, web, webpage
+from .cssvalue import Screen
 from .document import HEAD as FIRST_BYTES
 from .document import SVG, DocumentError, Picture, kind_in, size_in_head
+from .dressed import from_home, from_web
 from .formatted import Formatted, FormattedWindow, format_of, needs
 from .markup import Node, Row
 
@@ -62,12 +64,17 @@ class WebPage(Formatted):
     """What is at an address, fetched and read in the document's thread.  With ``run``, a
     browser runs the page's programs first."""
 
-    def __init__(self, address: str, wake: Callable[[], object], run: bool = False) -> None:
+    def __init__(
+        self,
+        address: str,
+        wake: Callable[[], object],
+        run: bool = False,
+        screen: Screen | None = None,
+    ) -> None:
         self.address = address
-        self.run = run
         self.inside = False
         self.file: File | None = None  # if it isn't a page but one of these
-        super().__init__(address, wake)
+        super().__init__(address, wake, screen, run)
 
     def _open(self) -> None:
         try:
@@ -75,7 +82,7 @@ class WebPage(Formatted):
         except web.Refused as exc:
             if not self.run:
                 raise DocumentError(str(exc)) from None
-            self.tree = self._after_running()
+            self._show_page(self._after_running(web.as_sent(self.address)))
             return
         except web.WebError as exc:
             raise DocumentError(str(exc)) from None
@@ -95,25 +102,14 @@ class WebPage(Formatted):
             ('<!doctype html', '<html')
         ):
             # fetched first all the same: a browser doesn't say where it was passed on to
-            self.tree = (
-                self._after_running()
-                if self.run
-                else webpage.tidy(markup.tree_of(said), self.address)
-            )
+            if self.run:
+                said = self._after_running(web.as_sent(self.address))
+            self._show_page(said)
         else:
             self.tree = webpage.tidy(self._from_text(reply, said), self.address)
 
-    def _after_running(self) -> Node:
-        with browser.profile() as folder:
-            out = self._program(*browser.command(web.as_sent(self.address), folder))
-        if len(out) > web.MOST_PAGE:
-            raise DocumentError('is too large to show')
-        return webpage.tidy(markup.tree_of(out.decode('utf-8', 'replace')), self.address, ran=True)
-
-    def _fault(self, said: str) -> str:
-        return 'cannot be read: the browser failed' + (
-            f' ({said.strip().splitlines()[-1][:200]})' if said.strip() else ''
-        )
+    def _show_page(self, html: str) -> None:
+        self._show(html, self.address, self.run, from_home if self.inside else from_web)
 
     def _from_text(self, reply: web.Reply, said: str) -> Node:
         # Not AsciiDoc: a page of it could ask for the files here.
@@ -209,22 +205,27 @@ class Visit:
 class WebWindow(FormattedWindow):
     fixed = "A web page can't be changed.  MARK, COPY and PASTE take text from it."
 
-    def __init__(self, address: str, wake: Callable[[], object], run: bool = False) -> None:
+    def __init__(
+        self,
+        address: str,
+        wake: Callable[[], object],
+        run: bool = False,
+        screen: Screen | None = None,
+    ) -> None:
         self.addresses = {address}
-        self.run = run  # the page's programs, and those of pages its links lead to
         self.gallery = Gallery(False, wake)
         self.laid_at = self.took = 0.0
         self.asked_for: pygame.Rect | None = None  # the region given for it
         self.called = ''  # by a link's target, which later links to the same one look for
         self.behind: list[Visit] = []  # the pages before this one
-        super().__init__('', wake, title=address)
+        super().__init__('', wake, address, run, screen)
 
     @property
     def address(self) -> str:
         return self.pad.title
 
     def read(self) -> None:
-        self.doc = WebPage(self.address, self.wake, self.run)
+        self.doc = WebPage(self.address, self.wake, self.run, self.screen)
 
     def read_again(self) -> bool:
         """The page may have changed: there is no telling without asking."""
@@ -307,7 +308,7 @@ class WebWindow(FormattedWindow):
 
     def layout_for(self, cell: tuple[int, int]) -> markup.Layout:
         self.laid_at = time.monotonic()
-        return webpage.WebLayout(self.size_of, cell)
+        return super().layout_for(cell) if self.doc.paper else webpage.WebLayout(self.size_of, cell)
 
     def ready(self) -> int:
         return super().ready() + len(self.gallery.got)

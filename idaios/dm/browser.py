@@ -14,6 +14,8 @@ import shutil
 import tempfile
 
 from .. import wsl
+from ..aegis import names
+from .document import DocumentError
 
 LINUX = ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge')
 NEEDS = 'BROWSE needs Chromium or Chrome here: run install/install.sh --chromium (HELP BROWSE)'
@@ -66,6 +68,24 @@ def profile() -> tempfile.TemporaryDirectory:
     return tempfile.TemporaryDirectory(
         prefix='idaios-browser-', dir=place, ignore_cleanup_errors=True
     )
+
+
+def file_address(path: str) -> str:
+    """A file here, as the browser has to be asked for it."""
+    if found() == 'windows':
+        path = wsl.windows_name(path).replace('\\', '/')
+        return 'file:' + names.file_address(path if path.startswith('//') else f'/{path}')[7:]
+    if _is_snap(found()) and not _in_home(path):
+        raise DocumentError(
+            "can't be read by Chromium, which as a snap sees only your home on this node, "
+            'without hidden files.  CV shows it'
+        )
+    return names.file_address(path)
+
+
+def _in_home(path: str) -> bool:
+    below = os.path.relpath(os.path.realpath(path), os.path.realpath(_home()))
+    return not any(part.startswith('.') for part in below.split(os.sep))
 
 
 def command(address: str, folder: str) -> list[str]:

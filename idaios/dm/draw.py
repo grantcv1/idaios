@@ -286,6 +286,9 @@ class Drawing:
 
         formatted = v.win if isinstance(v.win, FormattedWindow) else None
         if formatted:
+            shown = range(top, min(v.pad.count, top + v.rows))
+            for n, i in enumerate(shown):
+                formatted.draw_shades(self, i, x0, y + n * ch)
             formatted.draw_pictures(self, s)
         for i in range(top, min(v.pad.count, top + v.rows)):
             raw = v.pad.line(i)
