@@ -262,7 +262,9 @@ class Commands:
             return
         fn = getattr(self, 'cmd_' + (cmd.name.lower() if cmd.name != '=' else 'position'), None)
         if fn is None:
-            raise DMError(f'"{cmd.name}" - not a DM command')
+            from .cpo import not_here  # which needs this module
+
+            raise DMError(not_here(cmd.name))
         back = None
         if cmd.point is not None:
             v = self.v
@@ -1110,6 +1112,8 @@ class Commands:
     # -------------------------------------------------------------- windows and files
     def working_directory(self) -> str | None:
         """That of the shell the DM line goes by."""
+        if self.source_folder:
+            return names.to_linux(self.source_folder, '/', '/')
         session = self.nearest_shell()
         return session.cwd() if session else None
 
@@ -1909,7 +1913,10 @@ class Commands:
         """CPSCR [name] [-INV] [-R]: the screen in a file, as a PNG picture.  It is the
         screen as it is now, even if the file has to wait for a node."""
         from . import cpscr
+        from .cpo import not_here
 
+        if self.source is None:  # the shell's command sends it
+            raise DMError(not_here('CPSCR'))
         if len(cmd.args) > 1 or set(cmd.options) - {'-INV', '-R'}:
             raise DMError('say CPSCR and a name, with -INV or -R if you like')
         inverse = '-INV' in cmd.options

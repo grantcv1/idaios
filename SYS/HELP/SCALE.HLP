@@ -4,7 +4,7 @@ Make the text on the screen bigger or smaller.
 
   SCALE [1 | 2 | 3 | 4 | + | - | AUTO]
 
-A DM command: on the DM line (press CMD, F1) or typed in a shell pad.
+A DM command: type it on the DM line (press CMD, F1).
 
   SCALE +      one size bigger
   SCALE -      one size smaller

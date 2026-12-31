@@ -19,7 +19,11 @@ class Prompt:
 
     def __init__(self, folder):
         self.notes, self.commands = [], []
-        shell = SimpleNamespace(dm_note=self.note, dm_command=self.commands.append)
+        shell = SimpleNamespace(
+            dm_note=self.note,
+            dm_command=self.commands.append,
+            run_toplevel=self.commands.append,
+        )
         self.stdout = io.StringIO()
         self.ctx = SimpleNamespace(
             shell=shell,

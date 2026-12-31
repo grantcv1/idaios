@@ -122,8 +122,10 @@ def test_link_to_the_name_selected_in_a_tree(start, tmp_path):
 
 def test_what_link_can_not_do(start):
     d = start()
+    assert d.prompt()
+    d.type('help cv\n')
+    assert d.wait(lambda: len(d.dm.windows) == 2)
     for line, said in (
-        ('help cv', None),
         ('link', 'go to its window first'),
         ('link -x', 'say LINK'),
         ('links now', 'takes nothing after it'),
@@ -166,10 +168,13 @@ def test_names():
     assert name_for('https://x.y/') == 'x.y'
 
 
-def test_link_with_an_address_and_at_the_prompt(start, site, tmp_path):  # noqa: F811
+def test_link_with_an_address(start, site, tmp_path):  # noqa: F811
     d = start()
     links = tmp_path / 'links'
-    d.type(f'link two {site.at}/two.html\n')
+    d.type(f'link two {site.at}/two.html\n')  # Linux has a LINK too
+    assert d.wait(lambda: any(f'xdmc link two {site.at}' in s for s in d.dm.transcript.lines))
+    assert not (links / 'two').is_symlink()
+    d.type(f'xdmc link two {site.at}/two.html\n')
     assert d.wait((links / 'two').is_symlink)
     assert os.readlink(links / 'two') == f'{site.at}/two.html'
     d.cmd('link my site www.example.com/a')
@@ -179,17 +184,17 @@ def test_link_with_an_address_and_at_the_prompt(start, site, tmp_path):  # noqa:
     d.type('\n')
     assert os.readlink(links / 'news') == 'https://example.com/news/'
     first = d.dm.cur
-    d.type('links\n')
+    d.type('xdmc links\n')
     win = shown(d)
     assert 'two' in [n.partition(' ')[0] for n in names(win)] and win is not first
 
 
 def test_a_link_that_leads_nowhere_says_so(start, tmp_path):
     d = start()
-    d.type('crl https://a.org a; crl b boeing.com; crl c notes; cv b\n')
+    d.type('crl https://a.org a; crl b boeing.com; crl c notes; xdmc cv b\n')
     assert d.wait(lambda: 'not there' in d.dm.dm_output)
     assert d.dm.dm_output == (
-        f'?(dm) "{tmp_path}/b" - leads to "boeing.com", which is not there.  '
+        '?(dm) "b" - leads to "boeing.com", which is not there.  '
         'A web address begins with https://'
     )
     assert any('the name of the link comes first' in s for s in d.dm.transcript.lines)

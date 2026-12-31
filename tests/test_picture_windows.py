@@ -78,7 +78,7 @@ def middle(d, fx, fy=0.5):
 def test_cv_at_the_prompt_shows_a_picture(start, tmp_path):
     d = start()
     picture(tmp_path / 'flag.png')
-    d.type('cv flag.png\n')
+    d.type('xdmc cv flag.png\n')
     assert d.wait(lambda: d.dm.picture_window)
     win = ready(d)
     assert win.icon_label() == 'PICTURE' and win.place() == '100%'

@@ -54,14 +54,14 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 
 | Command | What we added |
 |---|---|
-| CE, CV | At the `$` prompt, with wildcards and several names; CV shows directories, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the index page of a directory or the page of its type |
+| CV | Shows directories, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the index page of a directory or the page of its type |
 | CHHDIR | Changes a link in `/user`, on every node |
 | CHPAT | -I, and -OUT = to change a file in place |
 | CRD | -TYPE |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
-| CPSCR | PNG files; a name with the node and the time; -R; the DM command and its keys |
+| CPSCR | PNG files; a name with the node and the time; -R; its keys |
 | CRL | A web address, which the link then leads to |
-| CRP | Containers; a `//` name without -ON; LO to come back; windows opening on your own screen |
+| CRP | Containers; a `//` name without -ON; windows opening on your own screen |
 | CSR | `/SYS/COM` and the Linux PATH |
 | CTNODE | -AT, -LOGIN, network codes, telling the other nodes |
 | DATE | -UTC |
@@ -74,7 +74,6 @@ Some smaller DM commands are ours too: ZOOM and TURN, for pictures and PDF files
 | LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
 | LD | The types `binary` and `elf`; containers in `ld //` |
 | LLKOB | The process that holds each lock |
-| LO, SHUT | At the `$` prompt |
 | MAIL | All of the options and what they do, and the mail window. Apollo's mail was a separate product (see the end of this appendix). |
 | MTVOL, DMTVOL | What the letters W, S and F stand for; the list of volumes; drives of Windows, with C: as `/windows`; images of disks; -FU ending the processes that use the volume |
 | PRF | Finding printers by itself; printing through another node without being told; part of a printer's name; PDF files and pictures; -SIDES; -READ and -CANCEL outside the prompt; HELP at the prompt; job, printer and cut lines in its messages |

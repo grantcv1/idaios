@@ -124,6 +124,7 @@ i{commands!lists of}
 | Command | What it does |
 |---|---|
 | `ce` *name* | Edits a file |
+| `cpo` *command* | Runs a program or a shell command without a window |
 | `cv` *name* | Reads a file, or shows a picture, an SVG drawing or a PDF x{}, or a Markdown, AsciiDoc or HTML file formatted x{}, or a web page x{}, or the index page of a directory x{}, or the page of its type x{} |
 | `back` x{} | Shows the page that this window showed before |
 | `browse` *address* or *name* x{} | Shows a web page, or one in a file, after its programs have run |
@@ -156,7 +157,6 @@ i{commands!lists of}
 | `env` *name* [*value*] | Shows a variable, or sets it for the shells to come |
 | `mono` [`-on`] [`-off`] | Black and white, or colors |
 | `inv`, `bgc` [`-on`] [`-off`] | After `mono`: windows white on black; the desktop grey |
-| `cpscr` [*name*] x{} | Copies the screen to a file, as a picture |
 | `lo` | Logs off |
 | `shut` | Leaves IdaiOS |
 | `aside` x{}, `calc` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |

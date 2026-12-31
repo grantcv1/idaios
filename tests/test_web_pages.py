@@ -112,7 +112,7 @@ def texts(html, address='https://x.org/a/b', width=60):
 # ------------------------------------------------------------------ in windows
 def test_cv_at_the_prompt_shows_the_page_with_its_main_part_first(start, site):
     d = start()
-    d.type(f'cv {site.at}\n')
+    d.type(f'xdmc cv {site.at}\n')
     win = reading(d)
     assert win.title() == f'{site.at}/'
     assert d.lines[0] == 'Home' and d.lines[3].startswith('Welcome.')
@@ -134,7 +134,7 @@ def test_read_f9_takes_an_address_as_it_is(start, site):
 def test_a_question_mark_at_the_prompt_is_not_a_wildcard(start, site):
     d = start()
     site.add('/x?a=1&b=2', '<p>Asked')
-    d.type(f'cv {site.at}/x?a=1&b=2\n')
+    d.type(f'xdmc cv {site.at}/x?a=1&b=2\n')
     reading(d)
     assert d.lines == ['Asked']
 
@@ -268,7 +268,7 @@ def test_a_link_to_a_page_is_opened_like_a_file(start, site, tmp_path):
     d = start()
     d.type(f'crl two {site.at}/two.html; crl again two\n')
     assert d.prompt()
-    d.type('cv again\n')
+    d.type('xdmc cv again\n')
     win = reading(d)
     assert win.title() == f'{site.at}/two.html'
     d.cmd('wc')
@@ -289,7 +289,7 @@ def test_a_link_to_a_page_is_opened_like_a_file(start, site, tmp_path):
 def test_browse_takes_a_link_too(start, site, chrome, tmp_path):
     d = start()
     (tmp_path / 'two').symlink_to(f'{site.at}/two.html')
-    for how in ('browse two\n', None):
+    for how in ('xdmc browse two\n', None):
         if how:
             d.type(how)
         else:
@@ -602,7 +602,7 @@ def test_browse_shows_the_page_after_its_programs_have_run(start, site, chrome):
     d = start()
     site.add('/app', APP)
     site.add('/b', APP)
-    d.type(f'browse {site.at}/app\n')
+    d.type(f'xdmc browse {site.at}/app\n')
     win = reading(d)
     assert d.lines == ['App', '═' * len(d.lines[1]), '', 'Made next']
     assert chrome.read_text().split()[-2:] == ['--dump-dom', f'{site.at}/app']

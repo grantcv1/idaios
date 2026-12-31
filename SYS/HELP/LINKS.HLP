@@ -6,7 +6,8 @@ A window with the links you use most: pages, files and directories.
   LINK [name] [-R]       make a link to what is in this window
   LINK name address      make one to a web address
 
-DM commands: type them on the DM line (press CMD, F1), or at the $ prompt.
+DM commands: type them on the DM line (press CMD, F1). At the $ prompt put
+XDMC in front (HELP XDMC).
 
 The window
   Ctrl+D shows it wherever you are, and Ctrl+D again puts it away. It is a
@@ -28,7 +29,8 @@ Making a link
 
   With a web address after the name, it doesn't matter where you are:
 
-    $ link boeing https://www.boeing.com
+    Command: link boeing https://www.boeing.com
+    $ xdmc link boeing https://www.boeing.com
 
 The directory
   ~/links is a directory like any other. CRL makes links in it too, CHN
@@ -46,7 +48,5 @@ The directory
 
 Extensions to Aegis
   All of it. The links themselves are Aegis's, made with CRL.
-
-  At the $ prompt, LINK is this command. Linux's own is /usr/bin/link.
 
 See also: CRL, OPD, WEB, WSAVE, DM_KEYS

@@ -6,9 +6,10 @@ Open a shell, or run a command, on another node: "creeping on".
 
 The shell's input and output are in this pad, and the window's legend
 shows the node and your working directory there. Names from / are now
-that node's, and WD shows them that way. LO, or Ctrl+Z at the prompt,
-comes back. EDIT, READ and HELP work as usual there: files open in
-windows on your own screen.
+that node's, and WD shows them that way. Ctrl+Z at the prompt comes
+back. EDIT, READ and HELP work as usual there: files open in
+windows on your own screen. XDMC works for your own screen too, so after
+xdmc cv give a name such as //node_9e00/etc/hosts in full.
 
 The node may be 9e00, node_9e00 or //node_9e00. A bare //node_9e00 needs
 no -ON. Docker containers are nodes too [ext]: //docker_5dc4 is a shell
@@ -42,7 +43,6 @@ Examples
 
 Extensions to Aegis
   Docker containers as nodes, and leaving out -ON before a //node name.
-  So is LO to come back; Aegis used Ctrl+Z.
   As an icon (Ctrl+I), the window has the other node's ID as its name.
 
 See also: NETWORK, LCNODE, PST

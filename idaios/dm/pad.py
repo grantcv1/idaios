@@ -21,6 +21,12 @@ _OSC = re.compile(r'\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)')
 _OTHER_ESC = re.compile(r'\x1b[()][A-Za-z0-9]|\x1b[=>78DEHMNOZc]')
 
 
+class Asked(str):
+    """A DM command from a shell, and the directory that its names start from."""
+
+    folder = ''
+
+
 class Transcript:
     def __init__(self, max_lines: int = 20000, token: str = '') -> None:
         self.token = token  # notes without it are only text from a file
@@ -30,6 +36,7 @@ class Transcript:
         self.max_lines = max_lines
         self._pending = ''  # an escape sequence cut off at a chunk boundary
         self.dm_commands: list[str] = []
+        self._folder = ''  # what XDMC says of the command after it
         self.notes: list[tuple[str, str]] = []  # the other kinds of note
         self.total = 0  # lines ever finished
         self.trimmed = 0  # lines dropped from the top
@@ -62,8 +69,12 @@ class Transcript:
             token, kind, what = m.groups()
             if token != self.token:
                 continue
-            if kind == 'dm':
-                self.dm_commands.append(what)
+            if kind == 'from':
+                self._folder = what
+            elif kind == 'dm':
+                asked = Asked(what)
+                asked.folder, self._folder = self._folder, ''
+                self.dm_commands.append(asked)
             else:
                 self.notes.append((kind, what))
         text = DM_OSC.sub('', text)

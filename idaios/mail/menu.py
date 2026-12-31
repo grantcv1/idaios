@@ -283,7 +283,7 @@ class Menu:
     deep = 0
 
     def do_help(self, words: list[str]) -> None:
-        self.ctx.shell.dm_command('help mail')
+        self.ctx.shell.run_toplevel('help mail')
 
     def do_quit(self, words: list[str]) -> None:
         if [w.lower() for w in words] not in ([], ['-keep']):

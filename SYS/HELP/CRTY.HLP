@@ -13,9 +13,9 @@ type works as it is made: its page lists the files with links to them.
 
 Examples
   $ crty photos
-  $ ce ~/user_data/types/photos/show
+  Command: ce ~/user_data/types/photos/show
   $ crd ~/pictures/crete -type photos
-  $ cv ~/pictures/crete
+  Command: cv ~/pictures/crete
 
 Extensions to Aegis
   A type is for directories, and has a script and an icon. In Aegis it was

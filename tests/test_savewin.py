@@ -178,8 +178,9 @@ def test_icons_hidden_windows_the_clock_and_markdown(login, tmp_path):
 
 def test_programs_are_written_with_a_hash_and_help_is_left_out(login, tmp_path):
     d = login()
+    d.type('help wsave\n')
+    assert d.wait(lambda: len(d.dm.windows) == 2)
     d.cmd("cp /bin/cat -N 'a; b' -u")
-    d.cmd('help wsave')
     d.cmd('wsave')
     assert d.dm.dm_output == '1 window kept, 2 not (HELP WSAVE).'
     (line,) = [s for s in saved(tmp_path).split('\n') if s.startswith('# (')]

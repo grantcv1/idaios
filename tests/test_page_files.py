@@ -72,7 +72,7 @@ def test_commands_take_an_address_for_a_name(sh, tmp_path):
 def test_cv_takes_the_address_of_a_file_and_a_place_in_it(start, kits):
     d = start()
     at = names.file_address(str(kits))
-    d.type(f'cv {at}/two.html#end\n')
+    d.type(f'xdmc cv {at}/two.html#end\n')
     assert d.wait(lambda: d.dm.formatted_window)
     reading(d)
     assert d.lines[d.at[0]] == 'The end'
@@ -126,7 +126,7 @@ def test_a_link_to_another_node_does_not_hold_up_drawing(start, far, tmp_path):
 # ------------------------------------------------------------------ a directory's page
 def test_a_directory_with_an_index_is_shown_as_its_page(start, kits, tmp_path):
     d = start()
-    d.type("cv 'my kits'\n")
+    d.type("xdmc cv 'my kits'\n")
     assert d.wait(lambda: d.dm.formatted_window)
     win = reading(d)
     assert win.pad.path == str(kits / 'index.html') and d.lines[0] == 'Kits'
@@ -183,7 +183,7 @@ def test_the_right_button_on_a_directory_shows_its_files(start, kits, tmp_path):
 # ------------------------------------------------------------------ BROWSE
 def test_browse_runs_the_programs_of_a_file(start, kits, chrome):  # noqa: F811
     d = start()
-    d.type("browse 'my kits'\n")
+    d.type("xdmc browse 'my kits'\n")
     assert d.wait(lambda: d.dm.formatted_window)
     win = reading(d)
     assert win.run and d.lines[-1] == 'Made next'

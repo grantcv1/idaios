@@ -21,6 +21,11 @@ def _stamp(path: str) -> tuple[int, int] | None:
     return st.st_ino, st.st_mtime_ns
 
 
+def _for_the_dm(name: str) -> str:
+    """What goes between quotes there: its special character is @."""
+    return name.replace('@', '@@').replace("'", "@'")
+
+
 @command('CPSCR', 'COPY_SCREEN', 'copy the screen to a file, as a picture')
 def cmd_cpscr(ctx: Ctx) -> int:
     usage = 'CPSCR [pathname] [-INV] [-R]'
@@ -29,6 +34,14 @@ def cmd_cpscr(ctx: Ctx) -> int:
         raise ShellError(f'takes one pathname.  Usage: {usage}')
     if not ctx.shell.under_dm:
         raise ShellError('not running under the IdaiOS Display Manager')
+    options = ' -r' * p.has('R') + ' -inv' * p.has('INV')
+    if os.environ.get('IDAIOS_CPO'):
+        # Nobody waits here.  So the DM takes the picture at once, and sees to it that it
+        # gets to its place, even if that is on a node that has yet to answer.
+        named = f" '{_for_the_dm(str(p.rest[0]))}'" if p.rest else ''
+        ctx.shell.dm_note('from', ctx.shell.cwd)
+        ctx.shell.dm_command(f'cpscr{named}{options}')
+        return OK
     if p.rest:
         path = screens.with_type(ctx.path(str(p.rest[0])))
     else:
@@ -46,8 +59,7 @@ def cmd_cpscr(ctx: Ctx) -> int:
         raise ShellError('the DM cannot take a name with control characters')
 
     name = names.for_other_nodes(path) if ctx.shell.remote else path
-    quoted = name.replace('@', '@@').replace("'", "@'")
-    ctx.shell.dm_command(f"cpscr '{quoted}'" + ' -r' * p.has('R') + ' -inv' * p.has('INV'))
+    ctx.shell.dm_command(f"cpscr '{_for_the_dm(name)}'{options}")
     end = time.monotonic() + PATIENCE
     while _stamp(path) in (None, before):
         if time.monotonic() > end:

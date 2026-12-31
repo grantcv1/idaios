@@ -167,7 +167,7 @@ A link can also stand for a web address. CV and k{READ} then show the page, and 
 
 ```
 $ «crl apollo https://en.wikipedia.org/wiki/Apollo_Computer»
-$ «cv apollo»
+Command: «cv apollo»
 ```
 
 ### Keeping the Links You Use Most {.ext}
@@ -176,7 +176,7 @@ Press CTRL/D, and a window shows the directory `~/links`. Open a name in it with
 
 To add the page, the file or the directory that you are looking at, press k{CMD} and type LINK. The DM line suggests a name, a page's title for instance. Change it if you like, and press RETURN. i{LINK command}
 
-For a web address, type both at the $ prompt: `link boeing https://www.boeing.com`.
+For a web address, type both: `link boeing https://www.boeing.com`.
 
 The links are made with CRL and deleted with DLL like all others, and you can sort them into directories. `help links` has the rest.
 

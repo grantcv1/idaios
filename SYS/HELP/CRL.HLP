@@ -23,7 +23,7 @@ Options
 Examples
   $ crl proj ~/work/idaios
   $ crl idaios https://idaios.org
-  $ cv idaios
+  Command: cv idaios
 
 Extensions to Aegis
   Links to web addresses, and file: addresses.

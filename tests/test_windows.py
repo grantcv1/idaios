@@ -472,16 +472,18 @@ def test_help_opens_one_window_and_goes_back(d):
     assert d.wait(lambda: any(s.startswith('LD (LIST_D') for s in shell.transcript.lines))
     assert len(d.dm.windows) == 1
     d.key(F[12], SHIFT)
-    assert d.dm.cur.title() == '/sys/help/dm_keys.hlp'
+    assert d.dm.cur.pad.path.endswith('/DM_KEYS.HLP') and d.dm.cur.pad.readonly
+    d.key(F[11])
     for topic, title in (
         ('xc', '/sys/help/dm_commands.hlp'),
         ('topics', 'Help: TOPICS'),
-        ('-search rename', 'Help: SEARCH'),
     ):
-        d.cmd(f'help {topic}')
-        assert d.dm.cur.title() == title and len(d.dm.windows) == 2
-    d.cmd('help nosuchthing')
-    assert 'no help' in d.dm.dm_output
+        d.key(pygame.K_ESCAPE)
+        d.type(f'help {topic}\n')
+        assert d.wait(lambda t=title: d.dm.cur.title() == t) and len(d.dm.windows) == 2
+        d.dm.go_view(shell.inp)
+    d.cmd('help xc')
+    assert 'is a shell command' in d.dm.dm_output
     d.cmd('help -file /etc/passwd x')
     assert os.path.exists('/etc/passwd') and "shell's HELP" in d.dm.dm_output
 
@@ -644,7 +646,7 @@ def test_scale_and_font_from_the_shell(uc):
         ('SCALE auto', lambda dm: dm.scale == 2),
         ('font 7x13', lambda dm: dm.font_name == '7x13'),
     ):
-        uc.type(line + '\n')
+        uc.type(f'xdmc {line}\n')
         assert uc.wait(lambda: seen(uc.dm)), (line, uc.dm.dm_output)
         assert uc.prompt()
 

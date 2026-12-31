@@ -5,7 +5,7 @@ Keep the windows you have now, and have them back when you log in.
   Command: wsave
 
 At your next log-in they open again, in the same places. Type it on the DM
-line (CMD, F1), or from the $ prompt as XDMC WSAVE. To save and leave at
+line (CMD, F1), or in a shell as XDMC WSAVE. To save and leave at
 once: wsave; shut
 
 What comes back

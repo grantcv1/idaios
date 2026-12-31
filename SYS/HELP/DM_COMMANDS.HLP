@@ -4,8 +4,8 @@ Every DM command, one by one.
 
 Type these on the DM line (CMD, F1), with ; between them, put them in a
 file for CMDF, or give them to a key with KD. From the $ prompt, XDMC
-runs one. HELP and a name shows only that command. "The pad" is the one
-the cursor is in; [point] is a place such as 120, $, [12,40] or /text/
+runs one. HELP and a name, in a shell, shows only that command. "The pad"
+is the one the cursor is in; [point] is a place such as 120, $, [12,40] or /text/
 (HELP DM_EDIT).
 
 Files and windows
@@ -27,6 +27,12 @@ Files and windows
       A new window with a program in it, or a shell. -N names the window.
       Key: SHELL.
       [ext] -WD, before the program, is the directory to start in.
+  CPO [-WD directory] [-N name] program [arguments]
+      Run a program, a script or a shell command without a window. It reads
+      nothing, what it writes goes nowhere, and logging off ends it:
+      cpo cpscr ~/screens/desk
+      [ext] If it fails, the DM's output line has its last words. -WD is the
+      directory to start in, your home without it.
   CC
       A second window on the same pad.
   PW
@@ -232,14 +238,8 @@ Keys, files of commands and the rest
   BGC [-ON | -OFF]
       After MONO: the desktop grey (-ON), or black (-OFF, as it starts; in
       Aegis it started grey). Alone it changes from one to the other.
-  CPSCR [name] [-INV] [-R]
-      [ext] Copy the screen to a file, as a picture. Without a name it goes
-      to ~/screens. HELP CPSCR has the rest. Keys: Shift+Print Screen,
-      Ctrl+Print Screen.
   RS
       Draw the screen again. Key: Ctrl+F.
-  HELP [name]
-      A help page. HELP -SEARCH words looks inside them.
   LO [-F]
       Log off. -F even if a program runs or a pad isn't saved.
   SHUT [-F] [-POWEROFF]
@@ -274,11 +274,15 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, STATUS, SAVER,
-  LINKS, LINK, KEYCARD, WSAVE, CP -WD, ASIDE, BORROW, BACK, BROWSE, ZOOM,
-  TURN, XD -HERE, other programs' text in XC, XD and XP, CPSCR on the DM line (in Aegis it was
-  a shell command only) and SHUT -POWEROFF. Messages that go by themselves.
+  LINKS, LINK, KEYCARD, WSAVE, ASIDE, BORROW, BACK, BROWSE, ZOOM,
+  TURN, XD -HERE, CP -WD and CPO -WD, other programs' text in XC, XD and XP,
+  SHUT -POWEROFF, and what CPO says of a program that failed. Messages that
+  go by themselves.
   ENV on the DM line: in Aegis it could only show a variable there, and set one
   in a start-up file.
+
+HELP, CPSCR, MAIL and the like are shell commands, as in Aegis: type them at
+the $ prompt, or on the DM line with CP or CPO in front.
 
 Not here from the 1987 DM: commands for font files, color maps and process
 priorities.
