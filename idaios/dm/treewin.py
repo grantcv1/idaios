@@ -225,7 +225,7 @@ class TreePane:
         s, f, cw, ch = dm.screen, dm.font, dm.font.w, dm.font.h
         x0, right = area.x + dm.pad_x, area.right - dm.pad_x
         columns = (right - x0) // cw >= 62
-        out = win.tree_places(area, ch)[0]
+        out = win.top_places(area, ch)[0]
         head = 'Type    Length  Modified        ' if columns else 'Length'
         f.draw(s, x0 + 2 * cw, area.y + 3, 'Name', ink)
         f.draw(s, right - len(head) * cw, area.y + 3, head, ink)
@@ -327,21 +327,6 @@ def draw_mark(s: pygame.Surface, ink: tuple, paper: tuple, x: int, y: int, row: 
         pygame.draw.rect(s, ink, box, 1)
 
 
-def draw_tree_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple) -> None:
-    """A directory with two others and a file in it.  The drawing is ours."""
-    step = 6 if area.h < 32 else 8
-    x, y = area.centerx - 13, area.centery - (9 + 3 * step) // 2
-    pygame.draw.rect(s, ink, (x, y, 9, 7))
-    pygame.draw.line(s, ink, (x + 4, y + 7), (x + 4, y + 6 + 3 * step))
-    for i in (1, 2, 3):
-        at = y + 6 + i * step
-        pygame.draw.line(s, ink, (x + 4, at), (x + 11, at))
-        if i < 3:
-            pygame.draw.rect(s, ink, (x + 12, at - 2, 6, 5), 1)
-        else:
-            pygame.draw.line(s, ink, (x + 11, at), (x + 26, at))
-
-
 def _verb(line: str) -> str:
     """The command in a line, with the DM's that follows XDMC."""
     words = line.lower().split()
@@ -383,10 +368,16 @@ class TreeMouse:
     def tree_under(self, x: float, y: float) -> tuple[ShellWindow, int | None] | None:
         """The window whose tree is at a point, and the row there."""
         win = self.window_at(x, y)
-        if not isinstance(win, ShellWindow) or win.tree is None or win.icon or win.figures:
+        if (
+            not isinstance(win, ShellWindow)
+            or win.on_top() is not win.tree
+            or not win.tree
+            or win.icon
+            or win.figures
+        ):
             return None
         area = self.parts(win)[1]
-        if not area.y <= y < win.tree_places(area, self.font.h)[0].y:
+        if not area.y <= y < win.top_places(area, self.font.h)[0].y:
             return None
         return win, win.tree.row_at(area, y, self.font.h)
 
@@ -519,7 +510,13 @@ class TreeMouse:
     def names_filled_in(self, win: ShellWindow) -> bool:
         """Return in a window with a directory on top: write out the names that the command
         leaves out.  True if it is to be seen first, and not to run yet."""
-        if win.tree is None or win.in_pad.count > 1 or not win.at_prompt or win.hold:
+        if (
+            not win.tree
+            or win.on_top() is not win.tree
+            or win.in_pad.count > 1
+            or not win.at_prompt
+            or win.hold
+        ):
             return False
         line, wait = win.tree.filled_in(win.in_pad.line(0))
         if line == win.in_pad.line(0):
@@ -536,7 +533,8 @@ class TreeMouse:
         win = self.cur
         if (
             not isinstance(win, ShellWindow)
-            or win.tree is None
+            or not win.tree
+            or win.on_top() is not win.tree
             or self.focus != 'pad'
             or not win.on_screen
             or self.band
@@ -566,7 +564,7 @@ class TreeMouse:
     def tree_file_key(self, defn: str) -> bool:
         """READ and EDIT, which ask for a name: they take the selected ones."""
         verb, win = re.match(r'(cv|ce)\b.*&|', defn.strip(), re.I)[1], self.cur
-        if not verb or not isinstance(win, ShellWindow) or win.tree is None:
+        if not verb or not isinstance(win, ShellWindow) or not win.tree or win.bare:
             return False
         rows = [r for r in win.tree.selected if r.kind == 'file' or verb.lower() == 'cv']
         if not rows or self.focus != 'pad' or win.in_pad.lines != [''] or not win.at_prompt:
@@ -577,7 +575,7 @@ class TreeMouse:
     def tree_names(self) -> str:
         """What COPY takes from a tree: the selected names, one to a line."""
         win = self.cur
-        if self.focus != 'pad' or not isinstance(win, ShellWindow) or win.tree is None:
+        if self.focus != 'pad' or not isinstance(win, ShellWindow) or not win.tree or win.bare:
             return ''
         if win.active is not win.inp or self.marks:
             return ''

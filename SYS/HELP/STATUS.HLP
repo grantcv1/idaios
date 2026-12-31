@@ -22,6 +22,11 @@ question or a move that isn't finished keeps its message until it is.
               below the number shows too.
   Time        The node's own.
 
+At the left end is the IdaiOS symbol. It says that this isn't an Apollo with
+Aegis, also in a picture of the screen, and STATUS -OFF leaves it there. Only
+a message or a question that needs the room covers it. Click it for the
+version and the node.
+
 What a node doesn't have, or has switched off, is left out. So is Wi-Fi
 that isn't connected while the node is on a cable.
 

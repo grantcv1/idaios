@@ -54,64 +54,6 @@ class Figures:
         draw_figures(dm, win, area)
 
 
-def draw_figures_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple) -> None:
-    """DSPST as an icon: always the same small bar chart, not the figures of the
-    moment.  The idea is the PROCESS STATISTICS icon of 1988; the drawing is ours."""
-    bars = (0.95, 0.3, 0.6, 0.2, 0.45, 0.3)
-    pitch = max(3, (area.h - 2) // len(bars))
-    thick = 2 if pitch >= 5 else 1
-    high = pitch * len(bars) + 1
-    x, y = area.x + area.w // 8, area.y + max(0, (area.h - high) // 2)
-    s.fill(ink, (x, y, thick, high))
-    for i, far in enumerate(bars):
-        s.fill(
-            ink, (x, y + 1 + i * pitch + (pitch - thick) // 2, round(far * (area.right - x)), thick)
-        )
-
-
-def draw_map_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple) -> None:
-    """NETMAP as an icon: the network's line, three nodes on it with this one
-    filled in, and a container.  Always the same, whatever is on the network."""
-    small = area.h < 32
-    drop, box_h, sub_h = (3, 8, 5) if small else (6, 11, 8)
-    box_w = area.w // 4 // 2 * 2 + 1  # odd, so that the stems are in the middle
-    y = area.y + max(0, (area.h - (2 + 2 * drop + box_h + sub_h)) // 2)
-    s.fill(ink, (area.x, y, area.w, 2))
-    top = y + 2 + drop
-    for i, x in enumerate((area.x + 2, area.centerx - box_w // 2, area.right - 2 - box_w)):
-        mid = x + box_w // 2
-        s.fill(ink, (mid, y, 2, drop + 2))
-        pygame.draw.rect(s, ink, (x, top, box_w + 1, box_h), 0 if i == 1 else 2)
-        if i == 2:
-            s.fill(ink, (mid, top + box_h, 2, drop))
-            pygame.draw.rect(s, ink, (x + 2, top + box_h + drop, box_w - 3, sub_h), 1)
-
-
-QUESTION = (
-    ' ##### ',
-    '##   ##',
-    '##   ##',
-    '     ##',
-    '    ## ',
-    '   ##  ',
-    '   ##  ',
-    '       ',
-    '   ##  ',
-    '   ##  ',
-)
-
-
-def draw_ask_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple) -> None:
-    """ASK as an icon: a big question mark."""
-    n = max(1, area.h // len(QUESTION))
-    x = area.x + (area.w - n * len(QUESTION[0])) // 2
-    y = area.y + (area.h - n * len(QUESTION)) // 2
-    for row, dots in enumerate(QUESTION):
-        for col, dot in enumerate(dots):
-            if dot == '#':
-                s.fill(ink, (x + n * col, y + n * row, n, n))
-
-
 def full_scale(rows, most) -> float:
     from ..aegis.commands.stats import full_scale as scale
 

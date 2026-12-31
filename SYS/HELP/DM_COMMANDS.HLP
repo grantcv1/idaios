@@ -48,8 +48,11 @@ Files and windows
       Make the pad read-only, or let it be changed. Key: Ctrl+M.
   WP [name] [-T | -B]
       Bring the window to the top, or send it to the bottom. Key: Ctrl+P.
-  ICON [name] [-I | -W]
+  ICON [name] [-I | -W] [-C char]
       Turn the window into an icon, or back into a window. Key: Ctrl+I.
+      -C picks the picture, a character of the icons' font (HELP ICONS).
+  ICON -R
+      [ext] Read the icons' font again. EDFONT does it when it saves them.
   WI [name] [-I | -W]
       Make the window invisible, or bring it back.
   WGE
@@ -258,6 +261,9 @@ Keys, files of commands and the rest
       [ext] A calculator in a window, with keys to click or type.
   CLOCK [-S]
       [ext] A clock in a small window. -S shows the seconds.
+  GRAPHICS [-ON | -OFF]
+      [ext] Put away what EDFONT, MAIL -MENU or OPD shows above the
+      transcript, or bring it back. Keys: Ctrl+E, and Return on an empty line.
   STATUS [-ON | -OFF] [-12 | -24]
       [ext] Wi-Fi, Bluetooth, battery and the time at the lower right.
   SAVER [n | OFF | -LOCK | -NOLOCK | -S]
@@ -274,10 +280,10 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, STATUS, SAVER,
-  LINKS, LINK, KEYCARD, WSAVE, ASIDE, BORROW, BACK, BROWSE, ZOOM,
-  TURN, XD -HERE, CP -WD and CPO -WD, other programs' text in XC, XD and XP,
-  SHUT -POWEROFF, and what CPO says of a program that failed. Messages that
-  go by themselves.
+  LINKS, LINK, KEYCARD, WSAVE, ASIDE, BORROW, BACK, BROWSE, GRAPHICS, ICON -R,
+  ZOOM, TURN, XD -HERE, CP -WD and CPO -WD, other programs' text in XC, XD
+  and XP, SHUT -POWEROFF, and what CPO says of a program that failed.
+  Messages that go by themselves.
   ENV on the DM line: in Aegis it could only show a variable there, and set one
   in a start-up file.
 

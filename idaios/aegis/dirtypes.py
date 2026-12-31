@@ -69,10 +69,15 @@ def _text(path: str) -> list[str]:
         return []
 
 
+def icon_rows(lines: list[str]) -> tuple[str, ...]:
+    """The drawing in a file ``icon``: what is beyond its size doesn't count."""
+    return tuple(line[: ICON[0]] for line in lines[: ICON[1]])
+
+
 def _read(name: str, path: str) -> DirectoryType:
     about, *more = _text(os.path.join(path, 'type')) or ['']
     signs = tuple(line.strip() for line in more if line.strip())
-    icon = tuple(line[: ICON[0]] for line in _text(os.path.join(path, 'icon'))[: ICON[1]])
+    icon = icon_rows(_text(os.path.join(path, 'icon')))
     return DirectoryType(
         name, path, about.strip(), signs, icon if any('#' in line for line in icon) else ()
     )

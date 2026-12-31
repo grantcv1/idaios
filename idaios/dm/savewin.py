@@ -204,6 +204,7 @@ class Saving:
         icons = [w for w in self.stack if w.icon and not w.hidden]
         icons.sort(key=lambda w: (-w.icon_xy[0], w.icon_xy[1]))
         entries: dict[object, str] = {}
+        shut = set()  # those whose line ends with an icon or an invisible window
         programs = []
         kept = 0
         for w in shown + icons + [w for w in self.stack if w.hidden]:
@@ -214,17 +215,21 @@ class Saving:
             if not body:
                 continue
             state = '; wi' if w.hidden else '; icon' if w.icon else ''
+            if state == '; icon' and w.icon_char:
+                state += f' -c @{w.icon_char}'
             key: object = w
             if isinstance(w, WebWindow):
                 key = type(w), w.address
             elif isinstance(w, EditWindow) and w.pad.path:
                 key = type(w), w.pad.path
             line = entries.pop(key, '')
-            if line.endswith(('; icon', '; wi')):  # CC needs the cursor in the one before
+            if key in shut:  # CC needs the cursor in the one before
                 entries[key] = line
                 continue
             line = f'{line}; {self._region(w)} cc' if line else f'{self._region(w)} {body}'
             entries[key] = line + state
+            if state:
+                shut.add(key)
             kept += 1
         return list(entries.values()), programs, kept
 
