@@ -17,7 +17,9 @@ Moving
   PgUp, PgDn, up, down   scroll. At the end of a page the next one comes
   left, right            sideways, when the page is wider than the window
   Ctrl+T, Ctrl+B         the first page, and the last
-  the mouse              drag the page about; the wheel scrolls
+  the mouse              drag the page about; the wheel scrolls. On the text
+                         of a PDF dragging marks it: hold Shift, or drag
+                         beside the text, to move the page
   30                     on the DM line (press CMD, F1): go to page 30.
                          +5 is five pages on, and $ the last page
 
@@ -40,14 +42,18 @@ Zooming and turning
 Searching and copying in a PDF
   /text/ and \text\ search forward and backward from this page, with the
   same patterns as in a pad. Ctrl+R and Ctrl+U look for the next one.
-  COPY (F2) copies the text of the whole page, to paste in a pad.
+  Drag over the text with the left button to mark it, by whole words, and
+  press COPY (F2). PASTE (F3) puts it in a pad, or in another program. To
+  mark more than you see, turn the wheel or press PgDn while you hold the
+  button: the mark can go on over several pages. A click takes it away.
+  When nothing is marked on the page, COPY takes the text of all of it.
   A scanned page is a picture, and has text only if somebody added it.
 
 SVG drawings
   They are drawn anew at each size, so they stay sharp however far you zoom
-  in. Searching and COPY work on the words in them too. An SVG file is also
-  text: EDIT (F10) opens it as that, beside its drawing. After saving, READ
-  or CV on it again shows the new drawing.
+  in. Searching, marking and COPY work on the words in them too. An SVG file
+  is also text: EDIT (F10) opens it as that, beside its drawing. After
+  saving, READ or CV on it again shows the new drawing.
 
 Other things
   CC opens a second window on the same file, for another page.

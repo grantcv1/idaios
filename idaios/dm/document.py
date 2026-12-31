@@ -168,6 +168,7 @@ class PageText:
 
     lines: list[str] = field(default_factory=list)
     words: list[list[tuple[int, int, Box]]] = field(default_factory=list)  # first column, end, box
+    blocks: list[tuple[int, int, Box]] = field(default_factory=list)  # first line, end, box
 
     def boxes(self, line: int, a: int, b: int) -> list[Box]:
         return [box for start, end, box in self.words[line] if start < b and end > a]
@@ -455,8 +456,15 @@ class SVG(PDF):
 _PART = re.compile(
     r'<page width="([\d.]+)" height="([\d.]+)"'
     r'|<(line)\b'
-    r'|<word xMin="([-\d.]+)" yMin="([-\d.]+)" xMax="([-\d.]+)" yMax="([-\d.]+)">(.*?)</word>',
+    r'|<(block|word) xMin="([-\d.]+)" yMin="([-\d.]+)" xMax="([-\d.]+)" yMax="([-\d.]+)">'
+    r'(?:([^<]*)</word>)?',
     re.S,
+)
+
+#: Letters that a font joins into one sign.  Nobody types them in a search, and a
+#: command that is pasted with one in it doesn't run.
+_JOINED = str.maketrans(
+    {'\ufb00': 'ff', '\ufb01': 'fi', '\ufb02': 'fl', '\ufb03': 'ffi', '\ufb04': 'ffl'}
 )
 
 
@@ -471,10 +479,17 @@ def words_of(said: str) -> list[PageText]:
         elif m[3]:
             pages[-1].lines.append('')
             pages[-1].words.append([])
+            first, _, box = pages[-1].blocks[-1]
+            pages[-1].blocks[-1] = first, len(pages[-1].lines), box
         else:
             page = pages[-1]
-            x1, y1, x2, y2 = (float(n) for n in m.group(4, 5, 6, 7))
+            x1, y1, x2, y2 = (float(n) for n in m.group(5, 6, 7, 8))
+            box = x1 / w, y1 / h, x2 / w, y2 / h
+            if m[4] == 'block':
+                page.blocks.append((len(page.lines), len(page.lines), box))
+                continue
             start = len(page.lines[-1]) + bool(page.lines[-1])
-            page.lines[-1] = f'{page.lines[-1]} {html.unescape(m[8])}'.lstrip(' ')
-            page.words[-1].append((start, len(page.lines[-1]), (x1 / w, y1 / h, x2 / w, y2 / h)))
+            word = html.unescape(m[9]).translate(_JOINED)
+            page.lines[-1] = f'{page.lines[-1]} {word}'.lstrip(' ')
+            page.words[-1].append((start, len(page.lines[-1]), box))
     return pages
