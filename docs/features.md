@@ -347,7 +347,8 @@ model it recommends for that; the pad shows which model answered.
   web pages, files and directories. `LINK` adds what is in the window you are in, and `LINK name address` a web address.
   A click on the IdaiOS symbol, to the left of `Command:`, brings up the same links as a menu
   (extension, `LINKS -MENU`). Directories in `~/links` open beside their names, and what you pick
-  is a CV command, as if you had typed it.
+  is a CV command, as if you had typed it. The manual, the keys and the help pages are in the menu from
+  the start, out of `/SYS/LINKS`.
 
   ![The menu of links](links.png)
 * **EDFONT**, the font editor, draws the icons, which are characters of a font as on an Apollo.

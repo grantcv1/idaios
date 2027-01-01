@@ -2,7 +2,8 @@
 
 An extension.  The IdaiOS symbol to the left of ``Command:`` is the button.  The menu is
 laid out like the first Start menu, that of Windows 95, and drawn like the DM's windows.
-A directory in ~/links opens a further menu beside its name.  There are no commands of its
+A directory in ~/links opens a further menu beside its name.  Under a line come IdaiOS's
+own links, those in /SYS/LINKS, which lead to its documentation.  There are no commands of its
 own here: what is picked becomes a CV, as it would be typed, and goes with the lines that
 were typed on the DM line.
 """
@@ -14,10 +15,11 @@ from dataclasses import dataclass, field
 
 import pygame
 
-from .. import __version__
+from .. import SYS_DIR, __version__
 from ..aegis import names
 from ..aegis.complete import DM_LINE, spell
 from .links import FOLDER
+from .mark import NAME
 
 MOST = 1000  # names to read, in all directories together
 DEEPEST = 6
@@ -147,9 +149,11 @@ def read(path: str, name: str, left: list[int], depth: int = 1) -> list[Item]:
 
 
 class LinkMenu:
-    def __init__(self, items: list[Item]) -> None:
+    def __init__(self, items: list[Item], ours: list[Item]) -> None:
         last = Item(f'Open {FOLDER}', WINDOW, 'links', key='Ctrl+D')
-        self.panels = [Panel([*(items or [Item('No links yet. LINK makes one.', ())]), last])]
+        items = items or [Item('No links yet. LINK makes one.', ())]
+        self.panels = [Panel([*items, *ours, last])]
+        self.links = len(items)  # the rows above the line
         self.pressed = False  # the button is down since the menu came, or on a name
 
     # -------------------------------------------------------------- where things are
@@ -158,14 +162,17 @@ class LinkMenu:
         cw, area = dm.font.w, dm.win
         self.row_h = max(dm.font.h, ICON) + (8 if area.h >= 600 else 4)
         bottom = dm.cmd_rect.y
+        self.gap = 5  # for the line
         for n, p in enumerate(self.panels):
-            rule = self.rule(n)
-            p.rows = min(len(p.items), max(1, (bottom - 4 - rule) // self.row_h))
+            p.rows = min(len(p.items), max(1, (bottom - 9) // self.row_h))
             longest = max(len(i.name) + (len(i.key) + 3 if i.key else 0) for i in p.items)
             w = ICON + 16 + max(14, min(longest, LONGEST)) * cw + 3 * ARROW
-            h = p.rows * self.row_h + 4 + rule
+            h = p.rows * self.row_h + 4
             if n == 0:
                 w += self.banner(dm)
+                # with few links there is some room under them, or the name wouldn't fit
+                self.gap = max(5, min(bottom, 2 * len(NAME) * dm.bold.w + 12) - h)
+                h += self.gap
                 p.rect = pygame.Rect(0, bottom - h, min(w, area.w), h)
             else:
                 before = self.panels[n - 1]
@@ -180,16 +187,11 @@ class LinkMenu:
     def banner(self, dm) -> int:
         return 2 * dm.font.h - 2
 
-    @staticmethod
-    def rule(n: int) -> int:
-        """Room for the line above the last row of the first menu."""
-        return 5 if n == 0 else 0
-
     def row_rect(self, n: int, row: int) -> pygame.Rect:
         p = self.panels[n]
         y = p.rect.y + 2 + (row - p.top) * self.row_h
-        if n == 0 and row == len(p.items) - 1:
-            y += self.rule(n)
+        if n == 0 and row >= self.links:
+            y += self.gap
         left = self.edge if n == 0 else 0
         return pygame.Rect(p.rect.x + left + 2, y, p.rect.w - left - 4, self.row_h)
 
@@ -253,17 +255,17 @@ class LinkMenu:
                 self.draw_banner(dm, p.rect, ink)
             for i in range(p.top, min(len(p.items), p.top + p.rows)):
                 self.draw_row(dm, p, i, self.row_rect(n, i), ink, paper)
-            if n == 0 and p.top + p.rows >= len(p.items):
-                last = self.row_rect(0, len(p.items) - 1)
-                y = last.y - 3
-                pygame.draw.line(dm.screen, ink, (last.x + 2, y), (last.right - 3, y))
+            if n == 0 and p.top + p.rows > self.links:
+                below = self.row_rect(0, self.links)
+                y = below.y - 3
+                pygame.draw.line(dm.screen, ink, (below.x + 2, y), (below.right - 3, y))
 
     def draw_banner(self, dm, rect: pygame.Rect, ink: tuple) -> None:
         """The name up the left side, in letters of twice the size if there is room."""
         side = pygame.Rect(rect.x, rect.y, self.edge, rect.h)
         pygame.draw.rect(dm.screen, ink, side)
-        name = pygame.Surface((6 * dm.bold.w, dm.bold.h), pygame.SRCALPHA)
-        dm.bold.draw(name, 0, 0, 'IdaiOS', dm.pal.legend_text)
+        name = pygame.Surface((len(NAME) * dm.bold.w, dm.bold.h), pygame.SRCALPHA)
+        dm.bold.draw(name, 0, 0, NAME, dm.pal.legend_text)
         if 2 * name.get_width() + 8 <= rect.h:
             name = pygame.transform.scale_by(name, 2)
         name = pygame.transform.rotate(name, 90)
@@ -311,7 +313,12 @@ class LinkMenus:
             items = read(self.path(FOLDER), FOLDER, [MOST])
         except FileNotFoundError:
             items = []
-        self.link_menu = LinkMenu(items)
+        mine = {i.name for i in items}
+        try:
+            ours = read(str(SYS_DIR / 'LINKS'), '/SYS/LINKS', [MOST])
+        except OSError:
+            ours = []
+        self.link_menu = LinkMenu(items, [i for i in ours if i.name not in mine])
         self.link_menu.place(self)
         self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
 

@@ -51,6 +51,7 @@ def test_a_click_on_the_symbol_shows_it_and_another_puts_it_away(d):
         'home',
         "it's a note",
         'Zebra',
+        'Documentation',
         'Open ~/links',
     ]
     items = {i.name: i.icon for i in d.dm.link_menu.panels[0].items}
@@ -119,7 +120,7 @@ def test_the_arrows_return_and_letters(d):
     d.cmd('links -menu')
     d.key(pygame.K_UP)
     assert d.dm.link_menu.panels[0].item.command == 'links'
-    d.key(pygame.K_UP)
+    d.key(pygame.K_UP, times=2)
     assert d.dm.link_menu.panels[0].item.name == 'Zebra'
     d.type('')
     d.key(pygame.K_ESCAPE)
@@ -181,7 +182,7 @@ def test_more_links_than_fit(d, tmp_path):
 def test_nothing_there_yet_and_nothing_during_a_question(d, tmp_path):
     (tmp_path / 'links').rename(tmp_path / 'old')
     d.mouse.click(d.dm.button().center)
-    assert names(d) == ['No links yet. LINK makes one.', 'Open ~/links']
+    assert names(d) == ['No links yet. LINK makes one.', 'Documentation', 'Open ~/links']
     d.type('')
     d.key(pygame.K_ESCAPE)
     d.cmd('link')
@@ -203,3 +204,46 @@ def test_wrong_words(d):
     for line in ('links -menu x', 'links x', '(10,10) links -menu'):
         d.cmd(line)
         assert d.dm.dm_output.startswith('?(dm) LINKS takes nothing') and d.dm.link_menu is None
+
+
+@pytest.mark.parametrize('count', [0, 1, 2, 3])
+def test_the_name_up_the_side_fits_however_few_links_there_are(d, tmp_path, count):
+    (tmp_path / 'links').rename(tmp_path / 'old')
+    (tmp_path / 'links').mkdir()
+    for n in range(count):
+        (tmp_path / 'links' / f'n{n}').symlink_to('https://example.org/')
+    d.mouse.click(d.dm.button().center)
+    menu, pal = d.dm.link_menu, d.dm.pal
+    d.mouse.move(row(d, 'Documentation'))  # nothing moves when a second menu comes
+    d.dm.draw()
+    rect, edge = menu.panels[0].rect, menu.edge
+    lit = [
+        y
+        for y in range(rect.y, rect.bottom)
+        for x in range(rect.x + 1, rect.x + edge)
+        if d.dm.screen.get_at((x, y))[:3] == pal.legend_text
+    ]
+    assert max(lit) - min(lit) > 9 * d.dm.font.w  # twice the size of the other letters
+    assert rect.y + 2 < min(lit) and max(lit) < rect.bottom - 2
+    assert menu.row_rect(0, len(menu.panels[0].items) - 1).bottom == rect.bottom - 2
+
+
+def test_the_documentation_is_there_and_opens(d):
+    d.mouse.click(d.dm.button().center)
+    d.mouse.move(row(d, 'Documentation'))
+    items = d.dm.link_menu.panels[1].items
+    assert {'Getting Started', 'Keys', 'All help pages'} <= {i.name for i in items}
+    for item in items:
+        before = d.dm.cur
+        d.dm.pick_link(item)
+        assert d.dm.cur is not before, (item.name, d.dm.dm_output)
+        assert not d.dm.dm_output.startswith('?'), (item.name, d.dm.dm_output)
+        assert not getattr(d.dm.cur.active.pad, 'new_file', False), item.name
+
+
+def test_a_directory_of_your_own_takes_its_place(d, tmp_path):
+    (tmp_path / 'links' / 'Documentation').mkdir()
+    d.mouse.click(d.dm.button().center)
+    assert names(d).count('Documentation') == 1
+    d.mouse.move(row(d, 'Documentation'))
+    assert names(d, 1) == ['(empty)']

@@ -26,6 +26,11 @@ The menu
   name that begins with it, and Esc puts the menu away. So does a click on
   the symbol, or anywhere else. The last line opens the window.
 
+  Documentation, under the line, has the manual, the keys and the help pages
+  of IdaiOS. It comes from /SYS/LINKS on the node you are on, so it is there
+  without a network, and the same after you have changed ~/links. A directory
+  ~/links/Documentation of your own takes its place.
+
   What you pick is a CV command, as if you had typed it on the DM line, and
   Ctrl+Up there brings it back. For a key of its own:
 

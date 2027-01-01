@@ -174,7 +174,7 @@ Command: «cv apollo»
 
 Press CTRL/D, and a window shows the directory `~/links`. Open a name in it with two quick clicks, or with the arrow keys and RETURN. CTRL/D again puts the window away. i{LINKS command} i{shortcuts} i{bookmarks} i{CTRL/D}
 
-The same links are in a menu. Click the symbol of IdaiOS, a mountain, at the left end of the bottom line, and the menu in f{links} rises from it. Click a name to open it. A name with an arrow is a directory, and has a menu of its own beside it. ESC, or another click on the symbol, puts the menu away. i{LINKS command!menu} i{menu of links} i{symbol of IdaiOS}
+The same links are in a menu. Click the symbol of IdaiOS, a mountain, at the left end of the bottom line, and the menu in f{links} rises from it. Click a name to open it. A name with an arrow is a directory, and has a menu of its own beside it. ESC, or another click on the symbol, puts the menu away. `Documentation` has this manual, the keys and the help pages. i{LINKS command!menu} i{menu of links} i{symbol of IdaiOS}
 
 !fig(links | The Menu of Links | f_links.png | 3.4in)
 
@@ -194,6 +194,7 @@ t{places} lists some places worth knowing. The directory `user_data` is made the
 |---|---|
 | `/user/`*name* | A person's home, the same from every node |
 | `/SYS/HELP` | The help pages |
+| `/SYS/LINKS` | What the menu of links has from the start |
 | `/SYS/DM/STD_KEYS` | The standard definitions of the keys |
 | `~/user_data` | Your own settings, keys and startup files on this node |
 | `~/com` | Your own commands |
