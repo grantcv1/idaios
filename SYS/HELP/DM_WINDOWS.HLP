@@ -36,6 +36,8 @@ It opens with the free and total space on this node's disk (in blocks of
 
 The cursor is a blue block that flashes: a second on, half a second off. A
 key or a click shows it at once. Marked text is black and keeps still.
+On the bare desktop, where you can't type, the cursor is the mouse's arrow,
+and it doesn't flash.
 
 New windows take the first free one of five default positions. To choose
 the place yourself, mark one corner and put the cursor at the other, then
@@ -146,6 +148,8 @@ Extensions to Aegis
   just come up, one help window for all pages, CP CRP, CP NETMAP and CP
   DSPST. So are WSAVE, CP without a program name, and CP's options coming
   after the name (Aegis wanted them before it).
+  On the bare desktop an Apollo's cursor could be the block too; here it is
+  always the arrow.
   startup_dm in ~/user_data runs without being asked for. The 1987 log-in
   script had that line switched off until you took out its #. For SR10
   (1988) one manual shows it on, as here, and another says it was still off.
