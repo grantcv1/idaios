@@ -19,7 +19,7 @@ We've organized the manual as follows:
 | Chapter 3 | Shows how to read, edit and look after files. |
 | Chapter 4 | Describes the Display Manager, which runs the screen: windows, icons, and the commands behind the keys. |
 | Chapter 5 | Describes the Aegis shell: joining commands, searching text, and writing scripts. |
-| Chapter 6 | Explains the network: adding nodes, sharing files, working on another node, sending mail, printing, backing up your home, and what happens when one is switched off. |
+| Chapter 6 | Explains the network: adding nodes, sharing files, working on another node, sending mail, printing, backing up your home, keeping it the same on a laptop that travels, and what happens when one is switched off. |
 | Chapter 7 | Describes the parts of IdaiOS that no Apollo had, such as a web browser, containers and a language model. |
 | Chapter 8 | Shows how to set up keys, windows and commands the way you want them. |
 | Appendix A | Explains how to install, start and update a node. |

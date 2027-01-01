@@ -188,6 +188,8 @@ Most links show something, and an *action link* does something. x{} A link to a 
 $ «crl ~/links/Morning ~/com/morning»
 ```
 
+A link to a directory that shows itself as a page, such as your notes, has the picture of its type in front. For what you have deleted that is a wastebasket, as Chapter 3 tells. i{wastebasket}
+
 The links are made with CRL and deleted with DLL like all others, and you can sort them into directories. `help links` has the rest.
 
 ## Finding What IdaiOS Keeps

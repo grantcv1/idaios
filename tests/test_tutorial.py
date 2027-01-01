@@ -9,6 +9,8 @@ from driver import CTRL, UCONSOLE, F, make
 
 from idaios import SYS_DIR
 from idaios.dm.formatted import FormattedWindow
+from idaios.dm.linkmenu import ACTION
+from idaios.dm.typed import TypeWindow
 
 TEXT = (SYS_DIR.parent / 'docs' / 'tutorial.md').read_text()
 BLOCKS = [
@@ -141,3 +143,28 @@ def test_the_first_line_of_a_command_file_can_say_which_screen_it_is_for(d, tmp_
     (tmp_path / 'places').write_text(f'wsave -for {2 * w} {2 * h}\n(200,200)dr; (1400,800) cp\n')
     d.cmd('cmdf ~/places')
     assert tuple(d.dm.cur.rect) == (100, 100, 600, 300)
+
+
+def test_a_script_goes_in_the_menu(d, tmp_path):
+    for line in typed(('crd ~', 'crl')):
+        if line.startswith('crl'):
+            write(d, '~/com/help_me', next(b for b in BLOCKS if b.startswith('xdmc cv')))
+            assert d.wait((tmp_path / 'com/help_me').exists) and d.prompt()
+        assert not [s for s in answer(d, line) if s.startswith('?(')], line
+    d.cmd('links -menu')
+    keys = d.dm.link_menu.panels[0].items[0]
+    assert keys.name == 'Keys' and keys.icon is ACTION
+    d.dm.pick_link(keys)
+    assert d.wait(lambda: 'DM_KEYS.HLP' in d.dm.cur.title())
+
+
+def test_the_directories_that_show_themselves(d):
+    answer(d, 'cpf /SYS/HELP/LD.HLP plan; dlf plan')
+    for page in ('cv notes', 'cv ~/user_data/deleted'):
+        assert f'Command: {page}\n' in TEXT
+    [line] = typed('crd notes')
+    answer(d, line)
+    for page in ('cv ~/tutorial/notes', 'cv ~/user_data/deleted'):
+        d.cmd(page)
+        assert d.wait(lambda: isinstance(d.dm.cur, TypeWindow)), page
+        d.key(F[11])

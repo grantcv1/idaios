@@ -81,7 +81,7 @@ Everything is a pad, and the same keys work in all of them:
 
 * **Directory types** (extension): a directory can show what is in it. Make one with
   `crd ~/notes -type notes`, and READ and `cv` show the directory as a page with its notes, the newest first, each by its
-  first line. A type is a small directory with an icon and a script in `~/user_data/types`, or in `/SYS/TYPES` for those that
+  first line. What you deleted is another one (see below). A type is a small directory with an icon and a script in `~/user_data/types`, or in `/SYS/TYPES` for those that
   come with IdaiOS, so you can add your own: `crty` makes one, `inty` installs one that somebody else made, `lty` lists them and
   `dlty` deletes one. These were Aegis's commands for the types of files. A link to such a
   directory has its picture in the menu of links and in the window of links, and opens the page. The files stay plain files, and `opd` shows them. `HELP TYPES` has the rest.
@@ -237,7 +237,7 @@ menus too, but we haven't seen them. `HELP MAIL` has the details.
 ## What you deleted or replaced
 
 `rbak ~/notes/plan` brings back a file that `dlf` or `dlt` deleted, or one that `cpf`, `cpt` or `mvf`
-replaced with `-r`, for 30 days (extension). There is no bin on the screen and nothing to empty: it waits
+replaced with `-r`, for 30 days (extension). Nothing of it is on the screen and there is nothing to empty: it waits
 in `~/user_data/deleted`, a plain directory for each day, and goes by itself. `rbak -index` lists what can
 come back, and `-nkeep` deletes for good. `cv ~/user_data/deleted` shows that list as a page (extension), and
 `crl ~/links/deleted ~/user_data/deleted` puts it in the menu of links with a wastebasket in front. What Linux programs such as `rm` delete isn't kept. In Aegis,
@@ -360,6 +360,7 @@ model it recommends for that; the pad shows which model answered.
   box goes to a directory, and a name dragged to another directory moves there. Each of these is
   a command typed for you (`SEL`, `WD`, `CLD`, `MVF`), so the transcript has all you did and
   its lines can be run again as a script. A command that changes files waits for Return.
+  A directory of some type has the type's small picture in place of the box.
   The prompt is `OPD>` as long as the directory is there, and `$` in a plain shell.
 
   ![A directory at the top of a shell's window](directory.png)

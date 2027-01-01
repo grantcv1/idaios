@@ -23,7 +23,8 @@ uConsole, an NVIDIA Jetson or a PC with Ubuntu:
   node 7FFA from wherever you are, and `crp -on 7ffa` puts you in a shell there.
 * **More that Apollo never had** *(extensions)*: Docker containers as nodes, web pages and
   formatted documents in windows, a directory shown as a tree on top of a shell, a web
-  browser on a borrowed screen, and `ask`, a language model at the prompt.
+  browser on a borrowed screen, and `ask`, a language model at the prompt. `rbak` brings back
+  what you deleted, and `syhdir` brings a laptop's files up to date after a trip.
 
 IdaiOS is written from scratch, in Python. It is not an emulator and contains no
 Apollo software. It follows the 1987 manuals, and whatever it adds to Aegis, Apollo's
@@ -154,7 +155,8 @@ network. Not every part of it has been tried on all three.
 idaios/aegis/     the Aegis shell: parser, interpreter, names, patterns, commands
 idaios/net/       the Domain network: finding, trusting and reaching other nodes
 idaios/prt/       PRF: pages, and the printers of every node
-idaios/bak/       WBAK, RBAK and the nightly backup
+idaios/bak/       WBAK, RBAK, the nightly backup, and what was deleted
+idaios/homes/     SYHDIR: the same home on two nodes
 idaios/mail/      MAIL: the mailbox, sending, and noticing new mail
 idaios/borrow/    desktop programs on the borrowed screen: the prompt and the runner
 idaios/ask/       ASK: the tools, the models, the chat, and the MCP server

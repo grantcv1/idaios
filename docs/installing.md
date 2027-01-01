@@ -129,8 +129,9 @@ cd ~/idaios
   router (extension; `HELP WIRE`). Cable settings with a fixed address that you made yourself are left alone.
 * Writes the node's ID to `/etc/idaios/node.conf`, and makes `/user`, `/local_user`
   and `/net`.
-* Adds a timer that looks every quarter of an hour whether a nightly backup is due. It does nothing
-  until you set one up with `BACKUP -ON`.
+* Adds a timer that looks every quarter of an hour whether a nightly backup is due. There is none
+  until you set it up with `BACKUP -ON`. The timer also clears away what you deleted more than 30 days ago,
+  which IdaiOS keeps until then (extension; `HELP RBAK`).
 * Adds a service that starts with the machine, sends mail that was still waiting for another
   node, and ends (`HELP MAIL`).
 * Adds Ubuntu's printing system, CUPS, for `prf`. Only the machine itself can use its queues; other
