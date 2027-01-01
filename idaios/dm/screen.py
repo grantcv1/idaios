@@ -38,6 +38,7 @@ from .draw import Drawing
 from .editpad import Mark, Pad, PadError
 from .glyphpane import GlyphMouse
 from .keycard import CTRL, SHIFT, KeyCard
+from .linkmenu import LinkMenu, LinkMenus
 from .links import Links
 from .lock import Lock
 from .look import BitmapFont
@@ -80,6 +81,7 @@ class DisplayManager(
     Reading,
     Calculating,
     Links,
+    LinkMenus,
     Mouse,
     TreeMouse,
     GlyphMouse,
@@ -135,6 +137,7 @@ class DisplayManager(
         self.icon_press: tuple[float, float] | None = None  # the left button went down on an icon
         self.tree_press: Press | None = None  # or in the directory on top of a shell
         self.glyph_press: ShellWindow | None = None  # or on the character in EDFONT
+        self.link_menu: LinkMenu | None = None  # what LINKS -MENU shows
         self.own_slots: dict[int, pygame.Rect] = {}  # default positions set with WDF
         self.starting = False  # while startup_dm runs
         self.standing_in = False  # and its windows are only for the commands after them
@@ -366,6 +369,7 @@ class DisplayManager(
         cw, ch = self.font.w, self.font.h
         # The proportions of Domain/OS SR10.4: 18, 22 and 23 dots for a font 14 high.
         self.strip_h = ch + 9
+        self.link_menu = None
         self.margin = 8 if W >= 1000 else 4  # between windows; they go up to the edges
         self.win = pygame.Rect(0, 0, W, H - self.strip_h - self.margin)
         self.legend_h = ch + 5
@@ -596,6 +600,7 @@ class DisplayManager(
         self.own_slots.clear()
         self.colors = 0
         self.band = self.desk = self.icon_press = self.tree_press = self.glyph_press = None
+        self.link_menu = None
         self.cur = self.last = self.source = None
         self.cmd_cms(None)
         self.old_mark = self.echo = self.flash = self.drag = self.marking = None
@@ -875,6 +880,8 @@ class DisplayManager(
             self.calc_up()
         elif ev.type == pygame.TEXTINPUT:
             self.on_text(ev.text)
+        elif self.link_menu_mouse(ev):
+            pass
         elif ev.type == pygame.MOUSEWHEEL and self.state == 'session':
             self.wheel(-3 * ev.y)
         elif ev.type == pygame.MOUSEMOTION:
@@ -977,6 +984,9 @@ class DisplayManager(
         if self.swallow_text:
             self.swallow_text = False
             return
+        if self.link_menu:
+            self.link_menu.letter(self, text)
+            return
         if self.figures:
             self.dm_output = 'EXIT (F11) ends the display.'
             return
@@ -1020,6 +1030,9 @@ class DisplayManager(
         if name is None:
             return
         self.icon_press = None
+        if self.link_menu_key(name):
+            self.swallow_text = ctrl or ev.key in keys.KEYPAD
+            return
         if name == 'ESC' and self.focus == 'dm':
             self.leave_dm_line()
             return
@@ -1115,13 +1128,16 @@ class DisplayManager(
             self.stay_if_leaving()
             return
         if line.strip():
-            history = self.dm_view.history
-            if history[-1:] != [line]:
-                history.append(line)
-            self.dm_view.hist_pos = len(history)
+            self.remember_line(line)
         self.dm_output = ''
         self.execute(line)
         self.stay_if_leaving()
+
+    def remember_line(self, line: str) -> None:
+        history = self.dm_view.history
+        if history[-1:] != [line]:
+            history.append(line)
+        self.dm_view.hist_pos = len(history)
 
     def stay_if_leaving(self) -> None:
         """SHUT and ASIDE from the DM line: the screen is drawn once more before

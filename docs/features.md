@@ -346,6 +346,12 @@ model it recommends for that; the pad shows which model answered.
   ![A directory at the top of a shell's window](directory.png)
 * **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/links`:
   web pages, files and directories. `LINK` adds what is in the window you are in, and `LINK name address` a web address.
+  A click on the IdaiOS symbol, to the left of `Command:`, brings up the same links as a menu
+  (extension, `LINKS -MENU`). Directories in `~/links` open beside their names, and what you pick
+  is a CV command, as if you had typed it. The manual, the keys and the help pages are in the menu from
+  the start, out of `/SYS/LINKS`.
+
+  ![The menu of links](links.png)
 * **EDFONT**, the font editor, draws the icons, which are characters of a font as on an Apollo.
   `ICON -C` gives a window any of them. What the mouse draws is typed as a command
   (`circle 15 15 8`), so the transcript can be run again *(extension)*. Fonts in BDF, your own
@@ -407,8 +413,8 @@ wrote its own GMF and GPR files), upright and dot for dot the size of the screen
 on Shift+Print Screen or Ctrl+Print Screen (extensions), the command itself isn't in the picture.
 Without a name the picture goes to `~/screens` (extension), which is the same folder from every node.
 If the node with your home is off, it goes to your home on this one, and CPSCR says so (extension).
-The picture has the symbol and the name of IdaiOS at the bottom left (extension), so that nobody takes it
-for one of an Apollo. The symbol is on the screen too, and a click on it shows the version.
+The picture has the symbol and the name of IdaiOS at the bottom (extension), so that nobody takes it
+for one of an Apollo. The symbol is on the screen too, and a click on it shows your links and the version.
 On a Windows PC, `win -copy` (extension) puts the newest one in the Pictures folder of Windows, ready
 to upload to a web page.
 

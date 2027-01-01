@@ -45,7 +45,7 @@ class Lock:
         # a line of its own: nothing of the password stays in the DM's
         self.dm_view = View(Pad('input'))
         self.dm_prompt, self.mask_dm = 'Password: ', True
-        self.asking = self.drag = self.icon_press = None
+        self.asking = self.drag = self.icon_press = self.link_menu = None
         self.card.put_away()
         self.back_to_program, self.called = back_to_program, False
         self.dm_output = f'Locked by {login.current_user()}.'

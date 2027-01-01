@@ -251,9 +251,10 @@ Keys, files of commands and the rest
       [ext] The size of the text.
   FONT [7x13 | 6x10 | AUTO]
       [ext] The font.
-  LINKS
+  LINKS [-MENU]
       [ext] The window with ~/links in it, or away with it (HELP LINKS).
-      Key: Ctrl+D.
+      Key: Ctrl+D. -MENU shows the links as a menu, and so does a click on
+      the IdaiOS symbol.
   LINK [name] [address] [-R]
       [ext] Make a link in ~/links to the page, file or directory in this
       window (HELP LINKS).
