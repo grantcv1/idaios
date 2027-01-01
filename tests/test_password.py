@@ -119,3 +119,43 @@ def test_a_program_that_has_just_ended_is_not_a_password_prompt(monkeypatch):
     monkeypatch.setattr(os, 'getpgid', group)
     monkeypatch.setattr(builtins, 'open', opened)
     assert not session.program_reads()
+
+
+# An ssh that looks for the node, and then wants a password from the terminal
+SSH = f"""#!{sys.executable}
+import sys
+if sys.argv[0].endswith('ssh-keyscan'):
+    print('new ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA')
+    sys.exit()
+import termios
+tty = open('/dev/tty', 'rb+', buffering=0)
+t = termios.tcgetattr(tty)
+t[3] &= ~termios.ECHO
+termios.tcsetattr(tty, termios.TCSAFLUSH, t)
+tty.write(b'Password: ')
+word = tty.readline()
+t[3] |= termios.ECHO
+termios.tcsetattr(tty, termios.TCSAFLUSH, t)
+tty.write(b'\\n')
+sys.exit('ssh got ' + ('it' if word == b'apollo\\n' else 'something else'))
+"""
+
+
+def test_ctnode_gets_the_password_of_the_new_node(tmp_path, monkeypatch):
+    programs = tmp_path / 'bin'
+    programs.mkdir()
+    for name in ('ssh', 'ssh-keyscan'):
+        (programs / name).write_text(SSH)
+        (programs / name).chmod(0o755)
+    monkeypatch.setenv('PATH', f'{programs}:{os.environ["PATH"]}')
+    d = make(tmp_path, monkeypatch)
+    assert d.prompt()
+    shown = d.dm.transcript
+    d.type('ctnode node_32d8 -at 127.0.0.1\n')
+    assert d.wait(lambda: '(y/n)' in shown.partial_text), shown.lines
+    d.type('y\n')
+    assert d.wait(lambda: 'Password: ' in shown.partial_text and d.dm.cur.secret), shown.lines
+    d.type('apollo\n')
+    assert d.wait(lambda: 'ssh got it' in '\n'.join(shown.lines)), shown.lines
+    d.dm.end_session()
+    pygame.quit()

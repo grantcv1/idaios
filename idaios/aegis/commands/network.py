@@ -13,7 +13,18 @@ from ...net.peers import NetError
 from .. import names
 from ..node import Node, find_node, local_node, normalise_id
 from ..opts import parse
-from ..shell import AEGIS, ERROR, OK, WARNING, Ctx, ShellError, _fd_or_pipe, command, dm_note
+from ..shell import (
+    AEGIS,
+    ERROR,
+    OK,
+    WARNING,
+    Ctx,
+    ShellError,
+    _fd_or_pipe,
+    command,
+    dm_note,
+    lend_terminal,
+)
 
 
 def node_named(text: str) -> Node:
@@ -457,7 +468,8 @@ def cmd_ctnode(ctx: Ctx) -> int:
             return WARNING
         ctx.stdout.write(f'Log in to //node_{nid} once, as {user}.\n')
         ctx.stdout.flush()
-        _new, missed = join.join(nid, address, port, key, user)
+        with lend_terminal():  # ssh asks for the password
+            _new, missed = join.join(nid, address, port, key, user)
     except NetError as exc:
         raise ShellError(str(exc)) from None
     ctx.stdout.write(f'//node_{nid} is in the catalogue, and the two nodes trust each other.\n')
