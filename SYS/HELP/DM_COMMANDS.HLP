@@ -33,7 +33,7 @@ Files and windows
   CPO [-WD directory] [-N name] program [arguments]
       Run a program, a script or a shell command without a window. It reads
       nothing, what it writes goes nowhere, and logging off ends it:
-      cpo cpscr ~/screens/desk
+      cpo cpscr ~/user_data/screens/desk
       [ext] If it fails, the DM's output line has its last words. -WD is the
       directory to start in, your home without it.
   CC

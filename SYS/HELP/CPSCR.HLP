@@ -13,9 +13,10 @@ in .png, CPSCR adds that.
   takes it for a picture of an Apollo. The name is in the file's details too.
 
   pathname   [ext] Without it, the picture gets a name with the node and the
-             time in it, in ~/screens. CPSCR says which. If your home is
-             on a node that is off, it goes to /local_user/<name>/screens on
-             this one.
+             time in it, in ~/user_data/screens. CPSCR says which. If your
+             home is on a node that is off, it goes to user_data/screens in
+             /local_user/<name> on this one. (Before 0.87 it was ~/screens.
+             The DM moves the pictures that are there.)
   -INV       White for black and black for white, for paper. Only when the
              screen is black and white (MONO).
   -R         [ext] Replace a file that is there already. Without -R, CPSCR
@@ -25,7 +26,7 @@ Typed at the $ prompt, the command is in the picture too. To keep it out,
 run it without a window: on the DM line (press CMD, F1) with CPO in front,
 or by its keys, which do that:
 
-  Command: cpo cpscr ~/screens/desk
+  Command: cpo cpscr ~/user_data/screens/desk
 
   Shift+Print Screen, Ctrl+Print Screen    [ext] the same as cpo cpscr
 
@@ -48,9 +49,9 @@ Only a part of it
   same place: type xi on the DM line (HELP XI).
 
 Taking pictures to Windows
-  ~/screens is in your home, which is the same from every node. So a picture
-  of the uConsole's screen is there on every other node at once. Where IdaiOS
-  runs in Windows, WIN -COPY puts the newest one in the Pictures folder of
+  ~/user_data/screens is in your home, which is the same from every node. So
+  a picture of the uConsole's screen is there on every other node at once.
+  Where IdaiOS runs in Windows, WIN -COPY puts the newest one in the Pictures folder of
   Windows and shows it there (HELP WIN).
 
 [ext] If the node for the file takes a while to answer, you can go on. The

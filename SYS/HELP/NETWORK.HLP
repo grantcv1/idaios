@@ -97,9 +97,10 @@ When a node doesn't answer
   it. In a new shell, that starts it in the home on this node.
 
   [ext] If ~ can't be reached, the DM uses the home on this node, as the
-  shell does, and says so: "Screen copied to /local_user/grant/screens/...".
-  Such a file stays there. To move it when the node is back, type
-  MVF /local_user/grant/screens/name ~/screens/name.
+  shell does, and says so: "Screen copied to /local_user/grant/...". Such a
+  file stays there. To move it when the node is back, type MVF with the name
+  it says and a new one:
+  MVF /local_user/grant/user_data/screens/name ~/user_data/screens/name
 
   If a node goes just while a file on it is being read or written, that can
   still take half a minute, and Ctrl+Q has to wait too.

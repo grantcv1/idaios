@@ -10,15 +10,15 @@ from __future__ import annotations
 import os
 from urllib.parse import unquote, urlsplit
 
+from .. import moved
 from ..aegis import names
-from . import linkplace
 from .commands import Ask, DMError
-from .linkplace import FOLDER
 from .script import Command
 from .typed import TypeWindow
 from .webwin import WebWindow
 from .window import EditWindow, ShellWindow
 
+FOLDER = '~/user_data/links'
 LONGEST = 60  # letters of a page's title
 
 
@@ -49,18 +49,20 @@ class Links:
     def links_folder(self) -> str:
         """The Linux path of the directory.  Links in the place they used to have are moved."""
         folder = self.path(FOLDER)
-        self.links_moved = linkplace.bring(folder[: -len(FOLDER[1:])])
+        self.links_moved = moved.bring(folder[: -len(FOLDER[1:])], 'links')
         return folder
 
-    def links_at_login(self) -> str:
-        """Move the links if the home is on this node: log-in waits for no other."""
+    def tidy_home(self) -> str:
+        """At log-in: move what used to be in the home itself, if that is on this node.  Log-in
+        waits for no other."""
         home = names.account_place()
         if names.leads_away(home):
             return ''
         try:
-            return linkplace.bring(home)
+            return moved.bring(home)
         except OSError as exc:
-            return f'?(dm) the links in ~/{linkplace.BEFORE} could not be moved: {exc.strerror}'
+            what = names.to_aegis(exc.filename or home)
+            return f'?(dm) "{what}" could not be moved to ~/user_data: {exc.strerror}'
 
     def cmd_links(self, cmd: Command) -> None:
         """[region] LINKS: the window with your links in it, or away with it if you are there.

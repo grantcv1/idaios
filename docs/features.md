@@ -436,7 +436,7 @@ the details.
 `cpo cpscr` on the DM line, or CPSCR in a shell, copies the screen to a file, as on the Apollo. Here it is a PNG picture (extension; Aegis
 wrote its own GMF and GPR files), upright and dot for dot the size of the screen. With CPO, or
 on Shift+Print Screen or Ctrl+Print Screen (extensions), the command itself isn't in the picture.
-Without a name the picture goes to `~/screens` (extension), which is the same folder from every node.
+Without a name the picture goes to `~/user_data/screens` (extension), which is the same folder from every node.
 If the node with your home is off, it goes to your home on this one, and CPSCR says so (extension).
 The picture has the symbol and the name of IdaiOS at the bottom (extension), so that nobody takes it
 for one of an Apollo. The symbol is on the screen too, and a click on it shows your links and the version.

@@ -43,8 +43,9 @@ Your setup comes along
   user_data is how your environment is set up, and most of it is the same
   for you on any node: your links, key definitions (key_defs), startup_dm,
   the shell's start-up files (sh), directory types, fonts, help pages, PRF's
-  options (startup.prf), your chats with ASK, and what you put there
-  yourself. New keys and start-up files count from the next log-in.
+  options (startup.prf), pictures of the screen, your chats with ASK, and
+  what you put there yourself. New keys and start-up files count from the
+  next log-in.
 
 What stays as it is on each node
   In user_data: what is about that node. These are the screen's settings

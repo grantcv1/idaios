@@ -21,6 +21,7 @@ from dataclasses import dataclass
 
 import pygame
 
+from .. import moved
 from ..aegis import names
 from . import editpad, script
 from .calcwin import CalcWindow
@@ -371,7 +372,8 @@ class Saving:
         if not os.path.isfile(path):
             return None
         try:
-            text = script.strip_comments(editpad.read_text(path))
+            text = moved.in_windows(editpad.read_text(path), names.account_place())
+            text = script.strip_comments(text)
         except (editpad.PadError, OSError) as exc:
             self.complain(exc)
             return None

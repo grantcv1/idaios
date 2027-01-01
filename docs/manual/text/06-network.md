@@ -392,7 +392,7 @@ CPSCR, for COPY_SCREEN, makes a picture of the screen. i{CPSCR command} i{screen
 Command: «cpo cpscr»
 ```
 
-The picture is a PNG file x{} in the directory `screens` in your home, with the node and the time in its name. x{} At its lower left it says IdaiOS, so that nobody takes it for a picture of an Apollo. x{} SHIFT/Print Screen and CTRL/Print Screen do the same. x{} You can also give a name: `cpo cpscr ~/desk`. At the `$` prompt you type CPSCR without CPO, and then the command is in the picture.
+The picture is a PNG file x{} in the directory `~/user_data/screens`, with the node and the time in its name. x{} At its lower left it says IdaiOS, so that nobody takes it for a picture of an Apollo. x{} SHIFT/Print Screen and CTRL/Print Screen do the same. x{} You can also give a name: `cpo cpscr ~/desk`. At the `$` prompt you type CPSCR without CPO, and then the command is in the picture.
 
 Your home is the same from every node, so a picture of one node's screen is there on all the others at once. Print it with PRF, or send it to somebody.
 
@@ -502,7 +502,7 @@ The command finishes by itself when the node answers. If it doesn't, the DM says
 If your home is on the node that is off, the DM uses the home on the node you are at instead, and tells you where a file went: x{}
 
 ```
-Screen copied to /local_user/grant/screens/screen_7ffa_20261231_101500.png  (//node_9e00 does not answer)
+Screen copied to /local_user/grant/user_data/screens/screen_7ffa_20261231_101500.png  (//node_9e00 does not answer)
 ```
 
 New shells start in the home on the node you are at. Only the first one says why. x{} When the DM says that the other node is back, new shells start in your home again.

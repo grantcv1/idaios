@@ -8,8 +8,8 @@ from driver import F
 from test_savewin import login, saved  # noqa: F401  (a fixture)
 from test_web_pages import reading, site  # noqa: F401  (a fixture)
 
+from idaios import moved
 from idaios.aegis.names import web_link
-from idaios.dm import linkplace
 from idaios.dm.links import name_for, name_from
 
 
@@ -80,7 +80,7 @@ def test_links_from_before_0_87_move_out_of_the_home_at_login(start, tmp_path):
     old_links(tmp_path)
     d = start()
     check_moved(tmp_path)
-    assert 'moved from ~/links to ~/user_data/links' in d.dm.dm_output
+    assert '~/links has moved to ~/user_data.' in d.dm.dm_output
 
 
 @pytest.mark.parametrize('how', ['links', 'links -menu', 'link x https://idaios.org'])
@@ -109,16 +109,49 @@ def test_a_directory_named_links_without_links_in_it_is_left_alone(start, tmp_pa
 
 def test_links_move_in_a_home_on_another_node(tmp_path, monkeypatch):
     """sshfs shows an absolute link there as a relative one into the node's directory."""
-    monkeypatch.setattr(linkplace.names, 'NET_MOUNTS', tmp_path)
+    monkeypatch.setattr(moved.names, 'NET_MOUNTS', tmp_path)
     home = tmp_path / 'node-9e00/local_user/grant'
     (home / 'links').mkdir(parents=True)
     (home / 'links/todo').symlink_to('../../../user/grant/todo')
     (home / 'links/web').symlink_to('https://idaios.org')
-    assert linkplace.bring(str(home))
+    assert moved.bring(str(home))
     links = home / 'user_data/links'
     assert os.readlink(links / 'todo') == '/user/grant/todo'
     assert os.readlink(links / 'web') == 'https://idaios.org'
-    assert linkplace.bring(str(home)) == ''
+    assert moved.bring(str(home)) == ''
+
+
+def test_pictures_and_practice_files_move_too_and_what_leads_there_follows(start, tmp_path):
+    shot = 'screen_7ffa_20261231_101500.png'
+    for name, text in (
+        ('screens/desk.png', 'desk'),
+        (f'screens/{shot}', 'x'),
+        ('tutorial/albums', 'a'),
+    ):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(text)
+    now = tmp_path / 'user_data'
+    (now / 'links').mkdir(parents=True)
+    (now / 'links/desk').symlink_to(tmp_path / 'screens/desk.png')
+    (now / 'screens').mkdir()
+    (now / f'screens/{shot}').write_text('x')  # SYHDIR brought it already
+    (now / 'screens/desk.png').write_text('another')
+    (now / 'windows_dm').write_text('(0,0)dr; (600,500) cp -wd ~/tutorial\n')
+    d = start()
+    assert not (tmp_path / 'screens').exists() and not (tmp_path / 'tutorial').exists()
+    assert sorted(os.listdir(now / 'screens')) == ['desk.2.png', 'desk.png', shot]
+    assert (now / 'screens/desk.2.png').read_text() == 'desk'
+    assert (now / 'links/desk').resolve() == now / 'screens/desk.png'
+    assert os.readlink(f'/proc/{d.dm.cur.session.proc.pid}/cwd') == str(now / 'tutorial')
+    assert '~/screens and ~/tutorial have moved to ~/user_data.' in d.dm.dm_output
+
+
+def test_directories_of_those_names_with_something_else_in_them_stay(tmp_path):
+    for name in ('links', 'screens', 'tutorial'):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / 'mine.png').write_text('mine')
+    assert moved.bring(str(tmp_path)) == ''
+    assert sorted(os.listdir(tmp_path)) == ['links', 'screens', 'tutorial']
 
 
 def test_it_is_a_place_to_open_things_from(start, site, tmp_path):  # noqa: F811

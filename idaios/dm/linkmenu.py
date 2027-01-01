@@ -19,8 +19,8 @@ from .. import SYS_DIR, __version__
 from ..aegis import names
 from ..aegis.complete import DM_LINE, spell
 from ..aegis.dirtypes import Registry
-from .linkplace import FOLDER
 from .linkrun import verb_for
+from .links import FOLDER
 from .mark import NAME
 
 MOST = 1000  # names to read, in all directories together
