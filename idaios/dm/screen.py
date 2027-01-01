@@ -488,6 +488,7 @@ class DisplayManager(
         self.status.hours = 24 if kept.get('hours') == '24' else 12
         self.white_paper = settings.white_paper()
         self.card.load()
+        problem = problem or self.tidy_home()
         own = os.path.expanduser('~/user_data/startup_dm')
         self.preset_env(own)
         kept_windows = self.saved_windows()

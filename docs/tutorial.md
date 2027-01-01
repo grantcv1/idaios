@@ -16,7 +16,7 @@ $ tutorial
 ```
 
 These lessons open at the right. At the left is a shell to practice in. What you make there
-goes in a directory of its own, `~/tutorial`. The window you started from is now the small
+goes in a directory of its own, `~/user_data/tutorial`. The window you started from is now the small
 picture in the corner. Leave it there for now.
 
 **To read on here while you work there:**
@@ -369,7 +369,7 @@ The window is the same, but now that computer answers. Your own files came with 
 shows the same ones on both. CTRL/Z at the `$` brings you back.
 
 **If one of them travels,** it has its own copy of your files on the way. When you are back, `syhdir` and
-the name of the other node make the two the same again *(extension)*. `help syhdir` tells how.
+the name of the other node make the two the same again, your links and keys included *(extension)*. `help syhdir` tells how.
 
 **If you have only one,** this is what the next one is for. `help network` tells how to add it.
 
@@ -505,7 +505,7 @@ there. Make those two directories, unless you have them:
 
 ```
 $ crd ~/com
-$ crd ~/links
+$ crd ~/user_data/links
 ```
 
 Press F10 and make the file `~/com/help_me` with this one line:
@@ -517,11 +517,11 @@ xdmc cv /SYS/HELP/DM_KEYS.HLP
 Then make a link to it, and click the mountain:
 
 ```
-$ crl ~/links/Keys ~/com/help_me
+$ crl ~/user_data/links/Keys ~/com/help_me
 ```
 
 The name has a triangle in front, because it does something. A click on it opens the page that lists
-what all the keys do. To take it away again, type `dll ~/links/Keys`.
+what all the keys do. To take it away again, type `dll ~/user_data/links/Keys`.
 
 > **Extension.** The menu is ours, and so are links that do something. Apollo had links, but only to
 > files and directories.

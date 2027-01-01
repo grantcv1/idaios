@@ -21,6 +21,7 @@ from dataclasses import dataclass
 
 import pygame
 
+from .. import moved
 from ..aegis import names
 from . import editpad, script
 from .calcwin import CalcWindow
@@ -55,7 +56,7 @@ HEAD = """\
 
 OWN_HEAD = """\
 # Windows that WSAVE kept in this file.  CMDF opens them, and so does a link to the
-# file in ~/links.  See HELP LINKS.
+# file among your links.  See HELP LINKS.
 
 # The screen that the places below are for.  On another one they are adapted.
 """
@@ -371,7 +372,8 @@ class Saving:
         if not os.path.isfile(path):
             return None
         try:
-            text = script.strip_comments(editpad.read_text(path))
+            text = moved.in_windows(editpad.read_text(path), names.account_place())
+            text = script.strip_comments(text)
         except (editpad.PadError, OSError) as exc:
             self.complain(exc)
             return None

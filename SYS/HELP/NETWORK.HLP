@@ -56,7 +56,8 @@ For whoever looks after the nodes
   /local_user on each node's own disk, and //node_9e00/local_user is where
   to look for those on 9e00. A node where your account doesn't live has a
   home for you there too: Linux programs such as ssh and git keep their
-  settings in it, and so does IdaiOS (user_data).
+  settings in it, and so does IdaiOS (user_data). SYHDIR [ext] brings the
+  two user_data together, except for what is about one node.
 
   A name with no link in /user is looked for in /local_user on the same
   node. A link you made in /user yourself is left alone.
@@ -96,9 +97,10 @@ When a node doesn't answer
   it. In a new shell, that starts it in the home on this node.
 
   [ext] If ~ can't be reached, the DM uses the home on this node, as the
-  shell does, and says so: "Screen copied to /local_user/grant/screens/...".
-  Such a file stays there. To move it when the node is back, type
-  MVF /local_user/grant/screens/name ~/screens/name.
+  shell does, and says so: "Screen copied to /local_user/grant/...". Such a
+  file stays there. To move it when the node is back, type MVF with the name
+  it says and a new one:
+  MVF /local_user/grant/user_data/screens/name ~/user_data/screens/name
 
   If a node goes just while a file on it is being read or written, that can
   still take half a minute, and Ctrl+Q has to wait too.

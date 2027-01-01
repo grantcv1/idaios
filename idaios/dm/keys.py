@@ -191,6 +191,28 @@ def user_keys_path() -> Path:
     return Path(os.path.expanduser('~')) / 'user_data' / 'key_defs'
 
 
+def _read(path: Path) -> tuple[dict[str, str], str]:
+    """The definitions in a file, up to the first mistake, and a complaint or ''."""
+    found: dict[str, str] = {}
+    try:
+        text = script.strip_comments(path.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        raise
+    except (OSError, UnicodeDecodeError) as exc:
+        return found, f'?(dm) cannot read {path.name}: {exc}'
+    i = 0
+    try:
+        while True:
+            cmd, i = script.next_command(text, i)
+            if cmd is None:
+                return found, ''
+            if cmd.name != 'KD' or len(cmd.args) != 2:
+                raise script.ScriptError('only KD ... KE lines belong here')
+            found[canonical(cmd.args[0])] = cmd.args[1]
+    except script.ScriptError as exc:
+        return found, f'?(dm) {path.name}: {exc}'
+
+
 class KeyTable:
     def __init__(self) -> None:
         self.defs: dict[str, str] = {}
@@ -215,35 +237,29 @@ class KeyTable:
             if into is not None:
                 self.standard = dict(self.defs)
             try:
-                text = script.strip_comments(path.read_text(encoding='utf-8'))
+                found, wrong = _read(path)
             except FileNotFoundError:
                 if into is None:
                     problem = '?(dm) /SYS/DM/STD_KEYS is missing; only the basic keys work'
                 continue
-            except (OSError, UnicodeDecodeError) as exc:
-                problem = f'?(dm) cannot read {path.name}: {exc}'
-                continue
-            i = 0
-            try:
-                while True:
-                    cmd, i = script.next_command(text, i)
-                    if cmd is None:
-                        break
-                    if cmd.name != 'KD' or len(cmd.args) != 2:
-                        raise script.ScriptError('only KD ... KE lines belong here')
-                    name = canonical(cmd.args[0])
-                    self.defs[name] = cmd.args[1]
-                    if into is not None:
-                        into[name] = cmd.args[1]
-            except script.ScriptError as exc:
-                problem = f'?(dm) {path.name}: {exc}'
+            problem = wrong or problem
+            self.defs.update(found)
+            if into is not None:
+                into.update(found)
         return problem
 
     def define(self, name: str, body: str, keep: bool) -> None:
         self.defs[name] = body
         if keep:
-            self.user[name] = body
             p = user_keys_path()
+            try:
+                found, wrong = _read(p)
+            except FileNotFoundError:
+                found, wrong = {}, ''
+            if not wrong:  # SYHDIR may have brought other definitions since log-in
+                self.user = found
+                self.defs.update({**found, name: body})
+            self.user[name] = body
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(
                 '# Your key definitions.  KD on the DM line writes this file.\n'

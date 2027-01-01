@@ -1987,7 +1987,7 @@ class Commands:
                 self.offer_picture(png)
             raise
         if not cmd.args:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
+            os.makedirs(screens.folder()[0], exist_ok=True)
         name = self.stand_in(path) if self.instead else screens.short(path)
         if os.path.exists(path) and '-R' not in cmd.options:
             raise DMError(f'{name} already exists.  CPSCR -R replaces it')

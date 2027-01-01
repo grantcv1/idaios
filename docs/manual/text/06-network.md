@@ -392,7 +392,7 @@ CPSCR, for COPY_SCREEN, makes a picture of the screen. i{CPSCR command} i{screen
 Command: «cpo cpscr»
 ```
 
-The picture is a PNG file x{} in the directory `screens` in your home, with the node and the time in its name. x{} At its lower left it says IdaiOS, so that nobody takes it for a picture of an Apollo. x{} SHIFT/Print Screen and CTRL/Print Screen do the same. x{} You can also give a name: `cpo cpscr ~/desk`. At the `$` prompt you type CPSCR without CPO, and then the command is in the picture.
+The picture is a PNG file x{} in the directory `~/user_data/screens`, with the node and the time in its name. x{} At its lower left it says IdaiOS, so that nobody takes it for a picture of an Apollo. x{} SHIFT/Print Screen and CTRL/Print Screen do the same. x{} You can also give a name: `cpo cpscr ~/desk`. At the `$` prompt you type CPSCR without CPO, and then the command is in the picture.
 
 Your home is the same from every node, so a picture of one node's screen is there on all the others at once. Print it with PRF, or send it to somebody.
 
@@ -502,7 +502,7 @@ The command finishes by itself when the node answers. If it doesn't, the DM says
 If your home is on the node that is off, the DM uses the home on the node you are at instead, and tells you where a file went: x{}
 
 ```
-Screen copied to /local_user/grant/screens/screen_7ffa_20261231_101500.png  (//node_9e00 does not answer)
+Screen copied to /local_user/grant/user_data/screens/screen_7ffa_20261231_101500.png  (//node_9e00 does not answer)
 ```
 
 New shells start in the home on the node you are at. Only the first one says why. x{} When the DM says that the other node is back, new shells start in your home again.
@@ -545,7 +545,7 @@ $ «chhdir //node_32d8/local_user/grant»
 
 CHHDIR changes the link on every node. x{} It doesn't move any files, so copy first, and keep the old ones until you have seen that everything is there.
 
-Some things stay on each node, whatever `/user` says: the settings of Linux programs such as Git, and IdaiOS's own `user_data`. Your mail is the exception. It is read in the new home, and SYHDIR brings it there.
+Some things stay on each node, whatever `/user` says: the settings of Linux programs such as Git, and most of IdaiOS's own `user_data`. Your mail, links and directory types are the exceptions. They are read in the new home, and SYHDIR brings them there.
 
 ### Coming Back From a Trip {.ext}
 
@@ -569,7 +569,7 @@ Nothing happens before you answer. From the second time on, SYHDIR knows what th
 
 If a node goes away in the middle, no file is lost. Type SYHDIR again when it is back.
 
-Each node keeps its own settings: names in your home that begin with a period, and `user_data` except for the mail. `help syhdir` lists what else stays.
+Your setup comes along: your mail, links, key definitions, startup files, directory types and the rest of `user_data`. Each node keeps what is only about itself, such as the settings of its screen and its backup, and names in your home that begin with a period. `help syhdir` lists what else stays.
 
 ## What Is Underneath {.ext}
 

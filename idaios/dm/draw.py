@@ -426,7 +426,7 @@ class Drawing:
         line = p.cmd_border if p.cmd_border != p.cmd_pad else p.text
         if self.link_menu:
             pygame.draw.rect(self.screen, line, r)
-            pygame.draw.rect(self.screen, p.cmd_pad, r.inflate(-6, -6))
+            pygame.draw.rect(self.screen, p.cmd_pad, r.inflate(-4, -4))
         else:
             pygame.draw.line(self.screen, line, (r.right - 1, r.y), (r.right - 1, r.bottom - 1))
         h = mark.height(self.strip_h)

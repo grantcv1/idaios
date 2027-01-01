@@ -542,6 +542,42 @@ def test_the_prompt_says_that_a_directory_is_on_top(d):
     assert d.dm.cur.tree is None
 
 
+def test_quit_takes_the_directory_away_and_leaves_the_shell(dm):
+    win = dm.dm.cur
+    dm.type('QUIT now\n')
+    assert dm.prompt() and win.tree and 'Usage: QUIT' in '\n'.join(win.transcript.lines)
+    dm.type('quit\n')
+    assert dm.prompt() and last(dm) == '$ ' and win.tree is None
+    assert win in dm.dm.windows and win.session
+    dm.type('opd\n')  # and it can come back
+    assert dm.prompt() and last(dm) == 'OPD> ' and win.tree
+
+
+def test_quit_while_ctrl_e_has_the_directory_away(dm):
+    win = dm.dm.cur
+    dm.ctrl('e')
+    dm.type('quit\n')
+    assert dm.prompt() and last(dm) == '$ ' and win.tree is None and not win.bare
+
+
+def test_quit_in_a_script_and_at_a_prompt_of_your_own(dm):
+    (dm.home / 'again').write_text('quit\nopd box\nquit\n')
+    dm.type('set -prompt1 "Yes? "\n')
+    assert dm.wait(lambda: last(dm) == 'Yes? ')
+    dm.type('sh again\n')
+    assert dm.wait(lambda: dm.dm.cur.tree is None and last(dm) == 'Yes? ')
+
+
+def test_no_quit_without_a_directory_on_top(d, tmp_path):
+    d.type('quit\n')
+    assert d.prompt() and '"quit" - name not found' in '\n'.join(d.dm.transcript.lines)
+    (tmp_path / 'quit').write_text('args mine\n')  # so the name is free for your own
+    d.type(f'csr -a {tmp_path}\n')
+    assert d.prompt()
+    d.type('quit\n')
+    assert d.prompt() and 'mine' in d.dm.transcript.lines
+
+
 def test_the_prompt_for_the_rest_of_a_command(d):
     for command, prompt in (('opd', 'OPD_> '), ('opd -off', '$_ ')):
         d.type(command + '\n')

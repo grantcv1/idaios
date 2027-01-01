@@ -18,9 +18,10 @@ with pipes, turning an answer into commands and scripts, putting a script in
 the menu, changing what the keys do, and directories that show themselves.
 
 Stop whenever you like. Another day, type tutorial again and pick a lesson
-from the list. The files you make are in ~/tutorial. To be rid of them:
+from the list. The files you make are in ~/user_data/tutorial (in ~/tutorial
+before 0.87, which moves them). To be rid of them:
 
-  $ dlt ~/tutorial
+  $ dlt ~/user_data/tutorial
 
 The window you started from becomes an icon. To put the tutorial away, press
 Ctrl+Z in its shell and EXIT (F11) in the lessons, and click the icon.

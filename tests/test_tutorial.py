@@ -117,7 +117,7 @@ def test_the_albums(d, tmp_path):
     write(d, 'albums', albums + '\n'.join(f'{a}, {y}' for a, y in copied[:4]))
     for line in typed(('cpf', 'ld ?', 'fpat', 'srf', 'catf sorted', 'chpat')):
         assert not [s for s in answer(d, line) if s.startswith('?(')], line
-    here = tmp_path / 'tutorial'
+    here = tmp_path / 'user_data/tutorial'
     assert (here / 'sorted').read_text().startswith('Bruce')
     assert len((here / 'sorted').read_text().splitlines()) == 7
     [line] = typed('chpat')
@@ -164,7 +164,7 @@ def test_the_directories_that_show_themselves(d):
         assert f'Command: {page}\n' in TEXT
     [line] = typed('crd notes')
     answer(d, line)
-    for page in ('cv ~/tutorial/notes', 'cv ~/user_data/deleted'):
+    for page in ('cv ~/user_data/tutorial/notes', 'cv ~/user_data/deleted'):
         d.cmd(page)
         assert d.wait(lambda: isinstance(d.dm.cur, TypeWindow)), page
         d.key(F[11])

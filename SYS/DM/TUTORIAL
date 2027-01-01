@@ -6,4 +6,4 @@
 wsave -for 1280 994
 
 (606,0)dr; (1212,994) cv /SYS/DM/LESSONS
-(0,0)dr; (598,994) cp -wd ~/tutorial
+(0,0)dr; (598,994) cp -wd ~/user_data/tutorial

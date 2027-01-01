@@ -19,7 +19,7 @@ i{startup_dm file}
 
 A line that says `mail` in `sh/login`, for example, lists your new mail each time you log in.
 
-`user_data` is kept on each node separately. If your home is on another node, use the pathname `/local_user/`*name*`/user_data/...` to edit the files of the node you are on.
+Each node reads these files from its own `user_data`. SYHDIR brings them from one node to another, except for `windows_dm`, which goes with the screen (see Chapter 6). x{} If your home is on another node, use the pathname `/local_user/`*name*`/user_data/...` to edit the files of the node you are on.
 
 ## Arranging the Screen
 
@@ -67,7 +67,7 @@ With a name, WSAVE keeps the windows in a file of their own, and your next log-i
 
 ```
 Command: «wsave ~/desks/writing»
-$ «crl ~/links/Writing ~/desks/writing»
+$ «crl ~/user_data/links/Writing ~/desks/writing»
 ```
 
 A click on `Writing` then opens those windows beside the ones that are there. Make the directory `~/desks` first, with CRD.

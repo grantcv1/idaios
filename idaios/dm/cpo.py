@@ -66,7 +66,7 @@ class Jobs:
         """CPO [-WD directory] [-N name] program [arguments]"""
         folder, _, words = split_cp(cmd.words)
         if not words:
-            raise DMError('CPO needs a program: cpo cpscr ~/screens/desk')
+            raise DMError('CPO needs a program: cpo cpscr ~/user_data/screens/desk')
         cwd = self.start_directory(folder, False)[0] if folder else None
         if not self.standing_in:
             self.jobs.append(Job(words, cwd, self.env, self._wake))

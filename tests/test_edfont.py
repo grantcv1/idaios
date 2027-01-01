@@ -461,10 +461,10 @@ def test_the_drawing_covers_a_tree_and_gives_it_back(tmp_path, monkeypatch):
     d.prompt()
     d.ctrl('e')
     d.cmd('link hidden')
-    assert (tmp_path / 'links/hidden').readlink() == tmp_path
+    assert (tmp_path / 'user_data/links/hidden').readlink() == tmp_path
     d.type('\n')
     d.cmd('link seen')
-    assert (tmp_path / 'links/seen').readlink() == tmp_path / 'a.txt'
+    assert (tmp_path / 'user_data/links/seen').readlink() == tmp_path / 'a.txt'
     d.type('edfont icons\n')
     assert d.wait(lambda: w.glyph) and ready(d) and w.on_top() is w.glyph
     d.type('quit\n')
