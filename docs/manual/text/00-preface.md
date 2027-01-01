@@ -4,6 +4,8 @@
 
 You don't need to have used an Apollo workstation. If you did, most of this will come back to your fingers, and Appendix D tells you what is different.
 
+If this is all new to you, begin with the tutorial. x{} Type `tutorial` at the `$` prompt, and six short lessons open beside a shell to practice in. i{tutorial}
+
 The best way to use this manual is at a node. Try each example as you come to it.
 
 We've organized the manual as follows:

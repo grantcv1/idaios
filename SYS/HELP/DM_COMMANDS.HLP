@@ -234,7 +234,8 @@ Keys, files of commands and the rest
       &'prompt' among the commands asks on the DM line, and your answer
       goes in its place: kd F2 cp crp -on &'Node: ' ke
   CMDF name
-      Run a file of DM commands.
+      Run a file of DM commands. [ext] With the line wsave -for 1280 994
+      in it, its places on the screen are adapted to this one (HELP WSAVE).
   MSG 'text'
       Show a message in the DM's output window. [ext] It goes after ten
       seconds; with STATUS -OFF it stays, as in Aegis.

@@ -1260,6 +1260,8 @@ class Commands:
             self.open_web(address, region, again=formatted, run=run)
             return
         kind = kind_of(path)
+        if formatted and not kind and not format_of(path) and format_of(names.real(path)):
+            path = names.real(path)  # a link named without the ending, which says how to show it
         if kind == 'svg' and not readonly:
             kind = None  # it is text: people write and change these by hand
         if kind and not readonly:
@@ -1657,7 +1659,10 @@ class Commands:
     def run_script(self, path: str) -> None:
         if self.script_depth >= 10:
             raise DMError('command files are nested too deep')
+        from .savewin import for_this_screen
+
         text = script.strip_comments(editpad.read_text(path))
+        text = for_this_screen(text, self.win)
         self.script_depth += 1
         try:
             self.execute(text, prompts=True)

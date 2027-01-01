@@ -26,6 +26,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
 | SCALE | Makes the text larger or smaller |
 | STATUS | Controls the pictures at the lower right |
+| TUTORIAL | Opens six lessons for newcomers, beside a shell to practice in |
 | VERSION | Shows the version. The program `idaios-update` changes it. |
 | WIFI | Joins a Wi-Fi network, picked from a list |
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
@@ -110,7 +111,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 * Icons that are pictures of their windows, a second size of the icons for small screens, and `~/user_data/fonts`.
 * The standard places of the second to fifth windows, and the size of the first on a small screen.
 * `startup_dm` in `user_data`, run without being asked for.
-* WSAVE, which keeps the windows there are for the next log-in, and CP's `-wd`.
+* WSAVE, which keeps the windows there are for the next log-in, and CP's `-wd`. With `wsave -for` in it, a file for CMDF fits every screen.
 * One DM for a built-in screen and a monitor, and unsaved pads that survive an accident.
 
 ## Extensions in the Shell and the Network

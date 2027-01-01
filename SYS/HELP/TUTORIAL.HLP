@@ -1,0 +1,40 @@
+TUTORIAL                                                Aegis extension
+
+Six short lessons for people who never used a computer like this one.
+
+  $ tutorial
+
+The lessons open in a window at the right, with a shell beside them to
+practice in. Each lesson is about one idea, and you do something with it:
+   1  You say it, and it answers
+   2  The screen remembers
+   3  There is one editor
+   4  Windows are papers on a desk
+   5  Say which files you mean
+   6  Many computers, one system
+
+Longer paths lead on from them, for those who want more: joining commands
+with pipes, turning an answer into commands and scripts, changing what the
+keys do, and directories that show themselves.
+
+Stop whenever you like. Another day, type tutorial again and pick a lesson
+from the list. The files you make are in ~/tutorial. To be rid of them:
+
+  $ dlt ~/tutorial
+
+The window you started from becomes an icon. To put the tutorial away, press
+Ctrl+Z in its shell and EXIT (F11) in the lessons, and click the icon.
+
+How it works
+  tutorial is a shell script, /SYS/COM/tutorial. It runs a file of DM
+  commands, /SYS/DM/TUTORIAL, which opens the windows. You can read both,
+  and make something like it for work of your own. The name is that of a
+  file, so type it in small letters.
+  The lessons are in the menu of links too, under Documentation (HELP
+  LINKS). Without cmark-gfm they are shown as plain text (HELP MARKDOWN).
+
+Extensions to Aegis
+  All of it. Apollo had a book for its newcomers. The lessons say so each
+  time they use something that is ours and not Apollo's.
+
+See also: HELP, DM_KEYS, SCRIPTS

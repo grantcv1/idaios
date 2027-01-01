@@ -174,7 +174,7 @@ Command: «cv apollo»
 
 Press CTRL/D, and a window shows the directory `~/links`. Open a name in it with two quick clicks, or with the arrow keys and RETURN. CTRL/D again puts the window away. i{LINKS command} i{shortcuts} i{bookmarks} i{CTRL/D}
 
-The same links are in a menu. Click the symbol of IdaiOS, a mountain, at the left end of the bottom line, and the menu in f{links} rises from it. Click a name to open it. A name with an arrow is a directory, and has a menu of its own beside it. ESC, or another click on the symbol, puts the menu away. `Documentation` has this manual, the keys and the help pages. i{LINKS command!menu} i{menu of links} i{symbol of IdaiOS}
+The same links are in a menu. Click the symbol of IdaiOS, a mountain, at the left end of the bottom line, and the menu in f{links} rises from it. Click a name to open it. A name with an arrow is a directory, and has a menu of its own beside it. ESC, or another click on the symbol, puts the menu away. `Documentation` has the tutorial, this manual, the keys and the help pages. i{LINKS command!menu} i{menu of links} i{symbol of IdaiOS}
 
 !fig(links | The Menu of Links | f_links.png | 3.4in)
 

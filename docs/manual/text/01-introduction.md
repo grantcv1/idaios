@@ -234,6 +234,7 @@ These are good places to start:
 | `help dm_commands` | All of the Display Manager's commands |
 | `help dm_keys` | What the keys do (or press SHIFT/F12) |
 | `help network` | How the nodes work together |
+| `tutorial` x{} | Six short lessons, in a window beside a shell |
 | `help extensions` x{} | What IdaiOS adds to Aegis |
 | `help topics` x{} | Every page there is |
 | `help -search rename files` x{} | The pages that say something about renaming files |
@@ -291,6 +292,7 @@ You can now log in and out, give commands to the shell and the Display Manager, 
 * The pictures of Wi-Fi, Bluetooth, battery and time, and of a mailbox.
 * CTRL/up arrow, CTRL/down arrow and SHIFT/F8 to bring back earlier lines. The Aegis shell kept no list of them; k{AGAIN} was the way to use a line again. John Yates, who worked at Apollo, remembers keys that people made for themselves to bring back a command with its output.
 * A shell's window closing when the shell ends. In Aegis it stayed until you closed it.
+* The tutorial.
 * HELP TOPICS, HELP EXTENSIONS, HELP -SEARCH, and Linux manual pages in HELP.
 
 The flashing blue cursor, the place of the first window and the line about the disk are not in the 1987 manuals. They come from a film of an Apollo 425t running SR10.4.

@@ -121,6 +121,13 @@ def scaled(line: str, size: tuple[int, int], screen: pygame.Rect) -> str:
     return re.sub(r"'(?:@.|[^'@])*'|\((\d*),(\d*)\)", one, line)
 
 
+def for_this_screen(text: str, screen: pygame.Rect) -> str:
+    """A file of DM commands, its points moved if WSAVE -FOR in it names another size."""
+    lines = text.split('\n')
+    size = screen_in(lines)
+    return '\n'.join(scaled(line, size, screen) for line in lines) if size else text
+
+
 class Look(threading.Thread):
     """Looks at files on another node, so that only this thread waits for it."""
 
@@ -357,9 +364,7 @@ class Saving:
         answer: it is left for open_late."""
         said = self.dm_output
         self._drop_all_but(first)
-        size = screen_in(lines)
-        if size:
-            lines = [scaled(line, size, self.win) for line in lines]
+        lines = for_this_screen('\n'.join(lines), self.win).split('\n')
         looks = self._look_at_files(lines)
         until = time.monotonic() + PATIENCE
         self.first_shell = first if first in self.windows else None

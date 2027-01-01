@@ -1,3 +1,5 @@
 /SYS/COM is on every shell's command search rules (CSR).  Put Aegis shell
 scripts here that every user of this node should be able to run by name.
 Your own scripts go in ~/com.
+
+tutorial   the lessons for newcomers (HELP TUTORIAL)
