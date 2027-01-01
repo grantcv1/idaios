@@ -256,6 +256,95 @@ def test_a_window_goes_back_past_the_pages_it_has_kept(start, site):
         assert d.lines == [f'page {i} next'] and win.link() == f'{site.at}/{i + 1}'
 
 
+def test_shift_backspace_goes_forward_again_to_the_same_place(start, site):
+    d = start()
+    for i in range(9):
+        site.add(f'/{i}', f'<p>page {i}' + '<p>text' * 80 + f'<p><a href="/{i + 1}">next</a>')
+    d.cmd(f'cv {site.at}/0')
+    win = reading(d)
+    places = []
+    for _ in range(8):
+        find(d, 'next')
+        win.active.show_cursor()
+        places.append((d.at, win.active.top))
+        d.key(pygame.K_RETURN)
+        reading(d)
+    d.cmd('forward')
+    assert d.dm.dm_output.endswith('There is no page after this one.')
+    for _ in range(8):
+        d.key(pygame.K_BACKSPACE)
+        reading(d)
+    assert len(win.ahead) == 8 and sum(v.doc is not None for v in win.ahead) == 5
+    for i in range(1, 8):  # the far ones are fetched anew
+        d.key(pygame.K_BACKSPACE, SHIFT)
+        reading(d)
+        assert d.lines[0] == f'page {i}' and (d.at, win.active.top) == places[i]
+    d.cmd('forward')
+    reading(d)
+    assert d.lines[0] == 'page 8' and not win.ahead
+
+
+def test_a_link_leaves_nothing_to_go_forward_to(start, site):
+    d = start()
+    site.add('/a', '<p><a href="/b">one</a> <a href="/c">two</a> <a href="#x">below</a><p id="x">x')
+    site.add('/b', '<p>B')
+    site.add('/c', '<p>C')
+    d.cmd(f'cv {site.at}/a')
+    win = reading(d)
+    find(d, 'one')
+    d.key(pygame.K_RETURN)
+    reading(d)
+    d.key(pygame.K_BACKSPACE)
+    find(d, 'below')
+    d.key(pygame.K_RETURN)  # the same page still
+    assert len(win.ahead) == 1
+    find(d, 'two')
+    d.key(pygame.K_RETURN)
+    assert reading(d) is win and d.lines == ['C'] and not win.ahead
+    d.key(pygame.K_BACKSPACE, SHIFT)
+    assert 'no page after this one' in d.dm.dm_output and d.lines == ['C']
+
+
+def test_forward_to_a_page_that_had_not_come_yet(start, site):
+    d = start()
+    d.cmd(f'cv {site.at}/')
+    win = reading(d)
+    find(d, 'the second page')
+    site.hold = threading.Event()
+    d.key(pygame.K_RETURN)
+    assert d.lines == ['Reading ...']
+    d.key(pygame.K_BACKSPACE)
+    assert win.link() == f'{site.at}/two.html#end'
+    site.hold.set()
+    d.key(pygame.K_BACKSPACE, SHIFT)
+    assert reading(d) is win and d.lines[d.at[0]] == 'The end'
+
+
+def test_a_picture_that_a_link_led_to_is_not_ahead(start, site):
+    d = start()
+    d.cmd(f'cv {site.at}/')
+    win = reading(d)
+    find(d, 'the picture')
+    d.key(pygame.K_RETURN)
+    assert d.wait(lambda: isinstance(d.dm.cur, PictureWindow))
+    d.key(F[11])
+    assert d.dm.cur is win and not win.ahead
+
+
+def test_shift_backspace_deletes_elsewhere_and_a_key_of_your_own_stays(start, site):
+    d = start()
+    d.type('abc')
+    d.key(pygame.K_BACKSPACE, SHIFT)
+    assert d.dm.cur.in_pad.lines == ['ab']
+    d.cmd('forward')
+    assert 'FORWARD is for a window with a web page.' in d.dm.dm_output
+    d.cmd(f'cv {site.at}/')
+    win = reading(d)
+    d.cmd('kd BSS tb ke')
+    d.key(pygame.K_BACKSPACE, SHIFT)
+    assert d.dm.cur is win and 'no page' not in d.dm.dm_output
+
+
 def test_cv_again_fetches_the_page_anew(start, site):
     d = start()
     d.cmd(f'cv {site.at}/')

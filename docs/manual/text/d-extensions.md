@@ -31,7 +31,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 | WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
-XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
+XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK and FORWARD, which go to the web page before and after; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
 
 ## Commands That Work Differently
 
@@ -100,7 +100,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 * COMPLETE, which finishes a name, and TAB for it. `kd TAB th ke` makes TAB only the next tab stop again, as it was in Aegis.
 * REDO, and SHIFT/F7 for it.
 * A numeric keypad as the left-hand keys, and the names F13 to F24, Print Screen and Pause.
-* ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S. CTRL/E and k{RETURN} for the transcript alone. SHIFT/Print Screen and CTRL/Print Screen.
+* ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S. CTRL/E and k{RETURN} for the transcript alone. SHIFT/Print Screen and CTRL/Print Screen. In a web page, BACKSPACE to go back and SHIFT/BACKSPACE to go forward.
 * With the mouse: marking text by dragging, also in a PDF, moving a window by its legend, bringing it up with a click there, marking out a new window on the bare desktop, opening an icon with a click, and the wheel.
 * Shell windows that close when the shell ends. In Aegis that was a choice, WC -A; the usual way was WC -S.
 * TAB, HOME, END, PGUP and PGDN while growing and moving.
