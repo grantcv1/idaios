@@ -70,6 +70,13 @@ def test_a_click_on_a_name_is_the_command_as_typed(d):
     assert d.dm.dm_view.history[-1] == "cv ~/user_data/links/'it@'s a note'"
 
 
+def test_the_open_menu_has_a_frame_of_two_dots_around_the_symbol(d):
+    r = d.dm.button()
+    d.mouse.click(r.center)
+    ink, *rest = [d.dm.screen.get_at((r.x + x, r.centery - r.h // 4))[:3] for x in range(4)]
+    assert rest[0] == ink and ink not in rest[1:]
+
+
 def test_the_button_can_be_held_from_the_symbol_to_the_name(d):
     d.mouse.down(d.dm.button().center)
     d.mouse.move(row(d, 'work'))
