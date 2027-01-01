@@ -232,7 +232,8 @@ def test_the_documentation_is_there_and_opens(d):
     d.mouse.click(d.dm.button().center)
     d.mouse.move(row(d, 'Documentation'))
     items = d.dm.link_menu.panels[1].items
-    assert {'Getting Started', 'Keys', 'All help pages'} <= {i.name for i in items}
+    assert [i.name for i in items[:2]] == ['Getting Started', 'All help pages']
+    assert 'Keys' in names(d, 1)
     for item in items:
         before = d.dm.cur
         d.dm.pick_link(item)

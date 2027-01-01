@@ -23,6 +23,8 @@ from .mark import NAME
 
 MOST = 1000  # names to read, in all directories together
 DEEPEST = 6
+#: What to read before anything else.
+FIRST = str(SYS_DIR / 'LINKS' / 'Documentation' / 'Getting Started')
 LONGEST = 40  # letters of a name
 
 PAGE = (
@@ -131,7 +133,8 @@ def read(path: str, name: str, left: list[int], depth: int = 1) -> list[Item]:
     """A directory of links: the directories in it, and then the rest."""
     folders, others = [], []
     with os.scandir(path) as entries:
-        found = sorted((e for e in entries if e.name[0] != '.'), key=lambda e: e.name.lower())
+        shown = [e for e in entries if e.name[0] != '.']
+    found = sorted(shown, key=lambda e: (e.path != FIRST, e.name.lower()))
     for e in found:
         if not left[0] or not e.name.isprintable():
             continue
