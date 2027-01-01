@@ -1,6 +1,7 @@
 """Directory types: a kind of directory with an icon, and a script that shows it."""
 
 import gc
+import json
 import os
 import re
 import shutil
@@ -19,8 +20,9 @@ from test_tree import click, names
 
 from idaios import SYS_DIR
 from idaios.aegis import dirtypes, wild
-from idaios.dm import typed
+from idaios.dm import linkmenu, typed
 from idaios.dm.formatted import FormattedWindow
+from idaios.dm.treewin import TreePane
 from idaios.dm.typed import TypeWindow
 
 ICON = '#' * 24 + '\n' + ('#' + '.' * 22 + '#\n') * 16 + '#' * 24 + '\n'
@@ -441,7 +443,11 @@ def test_a_zip_file_can_not_write_elsewhere(sh, types_dir, tmp_path):
 def test_types_are_listed_with_what_they_are_and_deleted(sh, types_dir, tmp_path):
     sh('inty notes /SYS/TYPES; crty kit')
     listed = sh('lty')
-    assert listed.index('kit ') < listed.index('notes  ') and '/SYS/TYPES' not in listed
+    assert listed.index('kit ') < listed.index('notes  ')
+    assert (
+        listed.partition('/SYS/TYPES')[2].split()[0] == 'deleted'
+        and 'notes' not in listed.partition('/SYS/TYPES')[2]
+    )
     assert listed.count('newest first') == 1
     assert sh('dlty notes -l') == '"notes" deleted.\n'
     listed = sh('lty')
@@ -450,3 +456,74 @@ def test_types_are_listed_with_what_they_are_and_deleted(sh, types_dir, tmp_path
     assert 'comes with IdaiOS' in sh.errors and (SYS_DIR / 'TYPES/notes/show').exists()
     sh('dlty nets')
     assert 'no such type' in sh.errors
+
+
+# ------------------------------------------------------------------ what was deleted
+@needs_cmark
+def test_the_page_and_the_icon_of_what_was_deleted(start, tmp_path):
+    (tmp_path / 'notes').mkdir()
+    for name in ('a_plan_*.md', 'b'):
+        (tmp_path / 'notes' / name).write_text('the plan')
+    (tmp_path / 'new').write_text('new')
+    d = start()
+    d.type('cpf new notes/b -r; dlt notes\n')
+    d.prompt()
+    store = tmp_path / 'user_data/deleted'
+    (store / '2026-12-30').mkdir()
+    (store / '2026-12-30/.odd.kept').write_text('[]')
+    d.cmd('cv ~/user_data/deleted')
+    win = reading(d)
+    assert isinstance(win, TypeWindow) and d.lines[0] == 'What can come back'
+    text = '\n'.join(d.lines)
+    assert '~/notes/ deleted by DLT' in text and '~/notes/b replaced by CPF' in text
+    assert 'odd' not in text
+    find(d, 'notes/b')
+    d.key(pygame.K_RETURN)
+    assert d.lines == ['the plan']
+
+
+def test_a_link_to_a_typed_directory_has_its_picture_and_opens_its_page(start, tmp_path):
+    (tmp_path / 'links').mkdir()
+    (tmp_path / 'links' / 'deleted').symlink_to(tmp_path / 'user_data/deleted')
+    (tmp_path / 'links' / 'plain').symlink_to(tmp_path)
+    (tmp_path / 'plan').write_text('the plan')
+    d = start()
+    d.type('dlf plan\n')
+    d.prompt()
+    small = dirtypes.types_in(str(tmp_path))['deleted'].small
+
+    d.cmd('links -menu')
+    items = {i.name: i for i in d.dm.link_menu.panels[0].items}
+    assert items['deleted'].icon == small and items['plain'].icon is linkmenu.DIRECTORY
+    d.dm.draw()
+    d.dm.pick_link(items['deleted'])
+    win = reading(d)
+    assert isinstance(win, TypeWindow) and d.lines[0] == 'What can come back'
+    d.cmd('wc')
+
+    d.cmd('links')
+    win = d.dm.cur
+    assert d.wait(lambda: win.tree and any(r.to for r in win.tree.rows))
+    row = next(r for r in win.tree.rows if r.to)
+    assert row.type == 'link' and row.to == 'deleted'
+    assert tuple(win.tree.small['deleted']) == small
+    d.dm.draw()
+    win.tree.go(win.tree.rows.index(row))
+    d.key(pygame.K_RETURN)
+    assert d.wait(lambda: isinstance(d.dm.cur, TypeWindow))
+
+
+def test_a_shell_of_an_older_version_still_shows_its_tree():
+    pane = TreePane()
+    row = [0, 'dir', 'notes', '//node_1/notes', 'notes', '', '', '', False]
+    said = {'rows': [row], 'at': '/', 'wd': '/', 'nd': '/', 'case': True, 'more': False}
+    pane.take(json.dumps(said))
+    assert pane.rows[0].to == '' and not pane.small
+
+
+def test_the_types_that_come_with_it_have_whole_icons():
+    for kind in dirtypes.types_in('/nowhere').values():
+        assert [len(row) for row in kind.icon] == [24] * 18, kind.name
+        assert len(kind.small) == 10, kind.name  # fits a line on the uConsole
+        assert len({len(row) for row in kind.small}) == 1, kind.name
+        assert kind.about and os.access(kind.script, os.R_OK)

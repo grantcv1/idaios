@@ -20,8 +20,11 @@ What you deleted or replaced [ext]
     $ rbak /share/review -r      puts theirs back, and deletes none
     $ rbak src/?*.c              all that was deleted there and matches
   It waits in ~/user_data/deleted, in a directory for each day. These are
-  plain files: look at them, and copy them out with CPF if you like. To
-  delete for good, say -NKEEP to DLF and the others, or delete from there:
+  plain files: look at them, and copy them out with CPF if you like. CV on
+  that directory shows a page with what can come back, when it went and where
+  it was. This puts it in your menu of links, with a wastebasket in front:
+    $ crl ~/links/deleted ~/user_data/deleted
+  To delete for good, say -NKEEP to DLF and the others, or delete from there:
     $ dlt ~/user_data/deleted    all of it
   Each day's directory goes by itself after 30 days. If the disk gets nearly
   full the oldest go sooner, but not today's and yesterday's.
@@ -96,6 +99,7 @@ sound. If part of a directory can't be read, -R leaves the old one there.
 Extensions to Aegis
   Bringing back what was deleted or replaced, also by a wildcard. In Aegis
   RBAK read tapes only, and what was deleted since the last one was gone.
+  The page that CV shows of it, and its wastebasket.
   -DEV with a folder, -BEF, and choosing a backup by itself. In Aegis you
   gave the number or the ID, and an incremental backup held only what it
   had saved, so you restored the full one and then each later one.

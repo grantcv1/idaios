@@ -54,7 +54,7 @@ def kept(home):
     return sorted(
         str(p.relative_to(top)).partition('/')[2]
         for p in top.rglob('*')
-        if p.is_file() and not p.name.startswith('.')
+        if p.is_file() and not p.name.startswith('.') and p.parent != top
     )
 
 
@@ -255,7 +255,7 @@ def test_after_thirty_days_it_goes(sh, me):
         write(top / str(date.today() - timedelta(days=days)), sub__x='x')
     (top / str(date.today() - timedelta(days=31)) / 'sub').chmod(0o500)
     nightly.tick()
-    assert sorted(p.name for p in top.iterdir()) == [
+    assert sorted(p.name for p in top.glob('20*')) == [
         str(date.today() - timedelta(days=30)),
         str(date.today()),
     ]
@@ -271,7 +271,7 @@ def test_a_full_disk_loses_the_oldest_first_and_never_the_last_two_days(sh, me, 
     monkeypatch.setattr(deleted, 'free', lambda path: 0)
     write(me, a='1')
     sh('dlf a')
-    assert len(list(top.iterdir())) == 2
+    assert len(list(top.glob('20*'))) == 2
     assert 'DLT ~/user_data/deleted frees it' in sh.errors
 
 
@@ -336,3 +336,11 @@ def test_a_device_is_written_to_and_not_replaced(me):
     with deleted.Store(str(me)).replacing('/dev/null', 'CPF', over=True):
         assert not os.path.isfile('/dev/null') and os.path.exists('/dev/null')
     assert kept(me) == []
+
+
+def test_a_directory_from_before_there_was_a_type_gets_it(tmp_path):
+    store = deleted.Store(str(tmp_path))
+    os.makedirs(store.path)
+    store.sweep()
+    with open(os.path.join(store.path, 'index.type')) as f:
+        assert f.read() == 'deleted\n'

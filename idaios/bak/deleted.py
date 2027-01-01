@@ -27,9 +27,11 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from ..aegis import names
+from ..aegis.dirtypes import MARK
 from ..aegis.node import local_node
 
 FOLDER = 'user_data/deleted'
+TYPE = 'deleted'  # in /SYS/TYPES
 DAYS = 30
 COPY_MOST = 10**9  # bytes, of one object that has to be copied to be kept
 COPY_FAR = 10**8  # the same, if it has to come from another node or go to one
@@ -144,6 +146,7 @@ class Store:
             self.sweep()
             day = os.path.join(self.path, time.strftime('%Y-%m-%d'))
             os.makedirs(self.path, mode=0o700, exist_ok=True)
+            self._mark()
             os.makedirs(day, mode=0o700, exist_ok=True)
             place = _free_name(day, name.rpartition('/')[2])
             about = {'name': name, 'when': time.time(), 'by': by, 'replaced': replaced}
@@ -156,6 +159,14 @@ class Store:
             if isinstance(exc, (OSError, shutil.Error)):
                 raise CannotKeep(_why(exc)) from None
             raise
+
+    def _mark(self) -> None:
+        """Say that the directory is of the type in ``/SYS/TYPES/deleted``, for its page."""
+        try:
+            with open(os.path.join(self.path, MARK), 'x', encoding='ascii') as f:
+                f.write(f'{TYPE}\n')
+        except OSError:
+            pass  # it has one; or the disk is full, which matters more to what comes next
 
     def _copy(self, path: str, place: str) -> None:
         size = _size(path)
@@ -211,6 +222,7 @@ class Store:
         """Delete for good what has waited long enough, and the oldest of the rest if the
         disk is nearly full or wouldn't have room for ``size`` bytes.  Today's and
         yesterday's stay even then."""
+        self._mark()  # one from before there was a type gets it now
         today = date.today()
         last, recent = (str(today - timedelta(days=n)) for n in (DAYS, 1))
         for day in self._days():

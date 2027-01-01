@@ -1,11 +1,12 @@
 """Directory types: kinds of directories that can show what is in them.
 
-An extension.  A type is a directory itself, with three files of text in it:
+An extension.  A type is a directory itself, with these files of text in it:
 
 ``type``   what it is, in a line, and below that names, which may be wildcards.  A directory
            that has all of these is of this type without being told so
 ``icon``   a picture for the parked window, a character to a dot
 ``show``   a script that writes a page about the directory
+``small``  a smaller picture, for lists of names.  It may be left out
 
 They are in ``~/user_data/types`` and ``/SYS/TYPES``, the first of these first, as help pages
 are.  A directory says which type it is with that one word in a file ``index.type``.  It
@@ -27,6 +28,7 @@ from .regex import AegisRegexError
 
 MARK = 'index.type'
 ICON = 24, 18  # dots across and down, at most
+SMALL = 13, 13
 MOST_TEXT = 4096  # bytes that are read of these files
 
 
@@ -37,6 +39,7 @@ class DirectoryType:
     about: str = ''
     signs: tuple[str, ...] = ()
     icon: tuple[str, ...] = ()
+    small: tuple[str, ...] = ()
 
     @property
     def script(self) -> str:
@@ -69,18 +72,23 @@ def _text(path: str) -> list[str]:
         return []
 
 
-def icon_rows(lines: list[str]) -> tuple[str, ...]:
+def icon_rows(lines: list[str], size: tuple[int, int] = ICON) -> tuple[str, ...]:
     """The drawing in a file ``icon``: what is beyond its size doesn't count."""
-    return tuple(line[: ICON[0]] for line in lines[: ICON[1]])
+    return tuple(line[: size[0]] for line in lines[: size[1]])
+
+
+def _drawing(path: str, size: tuple[int, int] = ICON) -> tuple[str, ...]:
+    """What is drawn in this file, or nothing if it has no dots."""
+    rows = icon_rows(_text(path), size)
+    return rows if any('#' in row for row in rows) else ()
 
 
 def _read(name: str, path: str) -> DirectoryType:
     about, *more = _text(os.path.join(path, 'type')) or ['']
     signs = tuple(line.strip() for line in more if line.strip())
-    icon = icon_rows(_text(os.path.join(path, 'icon')))
-    return DirectoryType(
-        name, path, about.strip(), signs, icon if any('#' in line for line in icon) else ()
-    )
+    icon = _drawing(os.path.join(path, 'icon'))
+    small = _drawing(os.path.join(path, 'small'), SMALL)
+    return DirectoryType(name, path, about.strip(), signs, icon, small)
 
 
 def places(home: str) -> list[str]:
@@ -122,8 +130,8 @@ def fitting(
 
 @dataclass
 class Registry:
-    """For the tree, which looks again every other second.  It is never held up by the
-    node that the home is on."""
+    """For the tree, which looks again every other second, and the menu of links.  It is
+    never held up by the node that the home is on."""
 
     types: dict[str, DirectoryType] = field(default_factory=dict)
     _names: dict[str, tuple[int, list[str]]] = field(default_factory=dict)
@@ -151,3 +159,14 @@ class Registry:
         # the mark is read each time: a new word in it doesn't change the directory's date
         found, _ = fitting(path, had[1], self.types)
         return found[0].name if len(found) == 1 else ''
+
+    def through(self, path: str) -> str:
+        """The same for what a link on this node leads to."""
+        try:
+            return self.name_for(path, os.stat(path).st_mtime_ns)
+        except OSError:
+            return ''  # gone this moment
+
+    def small_for(self, path: str) -> tuple[str, ...]:
+        name = self.through(path)
+        return self.types[name].small if name else ()

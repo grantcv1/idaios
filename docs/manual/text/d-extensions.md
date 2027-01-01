@@ -109,7 +109,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 * Shell windows that close when the shell ends. In Aegis that was a choice, WC -A; the usual way was WC -S.
 * TAB, HOME, END, PGUP and PGDN while growing and moving.
 * ENV on the DM line to set a variable for the shells to come. In Aegis that worked only in a start-up file.
-* The IdaiOS symbol to the left of the DM's prompt. A click on it brings up a menu of links, and shows the version.
+* The IdaiOS symbol to the left of the DM's prompt. A click on it brings up a menu of links, and shows the version. A link to a directory of some type has the type's picture there, such as the wastebasket for what you deleted.
 * The pictures at the lower right, the mailbox for unread mail among them, and messages that go away by themselves.
 * Icons that are pictures of their windows, a second size of the icons for small screens, and `~/user_data/fonts`.
 * The standard places of the second to fifth windows, and the size of the first on a small screen.

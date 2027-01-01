@@ -16,7 +16,10 @@ one that you have a directory of notes: args notes >index.type
 
 The page is made anew each time you give CV. Made into an icon, the
 window has the type's picture and the directory's name. OPD's tree gives
-the type of each directory on this node under Type. WSAVE keeps the window.
+the type of each directory on this node under Type, and its small picture in
+place of the box, which is clicked like the box. A link in ~/links to such a
+directory has the picture too, in the menu and in the window, and a click
+opens the page (HELP LINKS). WSAVE keeps the window.
 
 What CV shows of a directory, the first of these that there is
   1  its own index.html, index.htm, index.md or index.adoc
@@ -27,8 +30,11 @@ What CV shows of a directory, the first of these that there is
   says which types. A file index.type settles it.
 
 The types
-  LTY lists them. One comes with IdaiOS: notes, for the text files in a
-  directory, the newest first, by their first lines.
+  LTY lists them. Two come with IdaiOS:
+  notes     for the text files in a directory, the newest first, by their
+            first lines
+  deleted   for ~/user_data/deleted, which has it by itself: what you deleted
+            or replaced, and RBAK can bring back (HELP RBAK)
 
   crty photos               make a type, with files to change
   inty kicad kicad.zip      install one that somebody else has made
@@ -39,13 +45,16 @@ Making a type
 
   A type is a directory in ~/user_data/types, and its name is the type's.
   Those that come with IdaiOS are in /SYS/TYPES. If both have one of the
-  same name, yours is taken. Three text files are in it:
+  same name, yours is taken. These text files are in it:
 
   type   The first line says what it is. Each line below that is a name,
          with wildcards if you like (HELP SHELL). A directory that has
          all of them is of this type without index.type. There may be none.
   icon   18 lines of 24 characters: # is a dot, anything else is none.
          EDFONT draws it: edfont ~/user_data/types/photos/icon
+  small  The same in small, for the menu of links and the tree: up to 13
+         lines of 13 characters, and 10 lines to fit there on a small
+         screen. Without it they show a directory like any other.
   show   The script. It gets the directory's pathname as ^1, and runs in an
          empty directory of its own. There it writes index.md or index.html,
          and pictures if it likes. All that is gone with the window.

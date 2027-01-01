@@ -375,7 +375,7 @@ def test_what_it_deletes_or_replaces_can_be_brought_back(two):
     write(two.there, 'mine', 'newer', OLD + 50)
     two.run()
     assert not (two.there / 'gone').exists()
-    (day,) = (two.there / 'user_data/deleted').iterdir()
+    (day,) = (two.there / 'user_data/deleted').glob('20*')
     assert (day / 'gone').read_text() == 'x' and (day / 'plan').read_text() == 'old'
     two.sh(f'rbak {two.here}/mine -r')
     assert (two.here / 'mine').read_text() == 'old'

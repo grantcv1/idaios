@@ -72,3 +72,4 @@
 0.83 SYHDIR makes your homes on two nodes the same, after a trip with a laptop for instance (HELP SYHDIR)
 0.84 Action links: a link in ~/links to a script runs it, and one to windows kept with WSAVE and a name opens them (HELP LINKS)
 0.85 RBAK brings back what was deleted or replaced, for 30 days, without a backup; -NKEEP deletes for good (HELP RBAK)
+0.86 A wastebasket for what was deleted: ~/user_data/deleted has an icon and a page, and types have pictures in the menu of links (HELP RBAK)
