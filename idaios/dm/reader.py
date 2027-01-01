@@ -71,6 +71,7 @@ class Reading:
         """The page that its type makes of it, or the files in it, and why."""
         kind, why = self.type_of(path)
         if kind:
+            names.unpack([path], deep=True)  # there is no telling what its script reads
             place = names.real(path)
             for win in self.windows:
                 if isinstance(win, TypeWindow) and names.real(win.pad.path) == place:

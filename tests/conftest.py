@@ -58,6 +58,12 @@ def not_your_home(tmp_path_factory, monkeypatch):
     monkeypatch.setenv('HOME', str(tmp_path_factory.mktemp('home')))
 
 
+@pytest.fixture(autouse=True)
+def unpacked_elsewhere(tmp_path_factory, monkeypatch):
+    """What is read from zip and tar files is not to stay in /var/tmp."""
+    monkeypatch.setenv('IDAIOS_ARCHIVES', str(tmp_path_factory.mktemp('archives')))
+
+
 @pytest.fixture
 def sh(tmp_path, monkeypatch):
     monkeypatch.setenv('IDAIOS_NODE_ID', '7ffa')

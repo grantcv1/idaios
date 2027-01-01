@@ -14,6 +14,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | CLD x{} | CLOSE_DIRECTORY | Closes a directory in the tree of OPD |
 | CMF | COMPARE_FILE | Shows how files differ |
 | CMT | COMPARE_TREE | Compares directories |
+| COMPRESS x{} | | Packs files and directories in a zip or tar file |
 | CPF | COPY_FILE | Copies files |
 | CPT | COPY_TREE | Copies a directory and what is in it |
 | CRD | CREATE_DIRECTORY | Creates a directory |
@@ -32,6 +33,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | ND | NAMING_DIRECTORY | Shows or changes what `~` means |
 | OPD x{} | OPEN_DIRECTORY | Shows a directory at the top of the window, as a tree |
 | SEL x{} | SELECT_NAME | Selects names in the tree |
+| UNCOMPRESS x{} | | Unpacks a zip or tar file |
 | UNSEL x{} | UNSELECT_NAME | Lets go of selected names |
 | WD | WORKING_DIRECTORY | Shows or changes the working directory |
 

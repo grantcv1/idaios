@@ -355,6 +355,28 @@ Everything you did is in the transcript, one command to a line. Copy the lines i
 
 To see the transcript alone, press CTRL/E; k{RETURN} on an empty line brings the tree back. To take the tree away, type `quit`, and the prompt is `$` again. i{QUIT command} `help opd` has the rest.
 
+### Zip and Tar Files {.ext}
+
+Files that come from elsewhere are often packed in one, with a name such as `parts.zip` or `parts.tar.gz`. Such an archive opens like a directory, and you don't have to unpack it: i{zip files} i{tar files} i{archives}
+
+```
+$ «ld parts.zip»
+$ «catf parts.zip/readme»
+$ «cpf parts.zip/readme .»
+$ «cpt parts.zip/lib lib»
+```
+
+CPF takes one file out of it, and CPT a directory. CV shows an archive as a tree, and in the tree of OPD it has a box like a directory. What you drag out of it is copied. x{}
+
+An archive can only be read. To change what is in it, copy the files out, change them, and make a new one. COMPRESS makes an archive of a file or a directory, and UNCOMPRESS unpacks one. Both leave what you give them where it is: i{COMPRESS command} i{UNCOMPRESS command}
+
+```
+$ «compress notes»
+$ «uncompress parts.zip»
+```
+
+The first makes `notes.zip`. A second name can ask for another kind, as in `compress notes notes.tar.gz`. `help archives` has the rest.
+
 ### Who May Use a File
 
 ACL shows the rights to a file, for its owner, its owner's group and everybody else: i{rights to files} i{ACL command}
@@ -409,6 +431,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Keeping what DLF, DLT and DLL delete and what CPF, CPT and MVF replace, bringing it back with RBAK, and -NKEEP. In Aegis, what you deleted was gone, and RBAK read only tapes.
 * OPD with its prompt `OPD>` and QUIT there, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
+* Zip and tar files that open like directories, COMPRESS and UNCOMPRESS. Aegis had no archives of these kinds. The two names are from the Unix environment of Domain/OS, where `compress` packed one file and replaced it.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.
 * Rights that come from Linux permissions.

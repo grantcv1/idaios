@@ -1,4 +1,5 @@
-"""DM commands on files of another node, while that node makes up its mind.
+"""DM commands on files of another node, while that node makes up its mind, and on files in
+a large archive, while that is read.
 
 A node that is switched off takes ten seconds and more to be given up on, and the DM has
 only one thread for all it shows.  So a command never waits itself.  It runs with
@@ -22,7 +23,6 @@ from typing import TYPE_CHECKING
 
 from ..aegis import names
 from ..net import mount
-from ..net.peers import NetError
 from . import editpad
 from .editpad import Mark, PadError
 from .window import ShellWindow, View, Window
@@ -35,19 +35,16 @@ AT_THE_END = 2.0  # and those that SHUT may take for what is still to be written
 
 
 class Question(threading.Thread):
-    """Is this node there?"""
+    """Is this node there?  Or what is in this archive?"""
 
-    def __init__(self, node: str, wake: Callable[[], object]) -> None:
+    def __init__(self, about: mount.NotYet, wake: Callable[[], object]) -> None:
         super().__init__(name='question', daemon=True)
-        self.node = node
+        self.about = about
         self.wake = wake
         self.start()
 
     def run(self) -> None:
-        try:
-            mount.reach(self.node)
-        except NetError:
-            pass  # the command is told when it tries again
+        self.about.wait()
         self.wake()
 
 
@@ -131,7 +128,7 @@ class Waiting:
                 return False
             except mount.NotYet as wait:
                 self.go_to_spot(spot)
-                question = self.question_for(wait.node)
+                question = self.question_for(wait)
                 question.join(AT_ONCE)
                 if question.is_alive():
                     rescue = getattr(wait, 'rescue', None)
@@ -140,15 +137,15 @@ class Waiting:
                     self.dm_output = self.waiting_for()
                     return False
 
-    def question_for(self, node: str) -> Question:
+    def question_for(self, wait: mount.NotYet) -> Question:
         for held in self.held:
-            if held.question.node == node and held.question.is_alive():
+            if held.question.about.what == wait.what and held.question.is_alive():
                 return held.question
-        return Question(node, self._wake)
+        return Question(wait, self._wake)
 
     def waiting_for(self) -> str:
-        nodes = dict.fromkeys(f'//node_{h.question.node}' for h in self.held)
-        return f'Waiting for {" and ".join(nodes)} ...  You can go on.'
+        what = dict.fromkeys(names.to_aegis(h.question.about.what) for h in self.held)
+        return f'Waiting for {" and ".join(what)} ...  You can go on.'
 
     # -------------------------------------------------------------- there and back
     def spot(self) -> Spot:
@@ -203,7 +200,7 @@ class Waiting:
         for held in [h for h in self.held if not h.question.is_alive()]:
             if self.busy_with_you() or (self.focus == 'dm' and self.dm_input):
                 return
-            if self.dm_output.startswith('Waiting for //'):
+            if self.dm_output.startswith('Waiting for '):
                 self.dm_output = ''
             self.held.remove(held)
             self.start_again(held)

@@ -258,7 +258,8 @@ def arrive(ask: dict) -> int:
     if ask.get('wd'):
         # -ME brings the caller's directories, which are on the caller's node.
         try:
-            wd, nd = names.follow(sh_path(sh, ask['wd'])), names.follow(sh_path(sh, ask['nd']))
+            wd = names.inside(names.follow(sh_path(sh, ask['wd'])))
+            nd = names.inside(names.follow(sh_path(sh, ask['nd'])))
             os.chdir(wd)
             sh.cwd, sh.nd = wd, nd
         except OSError as exc:

@@ -8,6 +8,9 @@ With no pathname, LD lists the working directory. Name a directory to
 list what is in it, or name files (wildcards welcome) to list just
 those.
 
+[ext] A zip or tar file is listed as if it were a directory: ld parts.zip
+(HELP ARCHIVES). With -ENT you see the file itself.
+
 The plain listing shows names in rows across the pad, with the
 directory's name above and a count below. Ask for
 attributes and LD switches to one line per entry.
@@ -46,6 +49,6 @@ Examples
 Extensions to Aegis
   The object types binary and elf; Aegis had a set of its own. -DTC differs:
   in Aegis it was the date the object was created. LD // listing containers
-  is ours too.
+  is ours too, and so is listing what is in zip and tar files.
 
-See also: WD, CATF, EXISTF
+See also: WD, ARCHIVES, CATF, EXISTF

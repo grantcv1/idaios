@@ -27,7 +27,7 @@ from typing import TextIO
 
 from .. import DN_HOME
 from ..net import away, mount
-from . import dmnames, names, wild
+from . import archives, dmnames, names, wild
 from .expr import ExprError, evaluate, to_text
 from .parser import (
     For,
@@ -199,6 +199,7 @@ def load_commands() -> None:
         builtins,
         calc,
         compare,
+        compress,
         cpscr,
         edfont,
         files,
@@ -245,15 +246,22 @@ class Ctx:
     def path(self, name: str, new_link: bool = False) -> str:
         return names.to_linux(name, self.shell.cwd, self.shell.nd, new_link)
 
+    def target(self, name: str, new_link: bool = False) -> str:
+        """The path of something to make or change."""
+        return names.writable(self.path(name, new_link), name)
+
     def show(self, path: str) -> str:
         return names.to_aegis(path)
 
-    def expand(self, arg: Arg, must_exist: bool = True) -> list[wild.Match]:
-        """Expand one pathname argument (wildcards, ~, //node, \\)."""
+    def expand(self, arg: Arg, must_exist: bool = True, read: bool = True) -> list[wild.Match]:
+        """Expand one pathname argument (wildcards, ~, //node, \\).  ``read``: what is in
+        the files may be wanted too."""
         if arg.wild:
             matches = wild.expand(arg.raw, self.path, self.shell.ignore_case)
             if not matches and must_exist:
                 raise ShellError(f'"{arg}" - no match')
+            if read:
+                names.unpack([m.path for m in matches])
             return matches
         tags = wild.literal_tags(arg.raw)
         name = wild.unescape(arg.raw) if '@' in arg.raw else str(arg)
@@ -711,6 +719,7 @@ class Shell:
                     streams.stdin = f
                 # "<?" (error input) only matters for queries; accept and ignore.
             else:
+                names.writable(path, str(target[0]))
                 f = open(path, 'a' if op.startswith('>>') else 'w', encoding='utf-8')  # noqa: SIM115
                 if op.endswith('?'):
                     streams.stderr = f
@@ -871,6 +880,10 @@ class Shell:
         env = os.environ.copy()
         env['PWD'] = self.cwd
         try:
+            names.unpack([self.cwd], deep=True)  # it may read whatever is there
+        except names.NameError_ as exc:
+            self.report('sh', str(exc))
+        try:
             proc = subprocess.Popen(
                 argv,
                 cwd=self.cwd,
@@ -927,6 +940,9 @@ class Shell:
                     )
                 except (AegisRegexError, OSError):
                     ms = []
+                if ms and archives.holds(ms[0].path):
+                    out.extend(self.for_program([m.path for m in ms]))
+                    continue
                 if ms:
                     out.extend(names.drive_path(m.shown) for m in ms)
                     continue
@@ -940,8 +956,18 @@ class Shell:
                 path = names.to_linux(s, self.cwd, self.nd)
                 if not names.is_user_name(path):  # in /home; otherwise the name is right as typed
                     s = path + ('/' if s.endswith('/') else '')
-            out.append(names.drive_path(s))
+            elif archives.leads_in(s):
+                path = names.to_linux(s, self.cwd, self.nd)
+                if archives.holds(path):
+                    s = path
+            out.extend(self.for_program([s]) if archives.holds(s) else [names.drive_path(s)])
         return out
+
+    def for_program(self, paths: list[str]) -> list[str]:
+        """Linux has no names for what is in an archive.  It gets where that is, and since
+        nobody knows what the program will read, all of it is there."""
+        names.unpack(paths, deep=True)
+        return paths
 
     def go_home(self, who: str, first: bool = False) -> None:
         """Start where the account lives, on whichever node that is, as an
@@ -968,7 +994,7 @@ class Shell:
         """For CP -WD.  The shell goes there itself, since the DM must not wait for
         a node that may be off."""
         try:
-            path = names.to_linux(name, self.cwd, self.nd)
+            path = names.inside(names.to_linux(name, self.cwd, self.nd))
             os.chdir(path)
         except OSError as exc:
             why = (

@@ -7,7 +7,7 @@ import filecmp
 import os
 import stat
 
-from .. import wild
+from .. import names, wild
 from ..opts import QUERY, parse
 from ..shell import FALSE, OK, Ctx, ShellError, command
 from .files import expand_unit, name_units
@@ -88,7 +88,7 @@ def cmd_cmf(ctx: Ctx) -> int:
         text = ''.join(s + '\n' for s in out)
         ctx.stdout.write(text)
         if report is not None:
-            target = ctx.path(wild.derive(report.raw, m.shown, m.tags) if m else str(report))
+            target = ctx.target(wild.derive(report.raw, m.shown, m.tags) if m else str(report))
             with open(target, 'a' if target in written else 'w', encoding='utf-8') as f:
                 f.write(text)
             written.add(target)
@@ -144,7 +144,8 @@ def cmd_cmt(ctx: Ctx) -> int:
     def compare(a: str, b: str, top: bool = False) -> bool:
         """Goes on until it returns True."""
         if top:  # links given by name are followed
-            a, b = os.path.realpath(a), os.path.realpath(b)
+            a, b = names.inside(os.path.realpath(a)), names.inside(os.path.realpath(b))
+            names.unpack([a, b], deep=True)
         ka, kb = kind(a), kind(b)
         name = ctx.show(a)
         if ka is None:

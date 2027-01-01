@@ -1,0 +1,41 @@
+COMPRESS                                                Aegis extension
+
+Pack files and directories in one compressed file.
+
+  COMPRESS pathname ... [archive_name] [options]
+
+  $ compress notes
+  "/user/grant/notes.zip" made, 20,481 bytes.
+
+The archive is beside what it was made of, which stays as it is. A directory
+goes in with all that is in it, also the names that begin with a dot.
+
+A second name with an ending of an archive says what to call it, and its ending
+says of which kind it is: .zip, .tar.gz, .tar.bz2 or .tar.xz. Just .tar packs
+without making it smaller. Zip files open on Windows and on a Mac too.
+
+Without such a name at the end, each of several files and directories gets a
+zip file of its own.
+
+Options
+  -R      Replace an archive that is there already.
+  -L      List the files as they are packed.
+  -NKEEP  With -R, don't keep the one that is replaced. Without this, RBAK
+          brings it back, for 30 days.
+
+Examples
+  $ compress notes notes.tar.gz
+  $ compress plan budget ~/letters mail-this.zip
+  $ compress ?*.v ~/models.zip
+
+Look into it with LD notes.zip, and unpack it with UNCOMPRESS.
+
+Ubuntu has a program of this name in its package ncompress. It packs one file,
+and replaces it with one that ends in .Z. At the $ you get this command, and
+that one by its full name, /usr/bin/compress.
+
+Extensions to Aegis
+  All of it. Aegis had nothing like it. The name is from the Unix environment
+  of Domain/OS, where COMPRESS worked as Ubuntu's does.
+
+See also: UNCOMPRESS, ARCHIVES, WBAK

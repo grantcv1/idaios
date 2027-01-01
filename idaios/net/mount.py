@@ -61,6 +61,14 @@ class NotYet(Exception):
     def __init__(self, node_id: str) -> None:
         super().__init__(f'waiting for //node_{node_id}')
         self.node = node_id
+        self.what = f'//node_{node_id}'
+
+    def wait(self) -> None:
+        """What the thread does."""
+        try:
+            reach(self.node)
+        except NetError:
+            pass  # the command is told when it tries again
 
 
 @contextmanager
@@ -71,6 +79,10 @@ def no_waiting() -> Iterator[None]:
         yield
     finally:
         _thread.no_waiting = before
+
+
+def may_wait() -> bool:
+    return not getattr(_thread, 'no_waiting', False)
 
 
 def _off(node_id: str) -> str:
@@ -97,7 +109,7 @@ def _failure(node_id: str, exc: OSError) -> str:
 
 def reach(node_id: str) -> None:
     """Make sure a node's files are there, for a program that is about to use them."""
-    waits = not getattr(_thread, 'no_waiting', False)
+    waits = may_wait()
     if away.is_off(node_id) and not (waits and away.may_be_back(node_id)):
         ask(node_id)
         raise NetError(_off(node_id))

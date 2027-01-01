@@ -484,7 +484,7 @@ def cmd_fmt(ctx: Ctx) -> int:
     ]
     out = ctx.stdout
     if p.has('OUT'):
-        out = open(ctx.path(p.get('OUT')), 'w', encoding='utf-8')  # noqa: SIM115
+        out = open(ctx.target(p.get('OUT')), 'w', encoding='utf-8')  # noqa: SIM115
     f = Formatter(ctx, out, p.int('F', 1), p.int('T'), p.int('PO', 0), p.has('S'))
     f.files = [g for _, g in inputs]
     try:

@@ -17,6 +17,7 @@ import os
 import sys
 
 from ..net import mount, peers
+from . import archives, names
 from .shell import Shell
 
 
@@ -24,6 +25,15 @@ def _say_waiting(node: str) -> None:
     stop = 'Ctrl+Q' if 'IDAIOS_DM' in os.environ else 'Ctrl+C'
     sys.stderr.write(f'Waiting for {node} ...  {stop} stops it.\n')
     sys.stderr.flush()
+
+
+def _say_reading(archive: str) -> None:
+    _say_waiting(names.to_aegis(archive))
+
+
+def _say_what_takes_long() -> None:
+    if sys.stderr.isatty():
+        mount.telling, archives.telling = _say_waiting, _say_reading
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -52,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('args', nargs=argparse.REMAINDER)
     ns = ap.parse_args(argv)
     peers.old_home()
-    mount.telling = _say_waiting if sys.stderr.isatty() else None
+    _say_what_takes_long()
 
     if ns.mail_wait:
         from ..mail import post

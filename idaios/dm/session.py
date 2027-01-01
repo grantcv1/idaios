@@ -182,7 +182,7 @@ class ShellSession:
         """The working directory of the program in front (the shell or what it runs).  Raises
         NameError_ if that is on a node that doesn't answer."""
         if self.where:
-            return names.to_linux(self.where, '/', '/')
+            return names.inside(names.to_linux(self.where, '/', '/'))
         try:
             fg = os.tcgetpgrp(self.master)
             return os.readlink(f'/proc/{fg}/cwd')

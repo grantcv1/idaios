@@ -14,10 +14,16 @@ WD //node_9e00/etc.
 Names starting with \ go up: \ is the parent, \\ its parent, \src a
 sibling called src. ~ is your naming directory.
 
+[ext] A zip or tar file can be the working directory too: wd parts.zip
+(HELP ARCHIVES).
+
 Examples
   $ wd
   $ wd ~/projects
   $ wd \
       Up one level.
 
-See also: ND, LD
+Extensions to Aegis
+  Going into zip and tar files.
+
+See also: ND, LD, ARCHIVES

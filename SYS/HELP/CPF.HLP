@@ -30,5 +30,6 @@ Examples
 Extensions to Aegis
   -L. In Aegis the option that lists the copies was -LF.
   Keeping what -R replaces, and -NKEEP.
+  Copying a file out of a zip or tar file: cpf parts.zip/readme .
 
-See also: CPT, MVF, CHN, RBAK
+See also: ARCHIVES, CPT, MVF, CHN, RBAK

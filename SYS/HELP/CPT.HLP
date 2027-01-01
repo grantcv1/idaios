@@ -7,6 +7,9 @@ Copy a directory and everything in it.
 The target must not exist yet, unless you say -R to copy over it or -DU
 to bring it up to date.
 
+[ext] The source can be a zip or tar file, or a directory in one (HELP
+ARCHIVES).
+
 Options
   -R   Copy over an existing target.
   -DU  [ext] Only copy files that are newer than the target's copy.
@@ -16,6 +19,7 @@ Options
 
 Examples
   $ cpt project project.save
+  $ cpt parts.zip parts
 
 Extensions to Aegis
   -DU as it works here. In the Aegis of 1987, -AF copied only what was newer
@@ -23,5 +27,6 @@ Extensions to Aegis
   -R differs too: in Aegis it deleted the old target tree first. Copying over
   it and leaving its other files alone, as -R does here, was -MS there.
   Keeping the files that are replaced, and -NKEEP.
+  Copying out of zip and tar files.
 
-See also: CPF, DLT, CMT, WBAK, RBAK
+See also: ARCHIVES, CPF, DLT, CMT, WBAK, RBAK

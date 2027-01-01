@@ -58,7 +58,7 @@ def cmd_opd(ctx: Ctx) -> int:
         return _take_away(sh)
     paths, status = _paths(ctx, p.rest) if p.rest else ([sh.cwd], OK)
     for path in paths:
-        if path != names.NET_ROOT and not os.path.isdir(path):
+        if path != names.NET_ROOT and not os.path.isdir(names.inside(path)):
             ctx.err(f'"{ctx.show(path)}" - not a directory')
             status = ERROR
             continue
