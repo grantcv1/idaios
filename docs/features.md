@@ -173,6 +173,10 @@ Everything is a pad, and the same keys work in all of them:
   every node, are extensions). The homes themselves are in `/local_user` on each node, which only
   whoever looks after the nodes needs to know. Neither directory is in the 1987 manuals; they
   are a custom an Apollo user remembers.
+* **`syhdir`** (extension) makes your homes on two nodes the same, for when a laptop has been on a trip.
+  It shows what it will do and asks first. What was changed or deleted on one node follows on the other,
+  a file that changed on both is kept twice, and each node's own settings stay. If a node goes away in
+  the middle, type it again.
 
 * **`netmap`** (extension) draws the network: a line for each network, the nodes on it by their
   hex IDs, and their containers. Yours is the filled box, and one that stops answering turns

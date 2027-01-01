@@ -95,8 +95,8 @@ Where it is kept
   If the node your home is on is off, you can't read mail until it is
   back. Mail you send meanwhile waits in ~/user_data/mail_waiting on the
   node where you wrote it, which tries again every few minutes. Delete the
-  file there to call a message back. CHHDIR doesn't move your mail: copy
-  user_data/mail to the new home first.
+  file there to call a message back. CHHDIR doesn't move your mail:
+  SYHDIR brings it to the new home.
 
 Every node needs version 0.19 or later.
 

@@ -98,6 +98,7 @@ EACH_TIME = {
     'SH',
     'SIGP',
     'SOURCE',
+    'SYHDIR',
     'UCTNODE',
     'ULKOB',
     'WBAK',

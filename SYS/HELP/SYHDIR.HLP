@@ -1,0 +1,66 @@
+SYHDIR (SYNCHRONIZE_HOME_DIRECTORY)                     Aegis extension
+
+Make your homes on two nodes the same.
+
+  SYHDIR [//node] [-L] [-NQ]
+
+For when you have been away with a laptop, and there are files in your home
+on it and in your home on another node. SYHDIR compares the home on the
+node you are at with the one on the other node, shows what it is going to
+do, and asks. Nothing is copied or deleted before you answer yes.
+
+You can leave the node out if your account lives on the other node, or if
+there is only one other, or to take the same one as the last time.
+
+What it does
+  A file on one node only       is copied to the other
+  Changed on one node           the change is copied
+  Changed on both               both are kept. The newer one has the name,
+                                and the older one becomes
+                                report.node_7ffa.md, after its node
+  Deleted on one node           is deleted on the other, unless it was
+                                changed there: then it comes back
+  Mail                          each message ends up in both mailboxes,
+                                with a number of its own in each
+
+The first time it can't know whether a file was deleted on one node or is
+new on the other. So it deletes nothing, and copies both ways. It does the
+same if one of the homes was emptied or its disk replaced.
+
+Options
+  -L    List every name, not just ten of each kind.
+  -NQ   Don't ask. It still doesn't go on by itself if more than half of
+        your files were deleted on one node.
+
+If a node goes away in the middle
+  No file is lost, and no file is left half copied under its name. Type
+  SYHDIR again when the node is back, and it does the rest.
+
+What stays as it is on each node
+  In your home itself: names that begin with a period, such as .ssh and
+  .config, and the directories user_data and snap. They hold that node's
+  keys and settings. Only your mail in user_data is brought together.
+  Anywhere: IdaiOS itself, other nodes' backups, caches, node_modules, and
+  Python environments. A disk that is mounted in the home you are at.
+  A git repository that changed on both nodes. SYHDIR names it, and git
+  can bring the two together: git pull node-7ffa:work/project
+
+Permissions go with a file when it is copied, but a change of permissions
+alone isn't noticed. Don't type SYHDIR on both nodes at the same time.
+
+Examples
+  Back from a trip, at the laptop, with the other node on:
+  $ syhdir //node_7ffa
+
+  And if your account should live on that node again:
+  $ chhdir //node_7ffa/local_user/grant
+
+What the two homes had in common the last time is in user_data/syhdir, in
+both of them. Without those files the next time is a first time again.
+
+Extensions to Aegis
+  All of it. On Apollos a home was on one node, and when people took a
+  machine to a trade show, their home went with it, as an Apollo user
+  remembers. CPT and CMT are Aegis's own.
+
+See also: CHHDIR, NETWORK, CPT, CMT, MAIL, BACKUP
