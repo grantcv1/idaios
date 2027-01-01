@@ -308,7 +308,14 @@ for "go ahead", and it does the rest. Did you need one of them after all? Name i
 $ rbak party.tape.old
 ```
 
-That works for 30 days *(extension)*. On an Apollo, what you deleted was gone.
+That works for 30 days *(extension)*. On an Apollo, what you deleted was gone. When you don't
+remember the name, this shows a page of all that can come back *(extension)*:
+
+```
+Command: cv ~/user_data/deleted
+```
+
+F11 closes it.
 
 To save your fingers, type the beginning of a name and press TAB:
 
@@ -360,6 +367,9 @@ $ date
 
 The window is the same, but now that computer answers. Your own files came with you: `ld ~`
 shows the same ones on both. CTRL/Z at the `$` brings you back.
+
+**If one of them travels,** it has its own copy of your files on the way. When you are back, `syhdir` and
+the name of the other node make the two the same again *(extension)*. `help syhdir` tells how.
 
 **If you have only one,** this is what the next one is for. `help network` tells how to add it.
 
@@ -488,6 +498,34 @@ $ catf /SYS/COM/tutorial
 That is the command that you started the tutorial with. It is a script too. Its last line runs a file of DM
 commands, `/SYS/DM/TUTORIAL`, and you can read that as well. `help scripts` has the rest.
 
+### Put one in the menu
+
+The mountain at the lower left has a menu of your links. A link to a script in `~/com` runs it from
+there. Make those two directories, unless you have them:
+
+```
+$ crd ~/com
+$ crd ~/user_data/links
+```
+
+Press F10 and make the file `~/com/help_me` with this one line:
+
+```
+xdmc cv /SYS/HELP/DM_KEYS.HLP
+```
+
+Then make a link to it, and click the mountain:
+
+```
+$ crl ~/user_data/links/Keys ~/com/help_me
+```
+
+The name has a triangle in front, because it does something. A click on it opens the page that lists
+what all the keys do. To take it away again, type `dll ~/user_data/links/Keys`.
+
+> **Extension.** The menu is ours, and so are links that do something. Apollo had links, but only to
+> files and directories.
+
 [Back to the list](#the-lessons)
 
 ## Path: Make the keys yours
@@ -547,6 +585,9 @@ know about files works on them:
 ```
 $ ld notes
 ```
+
+What you have deleted is such a directory too, and `cv ~/user_data/deleted` shows it. A link to one has
+its picture in the menu of the mountain: a page for notes, a wastebasket for what you deleted.
 
 `help types` tells how to make a type of your own, for photos or recipes or a design.
 

@@ -24,6 +24,7 @@ directory is under Type. OPD // shows the nodes of the network.
   plain box      a closed one
   arrow          a link
   triangle       an action link, which does something (HELP LINKS)
+  small picture  a directory of some type, or a link to one (HELP TYPES)
   reversed       a name that is selected
   bold           the working directory
   frame          where the arrow keys are
@@ -37,7 +38,8 @@ The mouse types commands
   Drag, starting beside a name     sel with all the names you pass
   Click the box of a directory     wd name, or cld name if it is open
   Shift+click the box          opd name: opens it, and you stay where you are
-  Click a selected directory   wd name
+  Click a selected directory   wd name; for a link to a directory with a
+                               type, xdmc cv name, which shows its page
   Click a selected file, or right button     xdmc cv name
   Click a selected action link     xdmc cpo name, or xdmc cmdf name
   Click below the names        unsel
@@ -53,7 +55,8 @@ The mouse types commands
 The keys, while nothing is typed
   Up and Down move the frame, PgUp and PgDn by a windowful. Right goes to
   a directory (WD), Left closes it. Return goes to a directory, or closes it
-  if you are there, and reads a file.
+  if you are there, and reads a file. On a link to a directory with a type
+  it shows the page.
 
   READ (F9) and EDIT (F10) take the selected files: they type xdmc cv or
   xdmc ce for each name. With none selected they ask for a name, as ever.

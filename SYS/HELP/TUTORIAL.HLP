@@ -14,8 +14,8 @@ practice in. Each lesson is about one idea, and you do something with it:
    6  Many computers, one system
 
 Longer paths lead on from them, for those who want more: joining commands
-with pipes, turning an answer into commands and scripts, changing what the
-keys do, and directories that show themselves.
+with pipes, turning an answer into commands and scripts, putting a script in
+the menu, changing what the keys do, and directories that show themselves.
 
 Stop whenever you like. Another day, type tutorial again and pick a lesson
 from the list. The files you make are in ~/user_data/tutorial (in ~/tutorial
