@@ -1044,7 +1044,7 @@ class DisplayManager(
             return
         if self.mail_key(name) or self.calc_pad(name) or self.tree_key(name):
             return
-        defn = self.keys.get(name)
+        defn = self.page_key(name, self.keys.get(name))
         if defn and not self.tree_file_key(defn):
             self.execute(defn, prompts=True)
 

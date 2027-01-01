@@ -21,7 +21,8 @@ https:// in front may be left out; a file of that name comes first. BROWSE
 takes some seconds longer than CV, so try CV first. When a page there has
 nothing to read, type BROWSE alone, with the cursor in its window.
 CV and the address go back.
-A link in such a window is opened with BROWSE too, and Backspace goes back.
+A link in such a window is opened with BROWSE too. Backspace goes back, and
+Shift+Backspace forward again.
 
 What it needs
   Chromium or Google Chrome on this node. Firefox won't do. To add

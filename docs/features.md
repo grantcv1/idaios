@@ -66,7 +66,7 @@ Everything is a pad, and the same keys work in all of them:
 
 * **Web pages** (extension): READ and `cv` take a web address too, and show the page in a pad,
   with its links, pictures and style sheets and no toolbar: colors, columns and boxes, in the pad's own font. A click or Return opens a link, in the same window or a new one, as
-  the link asks, and Backspace goes back. The right mouse button always opens a window of its own. It keeps no cookies and runs no JavaScript. For a page that needs it, `browse` (extension)
+  the link asks, and Backspace goes back and Shift+Backspace forward again. The right mouse button always opens a window of its own. It keeps no cookies and runs no JavaScript. For a page that needs it, `browse` (extension)
   has Chrome, Chromium or Edge run it out of sight, and shows the result in the same kind of window. The installer
   offers Chromium for it. Sites that are
   programs, such as a map, still need a real browser. `HELP WEB` and `HELP BROWSE` have the rest.

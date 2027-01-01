@@ -30,7 +30,7 @@ MOST_DOTS = 40_000_000  # of a picture that a stranger has put there
 MOST_BYTES = 16 << 20  # of one, before it is unpacked
 MOST_TOGETHER = 100 << 20  # of a page's pictures; /tmp may be in memory
 AT_A_TIME = 4  # pictures that are fetched together
-KEPT = 5  # pages that a window goes back to without fetching them again
+KEPT = 5  # pages each way that a window goes to without fetching them again
 EVERY = 1.0  # seconds between laying the text out anew while pictures come in
 
 PLAIN = ('application/json', 'application/xml', 'application/javascript', 'application/x-sh')
@@ -185,9 +185,10 @@ class Visit:
     addresses: set[str]
     address: str
     run: bool
+    anchor: str = ''  # if the page hasn't come yet
     top: tuple[int, int] | None = None
     spot: tuple[tuple[int, int], int] | None = None
-    doc: WebPage | None = None  # until there are KEPT later ones
+    doc: WebPage | None = None  # unless there are KEPT nearer ones
     gallery: Gallery | None = None
     rows: list[Row] = field(default_factory=list)
     drawings: dict[str, SVG] = field(default_factory=dict)  # the rows depend on their sizes
@@ -217,7 +218,8 @@ class WebWindow(FormattedWindow):
         self.laid_at = self.took = 0.0
         self.asked_for: pygame.Rect | None = None  # the region given for it
         self.called = ''  # by a link's target, which later links to the same one look for
-        self.behind: list[Visit] = []  # the pages before this one
+        self.behind: list[Visit] = []  # the pages before this one, the last one nearest
+        self.ahead: list[Visit] = []  # those that BACK has left, likewise
         super().__init__('', wake, address, run, screen)
 
     @property
@@ -235,32 +237,53 @@ class WebWindow(FormattedWindow):
 
     def close(self) -> None:
         super().close()
-        for visit in self.behind:
+        for visit in self.behind + self.ahead:
             visit.drop()
 
     # -------------------------------------------------------------- from page to page
     def go_on(self, address: str, anchor: str, run: bool) -> None:
         """Show another page in this window."""
-        v = self.active
-        spot = self.places.of(v.line), v.col
-        visit = Visit(self.addresses, self.address, self.run, self.here(), spot)
-        visit.doc, visit.gallery, visit.rows = self.doc, self.gallery, self.shown
-        visit.drawings = {k: p for k, p in self.pictures.items() if isinstance(p, SVG)}
-        for src in visit.drawings:
-            del self.pictures[src]  # or they are closed
-        self.behind.append(visit)
-        for visit in self.behind[:-KEPT]:
+        self._leave_to(self.behind)
+        for visit in self.ahead:
             visit.drop()
-        self._put_down()
-        self._show(Visit({address}, address, run))
-        self.anchor = anchor
+        self.ahead = []
+        self._show(Visit({address}, address, run, anchor))
 
-    def go_back(self) -> bool:
+    def go_back(self, keep: bool = True) -> bool:
+        """``keep`` the page that is left for FORWARD."""
         if not self.behind:
             return False
-        self._forget()
+        if keep:
+            self._leave_to(self.ahead)
+        else:
+            self._forget()
         self._show(self.behind.pop())
         return True
+
+    def go_forward(self) -> bool:
+        if not self.ahead:
+            return False
+        self._leave_to(self.behind)
+        self._show(self.ahead.pop())
+        return True
+
+    def _leave_to(self, visits: list[Visit]) -> None:
+        """Put this page with those, to be shown again at the same place."""
+        v = self.active
+        # a page that hasn't come yet still has its place to go to
+        top, spot = self.start or self.here(), self.spot or (self.places.of(v.line), v.col)
+        visit = Visit(self.addresses, self.address, self.run, self.anchor, top, spot)
+        if self.doc.opened.is_set() and not self.doc.problem:
+            visit.doc, visit.gallery, visit.rows = self.doc, self.gallery, self.shown
+            visit.drawings = {k: p for k, p in self.pictures.items() if isinstance(p, SVG)}
+            for src in visit.drawings:
+                del self.pictures[src]  # or they are closed
+            self._put_down()
+        else:
+            self._forget()
+        visits.append(visit)
+        for far in visits[:-KEPT]:
+            far.drop()
 
     def _show(self, visit: Visit) -> None:
         self.addresses, self.run = visit.addresses, visit.run
@@ -275,6 +298,7 @@ class WebWindow(FormattedWindow):
         else:
             self.gallery = Gallery(False, self.wake)
             self.read()
+        self.anchor = visit.anchor
 
     def _forget(self) -> None:
         super()._forget()

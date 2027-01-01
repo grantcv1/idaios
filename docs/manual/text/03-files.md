@@ -76,7 +76,7 @@ Command: «cv https://en.wikipedia.org/wiki/Apollo_Computer»
 
 !fig(web | A Page From the Web, and One in a Directory | f_web.png | 5.0in)
 
-Click on a link, or put the cursor on it and press RETURN. The page it leads to opens in the same window, or in a new one if the link asks for that. BACKSPACE goes back to the page before, at the place where you were, and k{EXIT} closes the window. To keep both pages in view, point at the link and press the right mouse button: the page then opens in a window of its own. The right mouse button also opens an address that stands in a file or in a message. x{} i{links, following}
+Click on a link, or put the cursor on it and press RETURN. The page it leads to opens in the same window, or in a new one if the link asks for that. BACKSPACE goes back to the page before, at the place where you were, and SHIFT/BACKSPACE goes forward again, until you open another link. k{EXIT} closes the window. To keep both pages in view, point at the link and press the right mouse button: the page then opens in a window of its own. The right mouse button also opens an address that stands in a file or in a message. x{} i{links, following}
 
 The page has its own colors, columns and boxes, as far as a pad can show them. The letters are the pad's, in one size, and where the window is too narrow, columns go below each other. Make the window wider, and they are side by side again. i{style sheets} i{CSS}
 
@@ -376,7 +376,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown, AsciiDoc and HTML files shown formatted, following their links with a click or RETURN, and drawings in them that take on the color of the pad, and PAPER for white paper.
-* Web pages in windows with their style sheets, a directory's index page shown for it, addresses with `file:`, links that lead to them, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
+* Web pages in windows with their style sheets, a directory's index page shown for it, addresses with `file:`, links that lead to them, BROWSE, and BACK and FORWARD, the commands behind BACKSPACE and SHIFT/BACKSPACE there. The web came after Aegis.
 * Directory types: -TYPE for CRD, `index.type`, the type `notes`, and pages that a script makes from the files in a directory. Aegis's types were for files, and each had a program, not a script or an icon.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
