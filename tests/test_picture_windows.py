@@ -8,7 +8,7 @@ import pytest
 from driver import CTRL, SHIFT, UCONSOLE, F, Mouse
 
 from idaios.dm import cpscr, document
-from idaios.dm.picturewin import _turned, picture_area
+from idaios.dm.picturewin import _turned, dither, picture_area
 from idaios.dm.viewer import HOLE
 
 RED, BLUE = (220, 0, 0), (0, 0, 220)
@@ -233,6 +233,16 @@ def test_mouse_drags_the_picture_and_the_wheel_scrolls(start, tmp_path):
     assert (win.left, win.top) == (140, 130)
     d.dm.handle(pygame.event.Event(pygame.MOUSEWHEEL, y=-1, x=0))
     assert win.top > 130
+
+
+def test_grey_dots_in_part_of_the_screen_stay_upright():
+    pic = pygame.Surface((101, 60), 0, 32)
+    pic.fill((255, 255, 255))
+    pic.fill((0, 0, 0), (40, 0, 3, 60))
+    part = pygame.Rect(7, 5, 83, 50)
+    before = pic.copy()
+    dither(pic, part)
+    assert pygame.image.tobytes(pic, 'RGB') == pygame.image.tobytes(before, 'RGB')
 
 
 def test_mono_leaves_only_black_and_white(start, tmp_path):

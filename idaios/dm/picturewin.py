@@ -312,7 +312,8 @@ def dither(pic: pygame.Surface, r: pygame.Rect) -> None:
     while done < r.h:  # each time twice as much
         screen.blit(screen.copy(), (0, done), (0, 0, r.w, done))
         done *= 2
-    grey = pygame.transform.grayscale(pic.subsurface(r))
+    # a copy, because grayscale() in pygame-ce 2.5.9 slants a part of a larger surface
+    grey = pygame.transform.grayscale(pic.subsurface(r).copy())
     grey.blit(screen, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
     grey.fill((254, 254, 254), special_flags=pygame.BLEND_RGB_SUB)  # white is 1 now
     grey.fill((255, 255, 255), special_flags=pygame.BLEND_RGB_MULT)
