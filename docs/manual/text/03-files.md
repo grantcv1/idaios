@@ -353,7 +353,7 @@ Some commands take the selected names when you leave the names out. Select two f
 
 Everything you did is in the transcript, one command to a line. Copy the lines into a file without their `OPD>`, and you have a script that does it all again. Chapter 5 tells about scripts. i{scripts!from a transcript}
 
-To see the transcript alone, press CTRL/E; k{RETURN} on an empty line brings the tree back. To take the tree away, type `opd -off`, and the prompt is `$` again. `help opd` has the rest.
+To see the transcript alone, press CTRL/E; k{RETURN} on an empty line brings the tree back. To take the tree away, type `quit`, and the prompt is `$` again. i{QUIT command} `help opd` has the rest.
 
 ### Who May Use a File
 
@@ -408,7 +408,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Keeping what DLF, DLT and DLL delete and what CPF, CPT and MVF replace, bringing it back with RBAK, and -NKEEP. In Aegis, what you deleted was gone, and RBAK read only tapes.
-* OPD with its prompt `OPD>`, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
+* OPD with its prompt `OPD>` and QUIT there, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.
 * Rights that come from Linux permissions.

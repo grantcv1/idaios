@@ -4,11 +4,15 @@ Show a directory at the top of the shell's window, as a tree of names.
 
   OPD [pathname ...]
   OPD -OFF
+  QUIT                  at the OPD> prompt
 
 With no pathname, OPD shows the working directory. The transcript stays
 under it, and it is still the same shell: every command works as before. The
-prompt is OPD> until -OFF takes the tree away. Then it is $ again. Name a
-directory to open it in the tree.
+prompt is OPD> as long as the tree is there. Name a directory to open it in
+the tree.
+
+QUIT takes the tree away, and the prompt is $ again. The shell, its window and
+the transcript stay. OPD -OFF does the same. At the $ prompt there is no QUIT.
 
 CV, READ (F9) and the right button on the name of a directory open a new
 window with its tree. If the directory has an index.html, index.md or
@@ -81,7 +85,7 @@ Examples
   OPD> opd keypad keypad/firmware
   OPD> sel keypad/?*.txt
   OPD> mvf letters/=
-  OPD> opd -off
+  OPD> quit
   Command: cv keypad
 
 Extensions to Aegis
