@@ -64,6 +64,12 @@ LIGHT = 0.5  # and at least for a drawing's black lines to be seen on it
 _ELSEWHERE = re.compile(r'[A-Za-z][A-Za-z0-9+.-]*:')  # https:, mailto:
 
 
+def white_paper() -> bool:
+    """Documents on white instead of the pad's color, to compare the two: a trial, which
+    goes once one of them is chosen."""
+    return os.environ.get('IDAIOS_PAPER') == 'white'
+
+
 def format_of(path: str) -> str | None:
     """'Markdown', 'AsciiDoc', 'HTML' or None.  Unlike a picture they can only be told by name."""
     return ENDINGS.get(os.path.splitext(path)[1].lower())

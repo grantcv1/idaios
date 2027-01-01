@@ -475,6 +475,19 @@ def test_a_drawing_stays_white_where_its_lines_would_not_be_seen(start, tmp_path
 
 
 @needs_cmark
+def test_documents_can_be_on_white_paper_for_comparison(start, tmp_path, monkeypatch):
+    monkeypatch.setenv('IDAIOS_PAPER', 'white')
+    d = start()
+    shell = d.dm.cur
+    drawing(tmp_path / 'a.png', (3000, 900))
+    (tmp_path / 'a.md').write_text('![a](a.png)\n')
+    d.cmd('cv ~/a.md')
+    win = reading(d)
+    assert d.dm.colors_of(win)[1] == (255, 255, 255) != d.dm.colors_of(shell)[1]
+    assert set(colors_at(d, win, *((x, 10) for x in range(100, 300)))) == {(255, 255, 255)}
+
+
+@needs_cmark
 def test_black_and_white_and_small_letters(start, tmp_path):
     d = start()
     (tmp_path / 'notes.md').write_text(NOTES + '\n`code` ***both*** ~~gone~~ é ☃ \U0001f600\n')

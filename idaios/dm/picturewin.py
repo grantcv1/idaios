@@ -225,14 +225,18 @@ class PictureWindow(EditWindow):
         if self.kind == 'pdf' and self.doc.pages:
             pygame.draw.rect(out, ink, pygame.Rect(at, (w, h)).inflate(2, 2), 1)
         if shown:
-            places = []
-            for box in self.in_reverse():
-                x1, y1, x2, y2 = _turned(box, self.turn)
-                r = pygame.Rect(at[0] + x1 * w, at[1] + y1 * h, (x2 - x1) * w, (y2 - y1) * h)
-                places.append(r.inflate(4, 2))
-            reverse(out, places)
+            reverse(out, self.places())
         self.kept = key, out
         return out
+
+    def places(self) -> list[pygame.Rect]:
+        """Where in the view that is which is shown in reverse."""
+        (w, h), at, places = self.size(), self.corner(), []
+        for box in self.in_reverse():
+            x1, y1, x2, y2 = _turned(box, self.turn)
+            r = pygame.Rect(at[0] + x1 * w, at[1] + y1 * h, (x2 - x1) * w, (y2 - y1) * h)
+            places.append(r.inflate(4, 2))
+        return places
 
     def in_reverse(self) -> list[Box]:
         """What was found on this page, and what is marked on it."""

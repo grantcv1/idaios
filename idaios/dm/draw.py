@@ -13,8 +13,8 @@ import pygame.freetype
 
 from . import editpad, iconfont, mark, status
 from .calcwin import CalcWindow
-from .formatted import FormattedWindow
-from .look import BELL, CURSOR_OFF, CURSOR_ON
+from .formatted import FormattedWindow, white_paper
+from .look import BELL, CURSOR_OFF, CURSOR_ON, WHITE
 from .mailwin import MailWindow
 from .pictures import (
     ClockWindow,
@@ -121,7 +121,10 @@ class Drawing:
 
     def colors_of(self, win: Window) -> tuple[tuple, tuple]:
         """The border and legend colour of a window, and its pad's."""
-        return self.pal.windows[win.color % len(self.pal.windows)]
+        border, pad = self.pal.windows[win.color % len(self.pal.windows)]
+        if isinstance(win, FormattedWindow) and not self.mono and white_paper():
+            pad = WHITE
+        return border, pad
 
     def outline(self, rect: pygame.Rect) -> None:
         """A line that shows on any background."""

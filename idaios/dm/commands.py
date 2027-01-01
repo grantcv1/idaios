@@ -146,7 +146,7 @@ IN_A_WINDOW = {'CRP', 'DSPST', 'NETMAP'}
 MENU = [*AEGIS, '-c', 'mail -menu -here']
 
 #: Commands whose (x,y) point is a place on the screen, not in a pad.
-SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'LINKS', 'WDF', 'WG', 'WM'}
+SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'LINKS', 'WDF', 'WG', 'WM', 'XI'}
 
 
 #: What CP may be given for the Aegis shell.
@@ -271,7 +271,7 @@ class Commands:
         if cmd.point is not None:
             v = self.v
             place = self.locate(cmd.point)
-            if cmd.name in ('DR', 'XC', 'S', 'SO', 'CASE', 'BL'):
+            if cmd.name in ('DR', 'XC', 'XI', 'S', 'SO', 'CASE', 'BL'):
                 back = (v, Mark(v.pad, v.line, v.col))
                 v.pad.followers.append(back[1])
             v.go(*place)
@@ -1983,6 +1983,36 @@ class Commands:
             self.offer_picture(png)
         cpscr.save(png, path)
         self.dm_output = f'Screen copied to {name}'
+
+    def cmd_xi(self, cmd: Command) -> None:
+        """XI [-F name]: a marked part of a window, or all of it, as a picture for other
+        programs to paste, or in a file."""
+        from . import copyimage, cpscr
+
+        named = cmd.options == ['-F'] and len(cmd.args) == 1
+        if cmd.words and not named:
+            raise DMError('say XI, or XI -F and a pathname')
+        if cmd.kept is None:
+            pic, what = copyimage.copy(self, cmd)
+            cmd.kept = cpscr.as_png(pic), what, screens.own_name()
+            if what != copyimage.WINDOW:
+                self.used_mark()
+                self.desk = None
+                if self.focus == 'desk':
+                    self.focus = 'pad' if self.cur else 'dm'
+        png, what, own = cmd.kept
+        if not named:
+            self.offer_picture(png)
+            self.dm_output = f'{what} copied to the paste buffer'
+            return
+        try:
+            path = screens.with_type(self.path(cmd.args[0]))
+        except mount.NotYet as wait:
+            wait.rescue = functools.partial(cpscr.save_here, png, own)
+            raise
+        cpscr.save(png, path)
+        name = self.stand_in(path) if self.instead else screens.short(path)
+        self.dm_output = f'{what} copied to {name}'
 
     def cmd_scale(self, cmd: Command) -> None:
         """SCALE [1|2|3|4|+|-|AUTO]: change the text size now and remember it
