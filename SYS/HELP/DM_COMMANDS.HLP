@@ -157,6 +157,16 @@ Copying, cutting and pasting
   XP [name | -F file] [-R]
       Paste. Key: PASTE. [ext] Without a name, also what another program has
       copied since. HELP DM_EDIT says more.
+  XI [-F file]
+      Copy an image: the marked part of a window as a picture, or the whole
+      window if nothing is marked. What is marked is copied as the smallest
+      rectangle around it, as far as it is in view. Neither the cursor nor
+      windows in front of it are in the picture. [ext] It goes to the paste
+      buffer, and other programs can paste it, mostly with Ctrl+V. -F puts
+      it in a file instead, over what is there. [ext] The file is a PNG, and
+      gets .png at the end of its name. [ext] With two places on the screen,
+      (x,y) DR and then (x,y) XI, it is what is between them. HELP CPSCR
+      tells about the whole screen.
 
 Changing text
   ES 'text'
@@ -241,6 +251,10 @@ Keys, files of commands and the rest
   BGC [-ON | -OFF]
       After MONO: the desktop grey (-ON), or black (-OFF, as it starts; in
       Aegis it started grey). Alone it changes from one to the other.
+  PAPER [-ON | -OFF]
+      [ext] Documents and web pages on white paper (-ON), or on the color
+      of their pad (-OFF, as it starts). Alone it changes from one to the
+      other, for the windows that are open too. IdaiOS remembers it.
   RS
       Draw the screen again. Key: Ctrl+F.
   LO [-F]
@@ -281,9 +295,11 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, STATUS, SAVER,
-  LINKS, LINK, KEYCARD, WSAVE, ASIDE, BORROW, BACK, BROWSE, GRAPHICS, ICON -R,
-  ZOOM, TURN, XD -HERE, CP -WD and CPO -WD, other programs' text in XC, XD
-  and XP, SHUT -POWEROFF, and what CPO says of a program that failed.
+  LINKS, LINK, KEYCARD, PAPER, WSAVE, ASIDE, BORROW, BACK, BROWSE,
+  GRAPHICS, ICON -R, ZOOM, TURN, XD -HERE, CP -WD and CPO -WD, other programs' text in
+  XC, XD and XP, XI's PNG files, other programs pasting them, and XI of a
+  part of the screen (Aegis's wrote a GMF file, also without -F), SHUT
+  -POWEROFF, and what CPO says of a program that failed.
   Messages that go by themselves.
   ENV on the DM line: in Aegis it could only show a variable there, and set one
   in a start-up file.

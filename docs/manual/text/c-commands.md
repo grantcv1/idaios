@@ -58,7 +58,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 |---|---|---|
 | BACKUP x{} | | Backs up your home every night |
 | CHHDIR | CHANGE_HOME_DIRECTORY | Moves your home, for every node |
-| CPSCR | COPY_SCREEN | Copies the screen to a file, as a picture |
+| CPSCR | COPY_SCREEN | Copies the screen to a file, as a picture, and to the paste buffer |
 | CRP | CREATE_PROCESS | Opens a shell, or runs a command, on another node |
 | CTNODE | CATALOG_NODE | Adds a node |
 | LCNODE | LIST_CONNECTED_NODES | Lists the nodes that answer |
@@ -149,6 +149,7 @@ i{commands!lists of}
 | `so/old/new/` | The same, for the first place on each line |
 | `dr; echo` | Marks, and shows the range |
 | `xc`, `xd`, `xp` | Copy, cut, paste |
+| `xi` [`-f` *name*] | Copies the marked part of a window, or the whole window, as a picture, to the paste buffer x{} or a file |
 | `undo` | Takes back a change |
 | `redo` x{} | Makes the change again that `undo` took back |
 | `complete` x{} | Finishes the name in front of the cursor |
@@ -159,6 +160,7 @@ i{commands!lists of}
 | `env` *name* [*value*] | Shows a variable, or sets it for the shells to come |
 | `mono` [`-on`] [`-off`] | Black and white, or colors |
 | `inv`, `bgc` [`-on`] [`-off`] | After `mono`: windows white on black; the desktop grey |
+| `paper` [`-on`] [`-off`] x{} | Documents and web pages on white paper, or on the color of the pad |
 | `lo` | Logs off |
 | `shut` | Leaves IdaiOS |
 | `aside` x{}, `calc` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |

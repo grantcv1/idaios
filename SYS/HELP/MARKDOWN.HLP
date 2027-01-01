@@ -38,6 +38,12 @@ What it shows
   run. BROWSE runs them (HELP BROWSE). Links lead to files too.
   Pictures that are files on your nodes. One from the web is not fetched,
   nor is a style sheet: the picture's description is shown in [ ].
+  A drawing made for a white page, with white or nothing all around it,
+  takes on the color of the pad, and its own colors get a little darker.
+  A photo stays as it is, and so does a drawing on a dark part of a page.
+  In a window of its own, every picture has its true colors. So it has in
+  the document after PAPER -ON, which puts all documents and web pages on
+  white paper. PAPER -OFF brings the color of the pad back.
   A directory with an index.html, index.md or index.adoc: cv and its name
   show that page. If there are several, it is the first in this order.
   A directory of a type has a page that is made for it (HELP TYPES).

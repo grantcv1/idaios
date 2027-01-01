@@ -62,6 +62,6 @@ def test_a_picture_has_the_name_on_it_and_in_it(d, tmp_path):
     assert pygame.image.tobytes(pic.subsurface(out), 'RGB') != plain and not d.dm.signed
     assert dots(d, out) == plain  # the screen hasn't
     path = tmp_path / 'p.png'
-    cpscr.save(pic, str(path))
+    cpscr.save(cpscr.as_png(pic), str(path))
     assert f'tEXtSoftware\0IdaiOS {__version__}'.encode() in path.read_bytes()
     assert pygame.image.load(path).get_size() == pic.get_size()

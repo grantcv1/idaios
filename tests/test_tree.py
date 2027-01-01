@@ -72,7 +72,7 @@ def drag(d, start, end):
 
 
 def said(d, line):
-    return d.wait(lambda: '$ ' + line in d.dm.transcript.lines) and d.prompt()
+    return d.wait(lambda: 'OPD> ' + line in d.dm.transcript.lines) and d.prompt()
 
 
 def chosen(d):
@@ -112,7 +112,7 @@ def test_two_quick_clicks_open_a_name(dm):
     click(dm, 'box')
     click(dm, 'box')
     assert said(dm, 'wd box')
-    assert '$ sel box' in dm.dm.transcript.lines
+    assert 'OPD> sel box' in dm.dm.transcript.lines
     click(dm, 'z.txt')
     click(dm, 'z.txt')
     assert dm.wait(lambda: dm.dm.cur.active.pad.lines[:1] == ['z.txt'])
@@ -258,7 +258,7 @@ def test_the_right_button_opens_a_directory_in_a_window_of_its_own(dm):
     first = dm.dm.cur
     click(dm, 'box', button=3)
     assert dm.wait(lambda: dm.dm.cur is not first and dm.dm.cur.tree and 'a.txt' in names(dm))
-    assert '$ xdmc cv box' in first.transcript.lines
+    assert 'OPD> xdmc cv box' in first.transcript.lines
 
 
 def test_edit_and_read_take_the_selected_name(dm):
@@ -267,7 +267,7 @@ def test_edit_and_read_take_the_selected_name(dm):
     said(dm, 'sel z.txt')
     dm.key(driver.F[10])
     assert dm.wait(lambda: dm.dm.cur is not shell and dm.lines[:1] == ['z.txt'])
-    assert '$ xdmc ce z.txt' in shell.transcript.lines and not dm.dm.cur.pad.readonly
+    assert 'OPD> xdmc ce z.txt' in shell.transcript.lines and not dm.dm.cur.pad.readonly
 
 
 def test_edit_asks_for_a_name_when_none_is_selected(dm):
@@ -302,8 +302,8 @@ def test_a_click_behind_a_wd_means_the_right_file(dm):
     click(dm, 'deep', dx=-8)  # and at once, before the shell has moved
     click(dm, 'a.txt')
     assert dm.wait(lambda: chosen(dm) == ['a.txt'])
-    line = next(x for x in dm.dm.transcript.lines if x.startswith('$ sel'))
-    assert line.startswith('$ sel /') and line.endswith('/box/a.txt')
+    line = next(x for x in dm.dm.transcript.lines if x.startswith('OPD> sel'))
+    assert line.startswith('OPD> sel /') and line.endswith('/box/a.txt')
 
 
 def test_the_transcript_can_be_run_again_as_a_script(dm):
@@ -315,12 +315,12 @@ def test_the_transcript_can_be_run_again_as_a_script(dm):
     drag(dm, place(dm, 'a.txt'), place(dm, 'other'))
     dm.type('\n')
     said(dm, 'mvf a.txt ~/other/=')
-    lines = [x[2:] for x in dm.dm.transcript.lines if x.startswith('$ ')]
-    assert lines == ['opd', 'wd box', 'sel a.txt', 'mvf a.txt ~/other/=']
+    lines = [x[5:] for x in dm.dm.transcript.lines if x.startswith('OPD> ')]
+    assert lines == ['wd box', 'sel a.txt', 'mvf a.txt ~/other/=']
     dm.type('wd ~\n')
     said(dm, 'wd ~')
     (dm.home / 'other/a.txt').rename(dm.home / 'box/a.txt')
-    (dm.home / 'again').write_text('\n'.join([*lines[:3], 'opd ~/other', lines[3]]) + '\n')
+    (dm.home / 'again').write_text('\n'.join(['opd', *lines[:2], 'opd ~/other', lines[2]]) + '\n')
     dm.type('again\n')
     assert dm.wait((dm.home / 'other/a.txt').exists)
     assert dm.wait(lambda: 'x' in names(dm))  # the script's OPD holds in this window
@@ -397,7 +397,7 @@ def test_what_is_typed_ahead_waits_while_the_shell_looks_for_the_home(
     d.dm.execute("(0,0)dr; (900,600) cp -wd /tmp; wc -s; es 'opd'; en")
     win = d.dm.cur
     assert d.wait(lambda: win.tree) and d.prompt()
-    assert win.transcript.lines[-1] == '$ opd' and win.transcript.partial_text == '$ '
+    assert win.transcript.lines[-1] == '$ opd' and win.transcript.partial_text == 'OPD> '
     d.dm.end_session()
 
 
@@ -426,7 +426,7 @@ def test_programs_that_the_shell_runs_for_itself_get_nothing_typed(tmp_path, mon
     d.dm.execute("(0,0)dr; (900,600) cp -wd /tmp; wc -s; es 'opd'; en")
     win = d.dm.cur
     assert d.wait(lambda: win.tree) and d.prompt()
-    assert win.transcript.lines[-1] == '$ opd' and win.transcript.partial_text == '$ '
+    assert win.transcript.lines[-1] == '$ opd' and win.transcript.partial_text == 'OPD> '
     d.dm.end_session()
 
 
@@ -528,3 +528,63 @@ def test_return_still_answers_a_program_while_the_tree_is_away(dm):
     assert dm.wait(win.session.program_reads)
     dm.type('\n')
     assert dm.wait(lambda: 'got it' in win.transcript.lines) and win.bare
+
+
+def last(d):
+    return d.dm.transcript.partial_text
+
+
+def test_the_prompt_says_that_a_directory_is_on_top(d):
+    assert d.prompt() and last(d) == '$ '
+    for command, prompt in (('opd', 'OPD> '), ('date', 'OPD> '), ('opd -off', '$ ')):
+        d.type(command + '\n')
+        assert d.prompt() and last(d) == prompt
+    assert d.dm.cur.tree is None
+
+
+def test_the_prompt_for_the_rest_of_a_command(d):
+    for command, prompt in (('opd', 'OPD_> '), ('opd -off', '$_ ')):
+        d.type(command + '\n')
+        assert d.prompt()
+        d.type('if eqs a a then\n')
+        assert d.wait(lambda p=prompt: last(d) == p)
+        d.type('endif\n')
+        assert d.prompt()
+
+
+def test_a_prompt_of_your_own_stays(dm):
+    dm.type('set -prompt1 "Yes? "\n')
+    assert dm.wait(lambda: last(dm) == 'Yes? ')
+    dm.type('opd -off\n')
+    assert dm.wait(lambda: dm.dm.cur.tree is None and last(dm) == 'Yes? ')
+
+
+def test_a_shell_in_the_shell_has_the_same_directory_on_top(dm):
+    dm.type('sh\n')
+    assert dm.prompt() and last(dm) == 'OPD> '
+    dm.type('sel z.txt\n')
+    assert dm.wait(lambda: chosen(dm) == ['z.txt']) and dm.prompt()
+    dm.type('opd -off\n')
+    assert dm.prompt() and last(dm) == '$ ' and dm.dm.cur.tree is None
+    dm.type('exit\n')
+    assert dm.prompt() and last(dm) == '$ '
+
+
+def test_the_prompt_stays_while_ctrl_e_has_the_directory_away(dm):
+    dm.cmd('graphics -off')
+    dm.type('date\n')
+    assert dm.prompt() and last(dm) == 'OPD> '
+    dm.type('\n')
+    assert dm.wait(lambda: dm.dm.cur.on_top() is dm.dm.cur.tree)
+
+
+def test_a_name_under_another_command_is_not_from_the_listing_before(dm):
+    """The right button takes a name in LD's output from the directory that was listed."""
+    dm.type('args \'Directory "/tmp":\'\n')  # one without the line that ends it
+    assert dm.prompt()
+    dm.type('args deep\n')
+    assert dm.prompt()
+    win = dm.dm.cur
+    dm.dm.go_view(win.out)
+    win.out.go(win.out.pad.lines.index('deep'), 1)
+    assert dm.dm.listed_directory() is None

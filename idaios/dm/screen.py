@@ -111,6 +111,7 @@ class DisplayManager(
         # own and present() puts it on the real one.
         self.rotation = rotation % 360
         self.mono_at_login = mono
+        self.white_paper = settings.white_paper()
         self.usual_colors()
         self.env: dict[str, str] = {}  # what ENV has set, for the shells to come
         self.font_setting = font_name
@@ -193,6 +194,7 @@ class DisplayManager(
         self.drag_mark: Mark | None = None  # made by dragging: typing or a click drops it
         self.buffers: dict[str, str] = {}
         self.clipboard = clipboard.find()  # what other programs copy and paste
+        self.picture_news: queue.Queue[str] = queue.Queue()  # one that they can't have
         self.from_outside = False  # what is in the paste buffer was copied there
         self.group = 0  # one number for each step UNDO takes back
         self.search: Search | None = None  # for the names that fit a word (COMPLETE)
@@ -247,7 +249,7 @@ class DisplayManager(
             self.dirty = True
 
     def tell_news(self) -> None:
-        """Say what the mail and the cable have to say, but not in the middle of
+        """Say what the clipboard, the mail and the cable have to say, but not in the middle of
         something, and not before the last message could be read."""
         if (
             self.away
@@ -260,7 +262,7 @@ class DisplayManager(
             )
         ):
             return
-        for told in (self.mail.news, self.nodes_off.news):
+        for told in (self.picture_news, self.mail.news, self.nodes_off.news):
             if not told.empty():
                 news = told.get_nowait()
                 break
@@ -484,6 +486,7 @@ class DisplayManager(
         kept = settings.load()
         self.status.on = kept.get('status') != 'off'
         self.status.hours = 24 if kept.get('hours') == '24' else 12
+        self.white_paper = settings.white_paper()
         self.card.load()
         own = os.path.expanduser('~/user_data/startup_dm')
         self.preset_env(own)

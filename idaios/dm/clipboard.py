@@ -7,20 +7,33 @@ at the other programs depends on what it is drawn on:
   clipboard that all windows share.
 * On the console there is none.  The programs there are on the borrowed screen,
   and ``borrow.runner`` passes what is copied on, by way of two files.
+
+A picture of the screen (CPSCR) goes to the other programs only.  SDL's clipboard
+has no pictures, so in a window another program puts it there: on a PC,
+Windows's own PowerShell.
 """
 
 from __future__ import annotations
 
 import ctypes
+import shutil
+import subprocess
+import threading
 import unicodedata
+from collections.abc import Callable
+from pathlib import Path
 from typing import Protocol
 
 import pygame
 
-from .. import borrow
+from .. import borrow, wsl
 
 #: More than this is a file, not something to paste.
 LIMIT = borrow.CLIP_LIMIT
+
+#: What puts a picture on the clipboard of a Linux desktop.
+WL_COPY = ['wl-copy', '--type', 'image/png']
+XCLIP = ['xclip', '-selection', 'clipboard', '-t', 'image/png']
 
 
 class TooLong(Exception):
@@ -54,6 +67,10 @@ class Clipboard(Protocol):
     def put(self, text: str) -> None:
         """Let other programs paste this."""
 
+    def put_picture(self, png: bytes, trouble: Callable[[str], None]) -> None:
+        """Let them paste this PNG.  It may take a moment, and ``trouble`` is told, from
+        another thread, if it can't be done."""
+
     def newer(self) -> str | None:
         """What another program has copied since the last of these calls, if anything."""
 
@@ -71,6 +88,9 @@ class Nothing:
     """No other programs: before there is a display, and in tests."""
 
     def put(self, text: str) -> None:
+        pass
+
+    def put_picture(self, png: bytes, trouble: Callable[[str], None]) -> None:
         pass
 
     def newer(self) -> str | None:
@@ -106,6 +126,8 @@ class Shared(Nothing):
         self.ours = ''  # what we put there last
         self.known = ''  # what was there when we last looked
         self.news = False  # the same text may have been copied once more
+        self.picture: Path | None = None  # on its way to Windows
+        self.one_picture = threading.Lock()
 
     def _read(self) -> str:
         at = self._get()
@@ -117,10 +139,43 @@ class Shared(Nothing):
             self._free(at)
 
     def put(self, text: str) -> None:
+        self.forget()  # a picture that gets there later would take this one's place
         text = clean(text)
         self._set(text.encode('utf-8', 'replace'))
         self.ours = self.known = text
         self.news = False
+
+    def put_picture(self, png: bytes, trouble: Callable[[str], None]) -> None:
+        self.forget()
+        try:
+            if wsl.here():
+                self.picture = wsl.picture_file(png)
+                work = self._to_windows, (self.picture, trouble)
+            else:
+                # SDL is asked here, as the display may be closed while the thread is at work
+                wayland = pygame.display.get_driver().lower() == 'wayland'
+                work = _to_linux_windows, (WL_COPY if wayland else XCLIP, png, trouble)
+        except OSError as exc:
+            trouble(str(exc.strerror))
+            return
+        threading.Thread(target=work[0], args=work[1], daemon=True).start()
+
+    def _to_windows(self, file: Path, trouble: Callable[[str], None]) -> None:
+        """Starting PowerShell takes a second or two."""
+        try:
+            with self.one_picture:  # so that the last one is there last
+                if file.exists():
+                    wsl.copy_picture(file)
+        except wsl.WindowsError as exc:
+            if file.exists():
+                trouble(str(exc))
+        finally:
+            file.unlink(missing_ok=True)
+
+    def forget(self) -> None:
+        if self.picture:
+            self.picture.unlink(missing_ok=True)  # which calls it off
+            self.picture = None
 
     def newer(self) -> str | None:
         text = self._read()
@@ -139,6 +194,25 @@ class Shared(Nothing):
         self.news = True
 
 
+def _to_linux_windows(argv: list[str], png: bytes, trouble: Callable[[str], None]) -> None:
+    """To the other windows on a Linux desktop."""
+    if not shutil.which(argv[0]):
+        trouble(f'{argv[0]} is not installed')
+        return
+    try:
+        # it stays behind, to hand the picture out, until something else is copied
+        subprocess.run(
+            argv,
+            input=png,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        trouble(f'{argv[0]} failed')
+
+
 class Borrowed(Nothing):
     """The programs on the borrowed screen.  Each copy there writes the file
     again, so its time says whether there is anything new."""
@@ -154,12 +228,19 @@ class Borrowed(Nothing):
             return None
         return st.st_mtime_ns, st.st_ino
 
-    def put(self, text: str) -> None:
+    @staticmethod
+    def _offer(data: bytes) -> None:
         try:
-            borrow.write_private(borrow.clip_for_program(), text.encode('utf-8', 'replace'))
+            borrow.write_private(borrow.clip_for_program(), data)
         except OSError:
             pass  # no runtime directory, so no borrowed screen either
+
+    def put(self, text: str) -> None:
+        self._offer(text.encode('utf-8', 'replace'))
         self.pass_over()
+
+    def put_picture(self, png: bytes, trouble: Callable[[str], None]) -> None:
+        self._offer(png)
 
     def newer(self) -> str | None:
         stamp = self._stamp()

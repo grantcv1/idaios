@@ -1,6 +1,6 @@
 CPSCR (COPY_SCREEN)                                         IdaiOS help
 
-Copy the screen to a file, as a picture.
+Copy the screen to a file, as a picture. [ext] Other programs can paste it too.
 
   CPSCR [pathname] [-INV] [-R]
 
@@ -32,6 +32,21 @@ or by its keys, which do that:
 Hold the Ctrl key until the key card shows, then press Print Screen, and the
 card is in the picture. The uConsole has no Print Screen; use the DM line.
 
+[ext] Pasting the picture in another program
+  The picture is in the file, and other programs can paste it as well, with
+  their own key, mostly Ctrl+V: in an e-mail, in Slack, on Facebook. This
+  works on a PC with Windows, a second or two after the picture is taken,
+  and with a program that has borrowed the screen (HELP BORROW). If it can't
+  be done, the DM says why. The picture stays there until something else is
+  copied.
+
+  A pad holds only text, so PASTE (F3) in a pad still gives the last text
+  you copied.
+
+Only a part of it
+  The DM's own command XI copies one window, or what is marked in it, to the
+  same place: type xi on the DM line (HELP XI).
+
 Taking pictures to Windows
   ~/screens is in your home, which is the same from every node. So a picture
   of the uConsole's screen is there on every other node at once. Where IdaiOS
@@ -47,7 +62,8 @@ such as a browser.
 Extensions to Aegis
   PNG files, with the symbol and the name IdaiOS: Aegis wrote a GMF file, or a
   GPR bitmap of a color screen, for its own programs. A picture without a
-  name, the .png, -R, the keys, and not waiting for a node. Aegis's -APPEND and -GPR belong to its kinds of
+  name, the .png, -R, the keys, pasting the picture in other programs, and
+  not waiting for a node. Aegis's -APPEND and -GPR belong to its kinds of
   file and are not here.
 
-See also: CPO, MONO, PRF, WIN
+See also: CPO, DM_EDIT, MONO, PRF, WIN, XI

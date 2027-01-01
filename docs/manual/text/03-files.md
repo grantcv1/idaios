@@ -62,7 +62,9 @@ Many files that come with programs, `README.md` for instance, are written in Mar
 
 You can scroll, search and copy in it as in any other pad. A link has a line under it. Click on it, or put the cursor on it and press RETURN, to go where it leads: to another place, to another file, or to a web page. x{} i{links, following}
 
-To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9. The two forms can be open side by side, and k{SAVE} brings the formatted one up to date. A page of the web that is a file here, `page.html` for instance, opens the same way. x{} i{HTML files} `help markdown` has the rest.
+To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9. The two forms can be open side by side, and k{SAVE} brings the formatted one up to date. A page of the web that is a file here, `page.html` for instance, opens the same way. x{} i{HTML files}
+
+Most drawings in such files are made for a white page. Here they take on the color of the pad, so that they don't stand out as white boxes. x{} i{pictures!in a document} Photos stay as they are. To see a drawing in its true colors, put the cursor on it and press RETURN: it opens in a window of its own. Or type `paper` on the DM line, and all documents and web pages are on white paper. `paper` again brings the color of the pad back. x{} i{PAPER command} i{white paper} `help markdown` has the rest.
 
 ### Reading Web Pages
 
@@ -186,7 +188,7 @@ COPY and PASTE also work with programs outside IdaiOS: a browser that has borrow
 2. Come back to IdaiOS, with CTRL/E from a borrowed screen or ALT/TAB from a Windows program.
 3. Put the cursor where the text should go and press k{PASTE} (F3).
 
-It works the other way too. Press k{COPY} here, and paste there with CTRL/V. k{PASTE} always gives you what was copied last, wherever that was. Only text is copied, not pictures.
+It works the other way too. Press k{COPY} here, and paste there with CTRL/V. k{PASTE} always gives you what was copied last, wherever that was. Only text is copied, with one exception: other programs can also paste the pictures that XI and CPSCR make (Chapter 6).
 
 If you paste several lines at the `$` prompt that came from another program, they wait on hold. Look them over, and press k{HOLD} (F12) to run them. A web page can put more in what you copy than it shows you.
 
@@ -292,7 +294,7 @@ $ «dlf ?*.old -nq -l»
 
 ### Seeing a Directory as a Tree {.ext}
 
-OPD shows the working directory at the top of the shell's window, as in f{directory}. Under it, the transcript and the `$` prompt are still there. x{} i{OPD command} i{directory!shown as a tree} i{tree of names}
+OPD shows the working directory at the top of the shell's window, as in f{directory}. Under it is the same shell, with its transcript and all its commands. Its prompt is `OPD>` instead of `$`, so you can tell that a directory is on top. x{} i{OPD command} i{directory!shown as a tree} i{tree of names}
 
 ```
 $ «opd»
@@ -322,9 +324,9 @@ A name that you drag is not moved at once. Look at the command, and press RETURN
 
 Some commands take the selected names when you leave the names out. Select two files, type `dlf` and press RETURN: the names appear after it. Press RETURN again, and the files are deleted. While you type a wildcard, the names that it stands for are shown in reverse, so that you can see what it would take.
 
-Everything you did is in the transcript, one command to a line. Copy the lines into a file without their `$`, and you have a script that does it all again. Chapter 5 tells about scripts. i{scripts!from a transcript}
+Everything you did is in the transcript, one command to a line. Copy the lines into a file without their `OPD>`, and you have a script that does it all again. Chapter 5 tells about scripts. i{scripts!from a transcript}
 
-To see the transcript alone, press CTRL/E; k{RETURN} on an empty line brings the tree back. To take the tree away, type `opd -off`. `help opd` has the rest.
+To see the transcript alone, press CTRL/E; k{RETURN} on an empty line brings the tree back. To take the tree away, type `opd -off`, and the prompt is `$` again. `help opd` has the rest.
 
 ### Who May Use a File
 
@@ -373,12 +375,12 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * What the letters of MTVOL and DMTVOL stand for, the list that MTVOL alone shows, and `/windows`. In Aegis, W was a Winchester disk, S a storage module and F a floppy disk.
 
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
-* Markdown, AsciiDoc and HTML files shown formatted, and following their links with a click or RETURN.
+* Markdown, AsciiDoc and HTML files shown formatted, following their links with a click or RETURN, and drawings in them that take on the color of the pad, and PAPER for white paper.
 * Web pages in windows with their style sheets, a directory's index page shown for it, addresses with `file:`, links that lead to them, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
 * Directory types: -TYPE for CRD, `index.type`, the type `notes`, and pages that a script makes from the files in a directory. Aegis's types were for files, and each had a program, not a script or an icon.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
-* OPD, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
+* OPD with its prompt `OPD>`, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.
 * Rights that come from Linux permissions.

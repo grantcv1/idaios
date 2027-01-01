@@ -58,7 +58,9 @@ Everything is a pad, and the same keys work in all of them:
   or the keys + - F W and T, change how you see it. EDIT opens an SVG file as text.
 * **Markdown, AsciiDoc and HTML, formatted** (extension): READ and `cv` show `.md`, `.adoc` and `.html` files with
   their headings, lists, tables, links and pictures. A click or Return follows a link. EDIT, the right mouse button and
-  Shift+F9 open the text; with both windows open, SAVE brings the formatted one up to date. `HELP MARKDOWN` has the rest.
+  Shift+F9 open the text; with both windows open, SAVE brings the formatted one up to date.
+  A drawing made for a white page takes on the color of the pad (extension), on web pages too; photos stay as they are.
+  `paper` on the DM line (extension) puts documents and web pages on white paper instead, and back. `HELP MARKDOWN` has the rest.
 
   ![A Markdown file, formatted and as text](formatted.png)
 
@@ -86,7 +88,8 @@ Everything is a pad, and the same keys work in all of them:
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
 * **Copy and paste with other programs** (extension): what you copy in a pad can be pasted in the
   browser, and on a PC with Windows in any program there, and the other way round. Several lines
-  from elsewhere wait on hold in a shell until you have seen them. Text only.
+  from elsewhere wait on hold in a shell until you have seen them. Text only, apart from the
+  pictures that XI and CPSCR make, which other programs can paste.
 * **Tab finishes a name** (extension) at the `$` prompt and on the DM line: files, commands,
   `HELP` topics, users (`~`), nodes and their files (`//`), and containers. What it can still be is
   shown at the lower right. In a file, and with no name in front of it, Tab is a tab stop, as on
@@ -341,6 +344,7 @@ model it recommends for that; the pad shows which model answered.
   box goes to a directory, and a name dragged to another directory moves there. Each of these is
   a command typed for you (`SEL`, `WD`, `CLD`, `MVF`), so the transcript has all you did and
   its lines can be run again as a script. A command that changes files waits for Return.
+  The prompt is `OPD>` as long as the directory is there, and `$` in a plain shell.
 
   ![A directory at the top of a shell's window](directory.png)
 * **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/links`:
@@ -414,6 +418,13 @@ Without a name the picture goes to `~/screens` (extension), which is the same fo
 If the node with your home is off, it goes to your home on this one, and CPSCR says so (extension).
 The picture has the symbol and the name of IdaiOS at the bottom (extension), so that nobody takes it
 for one of an Apollo. The symbol is on the screen too, and a click on it shows your links and the version.
+The picture goes to the paste buffer as well (extension): on a Windows PC, and in a program that has
+borrowed the screen, Ctrl+V puts it in an e-mail, in Slack or on a web page. PASTE in a pad still
+gives the last text.
+`xi` on the DM line, also as on the Apollo, does the same with one window, or with the part of it
+that is marked, without the cursor and the windows in front. `xi -f name` writes a file instead. PNG
+files, pasting in other programs, and a part of the screen between two points are extensions; Aegis
+wrote a GMF file each time.
 On a Windows PC, `win -copy` (extension) puts the newest one in the Pictures folder of Windows, ready
 to upload to a web page.
 

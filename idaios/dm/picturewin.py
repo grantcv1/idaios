@@ -14,6 +14,7 @@ from .editpad import Pad, stamp_of
 from .marking import Marked
 from .window import EditWindow
 
+NEARLY = 245  # white, after a picture has been saved as JPEG or made smaller
 ZOOMS = (5, 10, 15, 25, 33, 50, 67, 75, 100, 125, 150, 200, 300, 400, 600, 800, 1200, 1600)
 
 
@@ -224,14 +225,18 @@ class PictureWindow(EditWindow):
         if self.kind == 'pdf' and self.doc.pages:
             pygame.draw.rect(out, ink, pygame.Rect(at, (w, h)).inflate(2, 2), 1)
         if shown:
-            places = []
-            for box in self.in_reverse():
-                x1, y1, x2, y2 = _turned(box, self.turn)
-                r = pygame.Rect(at[0] + x1 * w, at[1] + y1 * h, (x2 - x1) * w, (y2 - y1) * h)
-                places.append(r.inflate(4, 2))
-            reverse(out, places)
+            reverse(out, self.places())
         self.kept = key, out
         return out
+
+    def places(self) -> list[pygame.Rect]:
+        """Where in the view that is which is shown in reverse."""
+        (w, h), at, places = self.size(), self.corner(), []
+        for box in self.in_reverse():
+            x1, y1, x2, y2 = _turned(box, self.turn)
+            r = pygame.Rect(at[0] + x1 * w, at[1] + y1 * h, (x2 - x1) * w, (y2 - y1) * h)
+            places.append(r.inflate(4, 2))
+        return places
 
     def in_reverse(self) -> list[Box]:
         """What was found on this page, and what is marked on it."""
@@ -296,6 +301,26 @@ def reverse(pic: pygame.Surface, places: list[pygame.Rect]) -> None:
             pic.blit(turned, r, r.move(-whole.x, -whole.y))
 
 
+def made_for_white(pic: pygame.Surface) -> bool:
+    """Is there white all around it?  A drawing is made for a white page, and so has that;
+    a photo with a pale sky has it at the top only."""
+    w, h = pic.get_size()
+    edge = [(x, y) for x in range(0, w, 2) for y in (0, h - 1)]
+    edge += [(x, y) for y in range(0, h, 2) for x in (0, w - 1)]
+    return sum(min(pic.get_at(at)[:3]) >= NEARLY for at in edge) >= 0.9 * len(edge)
+
+
+def on_paper(pic: pygame.Surface, paper: tuple) -> pygame.Surface:
+    """A drawing as if its ink were on this paper and not on white."""
+    if not made_for_white(pic):
+        return pic
+    out = pic.copy()
+    # smoothscale() leaves white a little grey, and that would show as a box
+    out.fill((255 - NEARLY,) * 3, special_flags=pygame.BLEND_RGB_ADD)
+    out.fill(paper, special_flags=pygame.BLEND_RGB_MULT)
+    return out
+
+
 def dither(pic: pygame.Surface, r: pygame.Rect) -> None:
     """Greys out of black and white dots, for a screen that has been told MONO."""
     if not (r.w and r.h):
@@ -312,7 +337,8 @@ def dither(pic: pygame.Surface, r: pygame.Rect) -> None:
     while done < r.h:  # each time twice as much
         screen.blit(screen.copy(), (0, done), (0, 0, r.w, done))
         done *= 2
-    grey = pygame.transform.grayscale(pic.subsurface(r))
+    # a copy, because grayscale() in pygame-ce 2.5.9 slants a part of a larger surface
+    grey = pygame.transform.grayscale(pic.subsurface(r).copy())
     grey.blit(screen, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
     grey.fill((254, 254, 254), special_flags=pygame.BLEND_RGB_SUB)  # white is 1 now
     grey.fill((255, 255, 255), special_flags=pygame.BLEND_RGB_MULT)

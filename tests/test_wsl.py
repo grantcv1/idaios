@@ -3,11 +3,14 @@
 import base64
 import json
 import os
+import queue
+import threading
 import time
 
 import pytest
 
 from idaios import wsl
+from idaios.dm import clipboard
 
 APPS = {
     'Slack': 'com.slack!Slack',
@@ -271,3 +274,38 @@ def test_win_copy_puts_pictures_where_windows_programs_look(tmp_path, monkeypatc
         'a.png': 'first',
         'a_2.png': 'second',
     }
+
+
+def test_a_picture_goes_to_the_clipboard_of_windows(tmp_path, windows):
+    said = []
+    board = object.__new__(clipboard.Shared)  # without a window for SDL
+    board.picture, board.one_picture = None, threading.Lock()
+    board.put_picture(b'png', said.append)
+    file = board.picture
+    assert file.stat().st_mode & 0o777 == 0o600
+    end = time.monotonic() + 5
+    while file.exists() and time.monotonic() < end:
+        time.sleep(0.02)
+    asked = script(windows())
+    assert 'ReadAllBytes($file)' in asked and file.name in asked
+    assert not file.exists() and not said
+
+
+def test_windows_does_not_take_the_picture(tmp_path, windows):
+    (tmp_path / 'bin' / 'powershell.exe').write_text('#!/bin/sh\necho no luck >&2; exit 1\n')
+    said = queue.Queue()
+    board = object.__new__(clipboard.Shared)
+    board.picture, board.one_picture = None, threading.Lock()
+    board.put_picture(b'png', said.put)
+    assert said.get(timeout=5) == 'no luck'
+
+
+def test_a_picture_that_was_followed_by_a_copy_does_not_go_there(tmp_path, windows):
+    said = []
+    board = object.__new__(clipboard.Shared)
+    board.picture, board.one_picture = None, threading.Lock()
+    with board.one_picture:  # one before it is still on its way
+        board.put_picture(b'png', said.append)
+        board.forget()
+    time.sleep(0.2)
+    assert 'powershell' not in windows() and not said

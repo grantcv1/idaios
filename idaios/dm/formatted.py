@@ -41,7 +41,7 @@ from .markup import (
     ink_of,
     paper_of,
 )
-from .picturewin import dither
+from .picturewin import dither, on_paper
 from .window import EditWindow, View
 
 ENDINGS = {
@@ -59,6 +59,7 @@ PROGRAMS = {'Markdown': 'cmark-gfm', 'AsciiDoc': 'asciidoctor'}  # and the Ubunt
 _FRONT_MATTER = re.compile(r'\A---[ \t]*\n(.*?\n)---[ \t]*(?:\n|\Z)', re.S)
 INDEXES = ('index.html', 'index.htm', 'index.md', 'index.adoc')  # the first of these
 DARK = 0.18  # how light a paper is at most to be drawn black where there are no colors
+LIGHT = 0.5  # and at least for a drawing's black lines to be seen on it
 
 _ELSEWHERE = re.compile(r'[A-Za-z][A-Za-z0-9+.-]*:')  # https:, mailto:
 
@@ -226,6 +227,7 @@ class FormattedWindow(EditWindow):
         self.version = 0
         self.seen = -1
         self.pictures: dict[str, Picture | SVG | None] = {}  # None is one that can't be shown
+        self.tinted: dict[tuple, tuple[pygame.Surface, pygame.Surface]] = {}
         self.read()
 
     @property
@@ -260,7 +262,7 @@ class FormattedWindow(EditWindow):
         for pic in self.pictures.values():
             if pic:
                 pic.close()
-        self.pictures, self.laid_for = {}, ()
+        self.pictures, self.tinted, self.laid_for = {}, {}, ()
         self.seen = -1  # a new document counts from 0, and may be as far as the old one was
 
     def close(self) -> None:
@@ -476,6 +478,7 @@ class FormattedWindow(EditWindow):
         rect = dm.pane_rects(self)[0][1]
         k, cw, ch = dm.scale, dm.font.w, dm.font.h
         jobs: dict[str, list[Job]] = {}
+        tinted, self.tinted = self.tinted, {}  # those out of view are forgotten
         top = v.first_line()
         for i, row in enumerate(self.shown[: top + v.rows]):
             for p in row.pictures:
@@ -488,7 +491,15 @@ class FormattedWindow(EditWindow):
                 job = Job(0, p.size)
                 jobs.setdefault(p.src, []).append(job)
                 pic = dict(doc.drawn).get(job)  # the thread may add to it meanwhile
-                yield pic, place, self.papers(dm, row).at(p.col)
+                paper = self.papers(dm, row).at(p.col)
+                if pic and not dm.mono and lightness(paper) >= LIGHT:
+                    key = p.src, p.size, paper
+                    known = tinted.get(key)
+                    if not known or known[0] is not pic:
+                        known = pic, on_paper(pic, paper)
+                    self.tinted[key] = known
+                    pic = known[1]
+                yield pic, place, paper
         for src, wanted in jobs.items():
             self.pictures[src].ask(*dict.fromkeys(wanted))
 

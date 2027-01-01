@@ -388,6 +388,113 @@ def test_pictures_are_in_the_text(start, tmp_path, kind):
     assert d.dm.picture_window
 
 
+def drawing(path, size=(200, 100), fill=(255, 255, 255), flags=0):
+    """Black lines, all the way across and down, that don't reach the edge."""
+    pic = pygame.Surface(size, flags)
+    pic.fill(fill)
+    pic.fill((0, 0, 0), (10, size[1] // 2, size[0] - 20, 6))
+    pygame.image.save(pic, str(path))
+
+
+def colors_at(d, win, *points):
+    """Where the first picture is, as the display shows it."""
+    d.dm.dirty = True
+    d.dm.draw()
+    shot = cpscr.picture(d.dm)
+    place = next(win.pictures_in_view(d.dm))[1]
+    return [shot.get_at((place.x + x, place.y + y))[:3] for x, y in points]
+
+
+@needs_cmark
+@pytest.mark.parametrize('kind', [{'size': (1280, 1024)}, UCONSOLE])
+@pytest.mark.parametrize('clear', [False, True])
+def test_a_drawing_for_a_white_page_has_the_color_of_the_pad(start, tmp_path, kind, clear):
+    d = start(**kind)
+    if clear:
+        drawing(tmp_path / 'a.png', fill=(0, 0, 0, 0), flags=pygame.SRCALPHA)
+    else:
+        drawing(tmp_path / 'a.png')
+    (tmp_path / 'a.md').write_text('![a](a.png)\n')
+    d.cmd('cv ~/a.md')
+    win = reading(d)
+    d.dm.cur.active.go(len(d.lines) - 1, 0)
+    pad = d.dm.colors_of(win)[1]
+    paper, line = colors_at(d, win, (100, 20), (100, 53))
+    assert paper == pytest.approx(pad, abs=6) and max(line) < 20
+    win.color += 1
+    other = d.dm.colors_of(win)[1]
+    assert other != pad
+    assert colors_at(d, win, (100, 20))[0] == pytest.approx(other, abs=6)
+
+
+@needs_cmark
+def test_a_drawing_that_is_made_smaller_leaves_no_box(start, tmp_path):
+    d = start()
+    drawing(tmp_path / 'a.png', (3000, 900))
+    (tmp_path / 'a.md').write_text('![a](a.png)\n')
+    d.cmd('cv ~/a.md')
+    win = reading(d)
+    seen = colors_at(d, win, *((x, 10) for x in range(100, 300)))
+    assert set(seen) == {d.dm.colors_of(win)[1]}
+
+
+@needs_cmark
+def test_a_photo_keeps_its_colors_and_so_does_a_drawing_in_its_own_window(start, tmp_path):
+    d = start()
+    photo = pygame.Surface((200, 100))
+    photo.fill((255, 255, 255))  # a pale sky
+    photo.fill((40, 90, 40), (0, 40, 200, 60))
+    pygame.image.save(photo, str(tmp_path / 'b.png'))
+    (tmp_path / 'b.md').write_text('![b](b.png)\n')
+    d.cmd('cv ~/b.md')
+    assert colors_at(d, reading(d), (100, 20), (100, 80)) == [(255, 255, 255), (40, 90, 40)]
+    drawing(tmp_path / 'a.png')
+    d.cmd('cv ~/a.png')
+    alone = d.dm.cur
+    assert d.wait(lambda: d.dm.draw() or not alone.blank)
+    assert alone.view(False, d.dm.colors_of(alone)[1], (0, 0, 0)).get_at((100, 20))[:3] == (
+        (255, 255, 255)
+    )
+
+
+@needs_cmark
+def test_a_drawing_stays_white_where_its_lines_would_not_be_seen(start, tmp_path):
+    d = start()
+    drawing(tmp_path / 'a.png')
+    (tmp_path / 'a.html').write_text(
+        '<style>div {background: #102040}</style><p>text</p><div><img src="a.png"></div>'
+    )
+    d.cmd('cv ~/a.html')
+    assert colors_at(d, reading(d), (100, 20)) == [(255, 255, 255)]
+    (tmp_path / 'a.md').write_text('![a](a.png)\n')
+    d.cmd('cv ~/a.md')
+    win = reading(d)
+    for line in ('mono', 'inv -off'):
+        d.cmd(line)
+        assert colors_at(d, win, (100, 20), (100, 53)) == [(255, 255, 255), (0, 0, 0)]
+
+
+@needs_cmark
+def test_paper_puts_documents_on_white_and_back(start, tmp_path):
+    d = start()
+    shell = d.dm.cur
+    drawing(tmp_path / 'a.png', (3000, 900))
+    (tmp_path / 'a.md').write_text('![a](a.png)\n')
+    d.cmd('cv ~/a.md')
+    win = reading(d)
+    points = [(x, 10) for x in range(100, 300)]
+    pad = d.dm.colors_of(win)[1]
+    for line, paper in (('paper', (255, 255, 255)), ('paper', pad), ('paper -on', (255, 255, 255))):
+        d.cmd(line)
+        assert set(colors_at(d, win, *points)) == {paper}
+        assert d.dm.colors_of(shell)[1] != (255, 255, 255)
+    d.cmd('paper -white')
+    assert 'PAPER -ON or PAPER -OFF' in d.dm.dm_output
+    assert start().dm.white_paper  # it is remembered
+    d.cmd('mono; inv -off')
+    assert d.dm.colors_of(win)[1] == (0, 0, 0)
+
+
 @needs_cmark
 def test_black_and_white_and_small_letters(start, tmp_path):
     d = start()

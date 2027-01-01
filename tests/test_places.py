@@ -166,7 +166,7 @@ def test_read_with_several_names_in_the_tree(d, files):
     shell = d.dm.cur
     d.key(F[9])
     assert d.wait(lambda: len(d.dm.windows) == 3)
-    assert '$ xdmc cv a; xdmc cv b' in shell.transcript.lines
+    assert 'OPD> xdmc cv a; xdmc cv b' in shell.transcript.lines
 
 
 def test_return_fills_in_the_name_after_xdmc_cv(d, files):

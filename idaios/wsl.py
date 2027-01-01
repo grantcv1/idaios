@@ -3,7 +3,7 @@
 An extension to Aegis.  Windows programs are found in the Start menu, through
 PowerShell, which takes a second or two, so the list is kept in a file.
 Nothing here changes anything in Windows, except that WIN -COPY puts files in the
-Pictures folder there.
+Pictures folder there, and CPSCR a picture on the clipboard.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -262,6 +263,35 @@ def copy_to_pictures(paths: list[str]) -> list[str]:
     )
     _keep_in_front('Pictures')
     return done
+
+
+def picture_file(png: bytes) -> Path:
+    """A picture for :func:`copy_picture`, in a file that only its owner can read."""
+    folder = seen_file().parent
+    folder.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp('.png', 'clipboard_', folder)
+    with open(fd, 'wb') as f:
+        f.write(png)
+    return Path(name)
+
+
+def copy_picture(file: Path) -> None:
+    """Put a PNG file on the clipboard of Windows, unless the file is gone by the time
+    that Windows is ready for it.
+
+    It goes there twice: as the bitmap that every program takes, and as the PNG that
+    browsers and Office look for first."""
+    powershell(
+        'Add-Type -AssemblyName System.Windows.Forms, System.Drawing; '
+        f'$file = {_quoted(windows_name(str(file)))}; '
+        '$png = [IO.File]::ReadAllBytes($file); '
+        '$data = New-Object Windows.Forms.DataObject; '
+        "$data.SetData('PNG', $false, (New-Object IO.MemoryStream (, $png))); "
+        '$data.SetImage([Drawing.Image]::FromStream((New-Object IO.MemoryStream (, $png)))); '
+        # It has to stay when PowerShell ends, and another program may just be using the clipboard
+        'if (Test-Path -LiteralPath $file) '
+        '{ [Windows.Forms.Clipboard]::SetDataObject($data, $true, 10, 100) }'
+    )
 
 
 def _free_name(folder: Path, path: Path) -> Path:

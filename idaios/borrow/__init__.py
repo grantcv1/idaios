@@ -79,7 +79,7 @@ def keep_back(on: bool) -> None:
 CLIP_LIMIT = 4 << 20
 
 
-def clip_for_program() -> Path:  # what was copied in a pad: written by the DM
+def clip_for_program() -> Path:  # text from a pad, or a PNG: written by the DM
     return runtime() / 'clip.dm'
 
 

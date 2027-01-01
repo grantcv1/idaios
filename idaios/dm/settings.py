@@ -1,7 +1,7 @@
 """IdaiOS screen settings that stick: ``~/user_data/dm/settings``.
 
 A plain text file of ``name = value`` lines, written when you use the DM's SCALE, FONT,
-STATUS, SAVER or KEYCARD commands or the shell's SCRTO and WIRE, and read when ``dm`` starts.
+STATUS, SAVER, KEYCARD or PAPER commands or the shell's SCRTO and WIRE, and read when ``dm`` starts.
 Command-line options and the IDAIOS_SCALE / IDAIOS_FONT environment variables win over it.
 """
 
@@ -58,6 +58,11 @@ def cable_messages() -> bool:
     return _read().get('cable') != 'off'
 
 
+def white_paper() -> bool:
+    """Are documents on white paper, and not on the color of their pad?"""
+    return _read().get('paper') == 'white'
+
+
 def key_card() -> tuple[tuple[str, ...], float, str]:
     """The keys that bring the key card up when they are held, the seconds that
     takes (0: the usual time for each key), and which keypad has a card as well:
@@ -102,7 +107,7 @@ def _write(cur: dict[str, str]) -> None:
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(
-            '# IdaiOS screen settings (SCALE, FONT, STATUS, SAVER, KEYCARD, SCRTO and WIRE write this)\n'
+            '# IdaiOS screen settings (SCALE, FONT, STATUS, SAVER, KEYCARD, PAPER, SCRTO and WIRE write this)\n'
             + ''.join(f'{k} = {v}\n' for k, v in sorted(cur.items()))
         )
     except OSError:

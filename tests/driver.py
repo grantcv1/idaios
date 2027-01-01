@@ -65,7 +65,7 @@ class Driver:
             # A line typed before the shell reads is sent later, so look at this each time
             sent = self.dm.cur._sent_at
             return (
-                t.partial_text == '$ '
+                t.partial_text in ('$ ', 'OPD> ')
                 and not self.dm.cur.waiting
                 and (sent is None or t.total > sent[0])
             )

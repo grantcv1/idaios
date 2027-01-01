@@ -21,6 +21,7 @@ import pygame
 from .. import borrow, screens, wsl
 from ..aegis import names, regex
 from ..aegis.complete import SHELL, spell
+from ..aegis.shell import OPD_PROMPTS, PROMPTS
 from ..mail import MailError, post
 from ..net import mount
 from . import clipboard, editpad, script, settings
@@ -71,7 +72,7 @@ def _seconds(word: str) -> str:
 
 
 def _on_or_off(cmd: Command, now: bool) -> bool:
-    """What MONO, INV and BGC take.  Alone they change from one to the other."""
+    """What MONO, INV, BGC and PAPER take.  Alone they change from one to the other."""
     if cmd.args or cmd.options not in ([], ['-ON'], ['-OFF']):
         raise DMError(f'say {cmd.name}, {cmd.name} -ON or {cmd.name} -OFF')
     return cmd.options == ['-ON'] if cmd.options else not now
@@ -145,7 +146,7 @@ IN_A_WINDOW = {'CRP', 'DSPST', 'NETMAP'}
 MENU = [*AEGIS, '-c', 'mail -menu -here']
 
 #: Commands whose (x,y) point is a place on the screen, not in a pad.
-SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'LINKS', 'WDF', 'WG', 'WM'}
+SCREEN_POINT = {'BROWSE', 'CALC', 'CLOCK', 'CP', 'CE', 'CV', 'CC', 'LINKS', 'WDF', 'WG', 'WM', 'XI'}
 
 
 #: What CP may be given for the Aegis shell.
@@ -270,7 +271,7 @@ class Commands:
         if cmd.point is not None:
             v = self.v
             place = self.locate(cmd.point)
-            if cmd.name in ('DR', 'XC', 'S', 'SO', 'CASE', 'BL'):
+            if cmd.name in ('DR', 'XC', 'XI', 'S', 'SO', 'CASE', 'BL'):
                 back = (v, Mark(v.pad, v.line, v.col))
                 v.pad.followers.append(back[1])
             v.go(*place)
@@ -702,6 +703,20 @@ class Commands:
         if '' not in self.buffers:
             raise DMError('the paste buffer is empty')
         return self.buffers['']
+
+    def offer_picture(self, png: bytes) -> None:
+        """Let other programs paste this.  A pad can't, so PASTE goes on giving the last text,
+        also if that is another program's and the picture now takes its place there."""
+        try:
+            self._last_copied()
+        except DMError:
+            pass  # there is no text
+
+        def trouble(why: str) -> None:
+            self.picture_news.put(f'Other programs cannot paste the picture: {why}')
+            self._wake()
+
+        self.clipboard.put_picture(png, trouble)
 
     def _not_yet(self, text: str) -> str:
         """Text from another program, on its way to a shell.  A web page can put more
@@ -1345,7 +1360,9 @@ class Commands:
                     return self.path(m[1])
                 except (DMError, OSError):
                     return None
-            if n < v.line and (line.startswith('$ ') or _LISTED_END.fullmatch(line)):
+            if n < v.line and (
+                line.startswith((PROMPTS[0], OPD_PROMPTS[0])) or _LISTED_END.fullmatch(line)
+            ):
                 return None  # it belongs to another command, or to a listing before this
         return None
 
@@ -1920,6 +1937,13 @@ class Commands:
         self.take_colors()
         self.dm_output = ''
 
+    def cmd_paper(self, cmd: Command) -> None:
+        """PAPER [-ON|-OFF]: documents on white paper, or on the color of their pad."""
+        self.white_paper = _on_or_off(cmd, self.white_paper)
+        settings.save(paper='white' if self.white_paper else 'pad')
+        now = 'white paper' if self.white_paper else "the pad's color"
+        self.dm_output = f'Documents are on {now}' + ('' if not self.mono else ' after MONO -OFF')
+
     def needs_mono(self, name: str) -> None:
         if not self.mono:
             raise DMError(f'{name} is for a black and white screen.  MONO -ON makes it one')
@@ -1930,8 +1954,9 @@ class Commands:
         self.pal = black_and_white(self.inv, self.bgc) if self.mono else COLOR
 
     def cmd_cpscr(self, cmd: Command) -> None:
-        """CPSCR [name] [-INV] [-R]: the screen in a file, as a PNG picture.  It is the
-        screen as it is now, even if the file has to wait for a node."""
+        """CPSCR [name] [-INV] [-R]: the screen in a file, as a PNG picture, and for other
+        programs to paste.  It is the screen as it is now, even if the file has to wait
+        for a node."""
         from . import cpscr
         from .cpo import not_here
 
@@ -1942,24 +1967,59 @@ class Commands:
         inverse = '-INV' in cmd.options
         if inverse and not self.mono:
             raise DMError('CPSCR -INV is for a black and white screen.  MONO -ON makes it one')
-        if cmd.kept is None:
-            cmd.kept = cpscr.picture(self, inverse), screens.own_name()
-        pic, own = cmd.kept
+        first = cmd.kept is None
+        if first:
+            cmd.kept = cpscr.as_png(cpscr.picture(self, inverse)), screens.own_name()
+        png, own = cmd.kept
         try:
             if cmd.args:
                 path = screens.with_type(self.path(cmd.args[0]))
             else:
                 path = self.path(f'~/{screens.FOLDER}/{own}')
         except mount.NotYet as wait:
-            wait.rescue = functools.partial(cpscr.save_here, pic, own)
+            wait.rescue = functools.partial(cpscr.save_here, png, own)
+            if first:
+                self.offer_picture(png)
             raise
         if not cmd.args:
             os.makedirs(os.path.dirname(path), exist_ok=True)
         name = self.stand_in(path) if self.instead else screens.short(path)
         if os.path.exists(path) and '-R' not in cmd.options:
             raise DMError(f'{name} already exists.  CPSCR -R replaces it')
-        cpscr.save(pic, path)
+        if first:
+            self.offer_picture(png)
+        cpscr.save(png, path)
         self.dm_output = f'Screen copied to {name}'
+
+    def cmd_xi(self, cmd: Command) -> None:
+        """XI [-F name]: a marked part of a window, or all of it, as a picture for other
+        programs to paste, or in a file."""
+        from . import copyimage, cpscr
+
+        named = cmd.options == ['-F'] and len(cmd.args) == 1
+        if cmd.words and not named:
+            raise DMError('say XI, or XI -F and a pathname')
+        if cmd.kept is None:
+            pic, what = copyimage.copy(self, cmd)
+            cmd.kept = cpscr.as_png(pic), what, screens.own_name()
+            if what != copyimage.WINDOW:
+                self.used_mark()
+                self.desk = None
+                if self.focus == 'desk':
+                    self.focus = 'pad' if self.cur else 'dm'
+        png, what, own = cmd.kept
+        if not named:
+            self.offer_picture(png)
+            self.dm_output = f'{what} copied to the paste buffer'
+            return
+        try:
+            path = screens.with_type(self.path(cmd.args[0]))
+        except mount.NotYet as wait:
+            wait.rescue = functools.partial(cpscr.save_here, png, own)
+            raise
+        cpscr.save(png, path)
+        name = self.stand_in(path) if self.instead else screens.short(path)
+        self.dm_output = f'{what} copied to {name}'
 
     def cmd_scale(self, cmd: Command) -> None:
         """SCALE [1|2|3|4|+|-|AUTO]: change the text size now and remember it

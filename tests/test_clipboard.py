@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import time
+from pathlib import Path
 
 import pygame
 import pytest
@@ -21,6 +22,10 @@ class Desktop(clipboard.Shared):
     def __init__(self):
         self.there, self.ours, self.known, self.news = '', '', '', False
         self._set = lambda data: setattr(self, 'there', data.decode())
+        self.picture = None
+
+    def put_picture(self, png, trouble):
+        self.there, self.shown = '', png  # a picture has no text
 
     def _read(self):
         if len(self.there) > clipboard.LIMIT:
@@ -34,6 +39,10 @@ class Files(clipboard.Borrowed):
     @property
     def there(self):
         return borrow.clip_for_program().read_text()
+
+    @property
+    def shown(self):
+        return borrow.clip_for_program().read_bytes()
 
 
 @pytest.fixture(params=['window', 'console'])
@@ -190,6 +199,38 @@ def test_empty(x, tmp_path):
     assert 'empty' in x.dm.dm_output
 
 
+def picture(d):
+    d.dm.dm_output = ''
+    d.cmd('cpo cpscr ~/shot -r')
+    assert d.wait(lambda: d.dm.dm_output and not d.dm.jobs)
+    return (Path.home() / 'shot.png').read_bytes()
+
+
+def test_other_programs_can_paste_the_picture_of_the_screen(x, tmp_path):
+    made = picture(x)
+    assert made.startswith(runner.PNG) and x.board.shown == made
+    edit(x, tmp_path, 'mine\n')
+    x.key(COPY)
+    assert x.board.there.strip() == 'mine'
+
+
+def test_paste_in_a_pad_gives_the_last_text_after_a_picture(x, tmp_path):
+    edit(x, tmp_path)
+    x.copy('theirs')
+    picture(x)
+    x.key(PASTE)
+    assert x.lines == ['theirs']
+
+
+def test_a_picture_that_is_refused_is_not_offered(x, tmp_path):
+    (tmp_path / 'shot.png').write_text('mine')
+    x.board.put('text')
+    x.dm.dm_output = ''
+    x.cmd('cpo cpscr ~/shot')
+    assert x.wait(lambda: 'already exists' in x.dm.dm_output)
+    assert x.board.there == 'text'
+
+
 def test_logging_off_leaves_nothing_behind(x, tmp_path):
     x.copy('theirs')
     x.dm.end_session()
@@ -259,21 +300,26 @@ def test_with_a_real_borrowed_screen(rt, monkeypatch):
     dm.put('from a pad é')
     r = runner.Runner()
 
-    def there():
+    def there(kind='text/plain;charset=utf-8'):
         r.follow_clipboard()
-        got = subprocess.run(['wl-paste', '-n'], env=r.env, capture_output=True, check=False)
-        return got.stdout.decode()
+        argv = ['wl-paste', '-n', '-t', kind]
+        return subprocess.run(argv, env=r.env, capture_output=True, check=False).stdout
 
     try:
         r.start()
-        assert wait_for(lambda: there() == 'from a pad é')
+        assert wait_for(lambda: there() == 'from a pad é'.encode())
         time.sleep(0.3)
         assert dm.newer() is None  # our own is no news
         subprocess.run(['wl-copy', 'from the program\n'], env=r.env, check=True)
         assert wait_for(borrow.clip_from_program().exists)
         assert dm.newer() == 'from the program\n'
+        png = runner.PNG + bytes(range(256)) * 400
+        dm.put_picture(png, pytest.fail)
+        assert wait_for(lambda: there('image/png') == png)
+        time.sleep(0.3)
+        assert dm.newer() is None
         dm.put('again')
-        assert wait_for(lambda: there() == 'again')
+        assert wait_for(lambda: there() == b'again')
     finally:
         r.finish()
 
@@ -307,6 +353,13 @@ def test_with_real_windows(monkeypatch):
         p = subprocess.Popen(['xclip', '-sel', 'c', '-o'], stdout=subprocess.PIPE)
         assert wait_for(lambda: pygame.event.pump() or p.poll() is not None)
         assert p.stdout.read().decode() == 'öurs'
+        png = runner.PNG + bytes(range(256)) * 400
+        board.put_picture(png, pytest.fail)
+        # not before: our own window answers only when pumped
+        assert wait_for(lambda: pygame.event.pump() or board._read() != 'öurs')
+        ask = ['xclip', '-sel', 'c', '-o', '-t', 'image/png']
+        assert subprocess.run(ask, capture_output=True, timeout=5, check=True).stdout == png
+        assert board.newer() is None
     finally:
         pygame.display.quit()
         server.terminate()

@@ -37,7 +37,9 @@ How a page looks
   They are looked at again when you change the window's size or type MONO.
   The font is the pad's, in its one size, and the window keeps its own
   paper. A color that would be hard to read there is made darker or
-  lighter. In black and white, dark boxes are black and the rest is white.
+  lighter. Drawings made for a white page take on the color of the paper;
+  photos don't. PAPER -ON makes the paper white. In black and white, dark boxes are black and the rest is
+  white.
   A page lies over at most 100 columns. Nothing moves or fades, and nothing
   lies on top of something else.
   Sheets that don't come within 8 seconds are left out.

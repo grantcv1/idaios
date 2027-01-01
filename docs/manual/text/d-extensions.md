@@ -22,6 +22,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | LINKS, LINK | A window or a menu with the links you use most, and making one |
 | NETMAP | Draws a map of the nodes and their containers |
 | OPD, CLD, SEL, UNSEL | Show a directory at the top of a shell's window, open and close directories in it, and select names. The mouse types them. |
+| PAPER | Puts documents and web pages on white paper, or on the color of the pad |
 | SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
 | SCALE | Makes the text larger or smaller |
 | STATUS | Controls the pictures at the lower right |
@@ -30,7 +31,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 | WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
-Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
+XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
 
 ## Commands That Work Differently
 
@@ -59,7 +60,7 @@ Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the
 | CHPAT | -I, and -OUT = to change a file in place |
 | CRD | -TYPE |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
-| CPSCR | PNG files, with the name IdaiOS at the bottom; a name with the node and the time; -R; its keys |
+| CPSCR | PNG files, with the name IdaiOS at the bottom; a name with the node and the time; -R; its keys; pasting the picture in other programs |
 | CRL | A web address, which the link then leads to |
 | CRP | Containers; a `//` name without -ON; windows opening on your own screen |
 | CSR | `/SYS/COM` and the Linux PATH |
@@ -84,6 +85,7 @@ Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the
 | SALVOL | A check before it asks about repairs; files that hold the image of a disk |
 | SCRTO | Half an hour where Aegis had 15 minutes; the setting is remembered; the key that lights the screen does nothing else; your password; works with a borrowed screen |
 | SEND_ALARM | Works without an alarm server; the sender and the time; longer text; -USER and -ME reach every screen of that user |
+| SET | The prompt `OPD>` while OPD shows a directory |
 | SIGP | -PAUSE and -C; process numbers |
 | STCODE | -LINUX |
 | TZ | Changes one shell and not the node |
