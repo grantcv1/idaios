@@ -62,7 +62,9 @@ Many files that come with programs, `README.md` for instance, are written in Mar
 
 You can scroll, search and copy in it as in any other pad. A link has a line under it. Click on it, or put the cursor on it and press RETURN, to go where it leads: to another place, to another file, or to a web page. x{} i{links, following}
 
-To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9. The two forms can be open side by side, and k{SAVE} brings the formatted one up to date. A page of the web that is a file here, `page.html` for instance, opens the same way. x{} i{HTML files} `help markdown` has the rest.
+To see the text with its marks, use k{EDIT}, the right mouse button or SHIFT/F9. The two forms can be open side by side, and k{SAVE} brings the formatted one up to date. A page of the web that is a file here, `page.html` for instance, opens the same way. x{} i{HTML files}
+
+Most drawings in such files are made for a white page. Here they take on the color of the pad, so that they don't stand out as white boxes. x{} i{pictures!in a document} Photos stay as they are. To see a drawing in its true colors, put the cursor on it and press RETURN: it opens in a window of its own. `help markdown` has the rest.
 
 ### Reading Web Pages
 
@@ -373,7 +375,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * What the letters of MTVOL and DMTVOL stand for, the list that MTVOL alone shows, and `/windows`. In Aegis, W was a Winchester disk, S a storage module and F a floppy disk.
 
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
-* Markdown, AsciiDoc and HTML files shown formatted, and following their links with a click or RETURN.
+* Markdown, AsciiDoc and HTML files shown formatted, following their links with a click or RETURN, and drawings in them that take on the color of the pad.
 * Web pages in windows with their style sheets, a directory's index page shown for it, addresses with `file:`, links that lead to them, BROWSE, and BACK, the command behind BACKSPACE there. The web came after Aegis.
 * Directory types: -TYPE for CRD, `index.type`, the type `notes`, and pages that a script makes from the files in a directory. Aegis's types were for files, and each had a program, not a script or an icon.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.

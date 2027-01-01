@@ -58,7 +58,8 @@ Everything is a pad, and the same keys work in all of them:
   or the keys + - F W and T, change how you see it. EDIT opens an SVG file as text.
 * **Markdown, AsciiDoc and HTML, formatted** (extension): READ and `cv` show `.md`, `.adoc` and `.html` files with
   their headings, lists, tables, links and pictures. A click or Return follows a link. EDIT, the right mouse button and
-  Shift+F9 open the text; with both windows open, SAVE brings the formatted one up to date. `HELP MARKDOWN` has the rest.
+  Shift+F9 open the text; with both windows open, SAVE brings the formatted one up to date.
+  A drawing made for a white page takes on the color of the pad (extension), on web pages too; photos stay as they are. `HELP MARKDOWN` has the rest.
 
   ![A Markdown file, formatted and as text](formatted.png)
 
