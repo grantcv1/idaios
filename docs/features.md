@@ -142,6 +142,7 @@ Everything is a pad, and the same keys work in all of them:
 * **`WSAVE`** keeps the windows you have now, with their places, files and directories, and they
   are there again at your next log-in (extension; an Apollo forgot them). They are DM commands in
   `~/user_data/windows_dm`, to read and edit. What was running in a shell doesn't come back.
+  `WSAVE` with a pathname keeps them in a file of their own, to open when you want them.
   `HELP WSAVE` has the rest.
 * **Mouse**: drag an edge or corner to grow, the legend to move (extension), click the legend to bring the window up (extension), the
   bare desktop to mark out a new window (extension); middle button pops, right button reads the file
@@ -358,6 +359,11 @@ model it recommends for that; the pad shows which model answered.
   (extension, `LINKS -MENU`). Directories in `~/links` open beside their names, and what you pick
   is a CV command, as if you had typed it. The manual, the keys and the help pages are in the menu from
   the start, out of `/SYS/LINKS`.
+
+  **Action links** do something (extension). A link to a script in `~/com` runs it, and a link to
+  windows that `WSAVE` kept in a file opens them. So a page that needs BROWSE, or a desk laid out for some
+  work, is one click in the menu. A triangle marks them. The files themselves are still shown
+  like any other. The tutorial is one of these. `HELP LINKS` tells how to make them.
 
   ![The menu of links](links.png)
 * **EDFONT**, the font editor, draws the icons, which are characters of a font as on an Apollo.

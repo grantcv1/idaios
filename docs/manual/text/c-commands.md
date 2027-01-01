@@ -144,7 +144,7 @@ i{commands!lists of}
 | `wdf` *n* | Sets one of the five standard places |
 | `links` x{} | Shows the window with your links, or puts it away |
 | `link` [*name*] [*address*] x{} | Makes a link there, to what is in this window or to a web address |
-| `wsave` x{} | Keeps the windows there are for the next log-in |
+| `wsave` [*pathname*] x{} | Keeps the windows there are for the next log-in, or in a file of their own |
 | `ap`, `aa` | Turn off the bells: go to the window, or stay |
 | `/text/`, `\text\` | Search forward, backward |
 | `s/old/new/` | Substitutes text in the marked range |

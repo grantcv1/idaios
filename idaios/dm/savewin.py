@@ -41,12 +41,21 @@ COME_BACK = {'DSPST', 'NETMAP'}
 
 PATIENCE = 1.0  # seconds that log-in gives other nodes, so that windows open in their order
 
+START = 8192  # bytes of a file in which its first command has to come
+
 SMALLEST = 200  # dots each way: a screen smaller than this is a mistake in the file
 
 HEAD = """\
 # The windows that WSAVE found, for your next log-in, the ones on top last.
 # WSAVE writes this file anew, and keeps the one before it as windows_dm.bak.
 # While this file is here, startup_dm opens no windows.  See HELP WSAVE.
+
+# The screen that the places below are for.  On another one they are adapted.
+"""
+
+OWN_HEAD = """\
+# Windows that WSAVE kept in this file.  CMDF opens them, and so does a link to the
+# file in ~/links.  See HELP LINKS.
 
 # The screen that the places below are for.  On another one they are adapted.
 """
@@ -170,31 +179,51 @@ def screen_in(lines: list[str]) -> tuple[int, int] | None:
     return None
 
 
+def is_layout(path: str) -> bool:
+    """Is this a file of DM commands that begins with WSAVE -FOR, as WSAVE writes them?"""
+    try:
+        if not os.path.isfile(path):
+            return False
+        with open(path, 'rb') as f:
+            start = f.read(START).decode('utf-8', 'replace')
+    except OSError:
+        return False  # opening it says what is wrong
+    lines = (s.strip() for s in start.split('\n'))
+    first = next((s for s in lines if s and not s.startswith('#')), '')
+    return screen_in([first]) is not None
+
+
 class Saving:
     # Provided by DisplayManager: windows, stack, cur, win, own_slots ...
 
     def cmd_wsave(self, cmd: Command) -> None:
-        """WSAVE: keep the windows for the next log-in.  WSAVE -FOR x y, in the
+        """WSAVE [pathname]: keep the windows for the next log-in, or in a file of their own,
+        for CMDF or an action link to open when they are wanted.  WSAVE -FOR x y, in the
         file, says which screen it is about; open_saved has read it already."""
         if cmd.options == ['-FOR'] and len(cmd.args) == 2:
             return
-        if cmd.words:
-            raise DMError('WSAVE takes nothing after it')
-        kept, left = self.write_windows()
-        self.dm_output = f'{kept} window{"s" * (kept != 1)} kept' + (
-            f', {left} not (HELP WSAVE).' if left else '.'
+        if cmd.options:
+            raise DMError('say WSAVE, or WSAVE and a pathname')
+        name = ' '.join(cmd.args)
+        path = self.path(name) if name else windows_file()
+        if name and os.path.exists(path) and not is_layout(path):
+            raise DMError(f'"{name}" - is there already, and has no windows in it')
+        kept, left = self.write_windows(path, OWN_HEAD if name else HEAD)
+        self.dm_output = (
+            f'{kept} window{"s" * (kept != 1)} kept'
+            + (f' in {name}' * bool(name))
+            + (f', {left} not (HELP WSAVE).' if left else '.')
         )
 
     # -------------------------------------------------------------- writing the file
-    def write_windows(self) -> tuple[int, int]:
+    def write_windows(self, path: str, head: str) -> tuple[int, int]:
         """Returns how many windows are in the file, and how many aren't."""
         lines, programs, kept = self._window_lines()
-        text = HEAD + f'wsave -for {self.win.w} {self.win.h}\n\n' + ''.join(s + '\n' for s in lines)
+        text = head + f'wsave -for {self.win.w} {self.win.h}\n\n' + ''.join(s + '\n' for s in lines)
         if programs:
             text += PROGRAMS + ''.join(f'# {s}\n' for s in programs)
         if here := self._cursor_line():
             text += f'\n# The window that the cursor was in.\n{here}\n'
-        path = windows_file()
         os.makedirs(os.path.dirname(path), exist_ok=True)
         if os.path.exists(path):
             shutil.copy2(path, path + '.bak')

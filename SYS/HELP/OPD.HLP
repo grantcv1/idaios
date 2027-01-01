@@ -19,6 +19,7 @@ directory is under Type. OPD // shows the nodes of the network.
   filled box     an open directory
   plain box      a closed one
   arrow          a link
+  triangle       an action link, which does something (HELP LINKS)
   reversed       a name that is selected
   bold           the working directory
   frame          where the arrow keys are
@@ -34,6 +35,7 @@ The mouse types commands
   Shift+click the box          opd name: opens it, and you stay where you are
   Click a selected directory   wd name
   Click a selected file, or right button     xdmc cv name
+  Click a selected action link     xdmc cpo name, or xdmc cmdf name
   Click below the names        unsel
   Drag a name to a directory   mvf name dir/=
 

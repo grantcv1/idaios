@@ -234,7 +234,8 @@ def test_the_documentation_is_there_and_opens(d):
     items = d.dm.link_menu.panels[1].items
     assert [i.name for i in items[:3]] == ['Tutorial', 'Getting Started', 'All help pages']
     assert 'Keys' in names(d, 1)
-    for item in items:
+    assert items[0].command == 'cpo /SYS/LINKS/Documentation/Tutorial'  # tried in test_tutorial
+    for item in items[1:]:
         before = d.dm.cur
         d.dm.pick_link(item)
         assert d.dm.cur is not before, (item.name, d.dm.dm_output)
@@ -248,3 +249,70 @@ def test_a_directory_of_your_own_takes_its_place(d, tmp_path):
     assert names(d).count('Documentation') == 1
     d.mouse.move(row(d, 'Documentation'))
     assert names(d, 1) == ['(empty)']
+
+
+def test_a_link_to_a_command_runs_it_and_one_to_a_layout_opens_its_windows(d, tmp_path):
+    (tmp_path / 'com').mkdir()
+    (tmp_path / 'com' / 'my notes').write_text('xdmc ce ~/fresh\n')
+    w, h = d.dm.win.size
+    layout = f'# mine\n\nwsave -for {2 * w} {2 * h}\n(200,200)dr; (1000,600) cv ~/plan\n'
+    (tmp_path / 'layout').write_text(layout)
+    (tmp_path / 'about').write_text('How to:\n  wsave -for 1280 994\n')
+    for name, to in {'start': 'com/my notes', 'desk': 'layout', 'help': 'about'}.items():
+        (tmp_path / 'links' / name).symlink_to(tmp_path / to)
+    (tmp_path / 'links' / 'itself').write_text(layout)
+    d.mouse.click(d.dm.button().center)
+    does = {i.name: i for i in d.dm.link_menu.panels[0].items}
+    assert does['desk'].icon is does['start'].icon is linkmenu.ACTION
+    assert does['help'].command == 'cv ~/links/help'
+    assert does['itself'].command == 'cv ~/links/itself'  # only links do it
+    d.dm.pick_link(does['desk'])
+    assert shows(d, 'plan') and tuple(d.dm.cur.rect) == (100, 100, 400, 200)
+    d.dm.pick_link(does['start'])
+    assert d.wait(lambda: shows(d, 'fresh'))
+
+
+def test_the_window_of_links_runs_them_too(d, tmp_path):
+    (tmp_path / 'com').mkdir()
+    (tmp_path / 'com' / 'my notes').write_text('xdmc ce ~/fresh\n')
+    (tmp_path / 'com' / 'start now').symlink_to('my notes')
+    d.cmd('cp')
+    assert d.prompt()
+    d.type('wd ~/com; opd\n')
+    win = d.dm.cur
+    assert d.wait(lambda: win.tree and len(win.tree.rows) > 2) and d.prompt()
+    at = {r.full.rpartition('/')[2]: i for i, r in enumerate(win.tree.rows)}
+    assert [win.tree.rows[at[n]].type == 'action' for n in ('my notes', 'start now')] == [0, 1]
+    assert win.tree.open_or_read(at['my notes']).startswith('xdmc cv ')
+    win.tree.go(at['start now'])
+    d.type('\n')
+    assert d.wait(lambda: shows(d, 'fresh'))
+
+
+def test_windows_kept_by_name_come_back_from_the_menu(d, tmp_path):
+    d.cmd('cv ~/plan')
+    place = tuple(d.dm.cur.rect)
+    d.cmd('wsave ~/desk')
+    assert d.dm.dm_output == '2 windows kept in ~/desk.'
+    assert not (tmp_path / 'user_data' / 'windows_dm').exists()  # log-in stays as it was
+    d.cmd('wc')
+    d.cmd('cv ~/desk')
+    d.cmd('link Desk')
+    d.cmd('wc')
+    d.cmd('wsave ~/note')
+    assert 'no windows in it' in d.dm.dm_output and (tmp_path / 'note').read_text() == 'the note\n'
+    d.mouse.click(d.dm.button().center)
+    d.dm.pick_link(next(i for i in d.dm.link_menu.panels[0].items if i.name == 'Desk'))
+    assert shows(d, 'plan') and tuple(d.dm.cur.rect) == place
+
+
+def test_an_action_link_can_open_a_page_with_browse(d, tmp_path, monkeypatch):
+    opened = []
+    monkeypatch.setattr(d.dm, 'open_web', lambda address, *a, **kw: opened.append((address, kw)))
+    (tmp_path / 'com').mkdir()
+    (tmp_path / 'com' / 'boeing').write_text('xdmc browse www.boeing.com\n')
+    (tmp_path / 'links' / 'Boeing').symlink_to(tmp_path / 'com' / 'boeing')
+    d.mouse.click(d.dm.button().center)
+    d.dm.pick_link(next(i for i in d.dm.link_menu.panels[0].items if i.name == 'Boeing'))
+    assert d.wait(lambda: opened)
+    assert opened[0][0] == 'https://www.boeing.com' and opened[0][1]['run']

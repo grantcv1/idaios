@@ -3,10 +3,16 @@ WSAVE                                                   Aegis extension
 Keep the windows you have now, and have them back when you log in.
 
   Command: wsave
+  Command: wsave pathname
 
 At your next log-in they open again, in the same places. Type it on the DM
 line (CMD, F1), or in a shell as XDMC WSAVE. To save and leave at
 once: wsave; shut
+
+With a pathname, such as wsave ~/desks/writing, the windows are kept in that
+file, and your next log-in stays as it was. CMDF ~/desks/writing opens them,
+beside those that are there, and so does a link to the file, from the menu of
+links (HELP LINKS). WSAVE writes over a file only if it has windows in it.
 
 What comes back
   Shells       in the directory they were in, with an empty transcript. What

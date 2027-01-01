@@ -5,7 +5,7 @@ laid out like the first Start menu, that of Windows 95, and drawn like the DM's 
 A directory in ~/links opens a further menu beside its name.  Under a line come IdaiOS's
 own links, those in /SYS/LINKS, which lead to its documentation.  There are no commands of its
 own here: what is picked becomes a CV, as it would be typed, and goes with the lines that
-were typed on the DM line.
+were typed on the DM line.  An action link runs what it leads to (see ``linkrun.py``).
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ import pygame
 from .. import SYS_DIR, __version__
 from ..aegis import names
 from ..aegis.complete import DM_LINE, spell
+from .linkrun import verb_for
 from .links import FOLDER
 from .mark import NAME
 
@@ -87,6 +88,22 @@ WINDOW = (
     '#...........#',
     '#############',
 )
+#: For a link that does something.
+ACTION = (
+    '.............',
+    '..##.........',
+    '..####.......',
+    '..######.....',
+    '..########...',
+    '..##########.',
+    '..###########',
+    '..##########.',
+    '..########...',
+    '..######.....',
+    '..####.......',
+    '..##.........',
+    '.............',
+)
 ICON = len(PAGE)
 ARROW = 4  # dots from the back of the arrow to its tip
 
@@ -151,7 +168,9 @@ def read(path: str, name: str, left: list[int], depth: int = 1) -> list[Item]:
                 inside = []  # not ours to read
             folders.append(Item(e.name, DIRECTORY, inside=inside or [Item('(empty)', ())]))
         else:
-            others.append(Item(e.name, icon_for(e.path), f'cv {spell(full, DM_LINE)}'))
+            verb = verb_for(e.path)
+            icon = icon_for(e.path) if verb == 'cv' else ACTION
+            others.append(Item(e.name, icon, f'{verb} {spell(full, DM_LINE)}'))
     return folders + others
 
 

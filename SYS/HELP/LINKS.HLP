@@ -27,12 +27,13 @@ The menu
   the symbol, or anywhere else. The last line opens the window.
 
   Documentation, under the line, has the tutorial, the manual, the keys and
-  the help pages of IdaiOS. It comes from /SYS/LINKS on the node you are on, so it is there
-  without a network, and the same after you have changed ~/links. A directory
-  ~/links/Documentation of your own takes its place.
+  the help pages of IdaiOS. It comes from /SYS/LINKS on the node you are on,
+  so it is there without a network, and the same after you have changed
+  ~/links. A directory ~/links/Documentation of your own takes its place.
 
   What you pick is a CV command, as if you had typed it on the DM line, and
-  Ctrl+Up there brings it back. For a key of its own:
+  Ctrl+Up there brings it back. An action link is a CPO or a CMDF. For a
+  key of its own:
 
     Command: kd ^l links -menu ke
 
@@ -55,6 +56,34 @@ Making a link
     Command: link boeing https://www.boeing.com
     $ xdmc link boeing https://www.boeing.com
 
+Action links
+  Most links show something. These two kinds do something. They have a
+  triangle in front, in the menu and in the window, where their type is
+  "action":
+
+  A link to a script, or any command, in ~/com or /SYS/COM runs it, without
+  a window of its own. This one opens a page that needs BROWSE. The file
+  ~/com/boeing has one line:
+
+    xdmc browse https://www.boeing.com
+
+  and the link to it is made with CRL:
+
+    $ crl ~/links/Boeing ~/com/boeing
+
+  A link to windows that you kept with WSAVE and a name opens them, beside
+  those that are there already. Arrange them, and then:
+
+    Command: wsave ~/desks/writing
+    $ crl ~/links/Writing ~/desks/writing
+
+  (Make the directory first: crd ~/desks.) Such a file holds DM commands,
+  the first of them WSAVE -FOR, and you can write one yourself (HELP WSAVE).
+
+  Only links act. The script or the file itself is shown, by CV and by
+  clicks, like any other. To read what an action link leads to, click it
+  with the right button in the window, or say CV and its name.
+
 The directory
   ~/links is a directory like any other. CRL makes links in it too, CHN
   renames them, DLL deletes them, and MVF moves them to directories of
@@ -73,4 +102,4 @@ Extensions to Aegis
   All of it. Aegis had no menu on the DM line either, and no button there.
   The links themselves are Aegis's, made with CRL.
 
-See also: CRL, OPD, WEB, WSAVE, DM_KEYS
+See also: CRL, OPD, WEB, SCRIPTS, WSAVE, DM_KEYS

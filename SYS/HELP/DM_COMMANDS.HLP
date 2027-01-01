@@ -70,9 +70,9 @@ Files and windows
   WDF [n]
       Set default position n, 1 to 5, to the marked region. Alone: start
       again from the first position.
-  WSAVE
+  WSAVE [pathname]
       [ext] Keep the windows there are, to have them back at your next
-      log-in (HELP WSAVE).
+      log-in, or in a file of their own (HELP WSAVE).
 
 Going to another window
   TN
@@ -272,7 +272,7 @@ Keys, files of commands and the rest
   LINKS [-MENU]
       [ext] The window with ~/links in it, or away with it (HELP LINKS).
       Key: Ctrl+D. -MENU shows the links as a menu, and so does a click on
-      the IdaiOS symbol.
+      the IdaiOS symbol. Action links run a script or open windows.
   LINK [name] [address] [-R]
       [ext] Make a link in ~/links to the page, file or directory in this
       window (HELP LINKS).

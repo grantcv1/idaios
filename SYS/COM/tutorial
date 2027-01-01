@@ -6,5 +6,8 @@ if not existf ~/tutorial then
   crd ~/tutorial
 endif
 
+# The window that you were in becomes an icon, if there was one.
+xdmc icon -i
+
 # The windows are the Display Manager's work.  They are in a file of its commands.
 xdmc cmdf /SYS/DM/TUTORIAL

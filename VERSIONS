@@ -70,3 +70,4 @@
 0.81 FORWARD, on Shift+Backspace, goes to the web page that Backspace has left (HELP WEB)
 0.82 The tutorial: six short lessons beside a shell, for people who never used an Apollo (HELP TUTORIAL)
 0.83 SYHDIR makes your homes on two nodes the same, after a trip with a laptop for instance (HELP SYHDIR)
+0.84 Action links: a link in ~/links to a script runs it, and one to windows kept with WSAVE and a name opens them (HELP LINKS)

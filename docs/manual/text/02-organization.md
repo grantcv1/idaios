@@ -182,6 +182,12 @@ To add the page, the file or the directory that you are looking at, press k{CMD}
 
 For a web address, type both: `link boeing https://www.boeing.com`.
 
+Most links show something, and an *action link* does something. x{} A link to a script in `~/com` runs it, and a link to windows that WSAVE kept in a file opens them (see Chapter 8). They have a triangle in front. The tutorial is one. Only links do this: the script or the file itself is shown, like any other. To run the script `~/com/morning` from the menu: i{action links} i{links!that do something}
+
+```
+$ «crl ~/links/Morning ~/com/morning»
+```
+
 The links are made with CRL and deleted with DLL like all others, and you can sort them into directories. `help links` has the rest.
 
 ## Finding What IdaiOS Keeps
@@ -205,7 +211,7 @@ t{places} lists some places worth knowing. The directory `user_data` is made the
 * Docker containers listed in the network root directory.
 * `/SYS` as the name of IdaiOS's own folder.
 * `~`*name* as somebody's home directory.
-* Links that lead to web addresses, and LINKS and LINK with the directory `~/links`, and its menu.
+* Links that lead to web addresses, and LINKS and LINK with the directory `~/links`, its menu, and action links.
 * CASEMODE, which chooses whether wildcards ignore case.
 
 The directory `/user`, with a home for each person, is not in the 1987 manuals. It is a custom that an Apollo user remembers. In the manuals a home could be any directory on any node.

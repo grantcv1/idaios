@@ -19,11 +19,12 @@ from typing import NamedTuple
 import pygame
 
 from ..aegis import names, wild
-from ..aegis.complete import SHELL, spell
+from ..aegis.complete import DM_LINE, SHELL, spell
 from ..aegis.dmnames import for_xdmc
 from ..aegis.node import local_node
 from ..aegis.regex import AegisRegexError
 from ..aegis.tree import as_typed
+from .linkrun import verb_for
 from .window import DMError, ShellWindow
 
 STEP = 3  # columns to the right for each level
@@ -34,7 +35,7 @@ ABOUT_NAMES = {'SEL', 'OPD', 'CLD', 'CATF'}
 #: These change files.  Return first writes the names out; the next one does it.
 DELETES = {'DLF', 'DLT', 'DLL'}
 #: What clicks type.  They may come faster than the shell gets through them.
-LOOKING = {'wd', 'sel', 'unsel', 'opd', 'cld', 'xdmc cv', 'xdmc ce'}
+LOOKING = {'wd', 'sel', 'unsel', 'opd', 'cld', 'xdmc cv', 'xdmc ce', 'xdmc cpo', 'xdmc cmdf'}
 MOVES = {'MVF', 'CPF', 'CPT', 'CHN', 'CPL'}
 
 
@@ -84,6 +85,7 @@ class TreePane:
         ]
         if not rows:
             raise ValueError('no rows')
+        rows = [r._replace(type='action') if self.verb(r) != 'cv' else r for r in rows]
         framed = self.rows[self.here].full if self.rows else ''
         at = str(d['at'])
         if at != self.at or any(r.selected for r in rows) != any(r.selected for r in self.rows):
@@ -156,19 +158,30 @@ class TreePane:
         """What Return and a second click do."""
         row = self.rows[i]
         if row.kind == 'file':
-            return self.show('cv', [row])
+            return self.show(self.verb(row), [row])
         verb = 'cld' if row.kind == 'open' and row.full == self.wd else 'wd'
         return f'{verb} {self.word(row)}'
 
+    def verb(self, row: Row) -> str:
+        """What a file is opened with.  An action link runs what it leads to."""
+        if row.type not in ('link', 'action') or row.node or names.node_of(row.full):
+            return 'cv'
+        try:
+            return verb_for(names.to_linux(row.full, '/', names.account_place()))
+        except OSError:
+            return 'cv'  # which says what is wrong
+
     def show(self, verb: str, rows: list[Row]) -> str:
-        """CV or CE of these names.  They are the DM's commands, for one name each."""
+        """CV, CE or such of these names.  They are the DM's commands, for one name each."""
         lines = []
         wd, nd = self.where()
         home = names.to_aegis(os.path.expanduser('~'))  # the DM's ~, whatever ND says
         for row in rows:
             self.word(row)  # refuses a name with a control character in it
             name = as_typed(row.full, wd, nd if nd == home else '')
-            lines.append(f'xdmc {verb} {for_xdmc(name)}')
+            # CPO takes several words for a program and its arguments, not for one name
+            word = spell(spell(name, DM_LINE), SHELL) if verb == 'cpo' else for_xdmc(name)
+            lines.append(f'xdmc {verb} {word}')
         return '; '.join(lines)
 
     def filled_in(self, line: str) -> tuple[str, bool]:
@@ -318,6 +331,9 @@ def draw_mark(s: pygame.Surface, ink: tuple, paper: tuple, x: int, y: int, row: 
     box = pygame.Rect(x, y - 4, 9, 9)
     if row.kind == 'open':
         pygame.draw.rect(s, ink, box)
+    elif row.type == 'action':
+        for d in range(9):
+            pygame.draw.line(s, ink, (x + d, y - 4 + d // 2), (x + d, y + 4 - d // 2))
     elif row.type == 'link':
         pygame.draw.line(s, ink, (x, y), (x + 8, y))
         for d in (1, 2, 3):
