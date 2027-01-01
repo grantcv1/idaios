@@ -19,6 +19,7 @@ from typing import NamedTuple
 import pygame
 
 from ..aegis import names, wild
+from ..aegis.archives import leads_in
 from ..aegis.complete import DM_LINE, SHELL, spell
 from ..aegis.dmnames import for_xdmc
 from ..aegis.node import local_node
@@ -50,6 +51,11 @@ class Row(NamedTuple):
     node: str  # the other node it is on
     selected: bool
     to: str = ''  # for a link, the type of the directory that it leads to
+
+    @property
+    def archive(self) -> bool:
+        """A zip or tar file: it opens like a directory, but is copied as the file it is."""
+        return self.kind != 'file' and bool(self.length)
 
 
 @dataclass
@@ -209,14 +215,19 @@ class TreePane:
 
     def carry(self, rows: list[Row], target: str, node: str) -> str:
         """The command for names dragged to a directory: to move them, or if that is on
-        another node to copy them."""
+        another node, or they are in an archive, to copy them."""
         to = spell(as_typed(target, *self.where()).rstrip('/'), SHELL) + '/='
-        near = [self.word(r) for r in rows if r.node == node]
-        files = [self.word(r) for r in rows if r.node != node and r.kind == 'file']
-        trees = [self.word(r) for r in rows if r.node != node and r.kind != 'file']
+        near = [r for r in rows if r.node == node and not leads_in(r.full)]
+        far = [r for r in rows if r not in near]  # or in an archive, where it stays
+        files = [self.word(r) for r in far if r.kind == 'file' or r.archive]
+        trees = [self.word(r) for r in far if r.kind != 'file' and not r.archive]
         parts = [
             f'{verb} {together(words)} {to}'
-            for verb, words in (('mvf', near), ('cpf', files), ('cpt', trees))
+            for verb, words in (
+                ('mvf', [self.word(r) for r in near]),
+                ('cpf', files),
+                ('cpt', trees),
+            )
             if words
         ]
         return '; '.join(parts)
@@ -324,7 +335,8 @@ class TreePane:
             pygame.draw.rect(s, ink, (name_x - 3, at.y, at.right - name_x + 3, at.h))
             color = paper
         when = row.when
-        typed = row.kind != 'file' and row.type not in ('dir', 'link')  # see dirtypes.py
+        # see dirtypes.py
+        typed = row.kind != 'file' and row.type not in ('dir', 'link') and not row.archive
         said = row.type[:14] if typed else f'{row.type:<6}{row.length:>8}'
         side = f'{said:<14}  {when:<16}' if columns else said if typed else row.length
         room = (at.right - name_x) // cw - len(side) - 1

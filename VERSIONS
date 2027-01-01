@@ -75,3 +75,4 @@
 0.86 A wastebasket for what was deleted: ~/user_data/deleted has an icon and a page, and types have pictures in the menu of links (HELP RBAK)
 0.87 Links, pictures of the screen and the tutorial's files move to ~/user_data, and SYHDIR brings your setup along: links, types, keys and start-up files (HELP LINKS, SYHDIR)
 0.88 QUIT at the OPD> prompt takes the directory away, as QUIT ends MAIL and EDFONT (HELP OPD)
+0.89 Zip and tar files open like directories, to read and to copy from; COMPRESS makes one and UNCOMPRESS unpacks it (HELP ARCHIVES, COMPRESS)

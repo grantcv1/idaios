@@ -15,7 +15,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
-from ..aegis import names, wild
+from ..aegis import archives, names, wild
 from ..aegis.parser import For, If, Incomplete, ParseError, Pipeline, Simple, While, Word, parse
 from ..aegis.regex import AegisRegexError
 from ..aegis.shell import Arg, Shell, lookup_command
@@ -150,7 +150,8 @@ class Verdict:
 
 def is_private(path: str) -> bool:
     """Does this file usually hold keys or passwords?"""
-    return any(_PRIVATE.search(p) for p in (os.path.normpath('/' + path), os.path.realpath(path)))
+    places = os.path.normpath('/' + path), os.path.realpath(path), archives.outer(path)
+    return any(_PRIVATE.search(p) for p in places)
 
 
 def check(line: str, cwd: str, elsewhere: bool = False) -> Verdict:

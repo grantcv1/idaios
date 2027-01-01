@@ -50,7 +50,7 @@ def _output_for(ctx: Ctx, out_raw: str | None, m: wild.Match | None) -> str | No
     if out_raw is None:
         return None
     name = wild.derive(out_raw, m.shown, m.tags) if m is not None else wild.unescape(out_raw)
-    return ctx.path(name)
+    return ctx.target(name)
 
 
 class SafeWriter:

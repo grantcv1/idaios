@@ -69,7 +69,7 @@ def _one_dir(ctx: Ctx, arg: Arg) -> str:
     ms = ctx.expand(arg)
     if len(ms) != 1:
         raise ShellError(f'"{arg}" - names more than one directory')
-    path = names.follow(ms[0].path)
+    path = names.inside(names.follow(ms[0].path))
     if path == names.NET_ROOT:
         raise ShellError('"//" is the network root; name a node, as in //node_7ffa')
     if not os.path.isdir(path):

@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 from ... import volumes
 from ...bak import deleted
-from .. import dirtypes, names, wild
+from .. import archives, dirtypes, names, wild
 from ..node import catalogue, local_node
 from ..opts import QUERY, Parsed, parse
 from ..shell import ERROR, OK, WARNING, Arg, Ctx, ShellError, command
@@ -105,7 +105,7 @@ def pairs(ctx: Ctx, args: list[Arg]) -> list[tuple[wild.Match, str, str]]:
                     raise ShellError(
                         f'"{target}" - several names need a derived name (=) or a directory'
                     )
-            out.append((m, tpath, shown))
+            out.append((m, names.writable(tpath, shown), shown))
     return out
 
 
@@ -125,6 +125,7 @@ class Keeper:
         self.kept = False
 
     def delete(self, path: str, shown: str) -> str:
+        names.writable(path, shown)
         if self.good or self.store.holds(path):
             deleted.remove(path)
             return 'y'
@@ -149,6 +150,7 @@ class Keeper:
         part: deleted.Part | None = None,
     ) -> str:
         """Do what puts ``new`` in the place of ``path``, if anything is there."""
+        names.writable(path, shown)
         if self.good:
             do()
             return 'y'
@@ -198,6 +200,8 @@ def _sys_type(path: str, st: os.stat_result) -> str:
         return 'link'
     if not stat.S_ISREG(st.st_mode):
         return 'dev'
+    if archives.holds(path):
+        return 'file'  # what is in it would have to be unpacked first
     try:
         with open(path, 'rb') as f:
             head = f.read(1024)
@@ -211,6 +215,8 @@ def _sys_type(path: str, st: os.stat_result) -> str:
 
 
 def _rights(path: str, st: os.stat_result) -> str:
+    if archives.holds(path):
+        return '--r-' + ('x' if st.st_mode & stat.S_IXUSR else '-')
     owner = st.st_uid == os.getuid()
     parent = os.path.dirname(path.rstrip('/')) or '/'
     out = [
@@ -274,8 +280,10 @@ _LD_SPEC = {
 }
 
 
-def _blocks(st: os.stat_result) -> int:
-    """The disk space of an object, in 1K blocks."""
+def _blocks(path: str, st: os.stat_result) -> int:
+    """The disk space of an object, in 1K blocks.  Of one in an archive: what it will take."""
+    if archives.holds(path):
+        return (st.st_size + 1023) // 1024 if stat.S_ISREG(st.st_mode) else 0
     return (st.st_blocks * 512 + 1023) // 1024
 
 
@@ -283,7 +291,7 @@ def _blocks(st: os.stat_result) -> int:
 #: that show it, and its value.
 _LD_COLUMNS: list[tuple[str, bool, tuple[str, ...], Callable[[str, os.stat_result], str]]] = [
     ('type', False, ('A', 'ST'), _sys_type),
-    ('blocks', True, ('A', 'BL'), lambda path, st: str(_blocks(st))),
+    ('blocks', True, ('A', 'BL'), lambda path, st: str(_blocks(path, st))),
     ('length', True, ('A', 'LEN'), lambda path, st: str(st.st_size)),
     ('rights', False, ('A', 'R'), _rights),
     ('changed', False, ('D', 'DTC'), lambda path, st: _when(st.st_ctime)),
@@ -313,7 +321,7 @@ def cmd_ld(ctx: Ctx) -> int:
             ctx.stdout.write('\n')
         if header and directory is not None:
             ctx.stdout.write(f'Directory "{ctx.show(directory)}":\n\n')
-        _ld_list(ctx, p, entries, header, listed=directory is None)
+        _ld_list(ctx, p, entries, header, directory)
     return status
 
 
@@ -337,7 +345,7 @@ def _ld_groups(
     status = OK
     for a in p.rest:
         try:
-            matches = ctx.expand(a, must_exist=False)
+            matches = ctx.expand(a, must_exist=False, read=False)
         except ShellError as exc:
             ctx.err(str(exc))
             status = ERROR
@@ -356,8 +364,9 @@ def _ld_groups(
             if not a.wild and not p.has('ENT'):
                 m.path = names.follow(m.path)
             linked = a.wild and os.path.islink(m.path)
-            if look_inside and os.path.isdir(m.path) and not linked:
-                groups.append((m.path, _dir_entries(m.path, ignore_case)))
+            place = m.path if a.wild or not look_inside else _unpacked(ctx, m.path)
+            if look_inside and os.path.isdir(place) and not linked:
+                groups.append((place, _dir_entries(place, ignore_case)))
             elif os.path.lexists(m.path):
                 named.append((m.shown, m.path))
             else:
@@ -366,7 +375,25 @@ def _ld_groups(
     return ([(None, named)] if named else []) + groups, status
 
 
-def _ld_list(ctx: Ctx, p: Parsed, entries: list[_Entry], header: bool, listed: bool) -> None:
+def _unpacked(ctx: Ctx, path: str) -> str:
+    """The directory in an archive.  If that can't be read, the file is there all the same."""
+    try:
+        return names.inside(path)
+    except names.NameError_ as exc:
+        ctx.err(str(exc))
+        return path
+
+
+def _say_left_out(ctx: Ctx, directory: str | None) -> None:
+    n = archives.left_out(directory) if directory else 0
+    if n:
+        what = '1 name is' if n == 1 else f'{n} names are'
+        ctx.err(f'"{ctx.show(directory)}" - {what} left out: a device, or what leads elsewhere')
+
+
+def _ld_list(
+    ctx: Ctx, p: Parsed, entries: list[_Entry], header: bool, directory: str | None
+) -> None:
     """One directory's entries, in the form the options ask for, and how many there are."""
     columns = [c for c in _LD_COLUMNS if p.has(*c[2])]
     links = p.has('A', 'LT')
@@ -383,9 +410,11 @@ def _ld_list(ctx: Ctx, p: Parsed, entries: list[_Entry], header: bool, listed: b
         return
     n = len(entries)
     if not n and not (columns or links):
+        _say_left_out(ctx, directory)
         ctx.stdout.write('0 entries.\n')
         return
-    total = f'{n} {"entry" if n == 1 else "entries"}{" listed" if listed else ""}'
+    _say_left_out(ctx, directory)
+    total = f'{n} {"entry" if n == 1 else "entries"}{" listed" if directory is None else ""}'
     used = f', {blocks} blocks used' if p.has('A', 'BL') else ''
     ctx.stdout.write(f'\n{total}{used}.\n')
 
@@ -399,7 +428,7 @@ def _ld_table(ctx: Ctx, entries: list[_Entry], columns: list, links: bool, heade
         except OSError as exc:
             ctx.err(f'"{name}" - {exc.strerror.lower()}')
             continue
-        blocks += _blocks(st)
+        blocks += _blocks(path, st)
         if links and stat.S_ISLNK(st.st_mode):
             try:
                 name += ' -> ' + names.leads_to(path)
@@ -528,7 +557,7 @@ def cmd_crd(ctx: Ctx) -> int:
         if kind not in dirtypes.types_in(home):
             raise ShellError(f'"{kind}" - no such type{off and f": {off}"}.  LTY lists them')
     for a in p.rest:
-        path = ctx.path(a)
+        path = ctx.target(a)
         try:
             os.mkdir(path)
             if kind is not None:
@@ -550,8 +579,9 @@ def cmd_crf(ctx: Ctx) -> int:
         raise ShellError('needs a file name')
     st = OK
     for a in p.rest:
+        path = ctx.target(a)
         try:
-            fd = os.open(ctx.path(a), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o666)
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o666)
             os.close(fd)
         except FileExistsError:
             ctx.err(f'"{a}" - name already exists')
@@ -579,10 +609,10 @@ def cmd_crl(ctx: Ctx) -> int:
             ctx.err(f'"{link}" - the name of the link comes first, and then the address')
             st = ERROR
             continue
-        lpath = ctx.path(link, new_link=True)
+        lpath = ctx.target(link, new_link=True)
         target = names.drive_path(names.file_name(str(res)) or str(res))
         if target.startswith(('//', '~', '/SYS')) or names.is_user_name(target):
-            typed, target = target, ctx.path(target)
+            typed, target = target, archives.outer(ctx.path(target))
             home = None if typed.startswith('//') else names.through_user(target)
             if home and not names.is_home(lpath):
                 target = home  # /user/grant/work still leads there when the home moves
@@ -657,6 +687,7 @@ def cmd_cpf(ctx: Ctx) -> int:
             else:
                 shutil.copyfile(source, tpath)
                 shutil.copymode(source, tpath)
+            archives.copied(source, tpath)
 
         ans = keeper.replace(tpath, shown, copy, m.path, over=True)
         if ans == 'q':
@@ -664,6 +695,33 @@ def cmd_cpf(ctx: Ctx) -> int:
         if ans == 'y' and p.has('L'):
             ctx.stdout.write(f'"{m.shown}" copied to "{shown}".\n')
     return st
+
+
+def copy_tree(ctx: Ctx, p: Parsed, keeper: Keeper, source: str, target: str) -> None:
+    """For CPT and UNCOMPRESS, also over a directory that is there."""
+    part = keeper.store.part(target, keeper.by)
+
+    def copy_one(src: str, dst: str) -> str:
+        newer = os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)
+        if p.has('DU') and newer:
+            return dst
+        ans = keeper.replace(
+            dst, ctx.show(dst), lambda: copy_file(src, dst), src, over=True, part=part
+        )
+        if ans == 'q':
+            raise ShellError(f'stopped at "{ctx.show(dst)}"')
+        if ans == 'y' and p.has('L', 'LF'):
+            ctx.stdout.write(f'"{archives.outer(src)}" copied.\n')
+        return dst
+
+    def copy_file(src: str, dst: str) -> None:
+        shutil.copy2(src, dst)
+        archives.copied(src, dst)
+
+    names.unpack([source], deep=True)
+    shutil.copytree(source, target, symlinks=True, copy_function=copy_one, dirs_exist_ok=True)
+    archives.copied(source, target)
+    _say_left_out(ctx, source)
 
 
 @command('CPT', 'COPY_TREE', 'copy a directory tree')
@@ -677,21 +735,9 @@ def cmd_cpt(ctx: Ctx) -> int:
     )
     keeper = Keeper(ctx, p)
 
-    def copy_one(src: str, dst: str) -> str:
-        newer = os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)
-        if p.has('DU') and newer:
-            return dst
-        ans = keeper.replace(
-            dst, ctx.show(dst), lambda: shutil.copy2(src, dst), src, over=True, part=part
-        )
-        if ans == 'q':
-            raise ShellError(f'stopped at "{ctx.show(dst)}"')
-        if ans == 'y' and p.has('L', 'LF'):
-            ctx.stdout.write(f'"{src}" copied.\n')
-        return dst
-
     st = OK
     for m, tpath, shown in pairs(ctx, p.rest):
+        m.path = names.inside(m.path)
         if not os.path.isdir(m.path):
             ctx.err(f'"{m.shown}" - not a directory (use CPF for a file)')
             st = ERROR
@@ -704,8 +750,7 @@ def cmd_cpt(ctx: Ctx) -> int:
             ctx.err(f'"{shown}" - name already exists (use -R to replace or -DU to update)')
             st = ERROR
             continue
-        part = keeper.store.part(tpath, keeper.by)
-        shutil.copytree(m.path, tpath, symlinks=True, copy_function=copy_one, dirs_exist_ok=True)
+        copy_tree(ctx, p, keeper, m.path, tpath)
         if p.has('L', 'LD', 'LF'):
             ctx.stdout.write(f'Tree "{m.shown}" copied to "{shown}".\n')
     return st
@@ -727,6 +772,7 @@ def cmd_mvf(ctx: Ctx) -> int:
             ctx.err(f'"{m.shown}" - name not found')
             st = ERROR
             continue
+        names.writable(m.path, m.shown)
         if not _check_target(ctx, tpath, shown, p.has('R')):
             st = ERROR
             continue
@@ -762,6 +808,7 @@ def cmd_chn(ctx: Ctx) -> int:
             ctx.err(f'"{m.shown}" - name not found')
             st = ERROR
             continue
+        names.writable(m.path, m.shown)
         if os.path.dirname(tpath) != os.path.dirname(m.path):
             # A bare new leaf name stays in the old name's directory.
             leaf = shown.rstrip('/')
@@ -1079,6 +1126,8 @@ def cmd_edacl(ctx: Ctx) -> int:
     state: dict = {}
     result = OK
     for m, from_wild in expand_all(ctx, p.rest):
+        if changes:
+            names.writable(m.path, m.shown)
         try:
             st = os.stat(m.path)
             isdir = stat.S_ISDIR(st.st_mode)

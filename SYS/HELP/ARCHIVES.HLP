@@ -1,0 +1,64 @@
+ARCHIVES                                                Aegis extension
+
+Zip and tar files, which open like directories.
+
+  $ ld parts.zip
+  $ catf parts.zip/lib/and2.v
+  $ cpf parts.zip/readme ~/=
+
+A name can go on into an archive as it does into a directory. Every command
+takes such names, and so do the DM and Linux programs started from the shell.
+Nothing has to be unpacked first. Only what is read is taken out of the
+archive, and it leaves nothing in your directories.
+
+What you can do
+  ld parts.zip              list what is in it; -A gives sizes and dates
+  ld parts.zip -ent         about the archive itself, as with a directory
+  wd parts.zip/lib          work there; wd \ goes up and out again
+  cv parts.zip              (DM line) a window with the files as a tree
+  cv parts.zip/readme       (DM line) read one file
+  cpf parts.zip/readme .    copy a file out of it
+  cpt parts.zip/lib lib     copy a directory out of it
+  fpat parts.zip/?*.v -p 'module'    look for text in it
+  cmt parts.zip parts       compare it with a directory
+
+In the tree that OPD shows, an archive has a box like a directory, with zip or
+tar under Type. A click on the box opens it. Names that you drag out of it
+are copied.
+
+CPF, MVF, CHN and DLF with the name of the archive alone are about the file, as
+ever. A slash at the end, parts.zip/, says that you mean what is in it.
+
+An archive can only be read
+  Nothing in it can be changed, added or deleted, and CE opens a file in it
+  read-only. Copy it out, change it there, and make a new archive with
+  COMPRESS. A copy is an ordinary file, which you can change.
+
+Which files these are
+  Those with names that end in .zip, .tar, .tar.gz, .tgz, .tar.bz2, .tbz,
+  .tbz2, .tar.xz or .txz. An archive in an archive opens too. The backups that
+  WBAK makes on a disk are tar files, so you can look into those.
+
+  A zip file with a password can be listed, but its files can't be read here.
+  Linux's unzip asks for the password.
+
+Large archives
+  A tar file that is compressed has to be read from its beginning, so a large
+  one takes a while the first time. At the $, Ctrl+Q stops it. The DM says what
+  it is waiting for, and you can go on with something else.
+
+  A program that is given a directory in an archive, or is started in one, may
+  read anything there, so all of that directory is unpacked for it.
+
+  What was unpacked is kept in /var/tmp/idaios-<number>, which only you can
+  read, for three days after you last used it. Then it is deleted by itself.
+
+Archives from strangers
+  Names in an archive that lead out of it, such as ../../etc/passwd, are left
+  out. So are links that lead elsewhere, and devices. LD and CPT say how many.
+
+Extensions to Aegis
+  All of it. Aegis had no zip or tar files. Apollo's Unix environments had tar,
+  a program that wrote a whole archive out into the working directory.
+
+See also: COMPRESS, UNCOMPRESS, CPF, CPT, LD, OPD, WBAK

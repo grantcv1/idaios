@@ -15,6 +15,8 @@ Turns the pathnames people type in IdaiOS into Linux paths, and back.
                    Without a link, the home of that name on the node itself
 ``/windows/x``      ``/mnt/c/x`` in WSL: a drive of Windows that MTVOL has given
                    a name (see :mod:`..volumes`)
+``x/parts.zip/y``  ``y`` in the archive ``parts.zip``, which is like a directory that can
+                   only be read (see :mod:`.archives`); also in a tar file
 ``file:///x``      an address as in a browser, for ``/x``.  ``file://node_7ffa/x`` is
                    ``//node_7ffa/x``
 ``/SYS/...``       the IdaiOS install folder's ``SYS`` (help pages, DM files)
@@ -28,12 +30,15 @@ import getpass
 import os
 import pwd
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import quote, unquote
 
 from .. import SYS_DIR, volumes
 from ..net import mount, peers
 from ..net.peers import HOME_ROOT, NET_MOUNTS, USER_ROOT, NetError, alias
+from . import archives
 from .node import Node, find_node, local_node
 
 NET_ROOT = '//'
@@ -328,6 +333,50 @@ def follow(path: str) -> str:
 def to_linux(name: str, cwd: str, naming_dir: str, new_link: bool = False) -> str:
     """Translate an Aegis pathname into an absolute Linux path.  ``new_link``:
     the name is for a link about to be made, so /user/grant means just that."""
+    if name == '':
+        return cwd
+    at = archives.outer(cwd)  # so that \\ leads out of an archive
+    path = _to_linux(name, at, naming_dir, new_link)
+    from_inside = at != cwd and f'{at}/'.startswith(f'{path}/') and name[0] not in '/~'
+    if not archives.leads_in(f'{path}/'):
+        return path
+    with _said_of_archives():
+        path = archives.enter(path, into=from_inside or name.endswith('/'))
+        archives.fill([path])
+    return path
+
+
+@contextmanager
+def _said_of_archives() -> Iterator[None]:
+    try:
+        yield
+    except archives.ArchiveError as exc:
+        raise NameError_(f'"{to_aegis(exc.archive)}" - {exc}') from None
+
+
+def inside(path: str) -> str:
+    """For a zip or tar file, the directory with what is in it; any other path as it is."""
+    with _said_of_archives():
+        return archives.inside(path)
+
+
+def unpack(paths: list[str], deep: bool = False) -> None:
+    """Have the contents there of files in archives; with ``deep``, of whole directories."""
+    with _said_of_archives():
+        archives.fill(paths, deep)
+
+
+def writable(path: str, name: str = '') -> str:
+    """The path, for a command that is about to change what is there."""
+    if archives.holds(path):
+        raise NameError_(
+            f'"{name or to_aegis(path)}" - is in an archive, which can only be read.  '
+            'CPF and CPT copy out of it'
+        )
+    return path
+
+
+def _to_linux(name: str, cwd: str, naming_dir: str, new_link: bool) -> str:
     path = drive_path(_reach(_local_user(_translate(name, cwd, naming_dir)), name))
     if new_link:
         return path
@@ -395,6 +444,7 @@ def to_aegis(path: str) -> str:
     that is not where the account lives is in /local_user.  Paths inside the
     install's SYS folder are /SYS/...
     """
+    path = archives.outer(path)
     account = _account(path)
     return ''.join(account) if account else place(path)
 
@@ -404,6 +454,7 @@ def place(path: str) -> str:
     link in ``/user`` leads to."""
     if path == NET_ROOT:
         return '//'
+    path = archives.outer(path)
     sysd = str(SYS_DIR)
     if path == sysd or path.startswith(sysd + '/'):
         return '/SYS' + path[len(sysd) :]

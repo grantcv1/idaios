@@ -402,7 +402,7 @@ def cmd_fpatb(ctx: Ctx) -> int:
     first = at_least(p, 'L', 1, 1) if p.has('L') else None
     out = ctx.stdout
     if p.has('OUT'):
-        out = open(ctx.path(p.get('OUT')), 'w', encoding='utf-8')  # noqa: SIM115
+        out = open(ctx.target(p.get('OUT')), 'w', encoding='utf-8')  # noqa: SIM115
     total = 0
     try:
         for m, f in _inputs(ctx, names):
@@ -438,8 +438,9 @@ def cmd_tee(ctx: Ctx) -> int:
     files, st = [], OK
     try:
         for a in p.rest:
+            path = ctx.target(a)
             try:
-                files.append(open(ctx.path(a), 'w', encoding='utf-8'))  # noqa: SIM115
+                files.append(open(path, 'w', encoding='utf-8'))  # noqa: SIM115
             except OSError as exc:
                 ctx.err(f'"{a}" - {exc.strerror.lower()}')
                 st = ERROR

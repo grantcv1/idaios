@@ -18,7 +18,8 @@ CV, READ (F9) and the right button on the name of a directory open a new
 window with its tree. If the directory has an index.html, index.md or
 index.adoc, or is of a type such as notes (HELP TYPES), CV and READ show a
 page, while OPD and the right button still show the files. The type of a
-directory is under Type. OPD // shows the nodes of the network.
+directory is under Type. A zip or tar file opens like a directory, and what
+you drag out of it is copied (HELP ARCHIVES). OPD // shows the nodes of the network.
 
   filled box     an open directory
   plain box      a closed one
@@ -96,4 +97,4 @@ Extensions to Aegis
   the shell's commands. The indented list, and clicks that are commands in a
   transcript, are after Mentor Graphics' programs on the Apollo.
 
-See also: LINKS, CLD, SEL, UNSEL, LD, MVF, CPF, DLF, CV, TYPES, SCRIPTS
+See also: ARCHIVES, LINKS, CLD, SEL, UNSEL, LD, MVF, CPF, DLF, CV, TYPES, SCRIPTS

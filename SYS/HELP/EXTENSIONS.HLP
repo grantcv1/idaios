@@ -15,6 +15,7 @@ Guide). Whatever is ours and not Apollo's is marked in the help pages:
 Aegis commands and options that IdaiOS leaves out are not listed.
 
 Commands that are all ours
+  ARCHIVES     zip and tar files that open like directories
   ASIDE        go to the machine's Linux desktop, or to Windows
   ASK          ask a language model a question, or chat with it
   BACKUP       back up your home every night, by itself
@@ -25,6 +26,7 @@ Commands that are all ours
   CASEMODE     have file names ignore case
   CLD          close a directory in the tree that OPD shows
   CLOCK        a clock in a small window
+  COMPRESS     pack files and directories in a zip or tar file
   EXTENSIONS   this page
   FONT         pick the font for all text
   KEYCARD      the key card on the screen: when it shows, and the keypad on it
@@ -44,6 +46,7 @@ Commands that are all ours
   SYHDIR       make your homes on two nodes the same
   TUTORIAL     lessons in a window, beside a shell to practice in
   TYPES        directories that show what is in them, by a script and an icon
+  UNCOMPRESS   unpack a zip or tar file
   UNSEL        let go of the names that SEL selected
   VERSION      show the version; idaios-update moves to another
   WEB          web pages in windows, with their style sheets and links
@@ -54,9 +57,11 @@ Commands that are all ours
 
 In every command
   file:///x and file://node_7ffa/x are taken as the pathnames in them.
+  parts.zip/lib/x is the file lib/x in an archive (HELP ARCHIVES).
 
 The same name, but Aegis did something else
-  CPT          -DU, and -R leaves the target's other files alone; -NKEEP
+  CPT          -DU, and -R leaves the target's other files alone; -NKEEP;
+               copies out of zip and tar files
   CRTY         types are for directories, with a script and an icon; Aegis:
                for files, with a program
   DLTY         types of directories; Aegis: of files
@@ -71,7 +76,7 @@ Additions to Aegis commands
   CHHDIR       a link in /user on every node
   CHN          -L
   CHPAT        -I, and -OUT = to change a file in place
-  CPF          -L; keeps what -R replaces; -NKEEP
+  CPF          -L; keeps what -R replaces; -NKEEP; copies out of archives
   CPSCR        PNG files, the name IdaiOS in them, a name of its own, -R; keys;
                pasting the picture in other programs
   CRD          -TYPE
@@ -79,7 +84,7 @@ Additions to Aegis commands
   CRP          Docker containers; //node without -ON
   CSR          /SYS/COM and the Linux PATH in the default list
   CTNODE       -AT, -LOGIN, network codes, telling the other nodes
-  CV           directories, pictures, PDFs, Markdown, web pages
+  CV           directories, archives, pictures, PDFs, Markdown, web pages
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
   ED           the reason after the ?; a status for scripts
@@ -96,7 +101,7 @@ Additions to Aegis commands
   HELP         Linux manual pages, your own pages, TOPICS, -SEARCH
   ICONS        the two sizes, BDF as the format, and your own over ours
   LCNODE       containers, silent nodes, nodes not added yet; the cable in -ME
-  LD           types binary and elf; -DTC; containers in LD //
+  LD           types binary and elf; -DTC; containers in LD //; archives
   LLKOB        the process that holds each lock
   MAIL         Apollo's was a separate product; the options and window are ours
   MTVOL        what W, S and F mean; the list; /windows, other drives; images
@@ -114,6 +119,7 @@ Additions to Aegis commands
   TZ           changes this shell, not the node
   UCTNODE      takes the node out on every node
   WBAK         a folder as the tape; incremental backups go by the tape
+  WD           into zip and tar files
   XDMC         what the shell says to a DM command typed at the $ prompt
 
 The shell, the DM and the network

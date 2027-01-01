@@ -365,6 +365,10 @@ model it recommends for that; the pad shows which model answered.
   is `$` again.
 
   ![A directory at the top of a shell's window](directory.png)
+* **Zip and tar files open like directories** (extension): `ld parts.zip`, `wd parts.zip/lib`, `cv parts.zip/readme`,
+  and in the tree of `OPD` an archive has a box like a directory. `CPF` and `CPT` copy out of it, and nothing has to be
+  unpacked first. An archive can only be read. `COMPRESS` makes one (`compress notes` makes `notes.zip`) and `UNCOMPRESS`
+  unpacks one (both extensions, with names from Apollo's Unix environment). `HELP ARCHIVES` has the rest.
 * **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/user_data/links`
   (`~/links` before 0.87, which moves them):
   web pages, files and directories. `LINK` adds what is in the window you are in, and `LINK name address` a web address.

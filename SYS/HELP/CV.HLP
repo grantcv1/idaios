@@ -19,6 +19,8 @@ under it (HELP OPD). If it has a file index.html, index.htm, index.md or
 index.adoc, you see that page instead, the first one of these there is.
 [ext] A directory of notes, or of another type, shows its page (HELP TYPES).
 OPD shows the files then, and so does the right button.
+[ext] A zip or tar file opens as a directory does, and a file in it can be
+named: cv parts.zip/readme (HELP ARCHIVES).
 [ext] A web address shows the page: cv https://idaios.org (HELP WEB).
 [ext] So does the name of a link that leads to one (HELP CRL).
 [ext] A name may be an address: file:///etc/hosts (HELP WEB).
@@ -41,6 +43,6 @@ Extensions to Aegis
   Pictures, SVG drawings and PDFs: Aegis's CV showed only text.
   Markdown, AsciiDoc and HTML files, formatted.
   Web pages, and directories, with their index page or the page of their
-  type. Addresses with file:.
+  type. Zip and tar files. Addresses with file:.
 
-See also: CE, MARKDOWN, OPD, PICTURES, TYPES, WEB, DM_EDIT, DM_KEYS
+See also: ARCHIVES, CE, MARKDOWN, OPD, PICTURES, TYPES, WEB, DM_EDIT, DM_KEYS

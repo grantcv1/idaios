@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from ..net import info, peers
-from . import names, wild
+from . import archives, names, wild
 from .commands.help import dm_entries, topics
 from .node import catalogue
 from .shell import COMMANDS, load_commands
@@ -97,7 +97,7 @@ class Place:
 
     @staticmethod
     def _linux(name: str) -> str:
-        return names.to_linux(name, '/', '/') if name else '/'
+        return names.inside(names.to_linux(name, '/', '/')) if name else '/'
 
 
 @dataclass
@@ -247,7 +247,11 @@ def _files(head: str, leaf: str, place: Place, only_directories: bool) -> list[s
     else:
         with os.scandir(path) as entries:
             typed = _alike(leaf)
-            found = {e.name: _is_dir(e) for e in entries if _alike(e.name).startswith(typed)}
+            found = {
+                e.name: _is_dir(e) or (only_directories and bool(archives.kind(e.name)))
+                for e in entries
+                if _alike(e.name).startswith(typed)
+            }
     if head == '/':  # names that Linux doesn't have
         found |= {entry[1:]: True for entry in names.drives() if entry.count('/') == 1}
         found |= dict.fromkeys(('SYS', names.USER_ROOT.name, names.LOCAL_ROOT.name), True)

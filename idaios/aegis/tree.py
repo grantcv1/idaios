@@ -15,7 +15,7 @@ import time
 from collections.abc import Callable, Iterator
 
 from ..net import mount, peers
-from . import names
+from . import archives, names
 from .dirtypes import Registry
 from .node import catalogue, local_node
 
@@ -30,7 +30,7 @@ def above(path: str) -> str | None:
         return None
     if path == '/' or os.path.dirname(path) == str(peers.NET_MOUNTS):
         return names.NET_ROOT
-    return os.path.dirname(path)
+    return archives.entry(os.path.dirname(path))
 
 
 def way_down(path: str, top: str) -> list[str] | None:
@@ -56,7 +56,7 @@ def as_typed(full: str, wd: str, nd: str) -> str:
 
 class Tree:
     def __init__(self, top: str) -> None:
-        self.top = top
+        self.top = top = archives.entry(top)
         self.open = {top}
         self.selected: list[str] = []
         self.at = top  # what the last command was about: the DM keeps it in view
@@ -72,6 +72,7 @@ class Tree:
     # -------------------------------------------------------------- what the commands do
     def show(self, path: str) -> None:
         """Open what is above it, or start the tree there if it is somewhere else."""
+        path = archives.entry(path)
         way = way_down(path, self.top)
         if way is None:
             up = way_down(self.top, path)
@@ -83,9 +84,10 @@ class Tree:
 
     def open_directory(self, path: str) -> None:
         self.show(path)
-        self.open.add(path)
+        self.open.add(archives.entry(path))
 
     def close_directory(self, path: str) -> None:
+        path = archives.entry(path)
         self.open.discard(path)
         self.at = path
         self.selected = [s for s in self.selected if s == path or way_down(s, path) is None]
@@ -111,7 +113,7 @@ class Tree:
         try:
             if away:
                 _reach_now(path)
-            with os.scandir(path) as entries:
+            with os.scandir(names.inside(path)) as entries:
                 found = sorted((e.name, e.path) for e in entries if not e.name.startswith('.'))
         except (OSError, mount.NotYet):
             return self._far.get(path, [])
@@ -157,6 +159,8 @@ class Tree:
             elif not stat.S_ISDIR(st.st_mode):
                 kind, length = 'file', str(st.st_size)
                 what = self._type(path, st, bool(node))
+                if archive := archives.kind(name):  # which opens as a directory does
+                    kind, what = 'dir', archive
             elif not node:  # looking into it there could mean waiting
                 what = self._kinds.name_for(path, st.st_mtime_ns) or 'dir'
         full = full or name_of(path)

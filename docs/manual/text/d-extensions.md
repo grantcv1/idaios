@@ -17,6 +17,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | CALC | Opens a pocket calculator in a window |
 | CASEMODE | Has wildcards and the search for commands ignore case |
 | CLOCK | Shows a clock |
+| COMPRESS, UNCOMPRESS | Make a zip or tar file, and unpack one. The names are from the Unix environment of Domain/OS. |
 | FONT | Picks the font for all text |
 | KEYCARD | Shows the key card to stay, or sets which keys bring it up and whether the numeric keypad is on it |
 | LINKS, LINK | A window or a menu with the links you use most, action links among them, and making one |
@@ -33,7 +34,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 | WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
-XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK and FORWARD, which go to the web page before and after; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
+XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK and FORWARD, which go to the web page before and after; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is, and so are names that lead into a zip or tar file, such as `parts.zip/readme`. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
 
 ## Commands That Work Differently
 
@@ -57,7 +58,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 
 | Command | What we added |
 |---|---|
-| CV | Shows directories, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the index page of a directory or the page of its type |
+| CV | Shows directories, zip and tar files, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the index page of a directory or the page of its type |
 | CHHDIR | Changes a link in `/user`, on every node |
 | CHPAT | -I, and -OUT = to change a file in place |
 | CRD | -TYPE |
@@ -79,6 +80,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 | LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
 | DLF, DLT, DLL | Keeping what they delete for 30 days, for RBAK; -NKEEP |
 | CPF, CPT, MVF, CPL, CRL | Keeping what -R replaces for 30 days, for RBAK; -NKEEP |
+| LD, WD, CPT | Zip and tar files, as if they were directories |
 | LD | The types `binary` and `elf`; containers in `ld //` |
 | LLKOB | The process that holds each lock |
 | MAIL | All of the options and what they do, and the mail window. Apollo's mail was a separate product (see the end of this appendix). |

@@ -140,7 +140,7 @@ def expand(raw: str, translate, ignore_case: bool = False) -> list[Match]:
     else:
         if not prefix_shown.strip('/'):  # pattern started with "/"
             prefix_shown = '/'
-        base = translate(prefix_shown)
+        base = translate(prefix_shown if prefix_shown == '/' else f'{prefix_shown}/')
         shown_base = prefix_shown if prefix_shown.endswith('/') else prefix_shown + '/'
     rest = parts[first:]
     if first == 2 and raw.startswith('//'):  # //node_?*/etc: the network root's names

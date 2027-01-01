@@ -19,7 +19,7 @@ from collections.abc import Callable
 import pygame
 
 from .. import borrow, screens, wsl
-from ..aegis import names, regex
+from ..aegis import archives, names, regex
 from ..aegis.complete import SHELL, spell
 from ..aegis.shell import OPD_PROMPTS, PROMPTS
 from ..mail import MailError, post
@@ -1092,6 +1092,8 @@ class Commands:
                 'This pad is not a file.  PN gives it a name, and then you can change it.'
             )
         on = self.switch(cmd, pad.readonly)
+        if not on:
+            names.writable(pad.path)
         if on and pad.modified:
             raise DMError('Save the changes first (PW), then make it read-only.')
         pad.readonly = on
@@ -1148,7 +1150,7 @@ class Commands:
     def working_directory(self) -> str | None:
         """That of the shell the DM line goes by."""
         if self.source_folder:
-            return names.to_linux(self.source_folder, '/', '/')
+            return names.inside(names.to_linux(self.source_folder, '/', '/'))
         session = self.nearest_shell()
         return session.cwd() if session else None
 
@@ -1241,6 +1243,7 @@ class Commands:
         """In a window of the kind that shows it.  ``formatted`` is for Markdown, AsciiDoc
         and HTML, and ``anchor`` a place in one.  ``run`` is to run the programs in a page."""
         names.reach(path)
+        path = _unpacked(path, readonly, formatted)
         if readonly and os.path.isdir(path):
             page = index_in(path) if formatted else ''
             if not page:
@@ -1279,7 +1282,7 @@ class Commands:
                 and names.real(w.pad.path) == place
             ):
                 self.open_window(w)
-                if not readonly and w.pad.readonly:
+                if not readonly and w.pad.readonly and not archives.holds(path):
                     w.pad.readonly = False
                 again = isinstance(w, SHOWN) and w.read_again()
                 if isinstance(w, FormattedWindow) and w.run != run:
@@ -1303,9 +1306,9 @@ class Commands:
         except PadError as exc:
             raise DMError(f'"{name}" - {exc}') from None
         note = 'New file.' if pad.new_file else problem
-        if not readonly and not pad.new_file and not os.access(path, os.W_OK):
+        if not readonly and not pad.new_file and (why := _cannot_write(path)):
             pad.readonly = True
-            note = "You can't write to this file, so it is open read-only."
+            note = why
         self.add_window(EditWindow(pad), region)
         self.dm_output = note
 
@@ -1359,7 +1362,7 @@ class Commands:
             line = v.pad.line(n)
             if m := _LISTED.fullmatch(line):
                 try:
-                    return self.path(m[1])
+                    return names.inside(self.path(m[1]))
                 except (DMError, OSError):
                     return None
             if n < v.line and (
@@ -1430,7 +1433,7 @@ class Commands:
         if shell and self.missing is not None and names.node_of(name):
             return None, name  # the shell says so if the node is off
         try:
-            path = self.path(name)
+            path = names.inside(self.path(name))
             if os.path.isdir(path):
                 return path, path if shell else None
             problem = f'"{name}" - directory not found'
@@ -1452,7 +1455,7 @@ class Commands:
             return
         if not pad.modified and not (pad.new_file and not pad.readonly):
             return
-        names.reach(pad.path)
+        names.writable(names.reach(pad.path))
 
         def write() -> None:
             names.reach(pad.path)
@@ -1477,7 +1480,7 @@ class Commands:
             return
         if not cmd.args:
             raise DMError('PN needs a pathname')
-        path = self.path(' '.join(cmd.args))
+        path = names.writable(self.path(' '.join(cmd.args)))
         if os.path.isdir(path):
             raise DMError(f'"{cmd.args[0]}" - is a directory')
         win, where = self.cur, self.stand_in(path) if self.instead else ''
@@ -2071,6 +2074,25 @@ class Commands:
             self.set_scale(self.scale, font_name=val)
             settings.save(self.screen_name, font=val)
         self.dm_output = f'Font {self.font_name}, {self.cols} columns x {self.rows} lines{" (kept)" if val else ""}.'
+
+
+def _unpacked(path: str, readonly: bool, formatted: bool) -> str:
+    """For a zip or tar file that is to be read, the directory in it.  Of a file in one,
+    have the contents there, and for a page those of its pictures and style sheets."""
+    if readonly:
+        path = names.inside(path)
+    if archives.holds(path) and os.path.isfile(path):
+        page = formatted and format_of(path)
+        names.unpack([archives.around(path) if page else path], deep=True)
+    return path
+
+
+def _cannot_write(path: str) -> str:
+    if archives.holds(path):
+        return 'In an archive files can only be read.  CPF copies one out of it.'
+    if not os.access(path, os.W_OK):
+        return "You can't write to this file, so it is open read-only."
+    return ''
 
 
 __all__ = ['Ask', 'Commands', 'DMError']

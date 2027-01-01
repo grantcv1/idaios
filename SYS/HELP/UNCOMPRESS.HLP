@@ -1,0 +1,39 @@
+UNCOMPRESS                                              Aegis extension
+
+Unpack zip and tar files, and single compressed files.
+
+  UNCOMPRESS archive_name ... [target] [options]
+
+  $ uncompress notes.zip
+  "/user/grant/notes.zip" unpacked to "/user/grant/notes".
+
+What was in it is beside the archive then, and the archive stays. If there is
+a single directory or file in it, that gets its own name. If there are several
+things, they go in a new directory with the name of the archive, and not all
+over the place.
+
+With a target that is a directory, it is put in there. Any other target is the
+name that it gets.
+
+It takes the kinds of archives that HELP ARCHIVES lists, and single files that
+end in .gz, .bz2, .xz or .Z, the kind that Unix's compress made.
+
+Options
+  -R      Replace files that are there already. Other files in a directory
+          of that name stay.
+  -L      List the files as they are unpacked.
+  -NKEEP  With -R, don't keep the files that are replaced. Without this, RBAK
+          brings them back, for 30 days.
+
+Examples
+  $ uncompress ~/downloads/parts.zip ~/projects
+  $ uncompress report.txt.gz
+
+You needn't unpack an archive to read what is in it, or to copy one file out of
+it: HELP ARCHIVES.
+
+Extensions to Aegis
+  All of it. The name is from the Unix environment of Domain/OS, where it took
+  only files that ended in .Z, and replaced them.
+
+See also: COMPRESS, ARCHIVES, CPT, RBAK
