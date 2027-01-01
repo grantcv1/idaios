@@ -2,6 +2,7 @@
 
 STD_KEYS   the standard key definitions, as DM commands
 TUTORIAL   the windows of the tutorial, for the script /SYS/COM/tutorial
+LESSONS    a link to the text of the lessons, which is in the docs
 FONTS      the icons, as fonts in BDF: ICONS, and ICONS.SMALL for low screens
 
 Your own keys go in ~/user_data/key_defs (KD writes it) and your own

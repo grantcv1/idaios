@@ -29,7 +29,8 @@ Commands that are all ours
   FONT         pick the font for all text
   KEYCARD      the key card on the screen: when it shows, and the keypad on it
   KEYPAD       a numeric keypad as the Apollo's left-hand keys
-  LINKS        a window or a menu with links to pages, files and directories
+  LINKS        a window or a menu with links to pages, files and directories,
+               and action links, which run a script or open windows
   LOCAL        a language model on one of your own nodes, for ASK
   MARKDOWN     Markdown, AsciiDoc and HTML files as they are meant to be read
   MCP          the tools IdaiOS offers to other programs
@@ -48,7 +49,7 @@ Commands that are all ours
   WIFI         join a Wi-Fi network, picked from a list
   WIN          start a Windows program, where IdaiOS runs in Windows
   WIRE         show which nodes are reached by cable; say who leaves it
-  WSAVE        keep the windows there are, to have them back at log-in
+  WSAVE        keep the windows there are, for log-in or under a name
 
 In every command
   file:///x and file://node_7ffa/x are taken as the pathnames in them.

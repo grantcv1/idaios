@@ -19,7 +19,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | CLOCK | Shows a clock |
 | FONT | Picks the font for all text |
 | KEYCARD | Shows the key card to stay, or sets which keys bring it up and whether the numeric keypad is on it |
-| LINKS, LINK | A window or a menu with the links you use most, and making one |
+| LINKS, LINK | A window or a menu with the links you use most, action links among them, and making one |
 | NETMAP | Draws a map of the nodes and their containers |
 | OPD, CLD, SEL, UNSEL | Show a directory at the top of a shell's window, open and close directories in it, and select names. The mouse types them. |
 | PAPER | Puts documents and web pages on white paper, or on the color of the pad |
@@ -111,7 +111,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 * Icons that are pictures of their windows, a second size of the icons for small screens, and `~/user_data/fonts`.
 * The standard places of the second to fifth windows, and the size of the first on a small screen.
 * `startup_dm` in `user_data`, run without being asked for.
-* WSAVE, which keeps the windows there are for the next log-in, and CP's `-wd`. With `wsave -for` in it, a file for CMDF fits every screen.
+* WSAVE, which keeps the windows there are for the next log-in or in a file with a name, and CP's `-wd`. With `wsave -for` in it, a file for CMDF fits every screen.
 * One DM for a built-in screen and a monitor, and unsaved pads that survive an accident.
 
 ## Extensions in the Shell and the Network

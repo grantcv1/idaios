@@ -5,8 +5,5 @@
 # which is an extension of Aegis (HELP WSAVE).
 wsave -for 1280 994
 
-# The shell that the tutorial was started from becomes an icon.
-icon
-
-(606,0)dr; (1212,994) cv /SYS/LINKS/Documentation/Tutorial
+(606,0)dr; (1212,994) cv /SYS/DM/LESSONS
 (0,0)dr; (598,994) cp -wd ~/tutorial

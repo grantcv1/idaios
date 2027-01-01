@@ -63,9 +63,18 @@ wsave -for 1280 994
 
 The first line is the size of the screen. On a screen of another size the places are adapted. Any file that CMDF runs can have such a line. x{} CP takes the directory to start in after `-wd`. x{} The next WSAVE writes the file anew, and keeps the one before it as `windows_dm.bak`.
 
+With a name, WSAVE keeps the windows in a file of their own, and your next log-in stays as it was. x{} You can have one for each kind of work, and put a link to it in the menu of links: i{action links}
+
+```
+Command: «wsave ~/desks/writing»
+$ «crl ~/links/Writing ~/desks/writing»
+```
+
+A click on `Writing` then opens those windows beside the ones that are there. Make the directory `~/desks` first, with CRD.
+
 Windows for files on another node open when that node answers. You can go on working meanwhile.
 
-While this file is there, `startup_dm` still sets keys, colors and standard places, but opens no windows. To go back to `startup_dm` alone, delete it: `dlf ~/user_data/windows_dm`.
+While `windows_dm` is there, `startup_dm` still sets keys, colors and standard places, but opens no windows. To go back to `startup_dm` alone, delete it: `dlf ~/user_data/windows_dm`.
 
 ## Defining Keys
 
@@ -234,7 +243,7 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 
 * `startup_dm` in `user_data`, run without being asked for. In 1987 the line that ran it was switched off until you changed the log-in script.
 * The clock.
-* WSAVE and `windows_dm`, and `-wd` for CP. When you logged off an Apollo, your windows were gone.
+* WSAVE and `windows_dm`, windows kept in a file with a name, and `-wd` for CP. When you logged off an Apollo, your windows were gone.
 * The black desktop after MONO. In Aegis it was grey until you gave BGC -OFF.
 * ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.

@@ -257,7 +257,7 @@ def test_the_file_before_is_kept_and_an_unsaved_pad_is_not(login, tmp_path):
     d.cmd('wsave')
     assert '1 not' in d.dm.dm_output and 'new' not in saved(tmp_path).split('wsave -for')[1]
     assert (tmp_path / 'user_data' / 'windows_dm.bak').read_text().startswith('# mine')
-    d.cmd('wsave now')
+    d.cmd('wsave -now')
     assert d.dm.dm_output.startswith('?(dm)')
 
 

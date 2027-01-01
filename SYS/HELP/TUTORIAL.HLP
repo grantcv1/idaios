@@ -30,8 +30,9 @@ How it works
   commands, /SYS/DM/TUTORIAL, which opens the windows. You can read both,
   and make something like it for work of your own. The name is that of a
   file, so type it in small letters.
-  The lessons are in the menu of links too, under Documentation (HELP
-  LINKS). Without cmark-gfm they are shown as plain text (HELP MARKDOWN).
+  The menu of links has it too, under Documentation, and a click there does
+  the same as typing it (HELP LINKS). Without cmark-gfm the lessons are
+  shown as plain text (HELP MARKDOWN).
 
 Extensions to Aegis
   All of it. Apollo had a book for its newcomers. The lessons say so each

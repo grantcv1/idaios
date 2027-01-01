@@ -50,6 +50,31 @@ def test_the_lessons_open_beside_a_shell_on_every_screen(tmp_path, monkeypatch, 
     pygame.quit()
 
 
+def pick(d):
+    d.cmd('links -menu')
+    d.dm.link_menu.choose(d.dm, 0, d.dm.link_menu.links)
+    d.dm.pick_link(d.dm.link_menu.panels[1].items[0])
+
+
+@pytest.mark.parametrize('windows', [1, 0])
+def test_the_menu_of_links_opens_the_same_windows(tmp_path, monkeypatch, windows):
+    d = start(tmp_path, monkeypatch)
+    places = [tuple(w.rect) for w in d.dm.windows[1:]]
+    d.dm.end_session()
+    d = make(tmp_path, monkeypatch)
+    assert d.prompt()
+    if not windows:
+        d.key(pygame.K_z, CTRL)
+        assert d.wait(lambda: not d.dm.windows)
+    pick(d)
+    assert d.wait(lambda: len(d.dm.windows) == windows + 2) and d.prompt()
+    assert [tuple(w.rect) for w in d.dm.windows[windows:]] == places
+    assert all(w.icon for w in d.dm.windows[:windows]) and not d.dm.dm_output.startswith('?')
+    assert d.dm.cur is d.dm.windows[-1]
+    d.dm.end_session()
+    pygame.quit()
+
+
 def test_its_links_lead_somewhere(d):
     lessons = d.dm.windows[1]
     d.key(pygame.K_TAB, CTRL)
