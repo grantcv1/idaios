@@ -169,6 +169,8 @@ class CommandInfo:
 
 
 COMMANDS: dict[str, CommandInfo] = {}
+#: Those of the OPD> prompt alone.  Without a directory on top their names are free.
+OPD_COMMANDS: dict[str, CommandInfo] = {}
 
 
 def command(name: str, long: str = '', summary: str = ''):
@@ -673,7 +675,7 @@ class Shell:
             if ':=' in argv[0] and not argv[0].startswith(':='):
                 left, _, right = argv[0].partition(':=')
                 return self.assign(Arg(left), ([Arg(right)] if right else []) + argv[1:], simple)
-            info = lookup_command(argv[0])
+            info = lookup_command(argv[0]) or self.opd_command(argv[0])
             if info is not None:
                 return self._run_builtin(info, argv[1:], streams)
             return self.run_program(argv, streams.stdin, streams.stdout, streams.stderr)
@@ -738,6 +740,10 @@ class Shell:
         except (OSError, ValueError):
             pass  # the reader has gone, or the command closed it
         return status
+
+    def opd_command(self, name: str) -> CommandInfo | None:
+        """A command that is there only as long as a directory is on top of the window."""
+        return OPD_COMMANDS.get(name.upper()) if self.tree else None
 
     def assign(self, name: Arg, value_args: list[Arg], simple: Simple) -> int:
         # The right side keeps its words: name := a b c  sets "a b c".

@@ -1,4 +1,4 @@
-"""OPD, CLD, SEL and UNSEL: the directory on top of a shell's window.
+"""OPD, its QUIT, CLD, SEL and UNSEL: the directory on top of a shell's window.
 
 A click or a drag there is one of these commands, typed for you.
 """
@@ -9,7 +9,7 @@ import os
 
 from .. import names
 from ..opts import parse
-from ..shell import ERROR, OK, Arg, Ctx, ShellError, command
+from ..shell import ERROR, OK, OPD_COMMANDS, Arg, CommandInfo, Ctx, Shell, ShellError, command
 from ..tree import Tree
 
 
@@ -41,6 +41,13 @@ def _paths(ctx: Ctx, args: list[Arg]) -> tuple[list[str], int]:
     return out, status
 
 
+def _take_away(sh: Shell) -> int:
+    if sh.tree is not None:
+        sh.tree = None
+        sh.dm_note('tree', '')
+    return OK
+
+
 @command('OPD', 'OPEN_DIRECTORY', 'show a directory on top of the window, and open those in it')
 def cmd_opd(ctx: Ctx) -> int:
     p = parse(ctx, {'-OFF': 'flag'}, 'OPD [pathname ...] | -OFF')
@@ -48,10 +55,7 @@ def cmd_opd(ctx: Ctx) -> int:
     if not sh.under_dm:
         raise ShellError('not running under the IdaiOS Display Manager')
     if p.has('OFF'):
-        if sh.tree is not None:
-            sh.tree = None
-            sh.dm_note('tree', '')
-        return OK
+        return _take_away(sh)
     paths, status = _paths(ctx, p.rest) if p.rest else ([sh.cwd], OK)
     for path in paths:
         if path != names.NET_ROOT and not os.path.isdir(path):
@@ -65,12 +69,22 @@ def cmd_opd(ctx: Ctx) -> int:
     return status
 
 
+def cmd_quit(ctx: Ctx) -> int:
+    if ctx.args:
+        raise ShellError('takes nothing after it.  Usage: QUIT')
+    return _take_away(ctx.shell)
+
+
+# as at Mail> and Edfont>; at $ there is nothing to quit
+OPD_COMMANDS['QUIT'] = CommandInfo('QUIT', 'QUIT', cmd_quit)
+
+
 @command('CLD', 'CLOSE_DIRECTORY', 'close directories in the one on top of the window')
 def cmd_cld(ctx: Ctx) -> int:
     p = parse(ctx, {}, 'CLD pathname ...')
     tree = _tree(ctx)
     if not p.rest:
-        raise ShellError('needs a directory name.  OPD -OFF takes the whole directory away')
+        raise ShellError('needs a directory name.  QUIT takes the whole directory away')
     paths, status = _paths(ctx, p.rest)
     for path in paths:
         tree.close_directory(path)
