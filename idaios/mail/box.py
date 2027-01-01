@@ -128,21 +128,27 @@ class Box:
         (self.path / f'{number}.bak').unlink(missing_ok=True)
         self.seen(number)
 
+    def _state(self) -> tuple[int, dict]:
+        """The last number given, and the numbers of the latest messages by their IDs."""
+        try:
+            state = json.loads((self.path / '.state').read_text())
+            return int(state['last']), dict(state['got'])
+        except (OSError, ValueError, KeyError, TypeError):
+            return 0, {}
+
+    def next_number(self) -> int:
+        return max(self._state()[0], 0, *self.numbers()) + 1
+
     def file(self, item: dict) -> int:
         """Put a message in, and return its number.  One that is here already,
         because the answer to the first try got lost, is not put in twice."""
         self.make()
         with open(self.path / '.lock', 'w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            state_file = self.path / '.state'
-            try:
-                state = json.loads(state_file.read_text())
-                last, got = int(state['last']), dict(state['got'])
-            except (OSError, ValueError, KeyError, TypeError):
-                last, got = 0, {}
+            _, got = self._state()
             if item['id'] in got:
                 return got[item['id']]
-            number = max(last, 0, *self.numbers()) + 1
+            number = self.next_number()
             write_text(
                 str(self.path / str(number)),
                 f'From:     {getpass.getuser()}\n'
@@ -154,7 +160,8 @@ class Box:
             (self.new / str(number)).touch(mode=0o600)
             got[item['id']] = number
             write_text(
-                str(state_file), json.dumps({'last': number, 'got': dict(list(got.items())[-200:])})
+                str(self.path / '.state'),
+                json.dumps({'last': number, 'got': dict(list(got.items())[-200:])}),
             )
             return number
 
