@@ -11,6 +11,8 @@ Options
   -R   Copy over an existing target.
   -DU  [ext] Only copy files that are newer than the target's copy.
   -L   List what is copied.
+  -NKEEP  [ext] Don't keep the files that are replaced. Without this, RBAK
+       target -R brings them back, for 30 days.
 
 Examples
   $ cpt project project.save
@@ -20,5 +22,6 @@ Extensions to Aegis
   than a date you gave, and in CPF -DU meant delete when unlocked.
   -R differs too: in Aegis it deleted the old target tree first. Copying over
   it and leaving its other files alone, as -R does here, was -MS there.
+  Keeping the files that are replaced, and -NKEEP.
 
-See also: CPF, DLT, CMT, WBAK
+See also: CPF, DLT, CMT, WBAK, RBAK

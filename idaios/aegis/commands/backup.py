@@ -7,14 +7,16 @@ import re
 import secrets
 import shutil
 import time
+from collections.abc import Callable, Iterable
 
-from ...bak import BackupError, archive, nightly
+from ...bak import BackupError, archive, deleted, nightly
 from ...bak.restore import Restorer, from_tape, part_of, swap
 from ...bak.tape import Tape, is_tape
 from ...net import peers
-from .. import names
+from .. import names, wild
 from ..node import find_node, local_node
 from ..opts import parse
+from ..regex import AegisRegexError
 from ..shell import ERROR, OK, WARNING, Arg, Ctx, ShellError, command
 from .files import expand_all
 
@@ -91,6 +93,10 @@ def _listed(p) -> str:
 
 def _show_label(ctx: Ctx, label: dict) -> None:
     out = ctx.stdout.write
+    if 'item' in label:
+        item = label['item']
+        out(f'{_gone(item)} {_when(item.when)} by {item.by}.\n')
+        return
     out('Label:\n')
     if label['no']:
         out(f'   Number:   {label["no"]}\n')
@@ -339,23 +345,214 @@ def cmd_rbak(ctx: Ctx) -> int:
     p = parse(ctx, options, _RBAK)
     where = _one_of(p, _RBAK, 'FROM', 'STDIN', 'DEV')
     mode = _one_of(p, _RBAK, 'CR', 'R', 'MS', 'MD').lower() or 'cr'
-    targets = [(str(a), str(next((to for n, to in pairs if n is a), a))) for a in p.rest]
+    targets = [(a, str(next((to for n, to in pairs if n is a), a))) for a in p.rest]
     if p.has('ALL') == bool(targets) and not (p.has('INDEX') and not targets):
         raise ShellError(f'name what to restore, or say -ALL.  Usage: {_RBAK}')
-    if any(isinstance(a, Arg) and a.wild for a in p.rest):
-        raise ShellError(
-            'RBAK takes no wildcards: name the directory, or see what there is with -INDEX'
-        )
+    status = OK
     try:
+        if not where and not any(p.has(o) for o in ('ALL', 'F', 'FID', 'TID')):
+            status, targets, done = _from_deleted(ctx, p, mode, targets)
+            if done:
+                return status
+        if any(isinstance(a, Arg) and a.wild for a, _ in targets):
+            raise ShellError(
+                'nothing that was deleted matches, and from a backup RBAK takes no wildcards: '
+                'name the directory, or see what there is with -INDEX'
+            )
         if where in ('FROM', 'STDIN'):
             if any(p.has(o) for o in ('F', 'FID', 'TID', 'BEF')):
                 raise ShellError(
                     '-F, -FID and -BEF choose a backup on a tape, and this is a single one'
                 )
             return _from_file(ctx, p, mode, targets)
-        return _from_tape(ctx, p, mode, targets, _tape(ctx, p))
+        return max(status, _from_tape(ctx, p, mode, targets, _tape(ctx, p)))
     except BackupError as exc:
         raise ShellError(str(exc)) from None
+
+
+# What was deleted or replaced comes before any backup.
+def _from_deleted(ctx: Ctx, p, mode: str, targets: list) -> tuple[int, list, bool]:
+    """Restore or list what :mod:`idaios.bak.deleted` has.  Returns the status, what is left
+    for the tape, and whether that is nothing."""
+    # If the node with the home was off, it went to the home on this one.
+    homes = dict.fromkeys((names.home_to_use()[0], os.path.expanduser('~')))
+    stores = [deleted.Store(home) for home in homes]
+    before = _date(p.get('BEF')) if p.has('BEF') else None
+    kept = [
+        [item for item in store.items() if before is None or item.when < before] for store in stores
+    ]
+    targets = [t for target in targets for t in _matching(ctx, stores, kept, *target)]
+    if p.has('INDEX'):
+        return _list_deleted(ctx, stores, kept, targets)
+    left, status = [], OK
+    for typed, to in targets:
+        found = _newest(ctx, stores, kept, typed)
+        if found is None or _newer_on_tape(ctx, found[0], typed, before):
+            left.append((typed, to))
+            continue
+        status = max(status, _bring_back(ctx, p, mode, *found, to))
+    if left and not nightly.settings()['to']:
+        for typed, _ in left:
+            ctx.err(
+                f'"{typed}" - nothing of that name was deleted or replaced'
+                f'{_inside_it(ctx, stores, kept, typed)}, and there is no nightly backup (HELP BACKUP)'
+            )
+        return ERROR, [], True
+    return status, left, not left
+
+
+def _path(ctx: Ctx, typed: str) -> str:
+    """The path for a name, or '' if its node is off."""
+    try:
+        return ctx.path(typed).rstrip('/')
+    except names.NameError_:
+        return ''
+
+
+def _newest(ctx: Ctx, stores: list, kept: list, typed: str) -> tuple | None:
+    """The newest object of this name that was kept, its name and where it is."""
+    path, found = _path(ctx, typed), []
+    for store, items in zip(stores, kept):
+        # A file that was replaced by way of a link goes by its own name.
+        for name in dict.fromkeys(map(store.name, (path, os.path.realpath(path)))) if path else ():
+            if hit := deleted.find(items, name):
+                found.append((hit[0], name, hit[1]))
+    return max(found, key=lambda hit: hit[0].when, default=None)
+
+
+def _matching(ctx: Ctx, stores: list, kept: list, typed: Arg, to: str) -> list[tuple]:
+    """A wildcard in the last part of a name stands for what was deleted there."""
+    if not typed.wild:
+        return [(str(typed), to)]
+    folder, slash, leaf = typed.raw.rpartition('/')
+    try:
+        rule = re.compile(wild._component_regex(leaf), re.I if ctx.shell.ignore_case else 0)
+    except (AegisRegexError, re.error) as exc:
+        raise ShellError(f'"{typed}" - {exc}') from None
+    if wild.has_wildcards(folder) or leaf == '...':
+        return [(typed, to)]
+    if to != str(typed):
+        raise ShellError("-AS gives one object another name, so it doesn't go with a wildcard")
+    path, leaves = _path(ctx, wild.unescape(folder) + slash or '.'), set()
+    for store, items in zip(stores, kept):
+        top = store.name(os.path.join(path or '/', 'x'))[:-1]
+        for item in items:
+            name = item.name[len(top) :]
+            if item.name.startswith(top) and rule.fullmatch(name):
+                leaves.add(name)
+    found = [f'{wild.unescape(folder)}{slash}{name}' for name in sorted(leaves)]
+    return [(name, name) for name in found] or [(typed, to)]
+
+
+def _newer_on_tape(ctx: Ctx, item: deleted.Item, typed: str, before: float | None) -> bool:
+    """Was it there again when a later backup was made?"""
+    if (nightly.state().get('label') or {}).get('date', 0) <= item.when:
+        return False  # without a look at the tape, which may be on another node
+    try:
+        tape = nightly.tape()
+        for label in reversed(tape.labels()):
+            if label['date'] <= item.when:
+                break
+            if before is not None and label['date'] >= before:
+                continue
+            if _match(ctx, tape.index(label['no']), typed) is not None:
+                return True
+    except (BackupError, OSError):
+        pass  # out of reach now: what was kept here is the newest there is
+    return False
+
+
+def _bring_back(ctx: Ctx, p, mode: str, item: deleted.Item, name: str, place: str, to: str) -> int:
+    if item.part and name == item.name and mode == 'r':
+        mode = 'ms'  # only some of its files are here, and the others are to stay
+    troubles = []
+    saved = list(
+        archive.walk(name, place, lambda path: False, lambda n, exc: troubles.append((n, exc)))
+    )
+    if troubles:
+        raise BackupError(f'"{troubles[0][0]}" - {troubles[0][1].strerror.lower()}')
+    places = {id(entry): path for entry, path in saved}
+
+    def read(entries: list[dict]):
+        for entry in entries:
+            if entry['t'] != 'f':
+                yield entry, iter(())
+                continue
+            with open(places[id(entry)], 'rb') as f:
+                yield entry, archive.contents(f.read, entry)
+
+    return _go(ctx, p, mode, {'item': item}, [(name, to)], [e for e, _ in saved], read)
+
+
+def _gone(item: deleted.Item) -> str:
+    return 'Replaced' if item.replaced else 'Deleted'
+
+
+def _inside_it(ctx: Ctx, stores: list, kept: list, typed: str) -> str:
+    """Where to look, if files in this directory were deleted one by one."""
+    path = _path(ctx, typed)
+    for store, items in zip(stores, kept) if path else ():
+        if any(item.name.startswith(f'{store.name(path)}/') for item in items):
+            return f' (RBAK -INDEX {typed} lists what was in it)'
+    return ''
+
+
+def _list_deleted(ctx: Ctx, stores: list, kept: list, targets: list) -> tuple[int, list, bool]:
+    """-INDEX: all that was kept, or what was under each name."""
+    out, missing = ctx.stdout.write, []
+    on_tape = bool(nightly.settings()['to'])
+    for typed, to in targets or [('', '')]:
+        rows, path = [], typed and _path(ctx, typed)
+        for store, items in zip(stores, kept):
+            # "~" is the home where the account lives, and this may be the other one.
+            home = '~' if store is stores[0] else names.to_aegis(store.home)
+            names_ = {store.name(path), store.name(os.path.realpath(path))} if path else set()
+            for item in items:
+                if not typed or any(f'{item.name}/'.startswith(f'{n}/') for n in names_):
+                    rows.append((item, _at(home, item.name), item.place))
+                    continue
+                for name in names_:  # was it in a directory that went?
+                    if hit := deleted.find([item], name):
+                        rows.append((item, _at(home, name), hit[1]))
+        if rows:
+            _list_kept(ctx, sorted(rows, key=lambda row: row[0].when, reverse=True))
+            out('\n' if on_tape else '')
+        elif typed:
+            missing.append((typed, to))
+    if not on_tape:
+        for typed, _ in missing:
+            ctx.err(f'"{typed}" - nothing of that name was deleted or replaced')
+        if not targets and not any(kept):
+            out('Nothing was deleted or replaced, and there is no nightly backup (HELP BACKUP).\n')
+        return ERROR if missing else OK, [], True
+    try:
+        nightly.tape()
+    except BackupError as exc:
+        if missing or not any(kept):
+            raise
+        out(f'The nightly backup: {exc}\n')
+        return OK, [], True
+    return OK, targets, False
+
+
+def _at(home: str, name: str) -> str:
+    return home + name[1:] if name.startswith('~/') else name
+
+
+def _list_kept(ctx: Ctx, rows: list[tuple[deleted.Item, str, str]]) -> None:
+    out = ctx.stdout.write
+    out('Deleted or replaced      By              Size  Name\n')
+    for item, name, place in rows:
+        what, size = '', ''
+        if os.path.isdir(place) and not os.path.islink(place):
+            n = sum(len(files) for _, _, files in os.walk(place))
+            what = f'/  ({_count(n, "replaced file" if item.part else "file")})'
+        else:
+            size = str(os.lstat(place).st_size)
+        when = time.strftime('%Y/%m/%d %H:%M:%S', time.localtime(item.when))
+        out(
+            f'{when}  {"R" if item.replaced else "D"}  {item.by:<6} {size:>12}  {_plain(name)}{what}\n'
+        )
 
 
 def _wanted_names(ctx: Ctx, typed: str) -> set[str]:
@@ -372,7 +569,7 @@ def _wanted_names(ctx: Ctx, typed: str) -> set[str]:
     return found
 
 
-def _match(ctx: Ctx, entries: list[dict], typed: str) -> str | None:
+def _match(ctx: Ctx, entries: Iterable[dict], typed: str) -> str | None:
     """The name of what was typed, as these entries have it."""
     wanted = _wanted_names(ctx, typed)
     return next((e['n'] for e in entries if e['n'] in wanted), None)
@@ -471,6 +668,38 @@ def _restore_stream(ctx: Ctx, p, mode: str, targets: list, stream: archive.Strea
     return ERROR if missing else status
 
 
+class _Aside:
+    """What RBAK itself replaces is kept too, so that it can be had back."""
+
+    def __init__(self, ctx: Ctx, shown: Callable[[str], str]) -> None:
+        self.ctx, self.shown = ctx, shown
+        self.store = deleted.Store(names.home_to_use()[0])
+        self.parts: dict[str, deleted.Part] = {}
+
+    def put(self, new: str, dest: str, top: str) -> None:
+        """-MS: a file in the place of one that is there."""
+        part = None
+        if dest != top:
+            part = self.parts.setdefault(top, self.store.part(top, 'RBAK'))
+        try:
+            with self.store.replacing(dest, 'RBAK', new, part=part):
+                os.replace(new, dest)
+        except deleted.CannotKeep as exc:
+            self._say(dest, exc)
+            os.replace(new, dest)
+
+    def gone(self, old: str, dest: str) -> None:
+        """-R: what was ``dest`` has been moved to ``old``."""
+        try:
+            self.store.take(old, 'RBAK', name=self.store.name(dest), replaced=True)
+        except deleted.CannotKeep as exc:
+            self._say(dest, exc)
+            deleted.remove(old)
+
+    def _say(self, dest: str, why: Exception) -> None:
+        self.ctx.err(f'"{_plain(self.shown(dest))}" - what was there is not kept: {why}')
+
+
 def _go(ctx: Ctx, p, mode: str, label: dict, chosen: list, entries: list | None, read) -> int:
     """Restore or list the ``chosen`` pairs of a saved name and where it goes."""
     out, kinds = ctx.stdout.write, _listed(p)
@@ -505,13 +734,15 @@ def _go(ctx: Ctx, p, mode: str, label: dict, chosen: list, entries: list | None,
                 path = dest + path[len(new) :]
         return names.to_aegis(path)
 
+    aside = _Aside(ctx, shown)
     r = Restorer(
         'cr' if mode == 'r' else mode,
-        p.has('PDT'),
+        p.has('PDT') or 'item' in label,  # the same file again, and not a copy
         not p.has('DACL'),
         done,
         lambda why: ctx.err(_plain(why)),
         shown,
+        aside.put,
     )
     tops: dict[str, str] = {}
     for entry, data in read(entries):
@@ -539,7 +770,7 @@ def _go(ctx: Ctx, p, mode: str, label: dict, chosen: list, entries: list | None,
             elif os.path.lexists(new):
                 os.unlink(new)
         else:
-            swap(new, dest)
+            swap(new, dest, lambda old, dest=dest: aside.gone(old, dest))
     if beside and r.failed:
         raise ShellError('not all of it could be read, so nothing was replaced')
     out(

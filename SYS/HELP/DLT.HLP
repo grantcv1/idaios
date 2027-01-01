@@ -4,9 +4,12 @@ Delete a directory and everything in it.
 
   DLT pathname ... [options]
 
-There is no undo. DLT asks first when the name came from a wildcard, and
-refuses to delete your home directory, the root or the working
-directory.
+DLT asks first when the name came from a wildcard, and refuses to delete
+your home directory, the root or the working directory.
+
+[ext] RBAK and the same name bring the directory back, for 30 days. If it
+can't be kept that long, because it is on another disk and very large for
+instance, DLT says so and asks.
 
 Options
   -NQ  Never ask before acting.
@@ -15,8 +18,14 @@ Options
   -L   List everything as it is deleted.
   -LF  List deleted files.
   -LD  List deleted directories.
+  -NKEEP  [ext] Delete for good. RBAK can't bring it back.
 
 Examples
   $ dlt scratch
+  $ rbak scratch
+      Bring it back.
 
-See also: DLF, CRD
+Extensions to Aegis
+  Keeping what was deleted, and -NKEEP. In Aegis it was gone at once.
+
+See also: RBAK, DLF, CRD

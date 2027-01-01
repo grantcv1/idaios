@@ -290,7 +290,22 @@ $ «dlf ?*.old -nq -l»
 "c.txt.old" deleted.
 ```
 
-> **CAUTION:** What you delete with DLF or DLT is gone. There is no wastebasket to take it out of.
+### Getting Back What You Deleted {.ext}
+
+RBAK and the same name bring back what you deleted: x{} i{RBAK command} i{deleted files, getting back} i{files!getting back}
+
+```
+$ «dlf todo.txt»
+$ «rbak todo.txt»
+```
+
+It does the same for a file that you replaced, when you said -R to CPF, CPT or MVF. Since there is a file of that name, add `-r`. The one that is there now is kept in its turn, so the same command again puts that back. For a directory that you copied over with CPT, `rbak` with `-r` puts back the files that were replaced, and leaves the others alone.
+
+`rbak -index` lists what can come back, and `rbak -index todo.txt` each version of one file. What you deleted waits in `~/user_data/deleted`, in a directory for each day, and you can look there as in any other. After 30 days it goes by itself, or sooner if the disk is nearly full.
+
+To delete something for good, a password for instance, add `-nkeep`. i{NKEEP option}
+
+> **CAUTION:** Only what IdaiOS's own commands delete or replace is kept. What a Linux program deletes, `rm` for instance, is gone unless you have a backup. Chapter 6 tells you about backups.
 
 ### Seeing a Directory as a Tree {.ext}
 
@@ -380,6 +395,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * Directory types: -TYPE for CRD, `index.type`, the type `notes`, and pages that a script makes from the files in a directory. Aegis's types were for files, and each had a program, not a script or an icon.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
+* Keeping what DLF, DLT and DLL delete and what CPF, CPT and MVF replace, bringing it back with RBAK, and -NKEEP. In Aegis, what you deleted was gone, and RBAK read only tapes.
 * OPD with its prompt `OPD>`, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.

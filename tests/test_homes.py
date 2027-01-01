@@ -23,11 +23,11 @@ def write(top, name, text, when=OLD):
 
 
 def tree(top):
-    """What a home has, without what SYHDIR keeps there."""
+    """What a home has, without SYHDIR's own files and what it deleted."""
     return {
         str(p.relative_to(top)): os.readlink(p) if p.is_symlink() else p.read_text()
         for p in top.rglob('*')
-        if (p.is_symlink() or p.is_file()) and 'syhdir' not in p.parts
+        if (p.is_symlink() or p.is_file()) and not {'syhdir', 'deleted'} & {*p.parts}
     }
 
 
@@ -363,3 +363,20 @@ def test_the_node_has_to_be_named_once_if_there_are_several(two, tmp_path):
     two.run('syhdir //node_9e00')
     assert '//node_9e00' in two.run()
     assert 'no such node' in two.run('syhdir //node_7ffa')
+
+
+def test_what_it_deletes_or_replaces_can_be_brought_back(two):
+    write(two.here, 'plan', 'old')
+    write(two.here, 'gone', 'x')
+    write(two.there, 'mine', 'old')
+    two.run()
+    (two.here / 'gone').unlink()
+    write(two.here, 'plan', 'newer', OLD + 50)
+    write(two.there, 'mine', 'newer', OLD + 50)
+    two.run()
+    assert not (two.there / 'gone').exists()
+    (day,) = (two.there / 'user_data/deleted').iterdir()
+    assert (day / 'gone').read_text() == 'x' and (day / 'plan').read_text() == 'old'
+    two.sh(f'rbak {two.here}/mine -r')
+    assert (two.here / 'mine').read_text() == 'old'
+    assert 'user_data/deleted' not in two.run('syhdir -l')

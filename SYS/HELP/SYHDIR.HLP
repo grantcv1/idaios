@@ -27,6 +27,9 @@ The first time it can't know whether a file was deleted on one node or is
 new on the other. So it deletes nothing, and copies both ways. It does the
 same if one of the homes was emptied or its disk replaced.
 
+What it deletes or replaces is kept for 30 days on the node where it was.
+RBAK, typed there, brings it back.
+
 Options
   -L    List every name, not just ten of each kind.
   -NQ   Don't ask. It still doesn't go on by itself if more than half of

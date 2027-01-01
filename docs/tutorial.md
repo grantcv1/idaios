@@ -302,7 +302,13 @@ $ dlf ?*.old
 ```
 
 You described the files and didn't name them, so it asks about each. Type `y` for the first. Then type `g`,
-for "go ahead", and it does the rest. There is no wastebasket, so what you delete is gone.
+for "go ahead", and it does the rest. Did you need one of them after all? Name it to RBAK, and it is back:
+
+```
+$ rbak party.tape.old
+```
+
+That works for 30 days *(extension)*. On an Apollo, what you deleted was gone.
 
 To save your fingers, type the beginning of a name and press TAB:
 

@@ -8,7 +8,6 @@ is whole.
 from __future__ import annotations
 
 import os
-import shutil
 import stat
 from collections.abc import Callable, Iterable, Iterator
 
@@ -78,9 +77,11 @@ class Restorer:
         done: Callable[[dict, str], None],
         err: Callable[[str], None],
         show: Callable[[str], str],
+        instead: Callable[[str, str, str], None] = lambda new, dest, top: os.replace(new, dest),
     ) -> None:
         self.mode, self.dates, self.rights = mode, dates, rights
         self.done, self.err, self.show = done, err, show
+        self.instead = instead  # puts a restored file in the place of the one on disk
         self.closed: set[str] = set()  # directories that are not to be gone into
         self.made: list[tuple[str, dict]] = []  # their rights and dates come last
         self.restored = self.kept = self.failed = 0
@@ -126,7 +127,7 @@ class Restorer:
                 raise BackupError(
                     f'"{self.show(dest)}" - a directory is there now: move it away first'
                 )
-            self._write(entry, dest, data)
+            self._write(entry, dest, top, data)
         self.restored += 1
         self.done(entry, dest)
 
@@ -151,7 +152,7 @@ class Restorer:
                 f'"{self.show(dest)}" - already exists.  -R replaces it, -AS gives the restored one another name'
             )
 
-    def _write(self, entry: dict, dest: str, data: Iterator[bytes]) -> None:
+    def _write(self, entry: dict, dest: str, top: str, data: Iterator[bytes]) -> None:
         new = os.path.join(os.path.dirname(dest), f'.{os.path.basename(dest)[:200]}.rbak-new')
         if os.path.lexists(new):
             os.unlink(new)
@@ -163,7 +164,7 @@ class Restorer:
                     for piece in data:
                         f.write(piece)
                 self._finish(new, entry)
-            os.replace(new, dest)
+            self.instead(new, dest, top)
         except BaseException:
             if os.path.lexists(new):
                 os.unlink(new)
@@ -190,8 +191,9 @@ class Restorer:
         self.made.clear()
 
 
-def swap(new: str, dest: str) -> None:
-    """Put ``new`` in the place of ``dest``, which goes only when that has worked."""
+def swap(new: str, dest: str, gone: Callable[[str], None]) -> None:
+    """Put ``new`` in the place of ``dest``.  Only when that has worked is ``gone`` told where
+    the old one is now."""
     old = f'{new}.old'
     os.rename(dest, old)
     try:
@@ -199,7 +201,4 @@ def swap(new: str, dest: str) -> None:
     except OSError:
         os.rename(old, dest)
         raise
-    if os.path.isdir(old) and not os.path.islink(old):
-        shutil.rmtree(old)
-    else:
-        os.unlink(old)
+    gone(old)

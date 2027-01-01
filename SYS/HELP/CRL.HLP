@@ -20,6 +20,7 @@ WEB).
 
 Options
   -R  Replace a link that already exists.
+  -NKEEP  [ext] With -R, don't keep the old one for RBAK.
 
 Examples
   $ crl proj ~/work/idaios
@@ -28,5 +29,6 @@ Examples
 
 Extensions to Aegis
   Links to web addresses, and file: addresses.
+  Keeping what -R replaces, and -NKEEP.
 
 See also: DLL, CPL, LD, LINKS, WEB

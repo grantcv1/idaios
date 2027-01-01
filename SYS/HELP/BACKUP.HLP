@@ -38,8 +38,9 @@ If the node is off or away at that time
 
 What is not saved
   Directories named .cache, those that a program has marked as a cache
-  with a file called CACHEDIR.TAG, the desktop's wastebasket, what you
-  named with -SKIP, and what WBAK always leaves out.
+  with a file called CACHEDIR.TAG, the desktop's wastebasket, what was
+  deleted and waits in ~/user_data/deleted, what you named with -SKIP, and
+  what WBAK always leaves out.
   Files of a program that is running, such as a database, may be saved
   half changed.
   Only your home is saved, not the machine: programs that you installed

@@ -1,24 +1,49 @@
 RBAK (READ_BACKUP)                                          IdaiOS help
 
-Bring files back from a backup, or list what is in it.
+Bring back what was deleted or replaced, or what is in a backup.
 
   RBAK pathname [-AS pathname] ... [options]
   RBAK -ALL [options]
   RBAK -INDEX [pathname] [options]
 
-You name the file or directory that you want back. RBAK takes it from the
-newest backup that has it, so it finds a file that you deleted last week.
+You name the file or directory that you want back. RBAK takes the newest
+there is: what you deleted or replaced in the last 30 days, or the newest
+backup that has it.
+
+What you deleted or replaced [ext]
+  What DLF, DLT and DLL delete is kept for 30 days, and so is what CPF, CPT,
+  MVF, CPL and CRL replace with -R, what SYHDIR deletes or replaces, and what
+  RBAK -R replaces. You need no backup for it.
+    $ dlf notes/plan             deleted by mistake
+    $ rbak notes/plan            and back
+    $ cpt review /share -r       copied over the files of other people
+    $ rbak /share/review -r      puts theirs back, and deletes none
+    $ rbak src/?*.c              all that was deleted there and matches
+  It waits in ~/user_data/deleted, in a directory for each day. These are
+  plain files: look at them, and copy them out with CPF if you like. To
+  delete for good, say -NKEEP to DLF and the others, or delete from there:
+    $ dlt ~/user_data/deleted    all of it
+  Each day's directory goes by itself after 30 days. If the disk gets nearly
+  full the oldest go sooner, but not today's and yesterday's.
+  From another disk or another node it has to be copied to your home. If it
+  is too large for that, more than 1 GB, or 100 MB over the network, or if
+  there is no room, you are asked. With -NQ you are only told.
+  Not kept: what Linux programs delete or write over, such as rm and VS
+  Code. For that, and for a disk that fails, you need BACKUP.
 
 Where from
   -DEV folder  [ext] The folder that is the tape.
   -FROM file   A single backup that WBAK -TO wrote.
   -STDIN       Standard input.
-  Without any of these it is the tape of the nightly backup (see BACKUP).
+  Without any of these, and without -F or -FID, it is what was deleted or
+  replaced, and then the tape of the nightly backup (see BACKUP).
 
 Which backup on the tape
   -F n         Number n.
   -FID id      The newest with this name. -TID is the same.
-  -BEF date    [ext] The newest made before then, such as 26/12/24.
+  -BEF date    [ext] The newest made before then, such as 26/12/24. Of
+               what was deleted or replaced, the newest that went before
+               then.
 
 If it is on disk already
   -CR          Leave it as it is, and say so. You get this if you don't
@@ -33,15 +58,18 @@ If it is on disk already
 
 Looking
   -INDEX       Restore nothing, and list instead:
-    RBAK -INDEX            [ext] the backups on the tape
-    RBAK -INDEX file       [ext] each version of a file that was saved
-    RBAK -INDEX directory  what the newest backup has of it
+    RBAK -INDEX            [ext] what was deleted (D) or replaced (R), and
+                           the backups on the tape
+    RBAK -INDEX file       [ext] each version of a file that there is
+    RBAK -INDEX directory  what was deleted in it, and what the newest
+                           backup has of it
     RBAK -INDEX -F 12      all that is in number 12
   -L, -LF, -LD, -LL list what is restored: all, files, directories, links.
   -NSLA        Don't show the label.
 
 Options
-  -PDT         Give files the date they had. Without it they have today's.
+  -PDT         Give files the date they had. Without it they have today's,
+               except what was deleted or replaced, which has its own.
   -DACL        Give files the rights that new files get. Without it, or
                with -SACL, they have the rights that they had.
 
@@ -66,6 +94,8 @@ A file is replaced only when the saved one has been read whole and is
 sound. If part of a directory can't be read, -R leaves the old one there.
 
 Extensions to Aegis
+  Bringing back what was deleted or replaced, also by a wildcard. In Aegis
+  RBAK read tapes only, and what was deleted since the last one was gone.
   -DEV with a folder, -BEF, and choosing a backup by itself. In Aegis you
   gave the number or the ID, and an incremental backup held only what it
   had saved, so you restored the full one and then each later one.
@@ -77,4 +107,4 @@ Extensions to Aegis
   had to be the one that was given to WBAK.
   -TID is from the 1988 manual.
 
-See also: WBAK, BACKUP, CHHDIR
+See also: DLF, DLT, WBAK, BACKUP, CHHDIR

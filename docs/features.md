@@ -233,6 +233,14 @@ seen; its 1988 index lists a mail command. The options, the numbered files, draf
 sign for unread mail are extensions, and so is the whole mail window: that index says Apollo's mail had
 menus too, but we haven't seen them. `HELP MAIL` has the details.
 
+## What you deleted or replaced
+
+`rbak ~/notes/plan` brings back a file that `dlf` or `dlt` deleted, or one that `cpf`, `cpt` or `mvf`
+replaced with `-r`, for 30 days (extension). There is no bin on the screen and nothing to empty: it waits
+in `~/user_data/deleted`, a plain directory for each day, and goes by itself. `rbak -index` lists what can
+come back, and `-nkeep` deletes for good. What Linux programs such as `rm` delete isn't kept. In Aegis,
+RBAK read only backups.
+
 ## Backups
 
 `backup -on` (extension) has your home saved every night to another node, in full once a week and only

@@ -8,6 +8,7 @@ import os
 import stat
 from collections.abc import Callable
 
+from ..bak.deleted import CannotKeep, Store
 from . import OWN, Home, Thing, check
 from .history import note
 from .look import now
@@ -28,6 +29,8 @@ class Carrier:
     def __init__(self, plan: Plan, done: Callable, trouble: Callable) -> None:
         self.p, self.homes = plan, plan.homes
         self.done, self.trouble = done, trouble
+        #: What is deleted or replaced stays on its own node, for RBAK there.
+        self.kept = [Store(home.top) for home in self.homes]
 
     def run(self) -> None:
         # Nothing is deleted before everything is copied.
@@ -44,7 +47,10 @@ class Carrier:
 
     def _try(self, rel: str, do: Callable, *args) -> None:
         try:
-            do(rel, *args)
+            try:
+                do(rel, *args)
+            except CannotKeep as exc:
+                raise OSError(0, f"can't be kept for RBAK, so it was left: {exc}") from None
         except OSError as exc:
             if not isinstance(exc, Changed):
                 check(self.homes, exc)
@@ -83,7 +89,7 @@ class Carrier:
         home = self.homes[side]
         self._check(home, rel, home.things[rel])
         self._check(self.homes[1 - side], rel, None)
-        os.unlink(home.at(rel))
+        self.kept[side].take(home.at(rel), 'SYHDIR')
         self.done()
 
     def _keep_both(self, rel: str, newer: int, name: str) -> None:
@@ -115,7 +121,8 @@ class Carrier:
             os.symlink(thing.text, part)
         else:
             print_ = _copy_file(home.at(rel), part, thing)
-        put(part, to.at(rel), new=before is None)
+        with self.kept[1 - src].replacing(to.at(rel), 'SYHDIR'):
+            put(part, to.at(rel), new=before is None)
         there = now(to, rel)
         if there is not None:
             pair = [(home, thing), (to, there)]
