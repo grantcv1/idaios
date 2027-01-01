@@ -4,6 +4,7 @@ import getpass
 import json
 import os
 import threading
+import time
 
 import pytest
 from records import record
@@ -57,6 +58,10 @@ def far(tmp_path, monkeypatch):
     mount._said.clear()
     yield f
     f.answers.set()
+    # Nobody's answer is for the next test, not even that for a command which Ctrl+Q has left
+    end = time.monotonic() + 10
+    while (mount._waiting or mount._asking) and time.monotonic() < end:
+        time.sleep(0.01)
     for t in threading.enumerate():
-        if t.name in ('question', 'last write'):  # its answer is not for the next test
+        if t.name in ('question', 'last write'):
             t.join()
