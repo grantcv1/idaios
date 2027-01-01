@@ -21,7 +21,7 @@ else than they did in Aegis.
 * **Aegis names**: `//node_7ffa/path`, `~`, `\` for the parent directory,
   `/SYS` for IdaiOS's own files, wildcards (`?` `%` `*` `[ ]` `...`), name
   groups `(a b c)` and derived names (`=` and `@1`).
-* **About 75 commands**, including `LD`, `WD`, `ND`, `CATF`, `CPF`, `CPT`,
+* **More than 100 commands**, over 80 of them Aegis's, including `LD`, `WD`, `ND`, `CATF`, `CPF`, `CPT`,
   `MVF`, `CHN`, `CRD`, `CRF`, `CRL`, `DLF`, `DLT`, `DLL`, `FPAT`, `CHPAT`, `ED`, `EDSTR`,
   `PST`, `SIGP`, `LLKOB`, `ULKOB`, `MTVOL`, `SALVOL`, `DATE`, `LVOLFS`, `ACL`, `HELP`, the variable and
   flag built-ins, and `XDMC` to give the DM a command. As in Aegis, the shell works on files, programs and nodes and the DM on the screen, and each command has one place; a DM command typed at `$` is told so (extension). Command names
@@ -38,7 +38,7 @@ else than they did in Aegis.
   as plain text (extension; `help docker`), and `man` itself prints straight into the pad.
   `install.sh` puts man pages back on minimized Ubuntu Server images.
 * **The IdaiOS screen** (`dm`): windows over a black desktop, with
-  the DM strip along the bottom (`Command:`, DM output, messages), in the X11
+  the DM strip along the bottom (the IdaiOS symbol (extension), `Command:`, bells, DM output), in the X11
   misc-fixed 7x13 font (6x10 on screens 768 pixels high or less). Color and
   monochrome looks. `Please log in:` at start, `LO` back to it, `SHUT` out to
   Linux (extension; in Aegis it shut the node down), `SHUT -POWEROFF` (extension)

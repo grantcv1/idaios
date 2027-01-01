@@ -14,7 +14,8 @@ window.
 Each window on the screen is a shell (its transcript, with an input pad
 below) or a pad on a file. Windows overlap, and an icon is a window put
 away for now. The DM line along the bottom takes DM commands; F1 (CMD)
-goes there and Esc comes back.
+goes there and Esc comes back. A click on the IdaiOS symbol at its left end
+brings up a menu of your links [ext] (HELP LINKS).
 
 HELP DM_KEYS lists the keys (Shift+F12 shows it). HELP DM_WINDOWS is about
 windows and icons, and HELP DM_EDIT about pads, editing and searching.
@@ -67,8 +68,8 @@ Return after each. SHUT does nothing before you log in.
 
 Extensions to Aegis
   Starting the DM by typing dm, and all its options. ASIDE, SCALE, FONT,
-  BORROW and SHUT -POWEROFF; one DM for a panel and a monitor; pads rescued
-  after a crash.
+  BORROW and SHUT -POWEROFF; the symbol and its menu; one DM for a panel and a
+  monitor; pads rescued after a crash.
 
-See also: DM_COMMANDS, DM_KEYS, DM_WINDOWS, DM_EDIT, ASIDE, BORROW, CE, CV, FONT,
-          LO, SCALE, SHUT, VERSION
+See also: DM_COMMANDS, DM_KEYS, DM_WINDOWS, DM_EDIT, ASIDE, BORROW, CE, CV,
+          FONT, LINKS, LO, SCALE, SHUT, VERSION

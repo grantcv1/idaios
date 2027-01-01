@@ -105,10 +105,10 @@ Mouse
 Changing a key: KD name commands KE on the DM line. KD name shows it, and
 KD name KE takes it away. Names are the legends above (COPY, READ) or the
 Apollo's key names: ^P is Ctrl+P, F1 to F8 are Ctrl+F1 to Ctrl+F8 and are
-free for you (in the mail window they are its boxes). In a definition & asks for input, and @@ stands for @. Yours
-are kept in ~/user_data/key_defs; the standard ones are in
-/SYS/DM/STD_KEYS. A file ~/user_data/startup_dm holds DM commands to run
-each time you log in, and CMDF name runs any file of them.
+free for you (in the mail window they are its boxes). In a definition & asks
+for input, and @@ stands for @. Yours are kept in ~/user_data/key_defs; the
+standard ones are in /SYS/DM/STD_KEYS. A file ~/user_data/startup_dm holds DM
+commands to run each time you log in, and CMDF name runs any file of them.
 
   Command: kd F1 es 'ld -a'; en ke
 

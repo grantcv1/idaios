@@ -82,11 +82,11 @@ Examples
 Extensions to Aegis
   Aegis had EDFONT in 1987 too, with a font and a character after it. The
   commands and menus here are those of Domain/OS SR10.4.1, after its manual
-  page. Ours are the icons of types, SAVE, CUT, PASTE, OPEN -NEW, more than two points in LINE and
-  one in PIXEL, and the command in the transcript for each move of the mouse.
-  That is after Mentor Graphics' programs on the Apollo. The page doesn't say
-  where Apollo counted from, which way ROTATE turned, or whether a pattern had
-  a line around it.
+  page. Ours are the icons of types, SAVE, CUT, PASTE, OPEN -NEW, more than
+  two points in LINE and one in PIXEL, and the command in the transcript for
+  each move of the mouse. That is after Mentor Graphics' programs on the
+  Apollo. The page doesn't say where Apollo counted from, which way ROTATE
+  turned, or whether a pattern had a line around it.
   Apollo's also had SET for the sizes and spacing of a font, and read its own
   formats. This one keeps sizes and spacing as they are, and reads only BDF
   and the icons of types.

@@ -11,11 +11,12 @@ A link to something in a home, such as ~/work, is kept as
 /user/grant/work. It names no node, so it still leads there when CHHDIR
 moves the home. Type a // name to tie a link to one node.
 
-[ext] The resolution may be a web address too, with https:// or www. CV (READ, F9) and BROWSE on
-the link show the page, and so does the right mouse button on its name. An
-address with ; & @ or ' in it goes in quotes. A directory of such links
-keeps the pages that you want to find again: HELP LINKS. An address that
-begins with file: is taken as the pathname in it (HELP WEB).
+[ext] The resolution may be a web address too, with https:// or www. CV
+(READ, F9) and BROWSE on the link show the page, and so does the right mouse
+button on its name. An address with ; & @ or ' in it goes in quotes. A
+directory of such links keeps the pages that you want to find again: HELP
+LINKS. An address that begins with file: is taken as the pathname in it (HELP
+WEB).
 
 Options
   -R  Replace a link that already exists.

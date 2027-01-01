@@ -57,7 +57,7 @@ The numbers in the figure are explained here.
 | **2** | The **transcript pad** keeps everything the shell has said, and everything you typed. You can go back in it as far as you like. i{transcript pad} |
 | **3** | The **input pad** is where you type to the shell. The `$` is its prompt. i{input pad} |
 | **4** | The **cursor**, a blue block that flashes, shows where your typing goes. There is only one on the whole screen. |
-| **5** | The **DM input window** has the prompt `Command:`. You type commands to the Display Manager here. i{DM input window} |
+| **5** | The **DM input window** has the prompt `Command:`. You type commands to the Display Manager here. To its left is the symbol of IdaiOS, a mountain. Click it for a menu of links, which Chapter 2 describes. x{} i{DM input window} i{symbol of IdaiOS} |
 | **6** | The **alarm window** shows two bells when a program has written something in a window that you can't fully see. i{alarm window} |
 | **7** | The **DM output window** shows what the Display Manager has to say. Just after you log in, it welcomes you. When it is quiet, small pictures show the Wi-Fi, Bluetooth, the battery and the time, and a mailbox if you have mail. x{} i{DM output window} |
 
@@ -287,6 +287,7 @@ You can now log in and out, give commands to the shell and the Display Manager, 
 * The function keys F1 to F12 as the DM keys, the numeric keypad on the left, ESC, PGUP, PGDN and CTRL/TAB. The commands behind them are Aegis's.
 * The key card on the screen while you hold down CTRL or SHIFT, and SHIFT/F6 to have it stay. Apollo's key cards were made of paper.
 * Typing DM to start the Display Manager, and SHUT returning to Linux. In Aegis, SHUT shut the whole node down. SHUT -POWEROFF does that here.
+* The symbol of IdaiOS at the left of the bottom line, and its menu.
 * The pictures of Wi-Fi, Bluetooth, battery and time, and of a mailbox.
 * CTRL/up arrow, CTRL/down arrow and SHIFT/F8 to bring back earlier lines. The Aegis shell kept no list of them; k{AGAIN} was the way to use a line again. John Yates, who worked at Apollo, remembers keys that people made for themselves to bring back a command with its output.
 * A shell's window closing when the shell ends. In Aegis it stayed until you closed it.
