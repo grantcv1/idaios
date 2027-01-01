@@ -475,16 +475,24 @@ def test_a_drawing_stays_white_where_its_lines_would_not_be_seen(start, tmp_path
 
 
 @needs_cmark
-def test_documents_can_be_on_white_paper_for_comparison(start, tmp_path, monkeypatch):
-    monkeypatch.setenv('IDAIOS_PAPER', 'white')
+def test_paper_puts_documents_on_white_and_back(start, tmp_path):
     d = start()
     shell = d.dm.cur
     drawing(tmp_path / 'a.png', (3000, 900))
     (tmp_path / 'a.md').write_text('![a](a.png)\n')
     d.cmd('cv ~/a.md')
     win = reading(d)
-    assert d.dm.colors_of(win)[1] == (255, 255, 255) != d.dm.colors_of(shell)[1]
-    assert set(colors_at(d, win, *((x, 10) for x in range(100, 300)))) == {(255, 255, 255)}
+    points = [(x, 10) for x in range(100, 300)]
+    pad = d.dm.colors_of(win)[1]
+    for line, paper in (('paper', (255, 255, 255)), ('paper', pad), ('paper -on', (255, 255, 255))):
+        d.cmd(line)
+        assert set(colors_at(d, win, *points)) == {paper}
+        assert d.dm.colors_of(shell)[1] != (255, 255, 255)
+    d.cmd('paper -white')
+    assert 'PAPER -ON or PAPER -OFF' in d.dm.dm_output
+    assert start().dm.white_paper  # it is remembered
+    d.cmd('mono; inv -off')
+    assert d.dm.colors_of(win)[1] == (0, 0, 0)
 
 
 @needs_cmark

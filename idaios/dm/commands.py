@@ -72,7 +72,7 @@ def _seconds(word: str) -> str:
 
 
 def _on_or_off(cmd: Command, now: bool) -> bool:
-    """What MONO, INV and BGC take.  Alone they change from one to the other."""
+    """What MONO, INV, BGC and PAPER take.  Alone they change from one to the other."""
     if cmd.args or cmd.options not in ([], ['-ON'], ['-OFF']):
         raise DMError(f'say {cmd.name}, {cmd.name} -ON or {cmd.name} -OFF')
     return cmd.options == ['-ON'] if cmd.options else not now
@@ -1936,6 +1936,13 @@ class Commands:
         self.bgc = _on_or_off(cmd, self.bgc)
         self.take_colors()
         self.dm_output = ''
+
+    def cmd_paper(self, cmd: Command) -> None:
+        """PAPER [-ON|-OFF]: documents on white paper, or on the color of their pad."""
+        self.white_paper = _on_or_off(cmd, self.white_paper)
+        settings.save(paper='white' if self.white_paper else 'pad')
+        now = 'white paper' if self.white_paper else "the pad's color"
+        self.dm_output = f'Documents are on {now}' + ('' if not self.mono else ' after MONO -OFF')
 
     def needs_mono(self, name: str) -> None:
         if not self.mono:

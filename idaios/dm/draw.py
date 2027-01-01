@@ -13,7 +13,7 @@ import pygame.freetype
 
 from . import editpad, iconfont, mark, status
 from .calcwin import CalcWindow
-from .formatted import FormattedWindow, white_paper
+from .formatted import FormattedWindow
 from .look import BELL, CURSOR_OFF, CURSOR_ON, WHITE
 from .mailwin import MailWindow
 from .pictures import (
@@ -122,7 +122,7 @@ class Drawing:
     def colors_of(self, win: Window) -> tuple[tuple, tuple]:
         """The border and legend colour of a window, and its pad's."""
         border, pad = self.pal.windows[win.color % len(self.pal.windows)]
-        if isinstance(win, FormattedWindow) and not self.mono and white_paper():
+        if isinstance(win, FormattedWindow) and self.white_paper and not self.mono:
             pad = WHITE
         return border, pad
 

@@ -160,6 +160,7 @@ i{commands!lists of}
 | `env` *name* [*value*] | Shows a variable, or sets it for the shells to come |
 | `mono` [`-on`] [`-off`] | Black and white, or colors |
 | `inv`, `bgc` [`-on`] [`-off`] | After `mono`: windows white on black; the desktop grey |
+| `paper` [`-on`] [`-off`] x{} | Documents and web pages on white paper, or on the color of the pad |
 | `lo` | Logs off |
 | `shut` | Leaves IdaiOS |
 | `aside` x{}, `calc` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |

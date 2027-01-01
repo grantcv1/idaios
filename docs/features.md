@@ -59,7 +59,8 @@ Everything is a pad, and the same keys work in all of them:
 * **Markdown, AsciiDoc and HTML, formatted** (extension): READ and `cv` show `.md`, `.adoc` and `.html` files with
   their headings, lists, tables, links and pictures. A click or Return follows a link. EDIT, the right mouse button and
   Shift+F9 open the text; with both windows open, SAVE brings the formatted one up to date.
-  A drawing made for a white page takes on the color of the pad (extension), on web pages too; photos stay as they are. `HELP MARKDOWN` has the rest.
+  A drawing made for a white page takes on the color of the pad (extension), on web pages too; photos stay as they are.
+  `paper` on the DM line (extension) puts documents and web pages on white paper instead, and back. `HELP MARKDOWN` has the rest.
 
   ![A Markdown file, formatted and as text](formatted.png)
 

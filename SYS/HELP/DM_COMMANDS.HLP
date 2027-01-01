@@ -251,6 +251,10 @@ Keys, files of commands and the rest
   BGC [-ON | -OFF]
       After MONO: the desktop grey (-ON), or black (-OFF, as it starts; in
       Aegis it started grey). Alone it changes from one to the other.
+  PAPER [-ON | -OFF]
+      [ext] Documents and web pages on white paper (-ON), or on the color
+      of their pad (-OFF, as it starts). Alone it changes from one to the
+      other, for the windows that are open too. IdaiOS remembers it.
   RS
       Draw the screen again. Key: Ctrl+F.
   LO [-F]
@@ -291,8 +295,8 @@ Keys, files of commands and the rest
 
 Extensions to Aegis
   REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, STATUS, SAVER,
-  LINKS, LINK, KEYCARD, WSAVE, ASIDE, BORROW, BACK, BROWSE, GRAPHICS, ICON
-  -R, ZOOM, TURN, XD -HERE, CP -WD and CPO -WD, other programs' text in
+  LINKS, LINK, KEYCARD, PAPER, WSAVE, ASIDE, BORROW, BACK, BROWSE,
+  GRAPHICS, ICON -R, ZOOM, TURN, XD -HERE, CP -WD and CPO -WD, other programs' text in
   XC, XD and XP, XI's PNG files, other programs pasting them, and XI of a
   part of the screen (Aegis's wrote a GMF file, also without -F), SHUT
   -POWEROFF, and what CPO says of a program that failed.

@@ -22,6 +22,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | LINKS, LINK | A window or a menu with the links you use most, and making one |
 | NETMAP | Draws a map of the nodes and their containers |
 | OPD, CLD, SEL, UNSEL | Show a directory at the top of a shell's window, open and close directories in it, and select names. The mouse types them. |
+| PAPER | Puts documents and web pages on white paper, or on the color of the pad |
 | SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
 | SCALE | Makes the text larger or smaller |
 | STATUS | Controls the pictures at the lower right |

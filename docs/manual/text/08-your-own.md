@@ -200,6 +200,8 @@ The DM command MONO turns the whole screen black and white, and back. That lasts
 
 Two more DM commands go with it. INV shows the windows white on black, and BGC makes the desktop grey. Give either again to go back. i{INV command} i{BGC command}
 
+PAPER x{} puts documents and web pages on white paper, and back. The system remembers this one too. i{PAPER command}
+
 ## Setting Up the Key Card {.ext}
 
 The key card shows when you hold CTRL or SHIFT. x{} KEYCARD changes that, on the DM line: i{KEYCARD command} i{key card!setting up}
@@ -240,6 +242,6 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 * In EDFONT, the commands in the transcript for what the mouse does, SAVE, CUT, PASTE, your own icons over the standard ones, BDF as the format, and the icons of directory types. The rest follows the manual of 1988, because the one of 1987 doesn't describe the menus.
 * CTRL/E for the transcript alone, and k{RETURN} to bring the rest back.
 * KEYCARD, and SHIFT/F6 for it.
-* SCALE, FONT, STATUS and SAVER, and that SCRTO's setting is remembered.
+* SCALE, FONT, STATUS, SAVER and PAPER, and that SCRTO's setting is remembered.
 
 The `sh/login` file is not in the 1987 manuals. It came with SR10, in 1988.

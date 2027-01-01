@@ -66,4 +66,4 @@
 0.75 The manual, the keys and the help pages are in the menu of links from the start (HELP LINKS)
 0.77 The prompt is OPD> while a shell shows a directory, and $ when it doesn't (HELP OPD)
 0.78 CPSCR puts the picture of the screen in the paste buffer too, for other programs to paste; XI does it with a window or a marked part (HELP CPSCR)
-0.80 In a document, drawings made for a white page take on the color of the pad; photos stay as they are (HELP MARKDOWN)
+0.80 In a document, drawings made for a white page take on the color of the pad; PAPER puts documents on white paper (HELP MARKDOWN)

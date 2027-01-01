@@ -111,6 +111,7 @@ class DisplayManager(
         # own and present() puts it on the real one.
         self.rotation = rotation % 360
         self.mono_at_login = mono
+        self.white_paper = settings.white_paper()
         self.usual_colors()
         self.env: dict[str, str] = {}  # what ENV has set, for the shells to come
         self.font_setting = font_name
@@ -485,6 +486,7 @@ class DisplayManager(
         kept = settings.load()
         self.status.on = kept.get('status') != 'off'
         self.status.hours = 24 if kept.get('hours') == '24' else 12
+        self.white_paper = settings.white_paper()
         self.card.load()
         own = os.path.expanduser('~/user_data/startup_dm')
         self.preset_env(own)
