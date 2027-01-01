@@ -24,7 +24,7 @@ from .mark import NAME
 MOST = 1000  # names to read, in all directories together
 DEEPEST = 6
 #: What to read before anything else.
-FIRST = str(SYS_DIR / 'LINKS' / 'Documentation' / 'Getting Started')
+FIRST = [str(SYS_DIR / 'LINKS' / 'Documentation' / n) for n in ('Tutorial', 'Getting Started')]
 LONGEST = 40  # letters of a name
 
 PAGE = (
@@ -129,12 +129,16 @@ def icon_for(path: str) -> tuple[str, ...]:
     return DIRECTORY if not names.leads_away(path) and os.path.isdir(path) else FILE
 
 
+def _place(e: os.DirEntry) -> tuple[int, str]:
+    return FIRST.index(e.path) if e.path in FIRST else len(FIRST), e.name.lower()
+
+
 def read(path: str, name: str, left: list[int], depth: int = 1) -> list[Item]:
     """A directory of links: the directories in it, and then the rest."""
     folders, others = [], []
     with os.scandir(path) as entries:
         shown = [e for e in entries if e.name[0] != '.']
-    found = sorted(shown, key=lambda e: (e.path != FIRST, e.name.lower()))
+    found = sorted(shown, key=_place)
     for e in found:
         if not left[0] or not e.name.isprintable():
             continue

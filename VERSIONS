@@ -68,3 +68,4 @@
 0.78 CPSCR puts the picture of the screen in the paste buffer too, for other programs to paste; XI does it with a window or a marked part (HELP CPSCR)
 0.80 In a document, drawings made for a white page take on the color of the pad; PAPER puts documents on white paper (HELP MARKDOWN)
 0.81 FORWARD, on Shift+Backspace, goes to the web page that Backspace has left (HELP WEB)
+0.82 The tutorial: six short lessons beside a shell, for people who never used an Apollo (HELP TUTORIAL)

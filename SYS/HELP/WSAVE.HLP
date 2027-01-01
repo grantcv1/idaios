@@ -41,6 +41,9 @@ The file
   moved and sized to match. A line that can't be done, such as one for a file
   that is gone, doesn't stop the others; the DM tells you about it.
 
+  Such a first line works in any file that CMDF runs, so one file can set
+  out your windows on every screen. /SYS/DM/TUTORIAL is an example.
+
   WSAVE writes the whole file anew. The one before it is windows_dm.bak.
 
 Files on another node

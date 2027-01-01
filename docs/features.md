@@ -2,7 +2,8 @@
 
 A tour for people who want to know what is in it, and how close it is to Aegis.
 To install it and take the first steps, see the [README](../README.md); to learn
-to use it, [Getting Started With IdaiOS](getting-started.pdf).
+to use it, [the tutorial](tutorial.md) *(extension)*, which opens beside a shell when you type
+`tutorial`, or [Getting Started With IdaiOS](getting-started.pdf).
 
 IdaiOS follows the 1987 DOMAIN manuals. What they don't have and we added is
 marked **(extension)** below, and in the help pages with "Aegis extension" or

@@ -5,6 +5,8 @@ Show help pages.
   HELP [topic ...]
   HELP -SEARCH words
 
+New here? Type tutorial at the $ prompt for a few short lessons [ext].
+
 HELP NAME shows the page for a command or topic. Names ignore case: help
 ld and HELP LD are the same. A command's full name works too, as in help
 list_directory.
@@ -42,7 +44,7 @@ Examples
 
 Extensions to Aegis
   The Linux manual pages, your own pages in ~/user_data/help, HELP
-  TOPICS, -SEARCH, several topics at once, and one help window used over
+  TOPICS, -SEARCH, the tutorial, several topics at once, and one help window used over
   again. HELP COMMANDS is not in the 1987 manuals but was there by 1990.
 
-See also: COMMANDS, DM_COMMANDS, TOPICS, EXTENSIONS
+See also: COMMANDS, DM_COMMANDS, TOPICS, EXTENSIONS, TUTORIAL

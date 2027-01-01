@@ -40,6 +40,7 @@ Commands that are all ours
   SCALE        make the text bigger or smaller
   SEL          select names in the tree that OPD shows
   STATUS       Wi-Fi, Bluetooth, battery and the time at the lower right
+  TUTORIAL     lessons in a window, beside a shell to practice in
   TYPES        directories that show what is in them, by a script and an icon
   UNSEL        let go of the names that SEL selected
   VERSION      show the version; idaios-update moves to another

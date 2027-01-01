@@ -1,0 +1,12 @@
+# The windows of the tutorial: the lessons at the right, a shell at the left.
+# The shell script /SYS/COM/tutorial runs this file.
+
+# The places below are for a screen of this size.  On another they are adapted,
+# which is an extension of Aegis (HELP WSAVE).
+wsave -for 1280 994
+
+# The shell that the tutorial was started from becomes an icon.
+icon
+
+(606,0)dr; (1212,994) cv /SYS/LINKS/Documentation/Tutorial
+(0,0)dr; (598,994) cp -wd ~/tutorial

@@ -61,7 +61,7 @@ wsave -for 1280 994
 (606,0)dr; (1200,480) ce /user/grant/todo.txt; [12,1]
 ```
 
-The first line is the size of the screen. On a screen of another size the places are adapted. CP takes the directory to start in after `-wd`. x{} The next WSAVE writes the file anew, and keeps the one before it as `windows_dm.bak`.
+The first line is the size of the screen. On a screen of another size the places are adapted. Any file that CMDF runs can have such a line. x{} CP takes the directory to start in after `-wd`. x{} The next WSAVE writes the file anew, and keeps the one before it as `windows_dm.bak`.
 
 Windows for files on another node open when that node answers. You can go on working meanwhile.
 

@@ -1,0 +1,10 @@
+# tutorial: open the tutorial, and a shell beside it to practice in
+#
+# The practice files go in a directory of their own, ~/tutorial.
+
+if not existf ~/tutorial then
+  crd ~/tutorial
+endif
+
+# The windows are the Display Manager's work.  They are in a file of its commands.
+xdmc cmdf /SYS/DM/TUTORIAL

@@ -1,6 +1,7 @@
 /SYS/DM holds the Display Manager's own files.
 
 STD_KEYS   the standard key definitions, as DM commands
+TUTORIAL   the windows of the tutorial, for the script /SYS/COM/tutorial
 FONTS      the icons, as fonts in BDF: ICONS, and ICONS.SMALL for low screens
 
 Your own keys go in ~/user_data/key_defs (KD writes it) and your own

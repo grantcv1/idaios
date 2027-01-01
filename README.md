@@ -102,6 +102,14 @@ For a node without a screen, add `--headless`. Then restart the computer.
 > the start-up changes. [Installing: the details](docs/installing.md) lists every
 > change and option, and has notes for the uConsole and for Windows.
 
+## New to this?
+
+If you never used a computer of the 1980s, type `tutorial` at the `$` *(extension)*. Six short
+lessons open beside a shell to practice in, and longer paths lead on from them for those who
+want more. You can also [read them here](docs/tutorial.md).
+
+![The tutorial: a lesson at the right, a shell at the left](docs/tutorial.png)
+
 ## Your first five minutes
 
 1. At `Please log in:`, at the bottom of the screen, type your Linux user name, then
@@ -127,6 +135,7 @@ shows a code to compare and asks for your password once. Then `ld //` lists them
 
 * **[Getting Started With IdaiOS](docs/getting-started.pdf)** (PDF) is the manual:
   windows, files, the shell, the network, and what to do when something goes wrong.
+* [A tutorial](docs/tutorial.md) for people who missed the 1980s. In IdaiOS, type `tutorial`.
 * [What IdaiOS does](docs/features.md) is a tour of everything in it, with pictures.
 * [Keyboard maps to print](docs/keymaps/README.md): cards for F1 to F12 on any keyboard and the uConsole,
   and maps for two Keychrons and a Samsung laptop.
