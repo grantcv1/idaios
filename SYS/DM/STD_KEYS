@@ -43,7 +43,7 @@ kd ^E   graphics -off ke                    # the transcript alone; Return bring
 kd ^I   icon ke                             # into an icon, and back
 kd PAUSE  icon ke
 kd PAUSES tni ke                             # next icon
-kd ^D   links ke                            # the window with ~/links, and away (ours)
+kd ^D   links ke                            # the window with your links, and away (ours)
 kd ^F   rs ke
 kd PRTSCS  cpo cpscr ke                     # a picture of the screen in ~/screens
 kd ^PRTSC  cpo cpscr ke

@@ -177,8 +177,8 @@ Everything is a pad, and the same keys work in all of them:
   are a custom an Apollo user remembers.
 * **`syhdir`** (extension) makes your homes on two nodes the same, for when a laptop has been on a trip.
   It shows what it will do and asks first. What was changed or deleted on one node follows on the other,
-  a file that changed on both is kept twice, and each node's own settings stay. If a node goes away in
-  the middle, type it again.
+  a file that changed on both is kept twice. Your setup in `user_data` comes along: links, keys, start-up files and directory types. What is only
+  about one node, such as its screen's settings, stays. If a node goes away in the middle, type it again.
 
 * **`netmap`** (extension) draws the network: a line for each network, the nodes on it by their
   hex IDs, and their containers. Yours is the filled box, and one that stops answering turns
@@ -240,7 +240,7 @@ menus too, but we haven't seen them. `HELP MAIL` has the details.
 replaced with `-r`, for 30 days (extension). There is no bin on the screen and nothing to empty: it waits
 in `~/user_data/deleted`, a plain directory for each day, and goes by itself. `rbak -index` lists what can
 come back, and `-nkeep` deletes for good. `cv ~/user_data/deleted` shows that list as a page (extension), and
-`crl ~/links/deleted ~/user_data/deleted` puts it in the menu of links with a wastebasket in front. What Linux programs such as `rm` delete isn't kept. In Aegis,
+`crl ~/user_data/links/deleted ~/user_data/deleted` puts it in the menu of links with a wastebasket in front. What Linux programs such as `rm` delete isn't kept. In Aegis,
 RBAK read only backups.
 
 ## Backups
@@ -363,10 +363,11 @@ model it recommends for that; the pad shows which model answered.
   The prompt is `OPD>` as long as the directory is there, and `$` in a plain shell.
 
   ![A directory at the top of a shell's window](directory.png)
-* **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/links`:
+* **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/user_data/links`
+  (`~/links` before 0.87, which moves them):
   web pages, files and directories. `LINK` adds what is in the window you are in, and `LINK name address` a web address.
   A click on the IdaiOS symbol, to the left of `Command:`, brings up the same links as a menu
-  (extension, `LINKS -MENU`). Directories in `~/links` open beside their names, and what you pick
+  (extension, `LINKS -MENU`). Directories among them open beside their names, and what you pick
   is a CV command, as if you had typed it. The manual, the keys and the help pages are in the menu from
   the start, out of `/SYS/LINKS`.
 

@@ -26,7 +26,7 @@ from typing import NamedTuple
 
 from ..net import mount
 
-#: Where SYHDIR keeps its own files, in each home.  Nothing in user_data is carried.
+#: Where SYHDIR keeps its own files, in each home.  They aren't carried.
 OWN = 'user_data/syhdir'
 
 #: The disk, and so every file after this one.

@@ -23,7 +23,7 @@ What you deleted or replaced [ext]
   plain files: look at them, and copy them out with CPF if you like. CV on
   that directory shows a page with what can come back, when it went and where
   it was. This puts it in your menu of links, with a wastebasket in front:
-    $ crl ~/links/deleted ~/user_data/deleted
+    $ crl ~/user_data/links/deleted ~/user_data/deleted
   To delete for good, say -NKEEP to DLF and the others, or delete from there:
     $ dlt ~/user_data/deleted    all of it
   Each day's directory goes by itself after 30 days. If the disk gets nearly

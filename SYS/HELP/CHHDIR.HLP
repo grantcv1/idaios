@@ -14,9 +14,10 @@ The node with the old home may be off. [ext] The DM tells it about the new
 one when it is back, and the latest CHHDIR counts on every node.
 
 Shells opened after that, with CRP or on the node itself, start in the
-new home. Linux programs, and IdaiOS's own user_data, go on using the
-home on the node they run on. Your mail is the exception: it is read and
-delivered in user_data/mail in the new home. SYHDIR brings it there.
+new home. Linux programs, and most of IdaiOS's own user_data, go on using
+the home on the node they run on. Your mail, links and directory types are
+the exceptions: they are those in user_data in the new home. SYHDIR brings
+them there, and the rest of your setup too.
 
 Examples
   $ chhdir //node_9e00/local_user/grant

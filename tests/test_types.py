@@ -483,9 +483,9 @@ def test_the_page_and_the_icon_of_what_was_deleted(start, tmp_path):
 
 
 def test_a_link_to_a_typed_directory_has_its_picture_and_opens_its_page(start, tmp_path):
-    (tmp_path / 'links').mkdir()
-    (tmp_path / 'links' / 'deleted').symlink_to(tmp_path / 'user_data/deleted')
-    (tmp_path / 'links' / 'plain').symlink_to(tmp_path)
+    (tmp_path / 'user_data/links').mkdir(parents=True)
+    (tmp_path / 'user_data/links' / 'deleted').symlink_to(tmp_path / 'user_data/deleted')
+    (tmp_path / 'user_data/links' / 'plain').symlink_to(tmp_path)
     (tmp_path / 'plan').write_text('the plan')
     d = start()
     d.type('dlf plan\n')

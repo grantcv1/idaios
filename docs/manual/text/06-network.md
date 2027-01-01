@@ -545,7 +545,7 @@ $ «chhdir //node_32d8/local_user/grant»
 
 CHHDIR changes the link on every node. x{} It doesn't move any files, so copy first, and keep the old ones until you have seen that everything is there.
 
-Some things stay on each node, whatever `/user` says: the settings of Linux programs such as Git, and IdaiOS's own `user_data`. Your mail is the exception. It is read in the new home, and SYHDIR brings it there.
+Some things stay on each node, whatever `/user` says: the settings of Linux programs such as Git, and most of IdaiOS's own `user_data`. Your mail, links and directory types are the exceptions. They are read in the new home, and SYHDIR brings them there.
 
 ### Coming Back From a Trip {.ext}
 
@@ -569,7 +569,7 @@ Nothing happens before you answer. From the second time on, SYHDIR knows what th
 
 If a node goes away in the middle, no file is lost. Type SYHDIR again when it is back.
 
-Each node keeps its own settings: names in your home that begin with a period, and `user_data` except for the mail. `help syhdir` lists what else stays.
+Your setup comes along: your mail, links, key definitions, startup files, directory types and the rest of `user_data`. Each node keeps what is only about itself, such as the settings of its screen and its backup, and names in your home that begin with a period. `help syhdir` lists what else stays.
 
 ## What Is Underneath {.ext}
 

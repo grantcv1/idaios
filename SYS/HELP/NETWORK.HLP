@@ -56,7 +56,8 @@ For whoever looks after the nodes
   /local_user on each node's own disk, and //node_9e00/local_user is where
   to look for those on 9e00. A node where your account doesn't live has a
   home for you there too: Linux programs such as ssh and git keep their
-  settings in it, and so does IdaiOS (user_data).
+  settings in it, and so does IdaiOS (user_data). SYHDIR [ext] brings the
+  two user_data together, except for what is about one node.
 
   A name with no link in /user is looked for in /local_user on the same
   node. A link you made in /user yourself is left alone.

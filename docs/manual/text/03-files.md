@@ -312,7 +312,7 @@ Command: «cv ~/user_data/deleted»
 It isn't on the screen until you ask for it. To have it at hand, put a link to it in your menu of links, where it has the wastebasket in front:
 
 ```
-$ «crl ~/links/deleted ~/user_data/deleted»
+$ «crl ~/user_data/links/deleted ~/user_data/deleted»
 ```
 
 To delete something for good, a password for instance, add `-nkeep`. i{NKEEP option}

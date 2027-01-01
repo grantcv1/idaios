@@ -39,10 +39,20 @@ If a node goes away in the middle
   No file is lost, and no file is left half copied under its name. Type
   SYHDIR again when the node is back, and it does the rest.
 
+Your setup comes along
+  user_data is how your environment is set up, and most of it is the same
+  for you on any node: your links, key definitions (key_defs), startup_dm,
+  the shell's start-up files (sh), directory types, fonts, help pages, PRF's
+  options (startup.prf), your chats with ASK, and what you put there
+  yourself. New keys and start-up files count from the next log-in.
+
 What stays as it is on each node
+  In user_data: what is about that node. These are the screen's settings
+  (dm), the windows that WSAVE kept for its log-in (windows_dm), ASK's key
+  and settings, the settings of BACKUP, and what was deleted there.
   In your home itself: names that begin with a period, such as .ssh and
-  .config, and the directories user_data and snap. They hold that node's
-  keys and settings. Only your mail in user_data is brought together.
+  .config, and the directory snap. They hold keys and settings of Linux
+  programs.
   Anywhere: IdaiOS itself, other nodes' backups, caches, node_modules, and
   Python environments. A disk that is mounted in the home you are at.
   A git repository that changed on both nodes. SYHDIR names it, and git

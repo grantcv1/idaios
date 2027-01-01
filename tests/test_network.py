@@ -623,8 +623,8 @@ def test_a_link_into_a_home_names_no_node(away, tmp_path):
     """So it still leads there after CHHDIR; with a // it stays on that node."""
     from idaios.aegis import names
 
-    mine, links = f'{tmp_path}/user/{away.me}', tmp_path / 'links'
-    links.mkdir()
+    mine, links = f'{tmp_path}/user/{away.me}', tmp_path / 'user_data/links'
+    links.mkdir(parents=True)
     away(
         f'wd {links}; crl a {mine}/todo; crl b ~{away.me}/todo; crl c //node_9e00/home/{away.me}/todo'
     )
