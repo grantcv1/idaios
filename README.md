@@ -17,11 +17,12 @@ uConsole, an NVIDIA Jetson or a PC with Ubuntu:
 
 * **The Display Manager** draws straight to the screen, with no desktop underneath.
   It has windows, icons, and one editor for everything you see.
-* **The Aegis shell** has about 70 of the original commands, with their patterns
+* **The Aegis shell** has more than 80 of the original commands, with their patterns
   and scripts. Linux programs work in it too *(extension)*.
 * **The network** makes your computers one system. `//node_7ffa/etc/hosts` is a file on
   node 7FFA from wherever you are, and `crp -on 7ffa` puts you in a shell there.
-* **More that Apollo never had** *(extensions)*: Docker containers as nodes, a web
+* **More that Apollo never had** *(extensions)*: Docker containers as nodes, web pages and
+  formatted documents in windows, a directory shown as a tree on top of a shell, a web
   browser on a borrowed screen, and `ask`, a language model at the prompt.
 
 IdaiOS is written from scratch, in Python. It is not an emulator and contains no
@@ -111,7 +112,9 @@ For a node without a screen, add `--headless`. Then restart the computer.
 4. Press **Shift+F1** for a second shell, and **Ctrl+Tab** to go from window to window.
 5. Press **Shift+F12** to see what all the keys do. *(Having them on F1 to F12 is an
    extension: the Apollo had keys of its own for them.)*
-6. To leave, press **F1** and type `lo` to log off, or `shut` for the Linux prompt.
+6. Click the mountain to the left of `Command:` for a menu with the manual, the help pages and
+   your own links. *(Extension.)*
+7. To leave, press **F1** and type `lo` to log off, or `shut` for the Linux prompt.
    There, `dm` brings IdaiOS back.
 
 Hold **Ctrl** down by itself to see the function keys along the bottom of the screen *(extension)*.
@@ -149,6 +152,8 @@ idaios/ask/       ASK: the tools, the models, the chat, and the MCP server
 idaios/dm/        the Display Manager: screen, pads, DM commands, keys, PTY session, login
 SYS/DM/           the standard key definitions
 SYS/HELP/         help pages (/SYS/HELP inside IdaiOS)
+SYS/LINKS/        what the menu of links has from the start
+SYS/TYPES/        directory types, each an icon and a script
 SYS/COM/          shared scripts on every shell's search rules
 fonts/            X11 misc-fixed bitmap fonts (public domain)
 install/          install.sh, update.sh and local-model.sh

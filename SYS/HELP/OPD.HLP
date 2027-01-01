@@ -55,8 +55,9 @@ The keys, while nothing is typed
 Commands without a name
   XDMC CV, XDMC CE, CATF, SEL, OPD, CLD, DLF, DLT and DLL take the selected
   names, or the one in the frame if none is selected. So do MVF, CPF, CPT and
-  CPL with only a target, and CHN with only a new name. The transcript shows the names.
-  Those that change files show them to you first; press Return once more.
+  CPL with only a target, and CHN with only a new name. The transcript shows
+  the names. Those that change files show them to you first; press Return once
+  more.
 
   Names that fit a wildcard are shown reversed while you type it.
 

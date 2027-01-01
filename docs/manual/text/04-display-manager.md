@@ -186,7 +186,7 @@ SCRTO, for SCREEN_TIMEOUT, is a shell command. SAVER is a DM command, for the DM
 
 | Button | What it does |
 |---|---|
-| Left | Puts the cursor where you point. Drag across text to mark it x{}, drag an edge or corner of a window to change its size, drag a legend to move the window x{}, click a legend to bring its window to the top x{}, or click an icon to open it x{}. |
+| Left | Puts the cursor where you point. Drag across text to mark it x{}, drag an edge or corner of a window to change its size, drag a legend to move the window x{}, click a legend to bring its window to the top x{}, click an icon to open it x{}, or click the symbol of IdaiOS for the menu of links x{}. |
 | Middle | Brings the window to the top, or sends it to the bottom. |
 | Right | Reads the file whose name is under the pointer. |
 | Wheel x{} | Scrolls the window under the pointer. |
