@@ -9,9 +9,8 @@ and Facebook takes it. It is upright and dot for dot the size of the screen,
 also on the uConsole. CV shows it (HELP PICTURES). If the name doesn't end
 in .png, CPSCR adds that.
 
-  At the bottom the picture has the IdaiOS symbol with the name beside it, so
-  that nobody takes it for a picture of an Apollo. The name is in the file's
-  details too.
+  At the bottom the picture has the IdaiOS symbol and the name, so that nobody
+  takes it for a picture of an Apollo. The name is in the file's details too.
 
   pathname   [ext] Without it, the picture gets a name with the node and the
              time in it, in ~/screens. CPSCR says which. If your home is

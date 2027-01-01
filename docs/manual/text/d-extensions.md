@@ -19,7 +19,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | CLOCK | Shows a clock |
 | FONT | Picks the font for all text |
 | KEYCARD | Shows the key card to stay, or sets which keys bring it up and whether the numeric keypad is on it |
-| LINKS, LINK | A window with the links you use most, and making one |
+| LINKS, LINK | A window or a menu with the links you use most, and making one |
 | NETMAP | Draws a map of the nodes and their containers |
 | OPD, CLD, SEL, UNSEL | Show a directory at the top of a shell's window, open and close directories in it, and select names. The mouse types them. |
 | SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
@@ -103,7 +103,7 @@ Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the
 * Shell windows that close when the shell ends. In Aegis that was a choice, WC -A; the usual way was WC -S.
 * TAB, HOME, END, PGUP and PGDN while growing and moving.
 * ENV on the DM line to set a variable for the shells to come. In Aegis that worked only in a start-up file.
-* The IdaiOS symbol at the left of the DM's messages. A click on it shows the version.
+* The IdaiOS symbol to the left of the DM's prompt. A click on it brings up a menu of links, and shows the version.
 * The pictures at the lower right, the mailbox for unread mail among them, and messages that go away by themselves.
 * Icons that are pictures of their windows, a second size of the icons for small screens, and `~/user_data/fonts`.
 * The standard places of the second to fifth windows, and the size of the first on a small screen.

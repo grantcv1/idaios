@@ -3,6 +3,7 @@ LINKS                                                   Aegis extension
 A window with the links you use most: pages, files and directories.
 
   [region] LINKS         show the window, or put it away. Key: Ctrl+D
+  LINKS -MENU            the same links in a menu. Click the IdaiOS symbol
   LINK [name] [-R]       make a link to what is in this window
   LINK name address      make one to a web address
 
@@ -14,6 +15,28 @@ The window
   shell in the directory ~/links with that directory on top (HELP OPD).
   Two quick clicks on a name open it, and so does Return: the arrows move
   the frame. A directory in it opens in the tree.
+
+The menu
+  Click the IdaiOS symbol, to the left of Command: on the bottom line, and a
+  menu of your links rises from it. Click a name to open it. A directory in
+  ~/links has an arrow, and opens a menu of its own beside its name. You can
+  also hold the button down on the symbol and let go on a name.
+
+  With the keys: the arrows move, Return opens, a letter goes to the next
+  name that begins with it, and Esc puts the menu away. So does a click on
+  the symbol, or anywhere else. The last line opens the window.
+
+  Documentation, under the line, has the manual, the keys and the help pages
+  of IdaiOS. It comes from /SYS/LINKS on the node you are on, so it is there
+  without a network, and the same after you have changed ~/links. A directory
+  ~/links/Documentation of your own takes its place.
+
+  What you pick is a CV command, as if you had typed it on the DM line, and
+  Ctrl+Up there brings it back. For a key of its own:
+
+    Command: kd ^l links -menu ke
+
+  The click also shows the version of IdaiOS and the node.
 
 Making a link
   Go to a window with a web page, a file or a shell, and type LINK. The DM
@@ -47,6 +70,7 @@ The directory
   home. WSAVE keeps the window, also when it is put away.
 
 Extensions to Aegis
-  All of it. The links themselves are Aegis's, made with CRL.
+  All of it. Aegis had no menu on the DM line either, and no button there.
+  The links themselves are Aegis's, made with CRL.
 
 See also: CRL, OPD, WEB, WSAVE, DM_KEYS

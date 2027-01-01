@@ -1,4 +1,4 @@
-"""The IdaiOS symbol in the DM's output window, and the name in pictures of the screen."""
+"""The IdaiOS symbol on the DM line, and the name in pictures of the screen."""
 
 import driver
 import pygame
@@ -18,33 +18,34 @@ def d(tmp_path, monkeypatch, request):
 
 def dots(d, rect=None):
     d.dm.draw()
-    return pygame.image.tobytes(d.dm.screen.subsurface(rect or d.dm.mark_box()), 'RGB')
+    return pygame.image.tobytes(
+        d.dm.screen.subsurface(rect or d.dm.button().inflate(-6, -6)), 'RGB'
+    )
 
 
 def test_it_stays_with_and_without_a_message_and_the_indicators(d):
-    box, looks = d.dm.mark_box(), dots(d)
+    looks = dots(d)
     assert len({looks[i : i + 3] for i in range(0, len(looks), 3)}) == 6  # three peaks
     d.dm.dm_output = 'A message.'
-    assert d.dm.mark_box() == box and dots(d) == looks
+    assert dots(d) == looks
+    d.dm.dm_output = 'x' * d.dm.message_room()
+    assert dots(d) == looks
     d.cmd('status -off')
     d.dm.dm_output = ''
     assert dots(d) == looks
 
 
-def test_a_message_that_needs_the_room_gets_it_but_not_in_a_picture(d):
-    d.dm.dm_output = 'x' * d.dm.message_room()
-    assert d.dm.mark_box() is None
+def test_the_prompt_stands_beside_it_and_a_click_finds_the_letter(d):
+    d.key(driver.F[1])
+    d.type('abcdef')
+    x, y = d.dm.cursor_pixel(d.dm.dm_view)
+    prompt = len('Command: abcdef') * d.dm.font.w
+    assert x - prompt == d.dm.prompt_x > d.dm.button().right
+    driver.Mouse(d).click((x - 3 * d.dm.font.w + 1, y + 2))
+    assert d.dm.dm_cursor == 3
+    d.type('x' * 200)  # it scrolls, and stays off the I at the end
     d.dm.draw()
-    d.dm.signed = True
-    assert d.dm.mark_box()
-
-
-def test_a_click_says_what_this_is_and_leaves_the_cursor(d):
-    at = d.dm.mark_box().center
-    focus = d.dm.focus
-    for kind in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
-        d.dm.handle(pygame.event.Event(kind, pos=at, button=1))
-    assert d.dm.dm_output == f'IdaiOS {__version__}   {d.dm.node.path}' and d.dm.focus == focus
+    assert d.dm.cursor_pixel(d.dm.dm_view)[0] < d.dm.strip_cells()[0].right - 3 * d.dm.font.w
 
 
 def test_in_black_and_white_it_is_black_and_white(d):

@@ -629,7 +629,7 @@ def test_ctrl_keys_that_are_not_for_pictures_do_no_harm(start, tmp_path):
     picture(tmp_path / 'flag.png')
     d.cmd('cv ~/flag.png')
     ready(d)
-    for ch in 'acdeghjkmoqrstuwxz':
+    for ch in 'aceghjkmoqrstuwxz':  # Ctrl+D shows the links, here too
         d.key(ord(ch), CTRL)
     assert ready(d) is d.dm.picture_window
 
