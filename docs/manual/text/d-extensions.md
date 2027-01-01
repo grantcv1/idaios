@@ -59,7 +59,7 @@ Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the
 | CHPAT | -I, and -OUT = to change a file in place |
 | CRD | -TYPE |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
-| CPSCR | PNG files, with the name IdaiOS at the bottom; a name with the node and the time; -R; its keys |
+| CPSCR | PNG files, with the name IdaiOS at the bottom; a name with the node and the time; -R; its keys; pasting the picture in other programs |
 | CRL | A web address, which the link then leads to |
 | CRP | Containers; a `//` name without -ON; windows opening on your own screen |
 | CSR | `/SYS/COM` and the Linux PATH |

@@ -36,6 +36,9 @@ know a part of. WIN paint starts it if just one name has "paint" in it.
              that CPSCR has put in ~/screens, whichever node it is of. A
              file that is there already is never written over.
 
+A picture of this PC's own screen needs no WIN -COPY: press Shift+Print
+Screen here, then Ctrl+V in the Windows program (HELP CPSCR).
+
 To put a picture of the uConsole's screen on a web page such as Facebook:
 type cpo cpscr on the uConsole's DM line, then here, on the PC:
 

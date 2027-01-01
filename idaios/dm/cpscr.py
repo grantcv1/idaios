@@ -1,4 +1,4 @@
-"""CPSCR: what is on the screen, as a picture in a file.
+"""CPSCR: what is on the screen, as a picture in a file and for other programs to paste.
 
 Aegis wrote a GMF or GPR file, which only Apollo's own programs could read.  A
 PNG file can be printed with PRF, mailed, and put on a web page.
@@ -6,6 +6,7 @@ PNG file can be printed with PRF, mailed, and put on a web page.
 
 from __future__ import annotations
 
+import io
 import os
 import struct
 import sys
@@ -36,22 +37,22 @@ def picture(dm, inverse: bool = False) -> pygame.Surface:
     return pic
 
 
-def save_here(pic: pygame.Surface, name: str) -> None:
+def save_here(png: bytes, name: str) -> None:
     """In the home on this node, when the session ends before the usual one has answered."""
     folder = os.path.expanduser(f'~/{screens.FOLDER}')
     try:
         os.makedirs(folder, exist_ok=True)
-        save(pic, os.path.join(folder, name))
-    except (OSError, pygame.error) as exc:
+        save(png, os.path.join(folder, name))
+    except OSError as exc:
         sys.stderr.write(f'dm: the picture {name} is lost: {exc}\n')
 
 
-def save(pic: pygame.Surface, path: str) -> None:
+def save(png: bytes, path: str) -> None:
     """Whole or not at all: somebody may be waiting for the file to appear."""
-    unfinished = f'{path}.{os.getpid()}.png'  # the end tells pygame what to write
+    unfinished = f'{path}.{os.getpid()}.png'
     try:
-        pygame.image.save(pic, unfinished)
-        sign(unfinished)
+        with open(unfinished, 'wb') as f:
+            f.write(png)
         os.replace(unfinished, path)
     except BaseException:
         if os.path.exists(unfinished):
@@ -59,12 +60,12 @@ def save(pic: pygame.Surface, path: str) -> None:
         raise
 
 
-def sign(path: str) -> None:
-    """Say in the PNG file too what made it, where programs that show details look."""
-    with open(path, 'rb') as f:
-        png = f.read()
+def as_png(pic: pygame.Surface) -> bytes:
+    """With what made it in the PNG too, where programs that show details look."""
+    out = io.BytesIO()
+    pygame.image.save(pic, out, '.png')
+    png = out.getvalue()
     body = b'tEXtSoftware\0' + f'IdaiOS {__version__}'.encode('ascii')
     chunk = struct.pack('>I', len(body) - 4) + body + struct.pack('>I', zlib.crc32(body))
     end = 8 + 25  # the signature and IHDR, which is always first and as long as this
-    with open(path, 'wb') as f:
-        f.write(png[:end] + chunk + png[end:])
+    return png[:end] + chunk + png[end:]

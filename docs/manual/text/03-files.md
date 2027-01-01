@@ -186,7 +186,7 @@ COPY and PASTE also work with programs outside IdaiOS: a browser that has borrow
 2. Come back to IdaiOS, with CTRL/E from a borrowed screen or ALT/TAB from a Windows program.
 3. Put the cursor where the text should go and press k{PASTE} (F3).
 
-It works the other way too. Press k{COPY} here, and paste there with CTRL/V. k{PASTE} always gives you what was copied last, wherever that was. Only text is copied, not pictures.
+It works the other way too. Press k{COPY} here, and paste there with CTRL/V. k{PASTE} always gives you what was copied last, wherever that was. Only text is copied, with one exception: other programs can also paste the picture of the screen that CPSCR makes (Chapter 6).
 
 If you paste several lines at the `$` prompt that came from another program, they wait on hold. Look them over, and press k{HOLD} (F12) to run them. A web page can put more in what you copy than it shows you.
 

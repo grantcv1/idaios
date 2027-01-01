@@ -58,7 +58,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 |---|---|---|
 | BACKUP x{} | | Backs up your home every night |
 | CHHDIR | CHANGE_HOME_DIRECTORY | Moves your home, for every node |
-| CPSCR | COPY_SCREEN | Copies the screen to a file, as a picture |
+| CPSCR | COPY_SCREEN | Copies the screen to a file, as a picture, and to the paste buffer |
 | CRP | CREATE_PROCESS | Opens a shell, or runs a command, on another node |
 | CTNODE | CATALOG_NODE | Adds a node |
 | LCNODE | LIST_CONNECTED_NODES | Lists the nodes that answer |

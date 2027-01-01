@@ -86,7 +86,8 @@ Everything is a pad, and the same keys work in all of them:
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
 * **Copy and paste with other programs** (extension): what you copy in a pad can be pasted in the
   browser, and on a PC with Windows in any program there, and the other way round. Several lines
-  from elsewhere wait on hold in a shell until you have seen them. Text only.
+  from elsewhere wait on hold in a shell until you have seen them. Text only, apart from CPSCR's
+  picture of the screen, which other programs can paste.
 * **Tab finishes a name** (extension) at the `$` prompt and on the DM line: files, commands,
   `HELP` topics, users (`~`), nodes and their files (`//`), and containers. What it can still be is
   shown at the lower right. In a file, and with no name in front of it, Tab is a tab stop, as on
@@ -415,6 +416,9 @@ Without a name the picture goes to `~/screens` (extension), which is the same fo
 If the node with your home is off, it goes to your home on this one, and CPSCR says so (extension).
 The picture has the symbol and the name of IdaiOS at the bottom (extension), so that nobody takes it
 for one of an Apollo. The symbol is on the screen too, and a click on it shows your links and the version.
+The picture goes to the paste buffer as well (extension): on a Windows PC, and in a program that has
+borrowed the screen, Ctrl+V puts it in an e-mail, in Slack or on a web page. PASTE in a pad still
+gives the last text.
 On a Windows PC, `win -copy` (extension) puts the newest one in the Pictures folder of Windows, ready
 to upload to a web page.
 

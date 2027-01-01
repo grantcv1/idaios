@@ -39,6 +39,7 @@ from . import (
     socket_path,
 )
 
+PNG = b'\x89PNG\r\n\x1a\n'  # how such a file starts, and no text does
 LINGER = 3.0  # a program may hand over to another process before its window opens
 
 CONFIG = """\
@@ -285,16 +286,19 @@ class Runner:
             return 0
 
     def follow_clipboard(self) -> None:
-        """Offer the program what was copied in a pad."""
+        """Offer the program what was copied in a pad, or CPSCR's picture."""
         when = self.dm_copied()
         if self.clip_watch is None or when == self.clip_time:
             return
         self.clip_time = when
         try:
-            with clip_for_program().open('rb') as f:
+            # unbuffered, or wl-copy would begin where the buffer ended
+            with clip_for_program().open('rb', buffering=0) as f:
+                picture = f.read(len(PNG)) == PNG
+                f.seek(0)
                 # it stays behind, to hand the text out, until something else is copied
                 subprocess.run(
-                    ['wl-copy', '--type', 'text/plain;charset=utf-8'],
+                    ['wl-copy', '--type', 'image/png' if picture else 'text/plain;charset=utf-8'],
                     env=self.idle_env,
                     stdin=f,
                     stdout=subprocess.DEVNULL,

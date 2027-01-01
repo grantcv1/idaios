@@ -69,7 +69,8 @@ Additions to Aegis commands
   CHN          -L
   CHPAT        -I, and -OUT = to change a file in place
   CPF          -L
-  CPSCR        PNG files, the name IdaiOS in them, a name of its own, -R; keys
+  CPSCR        PNG files, the name IdaiOS in them, a name of its own, -R; keys;
+               pasting the picture in other programs
   CRD          -TYPE
   CRL          A web address, which the link then leads to
   CRP          Docker containers; //node without -ON
