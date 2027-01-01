@@ -43,6 +43,10 @@ card is in the picture. The uConsole has no Print Screen; use the DM line.
   A pad holds only text, so PASTE (F3) in a pad still gives the last text
   you copied.
 
+Only a part of it
+  The DM's own command XI copies one window, or what is marked in it, to the
+  same place: type xi on the DM line (HELP XI).
+
 Taking pictures to Windows
   ~/screens is in your home, which is the same from every node. So a picture
   of the uConsole's screen is there on every other node at once. Where IdaiOS
@@ -62,4 +66,4 @@ Extensions to Aegis
   not waiting for a node. Aegis's -APPEND and -GPR belong to its kinds of
   file and are not here.
 
-See also: CPO, DM_EDIT, MONO, PRF, WIN
+See also: CPO, DM_EDIT, MONO, PRF, WIN, XI

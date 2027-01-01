@@ -30,7 +30,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 | WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
-Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
+XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK, which goes back to the web page before; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
 
 ## Commands That Work Differently
 

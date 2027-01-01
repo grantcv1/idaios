@@ -149,6 +149,7 @@ i{commands!lists of}
 | `so/old/new/` | The same, for the first place on each line |
 | `dr; echo` | Marks, and shows the range |
 | `xc`, `xd`, `xp` | Copy, cut, paste |
+| `xi` [`-f` *name*] | Copies the marked part of a window, or the whole window, as a picture, to the paste buffer x{} or a file |
 | `undo` | Takes back a change |
 | `redo` x{} | Makes the change again that `undo` took back |
 | `complete` x{} | Finishes the name in front of the cursor |

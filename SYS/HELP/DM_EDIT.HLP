@@ -36,6 +36,8 @@ Marking and moving text
                the line. XC name uses a named paste buffer, XC -F file a
                file, and -R (after DR;ECHO -R, or Ctrl+0 on the
                keypad) a rectangle
+  XI           copy the marked part, or the window, as a picture, which other
+               programs can paste [ext]; XI -F file puts it in a file
   ABRT         forget the mark        CMS       forget all marks
   GM           go to the mark, leaving a mark here
   UNDO         take back the last change; repeat to go further back
@@ -49,8 +51,8 @@ Marking and moving text
     on a PC with Windows, with every program that is open there
     on other nodes, with a program that has borrowed the screen (HELP
     BORROW), but not with the Linux desktop that ASIDE goes to
-  Pads take and give only text, but CPSCR's picture of the screen can be
-  pasted there too (HELP CPSCR). Named paste buffers, and what LINE DEL
+  Pads take and give only text, but the pictures that XI and CPSCR make
+  can be pasted there too (HELP CPSCR). Named paste buffers, and what LINE DEL
   and Ctrl+W delete, stay in IdaiOS. PASTE does take a line you have
   deleted before something you copied elsewhere earlier: copy that again
   to have it back.
