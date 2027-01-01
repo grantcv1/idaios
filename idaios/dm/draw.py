@@ -132,14 +132,13 @@ class Drawing:
         pygame.draw.rect(self.screen, (255, 255, 255), rect.inflate(-2, -2), 1)
 
     def draw_desk(self) -> None:
-        """The cursor on the bare desktop, and the region marked out there."""
+        """The region marked out on the bare desktop.  The cursor there is the pointer
+        itself: the block is for where you can type."""
         if not self.desk:
             return
         if self.marks and self.marks[-1].pad is self.desk_pad and self.marks[-1].xy != self.desk:
             r = self.region_rect(self.marks[-1].xy, self.desk)
             pygame.draw.rect(self.screen, (255, 255, 255), r, 1)
-        if self.focus == 'desk' and self.cursor_was_lit:
-            pygame.draw.rect(self.screen, (255, 255, 255), (*self.desk, self.font.w, self.font.h))
 
     def draw_band(self) -> None:
         b = self.band

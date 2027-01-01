@@ -4,6 +4,7 @@ import os
 import time
 
 import pygame
+import pytest
 from driver import CTRL, SHIFT, F, Mouse, make
 
 
@@ -775,6 +776,40 @@ def test_the_cursor_flashes(d, monkeypatch):
     assert cells(True)
     now[0] += 1.2
     assert not cells(True)
+
+
+@pytest.mark.parametrize('own', [True, False])  # False: Windows shows its pointer itself
+def test_on_the_desktop_the_cursor_is_a_steady_arrow(d, monkeypatch, own):
+    from idaios.dm import screen
+
+    assert d.prompt()
+    dm = d.dm
+    now = [1000.0]
+    monkeypatch.setattr(screen.time, 'monotonic', lambda: now[0])
+    dm.own_pointer = own
+    x, y = dm.pointer = [820, 100]
+    assert dm.window_at(x, y) is None
+    Mouse(d).click((x, y))
+    assert dm.focus == 'desk'
+
+    def around():
+        dm.pump()
+        dm.draw()
+        return pygame.image.tobytes(dm.screen.subsurface((x - 20, y - 5, 60, 40)), 'RGB')
+
+    first = around()
+    assert any(first) == own  # nothing but the arrow, where it is ours to draw
+    for _ in range(6):
+        now[0] += 0.25
+        dm.pump()
+        assert not dm.dirty
+        assert around() == first
+    d.type('z')  # nowhere to type it; the arrow stays
+    assert around() == first
+    d.key(pygame.K_ESCAPE)  # back in the window, where the block flashes again
+    v = dm.cur.active
+    dm.draw()
+    assert dm.screen.get_at(dm.cursor_pixel(v))[:3] == dm.pal.cursor
 
 
 def test_what_the_first_window_says(d):

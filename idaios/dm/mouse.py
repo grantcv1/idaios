@@ -327,7 +327,9 @@ class Mouse:
             pass  # then it is the Windows arrow
 
     def draw_pointer(self) -> None:
-        if not (self.own_pointer and self.pointer_shown and self.pointer):
+        # On the desktop it is the only cursor there is, so a key doesn't hide it
+        shown = self.pointer_shown or self.focus == 'desk'
+        if not (self.own_pointer and shown and self.pointer):
             return
         x, y = int(self.pointer[0]), int(self.pointer[1])
         x -= len(ARROW[0]) - 1  # it leans to the right: the tip is its top right dot

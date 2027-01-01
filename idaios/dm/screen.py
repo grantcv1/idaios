@@ -726,7 +726,7 @@ class DisplayManager(
         self.status.mail = self.mail.unread
         if (
             self.status.changed()
-            or self.cursor_lit != self.cursor_was_lit
+            or (self.focus != 'desk' and self.cursor_lit != self.cursor_was_lit)
             or self.card.shown != self.card.was_shown
         ):
             self.dirty = True
