@@ -131,7 +131,10 @@ def test_each_node_keeps_its_own_settings_programs_and_installation(two):
         for name in (
             '.ssh/id',
             '.bashrc',
-            'user_data/key_defs',
+            'user_data/dm/settings',
+            'user_data/windows_dm',
+            'user_data/ask/key',
+            'user_data/backup/settings',
             'snap/x',
             'backup/node_7ffa/1.tar.gz',
             'web/node_modules/x',
@@ -150,7 +153,35 @@ def test_each_node_keeps_its_own_settings_programs_and_installation(two):
     both = {'web/index.html', 'web/.hidden'}
     assert {v for k, v in here.items() if k not in both} == {'here'}
     assert {v for k, v in there.items() if k not in both} == {'there'}
-    assert len(here) == len(there) == 13
+    assert len(here) == len(there) == 16
+
+
+def test_your_setup_goes_with_you(two):
+    setup = {
+        f'user_data/{name}': name
+        for name in (
+            'key_defs',
+            'startup_dm',
+            'sh/startup',
+            'types/photos/show',
+            'fonts/icons',
+            'help/GREET.HLP',
+            'ask/chats/monday.pad',
+        )
+    }
+    for name, text in setup.items():
+        write(two.here, name, text)
+    (two.here / 'user_data/links').mkdir()
+    (two.here / 'user_data/links/idaios').symlink_to('https://idaios.org')
+    setup['user_data/links/idaios'] = 'https://idaios.org'
+    two.run()
+    assert tree(two.there) == tree(two.here) == setup
+    (two.there / 'user_data/links/idaios').unlink()
+    write(two.there, 'user_data/startup_dm', 'mono -on', OLD + 60)
+    two.run()
+    assert tree(two.there) == tree(two.here)
+    assert 'user_data/links/idaios' not in tree(two.here)
+    assert tree(two.here)['user_data/startup_dm'] == 'mono -on'
 
 
 def test_a_home_that_was_emptied_or_replaced_deletes_nothing(two):

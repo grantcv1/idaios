@@ -172,7 +172,7 @@ Command: «cv apollo»
 
 ### Keeping the Links You Use Most {.ext}
 
-Press CTRL/D, and a window shows the directory `~/links`. Open a name in it with two quick clicks, or with the arrow keys and RETURN. CTRL/D again puts the window away. i{LINKS command} i{shortcuts} i{bookmarks} i{CTRL/D}
+Press CTRL/D, and a window shows the directory `~/user_data/links`. Open a name in it with two quick clicks, or with the arrow keys and RETURN. CTRL/D again puts the window away. i{LINKS command} i{shortcuts} i{bookmarks} i{CTRL/D}
 
 The same links are in a menu. Click the symbol of IdaiOS, a mountain, at the left end of the bottom line, and the menu in f{links} rises from it. Click a name to open it. A name with an arrow is a directory, and has a menu of its own beside it. ESC, or another click on the symbol, puts the menu away. `Documentation` has the tutorial, this manual, the keys and the help pages. i{LINKS command!menu} i{menu of links} i{symbol of IdaiOS}
 
@@ -185,7 +185,7 @@ For a web address, type both: `link boeing https://www.boeing.com`.
 Most links show something, and an *action link* does something. x{} A link to a script in `~/com` runs it, and a link to windows that WSAVE kept in a file opens them (see Chapter 8). They have a triangle in front. The tutorial is one. Only links do this: the script or the file itself is shown, like any other. To run the script `~/com/morning` from the menu: i{action links} i{links!that do something}
 
 ```
-$ «crl ~/links/Morning ~/com/morning»
+$ «crl ~/user_data/links/Morning ~/com/morning»
 ```
 
 The links are made with CRL and deleted with DLL like all others, and you can sort them into directories. `help links` has the rest.
@@ -202,7 +202,8 @@ t{places} lists some places worth knowing. The directory `user_data` is made the
 | `/SYS/HELP` | The help pages |
 | `/SYS/LINKS` | What the menu of links has from the start |
 | `/SYS/DM/STD_KEYS` | The standard definitions of the keys |
-| `~/user_data` | Your own settings, keys and startup files on this node |
+| `~/user_data` | How your environment is set up: links, keys, startup files, settings |
+| `~/user_data/links` x{} | The links in your menu |
 | `~/com` | Your own commands |
 | `/tmp` | Files that needn't be kept |
 
@@ -211,7 +212,7 @@ t{places} lists some places worth knowing. The directory `user_data` is made the
 * Docker containers listed in the network root directory.
 * `/SYS` as the name of IdaiOS's own folder.
 * `~`*name* as somebody's home directory.
-* Links that lead to web addresses, and LINKS and LINK with the directory `~/links`, its menu, and action links.
+* Links that lead to web addresses, and LINKS and LINK with the directory `~/user_data/links`, its menu, and action links.
 * CASEMODE, which chooses whether wildcards ignore case.
 
 The directory `/user`, with a home for each person, is not in the 1987 manuals. It is a custom that an Apollo user remembers. In the manuals a home could be any directory on any node.

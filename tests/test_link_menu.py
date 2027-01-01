@@ -12,7 +12,7 @@ from idaios.dm.window import EditWindow
 
 @pytest.fixture(params=[(1280, 1024), (640, 360)])
 def d(tmp_path, monkeypatch, request):
-    links = tmp_path / 'links'
+    links = tmp_path / 'user_data/links'
     (links / 'work' / 'deeper').mkdir(parents=True)
     (links / 'empty').mkdir()
     (links / '.hidden').write_text('')
@@ -52,7 +52,7 @@ def test_a_click_on_the_symbol_shows_it_and_another_puts_it_away(d):
         "it's a note",
         'Zebra',
         'Documentation',
-        'Open ~/links',
+        'Open links',
     ]
     items = {i.name: i.icon for i in d.dm.link_menu.panels[0].items}
     assert items['Zebra'] is linkmenu.PAGE and items['home'] is linkmenu.DIRECTORY
@@ -67,7 +67,14 @@ def test_a_click_on_a_name_is_the_command_as_typed(d):
     d.mouse.click(d.dm.button().center)
     d.mouse.click(row(d, "it's a note"))
     assert d.dm.link_menu is None and shows(d, "it's a note")
-    assert d.dm.dm_view.history[-1] == "cv ~/links/'it@'s a note'"
+    assert d.dm.dm_view.history[-1] == "cv ~/user_data/links/'it@'s a note'"
+
+
+def test_the_open_menu_has_a_frame_of_two_dots_around_the_symbol(d):
+    r = d.dm.button()
+    d.mouse.click(r.center)
+    ink, *rest = [d.dm.screen.get_at((r.x + x, r.centery - r.h // 4))[:3] for x in range(4)]
+    assert rest[0] == ink and ink not in rest[1:]
 
 
 def test_the_button_can_be_held_from_the_symbol_to_the_name(d):
@@ -146,7 +153,7 @@ def test_a_key_of_its_own_that_is_held_does_not_make_it_flicker(d):
 
 def test_the_last_line_opens_the_window(d):
     d.mouse.click(d.dm.button().center)
-    d.mouse.click(row(d, 'Open ~/links'))
+    d.mouse.click(row(d, 'Open links'))
     assert d.dm.cur.links
 
 
@@ -166,7 +173,7 @@ def test_it_works_from_a_picture_and_the_calculator(d, tmp_path):
 
 def test_more_links_than_fit(d, tmp_path):
     for n in range(80):
-        (tmp_path / 'links' / f'n{n:02}').symlink_to('https://example.org/' + str(n))
+        (tmp_path / 'user_data/links' / f'n{n:02}').symlink_to('https://example.org/' + str(n))
     d.mouse.click(d.dm.button().center)
     menu = d.dm.link_menu
     p = menu.panels[0]
@@ -180,9 +187,9 @@ def test_more_links_than_fit(d, tmp_path):
 
 
 def test_nothing_there_yet_and_nothing_during_a_question(d, tmp_path):
-    (tmp_path / 'links').rename(tmp_path / 'old')
+    (tmp_path / 'user_data/links').rename(tmp_path / 'old')
     d.mouse.click(d.dm.button().center)
-    assert names(d) == ['No links yet. LINK makes one.', 'Documentation', 'Open ~/links']
+    assert names(d) == ['No links yet. LINK makes one.', 'Documentation', 'Open links']
     d.type('')
     d.key(pygame.K_ESCAPE)
     d.cmd('link')
@@ -208,10 +215,10 @@ def test_wrong_words(d):
 
 @pytest.mark.parametrize('count', [0, 1, 2, 3])
 def test_the_name_up_the_side_fits_however_few_links_there_are(d, tmp_path, count):
-    (tmp_path / 'links').rename(tmp_path / 'old')
-    (tmp_path / 'links').mkdir()
+    (tmp_path / 'user_data/links').rename(tmp_path / 'old')
+    (tmp_path / 'user_data/links').mkdir()
     for n in range(count):
-        (tmp_path / 'links' / f'n{n}').symlink_to('https://example.org/')
+        (tmp_path / 'user_data/links' / f'n{n}').symlink_to('https://example.org/')
     d.mouse.click(d.dm.button().center)
     menu, pal = d.dm.link_menu, d.dm.pal
     d.mouse.move(row(d, 'Documentation'))  # nothing moves when a second menu comes
@@ -244,7 +251,7 @@ def test_the_documentation_is_there_and_opens(d):
 
 
 def test_a_directory_of_your_own_takes_its_place(d, tmp_path):
-    (tmp_path / 'links' / 'Documentation').mkdir()
+    (tmp_path / 'user_data/links' / 'Documentation').mkdir()
     d.mouse.click(d.dm.button().center)
     assert names(d).count('Documentation') == 1
     d.mouse.move(row(d, 'Documentation'))
@@ -259,13 +266,13 @@ def test_a_link_to_a_command_runs_it_and_one_to_a_layout_opens_its_windows(d, tm
     (tmp_path / 'layout').write_text(layout)
     (tmp_path / 'about').write_text('How to:\n  wsave -for 1280 994\n')
     for name, to in {'start': 'com/my notes', 'desk': 'layout', 'help': 'about'}.items():
-        (tmp_path / 'links' / name).symlink_to(tmp_path / to)
-    (tmp_path / 'links' / 'itself').write_text(layout)
+        (tmp_path / 'user_data/links' / name).symlink_to(tmp_path / to)
+    (tmp_path / 'user_data/links' / 'itself').write_text(layout)
     d.mouse.click(d.dm.button().center)
     does = {i.name: i for i in d.dm.link_menu.panels[0].items}
     assert does['desk'].icon is does['start'].icon is linkmenu.ACTION
-    assert does['help'].command == 'cv ~/links/help'
-    assert does['itself'].command == 'cv ~/links/itself'  # only links do it
+    assert does['help'].command == 'cv ~/user_data/links/help'
+    assert does['itself'].command == 'cv ~/user_data/links/itself'  # only links do it
     d.dm.pick_link(does['desk'])
     assert shows(d, 'plan') and tuple(d.dm.cur.rect) == (100, 100, 400, 200)
     d.dm.pick_link(does['start'])
@@ -311,7 +318,7 @@ def test_an_action_link_can_open_a_page_with_browse(d, tmp_path, monkeypatch):
     monkeypatch.setattr(d.dm, 'open_web', lambda address, *a, **kw: opened.append((address, kw)))
     (tmp_path / 'com').mkdir()
     (tmp_path / 'com' / 'boeing').write_text('xdmc browse www.boeing.com\n')
-    (tmp_path / 'links' / 'Boeing').symlink_to(tmp_path / 'com' / 'boeing')
+    (tmp_path / 'user_data/links' / 'Boeing').symlink_to(tmp_path / 'com' / 'boeing')
     d.mouse.click(d.dm.button().center)
     d.dm.pick_link(next(i for i in d.dm.link_menu.panels[0].items if i.name == 'Boeing'))
     assert d.wait(lambda: opened)

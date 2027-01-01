@@ -16,7 +16,7 @@ $ tutorial
 ```
 
 These lessons open at the right. At the left is a shell to practice in. What you make there
-goes in a directory of its own, `~/tutorial`. The window you started from is now the small
+goes in a directory of its own, `~/user_data/tutorial`. The window you started from is now the small
 picture in the corner. Leave it there for now.
 
 **To read on here while you work there:**

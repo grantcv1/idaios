@@ -64,13 +64,13 @@ def test_picture_is_never_written_over_unasked(start, tmp_path):
 def test_without_a_name_and_from_the_keys(start, tmp_path):
     d = start()
     shoot(d, 'cpscr')
-    (made,) = (tmp_path / 'screens').iterdir()
+    (made,) = (tmp_path / 'user_data/screens').iterdir()
     assert made.name.startswith('screen_4e0_') and made.suffix == '.png'
     for mod in (SHIFT, CTRL):
         made.unlink()
         d.key(pygame.K_PRINTSCREEN, mod)
-        assert d.wait(lambda: any((tmp_path / 'screens').iterdir()))
-        (made,) = (tmp_path / 'screens').iterdir()
+        assert d.wait(lambda: any((tmp_path / 'user_data/screens').iterdir()))
+        (made,) = (tmp_path / 'user_data/screens').iterdir()
 
 
 def test_key_card_can_be_in_the_picture(start, tmp_path):

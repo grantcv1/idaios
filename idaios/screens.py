@@ -8,10 +8,11 @@ from __future__ import annotations
 import os
 import time
 
+from . import moved
 from .aegis import names
 from .aegis.node import local_node
 
-FOLDER = 'screens'
+FOLDER = 'user_data/screens'
 ENDING = '.png'
 
 
@@ -20,6 +21,10 @@ def folder() -> tuple[str, str]:
     that a picture of one node's screen is at once within reach of the others.  If that
     home can't be reached, in the one on this node, and why."""
     home, why = names.home_to_use()
+    try:
+        moved.bring(home, 'screens')
+    except OSError:
+        pass  # older pictures stay where they are, and log-in says why
     return os.path.join(home, FOLDER), why
 
 

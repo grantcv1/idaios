@@ -1,7 +1,7 @@
 """LINKS and LINK: a directory of links as the shortcuts of the desktop.
 
-An extension.  There is nothing here but ``~/links``, a shell window with that directory
-on top (see ``treewin.py``), and links as CRL makes them, which may lead to web pages.
+An extension.  There is nothing here but ``~/user_data/links``, a shell window with that
+directory on top (see ``treewin.py``), and links as CRL makes them, which may lead to web pages.
 LINKS shows the window and puts it away; LINK makes a link to what the cursor is in.
 """
 
@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 from urllib.parse import unquote, urlsplit
 
+from .. import moved
 from ..aegis import names
 from .commands import Ask, DMError
 from .script import Command
@@ -17,7 +18,7 @@ from .typed import TypeWindow
 from .webwin import WebWindow
 from .window import EditWindow, ShellWindow
 
-FOLDER = '~/links'
+FOLDER = '~/user_data/links'
 LONGEST = 60  # letters of a page's title
 
 
@@ -38,14 +39,33 @@ def name_for(address: str) -> str:
 
 class Links:
     # Mixed into the DisplayManager, like Commands.
+    links_moved = ''  # what to say if the last look at the links moved them
 
     def links_window(self) -> ShellWindow | None:
         return next(
             (w for w in self.windows if isinstance(w, ShellWindow) and w.links and w.session), None
         )
 
+    def links_folder(self) -> str:
+        """The Linux path of the directory.  Links in the place they used to have are moved."""
+        folder = self.path(FOLDER)
+        self.links_moved = moved.bring(folder[: -len(FOLDER[1:])], 'links')
+        return folder
+
+    def tidy_home(self) -> str:
+        """At log-in: move what used to be in the home itself, if that is on this node.  Log-in
+        waits for no other."""
+        home = names.account_place()
+        if names.leads_away(home):
+            return ''
+        try:
+            return moved.bring(home)
+        except OSError as exc:
+            what = names.to_aegis(exc.filename or home)
+            return f'?(dm) "{what}" could not be moved to ~/user_data: {exc.strerror}'
+
     def cmd_links(self, cmd: Command) -> None:
-        """[region] LINKS: the window with ~/links in it, or away with it if you are there.
+        """[region] LINKS: the window with your links in it, or away with it if you are there.
         LINKS -MENU: the same links as a menu."""
         if cmd.options == ['-MENU'] and len(cmd.words) == 1 and self.region_for(cmd) is None:
             if not (self.key_held or self.standing_in):
@@ -56,9 +76,12 @@ class Links:
         if self.key_held:  # once for each press, or it would come and go
             return
         win, region = self.links_window(), self.region_for(cmd)
+        said = ''
+        if self.missing is None and not self.standing_in:
+            folder = self.links_folder()
+            said = self.links_moved
+            os.makedirs(folder, exist_ok=True)
         if win is None:
-            if self.missing is None and not self.standing_in:
-                os.makedirs(self.path(FOLDER), exist_ok=True)
             cwd, wd = self.start_directory(FOLDER, shell=True)
             self.start_shell(region, 'links', cwd=cwd, wd=wd)
             win = self.cur
@@ -75,10 +98,10 @@ class Links:
             self.go_view(win.inp)
             if region is not None:
                 self.set_rect(win, region)
-        self.dm_output = ''
+        self.dm_output = said
 
     def cmd_link(self, cmd: Command) -> None:
-        """LINK [name] [address] [-R]: a link in ~/links to that web address, or to the page,
+        """LINK [name] [address] [-R]: a link among yours to that web address, or to the page,
         file or directory in this window."""
         if cmd.options not in ([], ['-R']):
             raise DMError('say LINK, LINK and a name, or both and a web address; -R replaces')
@@ -131,7 +154,7 @@ class Links:
         return names.web_link(path) or names.through_user(path) or path, name
 
     def _make_link(self, name: str, target: str, replace: bool) -> None:
-        folder = self.path(FOLDER)
+        folder = self.links_folder()
         path = os.path.join(folder, name)
         if os.path.normpath(path) != path or not path.startswith(folder + '/'):
             raise DMError(f'"{name}" - is not a name in {FOLDER}')

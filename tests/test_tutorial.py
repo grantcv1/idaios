@@ -115,7 +115,7 @@ def test_the_albums(d, tmp_path):
     write(d, 'albums', albums + '\n'.join(f'{a}, {y}' for a, y in copied[:4]))
     for line in typed(('cpf', 'ld ?', 'fpat', 'srf', 'catf sorted', 'chpat')):
         assert not [s for s in answer(d, line) if s.startswith('?(')], line
-    here = tmp_path / 'tutorial'
+    here = tmp_path / 'user_data/tutorial'
     assert (here / 'sorted').read_text().startswith('Bruce')
     assert len((here / 'sorted').read_text().splitlines()) == 7
     [line] = typed('chpat')

@@ -66,7 +66,7 @@ Windows (HELP DM_WINDOWS says more)
   Ctrl+E   [ext] the transcript alone, without what EDFONT, MAIL -MENU or OPD
            shows above it; Return on an empty line brings that back
   Shift+Print Screen, Ctrl+Print Screen   a picture of the screen, in the
-           folder ~/screens (HELP CPSCR)
+           folder ~/user_data/screens (HELP CPSCR)
   GROW and MOVE show an outline. Arrows steer it, with Shift in bigger
   steps; Home, End, PgUp and PgDn take it to the edge of the screen. Tab
   takes another corner. Return keeps it, Esc doesn't.

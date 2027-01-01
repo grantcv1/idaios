@@ -1,8 +1,8 @@
-"""LINKS -MENU: the links in ~/links as a menu that rises from the button on the DM line.
+"""LINKS -MENU: the links in ~/user_data/links as a menu that rises from the button on the DM line.
 
 An extension.  The IdaiOS symbol to the left of ``Command:`` is the button.  The menu is
 laid out like the first Start menu, that of Windows 95, and drawn like the DM's windows.
-A directory in ~/links opens a further menu beside its name.  Under a line come IdaiOS's
+A directory among them opens a further menu beside its name.  Under a line come IdaiOS's
 own links, those in /SYS/LINKS, which lead to its documentation.  There are no commands of its
 own here: what is picked becomes a CV, as it would be typed, and goes with the lines that
 were typed on the DM line.  An action link runs what it leads to (see ``linkrun.py``).
@@ -180,7 +180,7 @@ def read(path: str, name: str, left: list[int], types: Registry, depth: int = 1)
 
 class LinkMenu:
     def __init__(self, items: list[Item], ours: list[Item]) -> None:
-        last = Item(f'Open {FOLDER}', WINDOW, 'links', key='Ctrl+D')
+        last = Item('Open links', WINDOW, 'links', key='Ctrl+D')
         items = items or [Item('No links yet. LINK makes one.', ())]
         self.panels = [Panel([*items, *ours, last])]
         self.links = len(items)  # the rows above the line
@@ -345,7 +345,7 @@ class LinkMenus:
         types = Registry()
         types.refresh()
         try:
-            items = read(self.path(FOLDER), FOLDER, [MOST], types)
+            items = read(self.links_folder(), FOLDER, [MOST], types)
         except FileNotFoundError:
             items = []
         mine = {i.name for i in items}
@@ -355,7 +355,7 @@ class LinkMenus:
             ours = []
         self.link_menu = LinkMenu(items, [i for i in ours if i.name not in mine])
         self.link_menu.place(self)
-        self.dm_output = f'IdaiOS {__version__}   {self.node.path}'
+        self.dm_output = self.links_moved or f'IdaiOS {__version__}   {self.node.path}'
 
     def pick_link(self, item: Item | None) -> None:
         if item is None or not item.command:

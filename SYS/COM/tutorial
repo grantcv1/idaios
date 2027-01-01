@@ -1,9 +1,12 @@
 # tutorial: open the tutorial, and a shell beside it to practice in
 #
-# The practice files go in a directory of their own, ~/tutorial.
+# The practice files go in a directory of their own, ~/user_data/tutorial.
 
-if not existf ~/tutorial then
-  crd ~/tutorial
+if not existf ~/user_data then
+  crd ~/user_data
+endif
+if not existf ~/user_data/tutorial then
+  crd ~/user_data/tutorial
 endif
 
 # The window that you were in becomes an icon, if there was one.

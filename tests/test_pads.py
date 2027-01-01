@@ -606,6 +606,15 @@ def test_kd_is_kept(d, tmp_path, monkeypatch):
     assert 'no definition' in d.dm.dm_output
 
 
+def test_kd_keeps_definitions_that_syhdir_brought_since_login(d, tmp_path):
+    (tmp_path / 'user_data').mkdir(exist_ok=True)
+    (tmp_path / 'user_data/key_defs').write_text("kd 'F2' msg 'two' ke\n")
+    d.cmd("kd F1 msg 'one' ke")
+    t = keys.KeyTable()
+    assert t.load() == ''
+    assert (t.user['F1'], t.user['F2']) == ("msg 'one'", "msg 'two'")
+
+
 def test_cmdf_and_startup_dm(tmp_path, monkeypatch):
     (tmp_path / 'user_data').mkdir()
     (tmp_path / 'user_data' / 'startup_dm').write_text(

@@ -11,7 +11,20 @@ from . import Home, Thing, check
 
 #: At the top of a home: what the node's own programs keep there.  Besides these, names
 #: that begin with a period.
-_TOP = {'user_data', 'snap'}
+_TOP = {'snap'}
+#: In user_data: what is about this node, its screen, its disks and its keys.  The rest is how
+#: a person has set up their environment, and goes with them.  Mail is brought together by
+#: itself, in letters.py.
+_NODE = {
+    'backup',
+    'deleted',
+    'dm',
+    'mail',
+    'mail_waiting',
+    'syhdir',
+    'windows_dm',
+    'windows_dm.bak',
+}
 #: Anywhere: made again on each node, and often for its processor only.
 _MADE = {'.cache', '__pycache__', 'node_modules'}
 _MARKS = {'CACHEDIR.TAG', 'pyvenv.cfg'}
@@ -61,6 +74,10 @@ def look(home: Home) -> None:
 def _own(folder: str, name: str) -> bool:
     if not folder:
         return name.startswith('.') or name in _TOP
+    if folder == 'user_data':
+        return name.startswith('.') or name in _NODE
+    if folder == 'user_data/ask':
+        return name != 'chats'  # the key, and which model this node can run
     # BACKUP keeps other nodes' backups there
     return name in _MADE or (folder == 'backup' and name.startswith('node_'))
 

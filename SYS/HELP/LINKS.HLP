@@ -12,24 +12,24 @@ XDMC in front (HELP XDMC).
 
 The window
   Ctrl+D shows it wherever you are, and Ctrl+D again puts it away. It is a
-  shell in the directory ~/links with that directory on top (HELP OPD).
-  Two quick clicks on a name open it, and so does Return: the arrows move
-  the frame. A directory in it opens in the tree.
+  shell in the directory ~/user_data/links with that directory on top (HELP
+  OPD). Two quick clicks on a name open it, and so does Return: the arrows
+  move the frame. A directory in it opens in the tree.
 
 The menu
   Click the IdaiOS symbol, to the left of Command: on the bottom line, and a
-  menu of your links rises from it. Click a name to open it. A directory in
-  ~/links has an arrow, and opens a menu of its own beside its name. You can
-  also hold the button down on the symbol and let go on a name.
+  menu of your links rises from it. Click a name to open it. A directory
+  among them has an arrow, and opens a menu of its own beside its name. You
+  can also hold the button down on the symbol and let go on a name.
 
   With the keys: the arrows move, Return opens, a letter goes to the next
   name that begins with it, and Esc puts the menu away. So does a click on
-  the symbol, or anywhere else. The last line opens the window.
+  the symbol, or anywhere else. The last line, Open links, opens the window.
 
   Documentation, under the line, has the tutorial, the manual, the keys and
   the help pages of IdaiOS. It comes from /SYS/LINKS on the node you are on,
-  so it is there without a network, and the same after you have changed
-  ~/links. A directory ~/links/Documentation of your own takes its place.
+  so it is there without a network, whatever you do with your links. A
+  directory of your own named Documentation among them takes its place.
 
   What you pick is a CV command, as if you had typed it on the DM line, and
   Ctrl+Up there brings it back. An action link is a CPO or a CMDF. For a
@@ -48,8 +48,8 @@ Making a link
     Command: link apollo
     Command: link news/bbc
 
-  The second one puts it in a directory in ~/links, made if need be. -R
-  replaces a link that is there.
+  The second one puts it in a directory among your links, made if need be.
+  -R replaces a link that is there.
 
   With a web address after the name, it doesn't matter where you are:
 
@@ -62,7 +62,7 @@ Links to directories
   for the latter. Picked in the menu or opened in the window, it shows the
   page. A click on the picture in the window opens the directory there.
 
-    $ crl ~/links/deleted ~/user_data/deleted
+    $ crl ~/user_data/links/deleted ~/user_data/deleted
 
   Nothing of it is on the screen until then. HELP TYPES tells more.
 
@@ -79,13 +79,13 @@ Action links
 
   and the link to it is made with CRL:
 
-    $ crl ~/links/Boeing ~/com/boeing
+    $ crl ~/user_data/links/Boeing ~/com/boeing
 
   A link to windows that you kept with WSAVE and a name opens them, beside
   those that are there already. Arrange them, and then:
 
     Command: wsave ~/desks/writing
-    $ crl ~/links/Writing ~/desks/writing
+    $ crl ~/user_data/links/Writing ~/desks/writing
 
   (Make the directory first: crd ~/desks.) Such a file holds DM commands,
   the first of them WSAVE -FOR, and you can write one yourself (HELP WSAVE).
@@ -95,18 +95,24 @@ Action links
   with the right button in the window, or say CV and its name.
 
 The directory
-  ~/links is a directory like any other. CRL makes links in it too, CHN
-  renames them, DLL deletes them, and MVF moves them to directories of
-  their own:
+  ~/user_data/links is a directory like any other. CRL makes links in it
+  too, CHN renames them, DLL deletes them, and MVF moves them to directories
+  of their own:
 
-    $ crl ~/links/idaios https://idaios.org
-    $ dll ~/links/idaios
+    $ crl ~/user_data/links/idaios https://idaios.org
+    $ dll ~/user_data/links/idaios
 
   With CRL too, the name comes first. https:// may be left out before www,
   but not elsewhere: boeing.com could be the name of a file.
 
   A link to something in your home still works when CHHDIR has moved the
-  home. WSAVE keeps the window, also when it is put away.
+  home. SYHDIR brings your links along. WSAVE keeps the window, also when it
+  is put away.
+
+  Before version 0.87 the links were in ~/links. The DM moves them, and says
+  so, when you log in or when you next use them. Scripts of your own that
+  name ~/links need the new name. If ~/links has no link in it, it is yours,
+  and stays where it is.
 
 Extensions to Aegis
   All of it. Aegis had no menu on the DM line either, and no button there.

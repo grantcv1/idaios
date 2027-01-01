@@ -71,9 +71,9 @@ def test_cpscr_does_not_stop_the_screen(d, far, tmp_path):
     d.type('ld')  # you go on
     assert d.dm.cur.inp.pad.lines[-1] == 'ld'
     answer(far, d)
-    (made,) = (far.home / 'screens').iterdir()
-    assert d.dm.dm_output == f'Screen copied to ~/screens/{made.name}'
-    assert not (tmp_path / 'screens').exists()
+    (made,) = (far.home / 'user_data/screens').iterdir()
+    assert d.dm.dm_output == f'Screen copied to ~/user_data/screens/{made.name}'
+    assert not (tmp_path / 'user_data/screens').exists()
 
 
 def test_cpscr_has_the_screen_as_it_was_when_you_asked(d, far):
@@ -83,14 +83,14 @@ def test_cpscr_has_the_screen_as_it_was_when_you_asked(d, far):
     shoot(d, 'cpscr')
     d.cmd('cp')
     answer(far, d)
-    (made,) = (far.home / 'screens').iterdir()
+    (made,) = (far.home / 'user_data/screens').iterdir()
     assert pygame.image.tobytes(pygame.image.load(made), 'RGB') == before
 
 
 def test_cpscr_says_where_the_picture_went_if_the_home_is_off(d, far, tmp_path):
     shoot(d, 'cpscr')
     answer(far, d, off=True)
-    (made,) = (tmp_path / 'screens').iterdir()
+    (made,) = (tmp_path / 'user_data/screens').iterdir()
     assert d.dm.dm_output == f'Screen copied to {made}  ({OFF})'
     shoot(d, 'cpscr ~/desk')
     assert d.dm.dm_output == f'Screen copied to {tmp_path}/desk.png  ({OFF})'
@@ -99,7 +99,7 @@ def test_cpscr_says_where_the_picture_went_if_the_home_is_off(d, far, tmp_path):
 def test_a_picture_that_still_waits_at_the_end_is_kept_here(d, far, tmp_path):
     shoot(d, 'cpscr')
     d.cmd('lo')
-    (made,) = (tmp_path / 'screens').iterdir()
+    (made,) = (tmp_path / 'user_data/screens').iterdir()
     assert made.read_bytes().startswith(b'\x89PNG') and not d.dm.held
 
 

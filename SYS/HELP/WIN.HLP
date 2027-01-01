@@ -33,8 +33,8 @@ know a part of. WIN paint starts it if just one name has "paint" in it.
 
   -COPY      Copy files to the folder IdaiOS among the Pictures in Windows,
              and show the last one there. Without a name: the newest picture
-             that CPSCR has put in ~/screens, whichever node it is of. A
-             file that is there already is never written over.
+             that CPSCR has put in ~/user_data/screens, whichever node it is
+             of. A file that is there already is never written over.
 
 A picture of this PC's own screen needs no WIN -COPY: press Shift+Print
 Screen here, then Ctrl+V in the Windows program (HELP CPSCR).

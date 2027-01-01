@@ -493,7 +493,7 @@ def _copy_to_windows(ctx: Ctx) -> int:
     if not ctx.args[1:]:
         last = screens.newest()
         if last is None:
-            raise ShellError('there is no picture in ~/screens.  CPSCR makes one')
+            raise ShellError('there is no picture in ~/user_data/screens.  CPSCR makes one')
         paths = [last]
     for p in paths:
         if not os.path.isfile(p):

@@ -6,7 +6,7 @@ READ (F9), CV, and Shift+F9 or the right mouse button on a name, open a
 picture or a PDF as they do any other file. IdaiOS goes by what is in the
 file, not by its name.
 
-  Command: cv ~/screens/desk.png
+  Command: cv ~/user_data/screens/desk.png
   Command: cv //node_32d8/user/grant/report.pdf
 
 The window opens as large as the picture, if there is room, or over the

@@ -17,9 +17,9 @@ one that you have a directory of notes: args notes >index.type
 The page is made anew each time you give CV. Made into an icon, the
 window has the type's picture and the directory's name. OPD's tree gives
 the type of each directory on this node under Type, and its small picture in
-place of the box, which is clicked like the box. A link in ~/links to such a
-directory has the picture too, in the menu and in the window, and a click
-opens the page (HELP LINKS). WSAVE keeps the window.
+place of the box, which is clicked like the box. A link to such a directory
+among your links has the picture too, in the menu and in the window, and a
+click opens the page (HELP LINKS). WSAVE keeps the window.
 
 What CV shows of a directory, the first of these that there is
   1  its own index.html, index.htm, index.md or index.adoc
