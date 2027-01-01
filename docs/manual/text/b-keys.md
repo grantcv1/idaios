@@ -72,6 +72,7 @@ Hold down Ctrl or Shift by itself to see all of this on the screen, as a key car
 | Key | What it does |
 |---|---|
 | BACKSPACE | Deletes the character before the cursor |
+| BACKSPACE, SHIFT/BACKSPACE in a web page x{} | Back to the page before, and forward again |
 | CTRL/W x{} | Deletes to the end of the word |
 | CTRL/C, CTRL/O | Copy, and paste |
 | CTRL/X | Forgets the mark, or stops what you were doing |

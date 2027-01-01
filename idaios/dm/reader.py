@@ -269,6 +269,21 @@ class Reading:
             raise DMError('There is no page before this one.')
         self.dm_output = ''
 
+    def cmd_forward(self, cmd: Command) -> None:
+        """FORWARD: the page that BACK has left."""
+        win = self.cur
+        if not isinstance(win, WebWindow):
+            raise DMError('FORWARD is for a window with a web page.')
+        self.forget_drag()
+        if not win.go_forward():
+            raise DMError('There is no page after this one.')
+        self.dm_output = ''
+
+    def page_key(self, name: str, defn: str | None) -> str | None:
+        """What a key does in a web page, where Shift+Backspace has nothing to delete."""
+        here = name == 'BSS' and isinstance(self.formatted_window, WebWindow)
+        return 'forward' if here and defn == self.keys.standard.get(name) else defn
+
     # -------------------------------------------------------------- the web
     def address_for(self, cmd: Command) -> str:
         """The web address that CV or CE is about, or that of a file under the cursor, or ''."""
@@ -392,7 +407,7 @@ class Reading:
         file, page, addresses = win.doc.file, win.address, win.addresses
         region = win.asked_for
         before = self.cur if win in self.windows else win
-        if win.go_back():  # a link there led to it, so that page stays
+        if win.go_back(keep=False):  # a link there led to it, so that page stays
             region = None
         elif win in self.windows:
             self.remove_window(win)

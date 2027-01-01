@@ -128,6 +128,7 @@ i{commands!lists of}
 | `cpo` *command* | Runs a program or a shell command without a window |
 | `cv` *name* | Reads a file, or shows a picture, an SVG drawing or a PDF x{}, or a Markdown, AsciiDoc or HTML file formatted x{}, or a web page x{}, or the index page of a directory x{}, or the page of its type x{} |
 | `back` x{} | Shows the page that this window showed before |
+| `forward` x{} | Shows the page that `back` has left |
 | `browse` *address* or *name* x{} | Shows a web page, or one in a file, after its programs have run |
 | `zoom`, `turn` x{} | Change how a picture or a PDF is seen |
 | `cp` [*program*] | Opens a window with a program, or a shell |

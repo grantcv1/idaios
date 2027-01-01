@@ -75,7 +75,7 @@ kd ^V   ti; pb ke                           # latest output, cursor on the input
 # --- editing
 kd CR   en ke
 kd BS   ee ke
-kd BSS  ee ke
+kd BSS  ee ke                               #   in a web page: FORWARD, as BS is BACK (ours)
 kd DEL  ed ke
 kd L3   ed ke                               # CHAR DEL
 # With -HERE, what LINE DEL and Ctrl+W delete is for PASTE here only: other

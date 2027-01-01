@@ -114,7 +114,8 @@ The shell, the DM and the network
   DM_COMMANDS  the DM commands that are ours
   DM_EDIT      finishing names with Tab, REDO, TOW, RECALL, copying to and from
                other programs
-  DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves
+  DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves,
+               back and forward in web pages
   DM_WINDOWS   shells that close by themselves, GROW and MOVE keys
   NETWORK      containers as nodes, codes, passwords, ssh, cable or Wi-Fi, PCs,
                going on while a node doesn't answer, and waiting only

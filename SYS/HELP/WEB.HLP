@@ -64,8 +64,10 @@ Links
       for that (its target)
     to a picture or a PDF, in the window for those (HELP PICTURES)
     for a mail address, the address appears at the lower right
-  Backspace goes back to the page before, at the place where you were. So
-  does BACK on the DM line. EXIT (F11) closes the window.
+  Backspace goes back to the page before, at the place where you were, and
+  Shift+Backspace forward again. So do BACK and FORWARD on the DM line.
+  Once you open another link, there is nothing to go forward to.
+  EXIT (F11) closes the window.
   Shift+F9 and the right mouse button open the page in a window of its own.
   They also open an address that stands in a file, in mail or in what a
   command wrote. A page that is still open isn't fetched again for them:
