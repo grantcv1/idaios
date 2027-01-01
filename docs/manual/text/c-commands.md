@@ -68,6 +68,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | PRF | PRINT_FILE | Prints files, on a printer that any node can see |
 | RBAK | READ_BACKUP | Brings files back from a backup, or lists it |
 | SEND_ALARM | | Puts a line of text on somebody's screen |
+| SYHDIR x{} | SYNCHRONIZE_HOME_DIRECTORY | Makes your homes on two nodes the same |
 | UCTNODE | UNCATALOG_NODE | Takes a node out |
 | WBAK | WRITE_BACKUP | Backs up files and directories |
 

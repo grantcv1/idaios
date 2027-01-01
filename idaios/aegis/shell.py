@@ -202,6 +202,7 @@ def load_commands() -> None:
         files,
         format,
         help,
+        homes,
         lineed,
         locks,
         mail,

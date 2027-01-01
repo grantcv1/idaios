@@ -48,7 +48,8 @@ Home directories
   back, and then new shells start in your home again.
 
   If that node will be off for long, move your home to the node you are at:
-  CHHDIR /local_user/<name>. The other doesn't have to be on for it.
+  CHHDIR /local_user/<name>. The other doesn't have to be on for it. When
+  both are on again, SYHDIR [ext] makes the two homes the same.
 
 For whoever looks after the nodes
   /user/<name> is a link on each node. The homes themselves are in
@@ -114,5 +115,5 @@ Extensions to Aegis
   directory on any node, as in //node/name. Here /local_user is Linux's
   /home by another name.
 
-See also: CTNODE, CHHDIR, LCNODE, NETMAP, WIRE, CRP, UCTNODE, LUSR, MAIL,
+See also: CTNODE, CHHDIR, SYHDIR, LCNODE, NETMAP, WIRE, CRP, UCTNODE, LUSR, MAIL,
           PRF, BACKUP

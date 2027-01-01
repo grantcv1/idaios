@@ -26,6 +26,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
 | SCALE | Makes the text larger or smaller |
 | STATUS | Controls the pictures at the lower right |
+| SYHDIR | Makes your homes on two nodes the same |
 | TUTORIAL | Opens six lessons for newcomers, beside a shell to practice in |
 | VERSION | Shows the version. The program `idaios-update` changes it. |
 | WIFI | Joins a Wi-Fi network, picked from a list |

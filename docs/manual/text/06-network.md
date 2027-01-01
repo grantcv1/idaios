@@ -545,7 +545,31 @@ $ «chhdir //node_32d8/local_user/grant»
 
 CHHDIR changes the link on every node. x{} It doesn't move any files, so copy first, and keep the old ones until you have seen that everything is there.
 
-Some things stay on each node, whatever `/user` says: the settings of Linux programs such as Git, and IdaiOS's own `user_data`. Your mail is the exception. It is read in the new home, so copy the directory `user_data/mail` there first.
+Some things stay on each node, whatever `/user` says: the settings of Linux programs such as Git, and IdaiOS's own `user_data`. Your mail is the exception. It is read in the new home, and SYHDIR brings it there.
+
+### Coming Back From a Trip {.ext}
+
+After a trip with a laptop there are two homes with your files: the one on the laptop, and the one that stayed behind. SYHDIR makes them the same. x{} Type it on the laptop when the other node is on: i{SYHDIR command} i{home directory!on two nodes}
+
+```
+$ «syhdir //node_7ffa»
+Comparing your homes on //node_c1d and //node_7ffa ...
+This is the first time for these two, so nothing is deleted.
+
+  Copy to //node_c1d   140 files, 88 MB
+  Copy to //node_7ffa  12 files, 3.4 MB
+  Changed on both      1 file.  Both are kept
+      todo.md  (the older one becomes todo.node_7ffa.md)
+
+Go on ? «y»
+Done.  The two homes are the same.
+```
+
+Nothing happens before you answer. From the second time on, SYHDIR knows what the two had in common, so a file that you deleted on one node is deleted on the other too. A file that changed on both is kept twice, and the older one gets the name of its node.
+
+If a node goes away in the middle, no file is lost. Type SYHDIR again when it is back.
+
+Each node keeps its own settings: names in your home that begin with a period, and `user_data` except for the mail. `help syhdir` lists what else stays.
 
 ## What Is Underneath {.ext}
 
@@ -579,6 +603,7 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 * LCNODE's lists of containers, silent nodes, and nodes not added yet, and what LCNODE -ME shows.
 * CP CRP.
 * EDIT, READ and HELP opening on your own screen while you work on another node.
+* SYHDIR, all of it. On Apollos a home was on one node, and traveled with the machine, as an Apollo user remembers.
 * CHHDIR changing a link and telling every node. In Aegis it changed your home in a registry that the nodes shared.
 * mDNS, ssh, sshfs and `/net` underneath.
 * In MAIL, all of the options, the numbered files, the questions at k{EXIT}, drafts, mail that waits for a node, and the mailbox as a sign of unread mail. The mail window too, all of it. Its short commands, and CTRL with SHIFT to write them out, are as in the programs of Mentor Graphics.

@@ -77,7 +77,7 @@ $ «dm»
 | The DM says that it is waiting for a node | Go on working. The command finishes when the node answers, or the DM says that it doesn't. |
 | A picture or a file isn't in your home | The node your home is on was off when you made it. Look in `/local_user/` and your name, on the node where you made it. |
 | A node was off while others changed | The DM of another node tells it, soon after it is back. To do it at once, type `ctnode -update` on it. |
-| A shell starts in a home without your files | The node where your account lives is off. Turn it on, and open a new shell when the DM says that the node is back. If it will be off for long, `chhdir /local_user/` with your name moves your home to the node you are at. |
+| A shell starts in a home without your files | The node where your account lives is off. Turn it on, and open a new shell when the DM says that the node is back. If it will be off for long, `chhdir /local_user/` with your name moves your home to the node you are at. Later, SYHDIR makes the two homes the same. |
 | MAIL says that the mail waits | The node your home is on is off or out of reach. Turn it on. `mail -waiting` tries again at once. |
 | The mail window says that a node does not answer | The node your home is on is off or out of reach. Turn it on, and the list comes by itself. CTRL/Z closes the window. |
 | MAIL says that a node needs version 0.19 | Update that node, as Appendix A explains. |
