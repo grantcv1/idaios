@@ -56,7 +56,7 @@ In every command
   file:///x and file://node_7ffa/x are taken as the pathnames in them.
 
 The same name, but Aegis did something else
-  CPT          -DU, and -R leaves the target's other files alone
+  CPT          -DU, and -R leaves the target's other files alone; -NKEEP
   CRTY         types are for directories, with a script and an icon; Aegis:
                for files, with a program
   DLTY         types of directories; Aegis: of files
@@ -71,11 +71,11 @@ Additions to Aegis commands
   CHHDIR       a link in /user on every node
   CHN          -L
   CHPAT        -I, and -OUT = to change a file in place
-  CPF          -L
+  CPF          -L; keeps what -R replaces; -NKEEP
   CPSCR        PNG files, the name IdaiOS in them, a name of its own, -R; keys;
                pasting the picture in other programs
   CRD          -TYPE
-  CRL          A web address, which the link then leads to
+  CRL          A web address, which the link then leads to; -NKEEP
   CRP          Docker containers; //node without -ON
   CSR          /SYS/COM and the Linux PATH in the default list
   CTNODE       -AT, -LOGIN, network codes, telling the other nodes
@@ -83,6 +83,9 @@ Additions to Aegis commands
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
   ED           the reason after the ?; a status for scripts
+  DLF          keeps what it deletes for 30 days, for RBAK; -NKEEP
+  DLL          the same
+  DLT          the same
   DMTVOL       -FU ends the processes that use the volume, after asking
   EDACL        rights are Linux permissions, for three entries
   EDFONT       BDF fonts, your own icons over ours, the icons of types, the
@@ -97,10 +100,11 @@ Additions to Aegis commands
   LLKOB        the process that holds each lock
   MAIL         Apollo's was a separate product; the options and window are ours
   MTVOL        what W, S and F mean; the list; /windows, other drives; images
-  MVF          -L
+  MVF          -L; keeps what -R replaces; -NKEEP
   PRF          finds printers itself, on any node; -SIDES; PDFs and pictures
   PST          -ALL, -U, -LONG
-  RBAK         a folder as the tape; finds the backup itself; -BEF; versions
+  RBAK         what was deleted or replaced; a folder as the tape; finds the
+               backup itself; -BEF; versions
   SALVOL       checks before it asks; images of disks
   SCRTO        30 minutes, not 15, and kept; the waking key is lost; password
   SEND_ALARM   needs no alarm server; -USER reaches every screen of a user

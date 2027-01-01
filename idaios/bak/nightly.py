@@ -24,6 +24,7 @@ from pathlib import Path
 from ..aegis import names
 from ..aegis.node import local_node
 from . import BackupError
+from .deleted import FOLDER, Store
 from .tape import Tape, is_tape
 
 ID = 'nightly'
@@ -145,15 +146,15 @@ def running() -> bool:
 
 
 def not_saved(skip: list[str]) -> Callable[[str], bool]:
-    """What the nightly backup passes over: caches, the desktop's wastebasket,
-    and the directories that BACKUP -SKIP named."""
+    """What the nightly backup passes over: caches, the desktop's wastebasket, what was
+    deleted (the backups have that from before), and the directories that BACKUP -SKIP named."""
     paths = {path_of(name) for name in skip}
 
     def passed(path: str) -> bool:
         return (
             path in paths
             or os.path.basename(path) == '.cache'
-            or path.endswith('/.local/share/Trash')
+            or path.endswith(('/.local/share/Trash', f'/{FOLDER}'))
             or os.path.lexists(os.path.join(path, 'CACHEDIR.TAG'))
         )
 
@@ -211,6 +212,7 @@ def run(kind: str, **how) -> dict:
 
 def tick() -> str:
     """What the timer does.  Returns a line for the system's log."""
+    Store(os.path.expanduser('~')).sweep()
     s, st, now = settings(), state(), time.time()
     if not s['on']:
         return ''

@@ -11,6 +11,7 @@ import time
 from collections.abc import Callable
 
 from ... import volumes
+from ...bak import deleted
 from .. import dirtypes, names, wild
 from ..node import catalogue, local_node
 from ..opts import QUERY, Parsed, parse
@@ -106,6 +107,78 @@ def pairs(ctx: Ctx, args: list[Arg]) -> list[tuple[wild.Match, str, str]]:
                     )
             out.append((m, tpath, shown))
     return out
+
+
+#: For the commands that delete or replace: don't keep it for RBAK.
+GOOD = {'-NKEEP': 'flag'}
+
+
+class Keeper:
+    """Deletes and replaces objects for a command, and keeps them for RBAK if it can.  If it
+    can't, it asks.  The answers are those of :func:`confirm`."""
+
+    def __init__(self, ctx: Ctx, p: Parsed) -> None:
+        self.ctx, self.by = ctx, ctx.name.upper()
+        self.good = p.has('NKEEP')
+        self.sure = p.query_mode() == 'NQ'
+        self.store = deleted.Store(names.home_to_use()[0])
+        self.kept = False
+
+    def delete(self, path: str, shown: str) -> str:
+        if self.good or self.store.holds(path):
+            deleted.remove(path)
+            return 'y'
+        try:
+            self.store.take(path, self.by)
+            self.kept = True
+        except deleted.CannotKeep as exc:
+            ans = self._for_good(shown, exc, 'Delete')
+            if ans == 'y':
+                deleted.remove(path)
+            return ans
+        return 'y'
+
+    def replace(
+        self,
+        path: str,
+        shown: str,
+        do: Callable[[], object],
+        new: str = '',
+        *,
+        over: bool = False,
+        part: deleted.Part | None = None,
+    ) -> str:
+        """Do what puts ``new`` in the place of ``path``, if anything is there."""
+        if self.good:
+            do()
+            return 'y'
+        try:
+            with self.store.replacing(path, self.by, new, over=over, part=part):
+                do()
+        except deleted.CannotKeep as exc:
+            ans = self._for_good(shown, exc, 'Replace')
+            if ans == 'y':
+                do()
+            return ans
+        return 'y'
+
+    def _for_good(self, shown: str, why: Exception, verb: str) -> str:
+        if self.sure:
+            self.ctx.err(f'"{shown}" - not kept for RBAK: {why}')
+            return 'y'
+        ans = self.ctx.query(f'"{shown}" can\'t be kept: {why}.  {verb} it for good ?')
+        if ans == 'g':
+            self.sure = True
+            return 'y'
+        return ans
+
+    def say_if_full(self) -> None:
+        """Somebody who deletes to make room has to know that it made none."""
+        if self.kept and deleted.free(self.store.path) < deleted.room(self.store.path):
+            self.ctx.err(
+                'the disk is nearly full, and what you delete still takes room.  '
+                'DLT ~/user_data/deleted frees it'
+            )
 
 
 def _local_path(path: str, arg: str) -> str:
@@ -491,7 +564,12 @@ def cmd_crf(ctx: Ctx) -> int:
 
 @command('CRL', 'CREATE_LINK', 'make a link that points at another pathname')
 def cmd_crl(ctx: Ctx) -> int:
-    p = parse(ctx, {'-R': 'flag'}, 'CRL link_name resolution [link_name resolution ...] [-R]')
+    p = parse(
+        ctx,
+        {'-R': 'flag'} | GOOD,
+        'CRL link_name resolution [link_name resolution ...] [-R] [-NKEEP]',
+    )
+    keeper = Keeper(ctx, p)
     if len(p.rest) < 2 or len(p.rest) % 2:
         raise ShellError('needs pairs of names: link_name resolution')
     st = OK
@@ -517,13 +595,24 @@ def cmd_crl(ctx: Ctx) -> int:
                 ctx.err(f'"{link}" - is a directory')
                 st = ERROR
                 continue
-            os.unlink(lpath)
-        os.symlink(target, lpath)
+
+        def make(lpath: str = lpath, target: str = target) -> None:
+            _unlink_if_there(lpath)
+            os.symlink(target, lpath)
+
+        ans = keeper.replace(lpath, link, make)
+        if ans == 'q':
+            break
     return st
 
 
 # --------------------------------------------------------------------------
 # copy and move
+
+
+def _unlink_if_there(path: str) -> None:
+    if os.path.lexists(path):
+        os.unlink(path)
 
 
 def _check_target(ctx: Ctx, tpath: str, shown: str, replace: bool) -> bool:
@@ -537,9 +626,10 @@ def _check_target(ctx: Ctx, tpath: str, shown: str, replace: bool) -> bool:
 def cmd_cpf(ctx: Ctx) -> int:
     p = parse(
         ctx,
-        {'-R': 'flag', '-PDT': 'flag', '-L': 'flag', '-C': 'flag'} | QUERY,
-        'CPF source target [source target ...] [-R] [-PDT] [-L]',
+        {'-R': 'flag', '-PDT': 'flag', '-L': 'flag', '-C': 'flag'} | QUERY | GOOD,
+        'CPF source target [source target ...] [-R] [-PDT] [-L] [-NKEEP]',
     )
+    keeper = Keeper(ctx, p)
     if not p.rest:
         raise ShellError('needs a source and a target')
     st = OK
@@ -560,12 +650,18 @@ def cmd_cpf(ctx: Ctx) -> int:
         if not _check_target(ctx, tpath, shown, p.has('R', 'C')):
             st = ERROR
             continue
-        if p.has('PDT'):
-            shutil.copy2(m.path, tpath)
-        else:
-            shutil.copyfile(m.path, tpath)
-            shutil.copymode(m.path, tpath)
-        if p.has('L'):
+
+        def copy(source: str = m.path, tpath: str = tpath) -> None:
+            if p.has('PDT'):
+                shutil.copy2(source, tpath)
+            else:
+                shutil.copyfile(source, tpath)
+                shutil.copymode(source, tpath)
+
+        ans = keeper.replace(tpath, shown, copy, m.path, over=True)
+        if ans == 'q':
+            break
+        if ans == 'y' and p.has('L'):
             ctx.stdout.write(f'"{m.shown}" copied to "{shown}".\n')
     return st
 
@@ -575,17 +671,24 @@ def cmd_cpt(ctx: Ctx) -> int:
     p = parse(
         ctx,
         {'-R': 'flag', '-DU': 'flag', '-L': 'flag', '-LD': 'flag', '-LF': 'flag', '-MS': 'flag'}
-        | QUERY,
-        'CPT source target [-R] [-DU] [-L]',
+        | QUERY
+        | GOOD,
+        'CPT source target [-R] [-DU] [-L] [-NKEEP]',
     )
+    keeper = Keeper(ctx, p)
 
     def copy_one(src: str, dst: str) -> str:
         newer = os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)
         if p.has('DU') and newer:
             return dst
-        if p.has('L', 'LF'):
+        ans = keeper.replace(
+            dst, ctx.show(dst), lambda: shutil.copy2(src, dst), src, over=True, part=part
+        )
+        if ans == 'q':
+            raise ShellError(f'stopped at "{ctx.show(dst)}"')
+        if ans == 'y' and p.has('L', 'LF'):
             ctx.stdout.write(f'"{src}" copied.\n')
-        return shutil.copy2(src, dst)
+        return dst
 
     st = OK
     for m, tpath, shown in pairs(ctx, p.rest):
@@ -601,6 +704,7 @@ def cmd_cpt(ctx: Ctx) -> int:
             ctx.err(f'"{shown}" - name already exists (use -R to replace or -DU to update)')
             st = ERROR
             continue
+        part = keeper.store.part(tpath, keeper.by)
         shutil.copytree(m.path, tpath, symlinks=True, copy_function=copy_one, dirs_exist_ok=True)
         if p.has('L', 'LD', 'LF'):
             ctx.stdout.write(f'Tree "{m.shown}" copied to "{shown}".\n')
@@ -610,8 +714,11 @@ def cmd_cpt(ctx: Ctx) -> int:
 @command('MVF', 'MOVE_FILE', 'move files to another directory or volume')
 def cmd_mvf(ctx: Ctx) -> int:
     p = parse(
-        ctx, {'-R': 'flag', '-L': 'flag'} | QUERY, 'MVF source target [source target ...] [-R] [-L]'
+        ctx,
+        {'-R': 'flag', '-L': 'flag'} | QUERY | GOOD,
+        'MVF source target [source target ...] [-R] [-L] [-NKEEP]',
     )
+    keeper = Keeper(ctx, p)
     if not p.rest:
         raise ShellError('needs a source and a target')
     st = OK
@@ -627,8 +734,15 @@ def cmd_mvf(ctx: Ctx) -> int:
             ctx.err(f'"{shown}" - is a directory')
             st = ERROR
             continue
-        shutil.move(m.path, tpath)
-        if p.has('L'):
+        ans = keeper.replace(
+            tpath,
+            shown,
+            lambda source=m.path, target=tpath: shutil.move(source, target),
+            m.path,
+        )
+        if ans == 'q':
+            break
+        if ans == 'y' and p.has('L'):
             ctx.stdout.write(f'"{m.shown}" moved to "{shown}".\n')
     return st
 
@@ -668,7 +782,8 @@ def cmd_chn(ctx: Ctx) -> int:
 
 @command('CPL', 'COPY_LINK', 'copy a link itself, not what it points to')
 def cmd_cpl(ctx: Ctx) -> int:
-    p = parse(ctx, {'-R': 'flag'}, 'CPL source_link target [-R]')
+    p = parse(ctx, {'-R': 'flag'} | GOOD, 'CPL source_link target [-R] [-NKEEP]')
+    keeper = Keeper(ctx, p)
     st = OK
     for m, tpath, shown in pairs(ctx, p.rest):
         if not os.path.islink(m.path):
@@ -678,9 +793,13 @@ def cmd_cpl(ctx: Ctx) -> int:
         if not _check_target(ctx, tpath, shown, p.has('R')):
             st = ERROR
             continue
-        if os.path.lexists(tpath):
-            os.unlink(tpath)
-        os.symlink(os.readlink(m.path), tpath)
+
+        def copy(source: str = m.path, tpath: str = tpath) -> None:
+            _unlink_if_there(tpath)
+            os.symlink(os.readlink(source), tpath)
+
+        if keeper.replace(tpath, shown, copy) == 'q':
+            break
     return st
 
 
@@ -690,10 +809,13 @@ def cmd_cpl(ctx: Ctx) -> int:
 
 @command('DLF', 'DELETE_FILE', 'delete files')
 def cmd_dlf(ctx: Ctx) -> int:
-    p = parse(ctx, {'-L': 'flag'} | QUERY, 'DLF pathname ... [-NQ | -QA | -QW] [-L]')
+    p = parse(
+        ctx, {'-L': 'flag'} | QUERY | GOOD, 'DLF pathname ... [-NQ | -QA | -QW] [-L] [-NKEEP]'
+    )
     if not p.rest:
         raise ShellError('needs a file name')
     mode = p.query_mode('QW')
+    keeper = Keeper(ctx, p)
     state: dict = {}
     st = OK
     for m, from_wild in expand_all(ctx, p.rest):
@@ -706,22 +828,23 @@ def cmd_dlf(ctx: Ctx) -> int:
             st = ERROR
             continue
         ans = confirm(ctx, mode, from_wild, f'Delete "{m.shown}"', state)
+        if ans == 'y':
+            ans = keeper.delete(m.path, m.shown)
         if ans == 'q':
             break
-        if ans != 'y':
-            continue
-        os.unlink(m.path)
-        if p.has('L'):
+        if ans == 'y' and p.has('L'):
             ctx.stdout.write(f'"{m.shown}" deleted.\n')
+    keeper.say_if_full()
     return st
 
 
 @command('DLL', 'DELETE_LINK', 'delete links (never what they point to)')
 def cmd_dll(ctx: Ctx) -> int:
-    p = parse(ctx, {'-L': 'flag'} | QUERY, 'DLL link_name ... [-L]')
+    p = parse(ctx, {'-L': 'flag'} | QUERY | GOOD, 'DLL link_name ... [-L] [-NKEEP]')
     if not p.rest:
         raise ShellError('needs a link name')
     mode = p.query_mode('QW')
+    keeper = Keeper(ctx, p)
     state: dict = {}
     st = OK
     for m, from_wild in expand_all(ctx, p.rest):
@@ -730,12 +853,12 @@ def cmd_dll(ctx: Ctx) -> int:
             st = ERROR
             continue
         ans = confirm(ctx, mode, from_wild, f'Delete link "{m.shown}"', state)
+        if ans == 'y':
+            ans = keeper.delete(m.path, m.shown)
         if ans == 'q':
             break
-        if ans == 'y':
-            os.unlink(m.path)
-            if p.has('L'):
-                ctx.stdout.write(f'"{m.shown}" deleted.\n')
+        if ans == 'y' and p.has('L'):
+            ctx.stdout.write(f'"{m.shown}" deleted.\n')
     return st
 
 
@@ -743,12 +866,13 @@ def cmd_dll(ctx: Ctx) -> int:
 def cmd_dlt(ctx: Ctx) -> int:
     p = parse(
         ctx,
-        {'-L': 'flag', '-LD': 'flag', '-LF': 'flag', '-F': 'flag'} | QUERY,
-        'DLT pathname ... [-L] [-NQ | -QA | -QW]',
+        {'-L': 'flag', '-LD': 'flag', '-LF': 'flag', '-F': 'flag'} | QUERY | GOOD,
+        'DLT pathname ... [-L] [-NQ | -QA | -QW] [-NKEEP]',
     )
     if not p.rest:
         raise ShellError('needs a directory name')
     mode = p.query_mode('QW')
+    keeper = Keeper(ctx, p)
     state: dict = {}
     st = OK
     for m, from_wild in expand_all(ctx, p.rest):
@@ -773,22 +897,28 @@ def cmd_dlt(ctx: Ctx) -> int:
             st = ERROR
             continue
         ans = confirm(ctx, mode, from_wild, f'Delete tree "{m.shown}"', state)
+        gone = _tree_lines(p, m.path) if ans == 'y' else []
+        if ans == 'y':
+            ans = keeper.delete(m.path, m.shown)
         if ans == 'q':
             break
-        if ans != 'y':
-            continue
-        if os.path.isdir(m.path) and not os.path.islink(m.path):
-            if p.has('L', 'LF', 'LD'):
-                for root, _dirs, files_ in os.walk(m.path, topdown=False):
-                    if p.has('L', 'LF'):
-                        for f in files_:
-                            ctx.stdout.write(f'"{os.path.join(root, f)}" deleted.\n')
-                    if p.has('L', 'LD'):
-                        ctx.stdout.write(f'"{root}" deleted.\n')
-            shutil.rmtree(m.path)
-        else:
-            os.unlink(m.path)
+        if ans == 'y':
+            ctx.stdout.write(''.join(gone))
+    keeper.say_if_full()
     return st
+
+
+def _tree_lines(p: Parsed, top: str) -> list[str]:
+    """What DLT -L, -LF and -LD list: the objects in a tree, each before its directory."""
+    if not p.has('L', 'LF', 'LD') or os.path.islink(top) or not os.path.isdir(top):
+        return []
+    lines = []
+    for root, _, files in os.walk(top, topdown=False):
+        if p.has('L', 'LF'):
+            lines += [f'"{os.path.join(root, f)}" deleted.\n' for f in files]
+        if p.has('L', 'LD'):
+            lines.append(f'"{root}" deleted.\n')
+    return lines
 
 
 # --------------------------------------------------------------------------

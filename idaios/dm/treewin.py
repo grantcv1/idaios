@@ -49,6 +49,7 @@ class Row(NamedTuple):
     when: str
     node: str  # the other node it is on
     selected: bool
+    to: str = ''  # for a link, the type of the directory that it leads to
 
 
 @dataclass
@@ -72,6 +73,7 @@ class TreePane:
         self.lines = 1
         self.at = self.wd = self.nd = ''
         self.case = self.more = True
+        self.small: dict[str, list[str]] = {}  # the pictures of types of directories
         self.sweep: tuple[int, int] | None = None  # rows being dragged over
         self.target: int | None = None  # the row that something is held over
         self.clicked = ''  # its SEL is on the way
@@ -80,7 +82,7 @@ class TreePane:
         """What the shell says is there now.  Raises ValueError and the like for nonsense."""
         d = json.loads(what)
         rows = [
-            Row(int(r[0]), *(str(c) for c in r[1:8]), bool(r[8]))  # type: ignore[arg-type]
+            Row(int(r[0]), *(str(c) for c in r[1:8]), bool(r[8]), *r[9:10])  # type: ignore[arg-type]
             for r in d['rows']
         ]
         if not rows:
@@ -93,6 +95,9 @@ class TreePane:
         self.clicked = ''
         self.rows, self.at, self.wd, self.nd = rows, at, str(d['wd']), str(d['nd'])
         self.case, self.more = bool(d['case']), bool(d['more'])
+        # a shell on another node may be of a version that says nothing of these
+        small = d.get('small', {})
+        self.small = {str(t): [str(line) for line in dots] for t, dots in small.items()}
         place = self.find(framed)
         self.go(self.here if place is None else place)
 
@@ -157,7 +162,7 @@ class TreePane:
     def open_or_read(self, i: int) -> str:
         """What Return and a second click do."""
         row = self.rows[i]
-        if row.kind == 'file':
+        if row.kind == 'file' or row.to:  # a link to a page, which a type's directory has
             return self.show(self.verb(row), [row])
         verb = 'cld' if row.kind == 'open' and row.full == self.wd else 'wd'
         return f'{verb} {self.word(row)}'
@@ -308,7 +313,11 @@ class TreePane:
     ) -> None:
         s, f, cw = dm.screen, dm.font, dm.font.w
         x = at.x + 4 + row.depth * STEP * cw
-        draw_mark(s, ink, paper, x, at.y + at.h // 2, row)
+        small = self.small.get(row.to or row.type, []) if row.kind != 'file' else []
+        if small and len(small) <= at.h:
+            draw_small(s, ink, paper, x + 4, at.y + at.h // 2, small)
+        else:
+            draw_mark(s, ink, paper, x, at.y + at.h // 2, row)
         name_x = x + TO_NAME
         color = ink
         if chosen:
@@ -325,6 +334,19 @@ class TreePane:
         if row.full == self.wd:  # you are here: struck twice, as a printer makes bold
             f.draw(s, name_x + 1, at.y, name, color)
         f.draw(s, at.right - len(side) * cw, at.y, side, color)
+
+
+def draw_small(
+    s: pygame.Surface, ink: tuple, paper: tuple, x: int, y: int, small: list[str]
+) -> None:
+    """The small picture of a type of directory, in the place of its box."""
+    wide = max(map(len, small))
+    area = pygame.Rect(x - wide // 2, y - len(small) // 2, wide, len(small))
+    pygame.draw.rect(s, paper, area)  # over the line to its name
+    for dy, line in enumerate(small):
+        for dx, dot in enumerate(line):
+            if dot == '#':
+                s.fill(ink, (area.x + dx, area.y + dy, 1, 1))
 
 
 def draw_mark(s: pygame.Surface, ink: tuple, paper: tuple, x: int, y: int, row: Row) -> None:

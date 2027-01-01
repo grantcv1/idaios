@@ -18,6 +18,7 @@ import pygame
 from .. import SYS_DIR, __version__
 from ..aegis import names
 from ..aegis.complete import DM_LINE, spell
+from ..aegis.dirtypes import Registry
 from .linkrun import verb_for
 from .links import FOLDER
 from .mark import NAME
@@ -139,18 +140,21 @@ class Panel:
         return None if self.here is None else self.items[self.here]
 
 
-def icon_for(path: str) -> tuple[str, ...]:
-    """What a link leads to, as far as this node can tell without asking another."""
+def icon_for(path: str, types: Registry) -> tuple[str, ...]:
+    """What a link leads to, as far as this node can tell without asking another.  A
+    directory of some type has the type's own picture."""
     if names.web_link(path):
         return PAGE
-    return DIRECTORY if not names.leads_away(path) and os.path.isdir(path) else FILE
+    if names.leads_away(path) or not os.path.isdir(path):
+        return FILE
+    return types.small_for(path) or DIRECTORY
 
 
 def _place(e: os.DirEntry) -> tuple[int, str]:
     return FIRST.index(e.path) if e.path in FIRST else len(FIRST), e.name.lower()
 
 
-def read(path: str, name: str, left: list[int], depth: int = 1) -> list[Item]:
+def read(path: str, name: str, left: list[int], types: Registry, depth: int = 1) -> list[Item]:
     """A directory of links: the directories in it, and then the rest."""
     folders, others = [], []
     with os.scandir(path) as entries:
@@ -163,13 +167,13 @@ def read(path: str, name: str, left: list[int], depth: int = 1) -> list[Item]:
         full = f'{name}/{e.name}'
         if e.is_dir(follow_symlinks=False) and depth < DEEPEST:
             try:
-                inside = read(e.path, full, left, depth + 1)
+                inside = read(e.path, full, left, types, depth + 1)
             except OSError:
                 inside = []  # not ours to read
             folders.append(Item(e.name, DIRECTORY, inside=inside or [Item('(empty)', ())]))
         else:
             verb = verb_for(e.path)
-            icon = icon_for(e.path) if verb == 'cv' else ACTION
+            icon = icon_for(e.path, types) if verb == 'cv' else ACTION
             others.append(Item(e.name, icon, f'{verb} {spell(full, DM_LINE)}'))
     return folders + others
 
@@ -304,10 +308,13 @@ class LinkMenu:
         if i == p.here:
             pygame.draw.rect(s, ink, at)
             ink = color = paper
+        if item.icon:
+            left = at.x + 5 + (ICON - max(map(len, item.icon))) // 2
+            top = at.y + (at.h - len(item.icon)) // 2
         for dy, row in enumerate(item.icon):
             for dx, dot in enumerate(row):
                 if dot == '#':
-                    s.fill(ink, (at.x + 5 + dx, at.y + (at.h - ICON) // 2 + dy, 1, 1))
+                    s.fill(ink, (left + dx, top + dy, 1, 1))
         x, y = at.x + (ICON + 12 if item.icon else 5), at.y + (at.h - f.h) // 2
         end = at.right - 3 * ARROW
         room = (end - x) // f.w
@@ -335,13 +342,15 @@ class LinkMenus:
         if self.link_menu:
             self.link_menu = None
             return
+        types = Registry()
+        types.refresh()
         try:
-            items = read(self.path(FOLDER), FOLDER, [MOST])
+            items = read(self.path(FOLDER), FOLDER, [MOST], types)
         except FileNotFoundError:
             items = []
         mine = {i.name for i in items}
         try:
-            ours = read(str(SYS_DIR / 'LINKS'), '/SYS/LINKS', [MOST])
+            ours = read(str(SYS_DIR / 'LINKS'), '/SYS/LINKS', [MOST], types)
         except OSError:
             ours = []
         self.link_menu = LinkMenu(items, [i for i in ours if i.name not in mine])

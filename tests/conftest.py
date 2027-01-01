@@ -52,6 +52,12 @@ def signals_put_back():
         signal.signal(sig, handler)
 
 
+@pytest.fixture(autouse=True)
+def not_your_home(tmp_path_factory, monkeypatch):
+    """What a test deletes is kept in the home, which is not to be that of whoever runs it."""
+    monkeypatch.setenv('HOME', str(tmp_path_factory.mktemp('home')))
+
+
 @pytest.fixture
 def sh(tmp_path, monkeypatch):
     monkeypatch.setenv('IDAIOS_NODE_ID', '7ffa')

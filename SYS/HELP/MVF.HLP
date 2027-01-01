@@ -3,6 +3,7 @@ MVF (MOVE_FILE)                                             IdaiOS help
 Move files to another directory or volume.
 
   MVF source target [source target ...] [-R] [-L]
+      [-NKEEP]
 
 The target can be a new name, a directory, or a derived name as for CPF.
 MVF will not replace an existing file unless you say -R.
@@ -10,11 +11,14 @@ MVF will not replace an existing file unless you say -R.
 Options
   -R  Replace a target that already exists.
   -L  [ext] List each move.
+  -NKEEP  [ext] With -R, don't keep the file that is replaced. Without this,
+      RBAK target -R brings it back, for 30 days.
 
 Examples
   $ mvf report ~/done/=
 
 Extensions to Aegis
   -L. In Aegis the option that lists the moves was -LF.
+  Keeping what -R replaces, and -NKEEP.
 
-See also: CHN, CPF
+See also: CHN, CPF, RBAK

@@ -139,7 +139,7 @@ $ «crty photos»
 Type "photos" created.  Edit its files in /user/grant/user_data/types/photos
 ```
 
-It works as it is, and shows a list of the files. To make it your own, change its three text files with CE:
+It works as it is, and shows a list of the files. To make it your own, change its text files with CE:
 
 <div class="deflist" markdown="1">
 
@@ -147,6 +147,7 @@ It works as it is, and shows a list of the files. To make it your own, change it
 |---|---|
 | `type` | What it is, in one line. Below that, names or wildcards, one to a line: a directory that has all of them is of this type. |
 | `icon` | 18 lines of 24 characters, where `#` is a dot. The window shows it as an icon. |
+| `small` | The same in small, for the menu of links and the tree: 10 lines, each of up to 13 characters. You can leave it out. |
 | `show` | A script. It gets the directory's name as `^1` and writes a page, `index.md` or `index.html`. |
 
 </div>

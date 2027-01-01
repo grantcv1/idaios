@@ -16,6 +16,8 @@ Options
   -R    Replace a target that already exists.
   -PDT  Keep the source's dates.
   -L    [ext] List each copy as it is made.
+  -NKEEP  [ext] With -R, don't keep the file that is replaced. Without this,
+        RBAK target -R brings it back, for 30 days.
 
 Examples
   $ cpf memo memo.bak
@@ -27,5 +29,6 @@ Examples
 
 Extensions to Aegis
   -L. In Aegis the option that lists the copies was -LF.
+  Keeping what -R replaces, and -NKEEP.
 
-See also: CPT, MVF, CHN
+See also: CPT, MVF, CHN, RBAK

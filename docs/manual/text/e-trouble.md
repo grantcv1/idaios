@@ -60,7 +60,7 @@ $ «dm»
 | A memory card or USB disk has damaged files | Dismount it with DMTVOL, and check it with SALVOL. It asks before it repairs anything. i{SALVOL command} i{disk!checking} |
 | `*` doesn't match anything | Use `?*` in place of `*`. |
 | You saved something you didn't want | The file as it was is there too, with `.bak` after its name. |
-| You deleted something, or an old version is better | If you have backups: `rbak` and its name. Chapter 6 tells you about them. |
+| You deleted something, or an old version is better | Type `rbak` and its name; see Chapter 3. What a Linux program deleted comes back only from a backup; see Chapter 6. |
 | IdaiOS stopped, and a pad wasn't saved | Look in `~/user_data/dm/recover`. |
 | `^name` shows as `^name` | Type `eon` first. |
 

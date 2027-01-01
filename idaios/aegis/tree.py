@@ -120,7 +120,8 @@ class Tree:
         return found
 
     def rows(self, name_of: Callable[[str], str]) -> list[list]:
-        """What to draw: depth, kind, name, full name, type, length, date, node, selected."""
+        """What to draw: depth, kind, name, full name, type, length, date, node, selected,
+        and for a link the type of the directory that it leads to."""
         return [
             row
             for row, _ in zip(self._walk(self.top, name_of(self.top), '', 0, name_of), range(MOST))
@@ -135,7 +136,7 @@ class Tree:
         if st is None and not top and not node:
             return  # gone this moment
         is_open = path in self.open
-        kind, what, length, when = 'dir', 'dir', '', ''
+        kind, what, length, when, to = 'dir', 'dir', '', '', ''
         if st is None:
             if not top and not is_open:
                 kind, what = 'file', ''  # its node has not said anything about it
@@ -147,6 +148,8 @@ class Tree:
                 kind = 'dir' if names.leads_away(path) or os.path.isdir(path) else 'file'
                 if names.web_link(path):
                     kind = 'file'  # something to read
+                elif kind == 'dir' and not names.leads_away(path):
+                    to = self._kinds.through(path)
                 try:
                     name += ' -> ' + names.leads_to(path)
                 except OSError:
@@ -159,7 +162,7 @@ class Tree:
         full = full or name_of(path)
         if is_open and kind != 'file':
             kind = 'open'
-        yield [depth, kind, name, full, what, length, when, node, path in self.selected]
+        yield [depth, kind, name, full, what, length, when, node, path in self.selected, to]
         if kind != 'open':
             return
         for name_, path_ in self.inside(path):
@@ -197,6 +200,8 @@ class Tree:
         self.selected = [s for s in self.selected if names.leads_away(s) or os.path.lexists(s)]
         rows = self.rows(name_of)
         self._looked, self._count = time.monotonic(), len(rows)
+        types = self._kinds.types
+        used = {row[9] or row[4] for row in rows if row[1] != 'file'}
         said = json.dumps(
             {
                 'rows': rows,
@@ -205,6 +210,7 @@ class Tree:
                 'nd': name_of(shell.nd),
                 'case': not shell.ignore_case,
                 'more': len(rows) == MOST,
+                'small': {t: types[t].small for t in sorted(used) if t in types},
             }
         )
         if said == self.sent:

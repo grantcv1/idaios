@@ -458,7 +458,7 @@ RBAK, for READ_BACKUP, restores a file or a directory. Give its name, even if it
 $ «rbak ~/notes/plan»
 ```
 
-It comes from the newest backup that has it. x{} If the file is still there, RBAK leaves it alone and says so. Add `-r` to replace it, or `-as` and another name to have both.
+It comes from what you deleted in the last 30 days, as Chapter 3 tells, or else from the newest backup that has it. x{} If the file is still there, RBAK leaves it alone and says so. Add `-r` to replace it, or `-as` and another name to have both.
 
 To see the earlier versions of a file, and restore one: x{}
 

@@ -77,12 +77,14 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 | HELP | Linux manual pages, your own pages, TOPICS, EXTENSIONS, -SEARCH, one window for all pages |
 | ICON | -R, which reads the icons again |
 | LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
+| DLF, DLT, DLL | Keeping what they delete for 30 days, for RBAK; -NKEEP |
+| CPF, CPT, MVF, CPL, CRL | Keeping what -R replaces for 30 days, for RBAK; -NKEEP |
 | LD | The types `binary` and `elf`; containers in `ld //` |
 | LLKOB | The process that holds each lock |
 | MAIL | All of the options and what they do, and the mail window. Apollo's mail was a separate product (see the end of this appendix). |
 | MTVOL, DMTVOL | What the letters W, S and F stand for; the list of volumes; drives of Windows, with C: as `/windows`; images of disks; -FU ending the processes that use the volume |
 | PRF | Finding printers by itself; printing through another node without being told; part of a printer's name; PDF files and pictures; -SIDES; -READ and -CANCEL outside the prompt; HELP at the prompt; job, printer and cut lines in its messages |
-| RBAK | A folder as the tape; finding the backup that has the file; -BEF; -INDEX without a name, and for the versions of a file. Files keep their rights without -SACL, and -R deletes nothing until the saved copy is there. |
+| RBAK | What was deleted or replaced, for 30 days; a folder as the tape; finding the backup that has the file; -BEF; -INDEX without a name, and for the versions of a file. Files keep their rights without -SACL, and -R deletes nothing until the saved copy is there. |
 | PST | -ALL, -U and -LONG |
 | SALVOL | A check before it asks about repairs; files that hold the image of a disk |
 | SCRTO | Half an hour where Aegis had 15 minutes; the setting is remembered; the key that lights the screen does nothing else; your password; works with a borrowed screen |
@@ -107,7 +109,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 * Shell windows that close when the shell ends. In Aegis that was a choice, WC -A; the usual way was WC -S.
 * TAB, HOME, END, PGUP and PGDN while growing and moving.
 * ENV on the DM line to set a variable for the shells to come. In Aegis that worked only in a start-up file.
-* The IdaiOS symbol to the left of the DM's prompt. A click on it brings up a menu of links, and shows the version.
+* The IdaiOS symbol to the left of the DM's prompt. A click on it brings up a menu of links, and shows the version. A link to a directory of some type has the type's picture there, such as the wastebasket for what you deleted.
 * The pictures at the lower right, the mailbox for unread mail among them, and messages that go away by themselves.
 * Icons that are pictures of their windows, a second size of the icons for small screens, and `~/user_data/fonts`.
 * The standard places of the second to fifth windows, and the size of the first on a small screen.

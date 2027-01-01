@@ -83,7 +83,8 @@ Everything is a pad, and the same keys work in all of them:
   `crd ~/notes -type notes`, and READ and `cv` show the directory as a page with its notes, the newest first, each by its
   first line. A type is a small directory with an icon and a script in `~/user_data/types`, or in `/SYS/TYPES` for those that
   come with IdaiOS, so you can add your own: `crty` makes one, `inty` installs one that somebody else made, `lty` lists them and
-  `dlty` deletes one. These were Aegis's commands for the types of files. The files stay plain files, and `opd` shows them. `HELP TYPES` has the rest.
+  `dlty` deletes one. These were Aegis's commands for the types of files. A link to such a
+  directory has its picture in the menu of links and in the window of links, and opens the page. The files stay plain files, and `opd` shows them. `HELP TYPES` has the rest.
 
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
@@ -232,6 +233,15 @@ MAIL is not in the 1987 manuals. Apollo sold mail as a product of its own, DPSS/
 seen; its 1988 index lists a mail command. The options, the numbered files, drafts, waiting mail and the
 sign for unread mail are extensions, and so is the whole mail window: that index says Apollo's mail had
 menus too, but we haven't seen them. `HELP MAIL` has the details.
+
+## What you deleted or replaced
+
+`rbak ~/notes/plan` brings back a file that `dlf` or `dlt` deleted, or one that `cpf`, `cpt` or `mvf`
+replaced with `-r`, for 30 days (extension). There is no bin on the screen and nothing to empty: it waits
+in `~/user_data/deleted`, a plain directory for each day, and goes by itself. `rbak -index` lists what can
+come back, and `-nkeep` deletes for good. `cv ~/user_data/deleted` shows that list as a page (extension), and
+`crl ~/links/deleted ~/user_data/deleted` puts it in the menu of links with a wastebasket in front. What Linux programs such as `rm` delete isn't kept. In Aegis,
+RBAK read only backups.
 
 ## Backups
 

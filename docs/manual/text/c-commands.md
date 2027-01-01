@@ -66,7 +66,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | MAIL | | Writes mail, and reads what has come; -MENU opens the mail window |
 | NETMAP x{} | NETWORK_MAP | Draws a map of the network |
 | PRF | PRINT_FILE | Prints files, on a printer that any node can see |
-| RBAK | READ_BACKUP | Brings files back from a backup, or lists it |
+| RBAK | READ_BACKUP | Brings back what was deleted or replaced, or what is in a backup |
 | SEND_ALARM | | Puts a line of text on somebody's screen |
 | SYHDIR x{} | SYNCHRONIZE_HOME_DIRECTORY | Makes your homes on two nodes the same |
 | UCTNODE | UNCATALOG_NODE | Takes a node out |

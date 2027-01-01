@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""The page of ~/user_data/deleted: what RBAK can bring back, the newest first.
+
+It is given the directory's name, and writes index.md where it is started.  Beside each
+object there is a note ``.NAME.kept`` about it; see idaios/bak/deleted.py."""
+
+import json
+import os
+import re
+import sys
+import time
+from urllib.parse import quote
+
+MOST = 300  # more than anybody reads; RBAK -INDEX lists them all
+
+
+def plain(text):
+    """Every sign that means something in Markdown stands for itself."""
+    text = ''.join(c if c.isprintable() else '?' for c in text)
+    return re.sub(r'([\\`*_{}\[\]()<>#+.!|~&$^:-])', r'\\\1', text)
+
+
+def things(directory):
+    """When each went, its note and where it is."""
+    for day in os.listdir(directory):
+        folder = os.path.join(directory, day)
+        if not re.fullmatch(r'\d{4}-\d\d-\d\d', day) or not os.path.isdir(folder):
+            continue
+        for name in os.listdir(folder):
+            path = os.path.join(folder, name[1 : -len('.kept')])
+            if not (name.startswith('.') and name.endswith('.kept') and os.path.lexists(path)):
+                continue
+            try:
+                with open(os.path.join(folder, name), encoding='ascii') as f:
+                    note = json.load(f)
+                yield float(note['when']), str(note['name']), note, path
+            except (OSError, ValueError, KeyError, TypeError):
+                pass  # not one of ours: RBAK passes it over too
+
+
+def what_happened(note, path):
+    by = f'{"replaced" if note.get("replaced") else "deleted"} by {plain(str(note.get("by")))}'
+    if note.get('part'):
+        n = sum(len(files) for _, _, files in os.walk(path))
+        return f'{n} {"file" if n == 1 else "files"} in it {by}'
+    return by
+
+
+def main(directory):
+    found = sorted(things(directory), key=lambda thing: thing[0], reverse=True)
+    with open('index.md', 'w', encoding='utf-8', errors='replace') as page:
+        print('# What can come back\n', file=page)
+        if not found:
+            print('Nothing was deleted or replaced in the last 30 days.', file=page)
+            return
+        print('Type `rbak` and the name at the `$`. If there is a file of that name now,', file=page)
+        print('add `-r`. Each of these goes for good after 30 days.', file=page)
+        day = ''
+        for when, name, note, path in found[:MOST]:
+            at = time.localtime(when)
+            if day != (day := time.strftime('%Y/%m/%d, %A', at)):
+                print(f'\n## {day}\n', file=page)
+            slash = '/' * (os.path.isdir(path) and not os.path.islink(path))
+            link = f'[{plain(name + slash)}]({quote(os.fsencode(path))})'
+            print(f'* {time.strftime("%H:%M", at)}  {link}  {what_happened(note, path)}', file=page)
+        if len(found) > MOST:
+            print(f'\nThere are {len(found) - MOST} more. `rbak -index` lists them all.', file=page)
+
+
+main(sys.argv[1])

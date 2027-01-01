@@ -99,14 +99,14 @@ $ «opd ~/site»
 
 ### Directories That Show What Is in Them {.ext}
 
-A directory can also be of a **type**, and then CV and k{READ} show a page that is made from its files. IdaiOS comes with one type, for notes. Name the type when you make the directory: x{} i{directory types} i{types!of directories} i{notes!a directory of} i{CRD command!-TYPE}
+A directory can also be of a **type**, and then CV and k{READ} show a page that is made from its files. IdaiOS comes with two types. One is for notes, and the other for what you have deleted, as "Getting Back What You Deleted" in this chapter tells. Name the type when you make the directory: x{} i{directory types} i{types!of directories} i{notes!a directory of} i{CRD command!-TYPE}
 
 ```
 $ «crd ~/notes -type notes»
 Command: «cv ~/notes»
 ```
 
-The page lists the notes, the newest first, each by its first line, and a click opens one. Give CV again after you have changed something, and the page is made anew. The notes are files like any others. OPD shows them, and names the type of each directory under Type. CRD has written the word `notes` in a file `index.type` there, and you can write it yourself to make a directory of notes out of one that you have. i{index.type file} Chapter 8 tells how to make a type of your own.
+The page lists the notes, the newest first, each by its first line, and a click opens one. Give CV again after you have changed something, and the page is made anew. The notes are files like any others. OPD shows them, and names the type of each directory under Type, with a small picture in front. CRD has written the word `notes` in a file `index.type` there, and you can write it yourself to make a directory of notes out of one that you have. i{index.type file} Chapter 8 tells how to make a type of your own.
 
 ### Addresses of Files {.ext}
 
@@ -290,7 +290,34 @@ $ «dlf ?*.old -nq -l»
 "c.txt.old" deleted.
 ```
 
-> **CAUTION:** What you delete with DLF or DLT is gone. There is no wastebasket to take it out of.
+### Getting Back What You Deleted {.ext}
+
+RBAK and the same name bring back what you deleted: x{} i{RBAK command} i{deleted files, getting back} i{files!getting back}
+
+```
+$ «dlf todo.txt»
+$ «rbak todo.txt»
+```
+
+It does the same for a file that you replaced, when you said -R to CPF, CPT or MVF. Since there is a file of that name, add `-r`. The one that is there now is kept in its turn, so the same command again puts that back. For a directory that you copied over with CPT, `rbak` with `-r` puts back the files that were replaced, and leaves the others alone.
+
+`rbak -index` lists what can come back, and `rbak -index todo.txt` each version of one file. What you deleted waits in `~/user_data/deleted`, in a directory for each day, and you can look there as in any other. After 30 days it goes by itself, or sooner if the disk is nearly full.
+
+The same list is a page, and its icon is a wastebasket: x{} i{wastebasket}
+
+```
+Command: «cv ~/user_data/deleted»
+```
+
+It isn't on the screen until you ask for it. To have it at hand, put a link to it in your menu of links, where it has the wastebasket in front:
+
+```
+$ «crl ~/links/deleted ~/user_data/deleted»
+```
+
+To delete something for good, a password for instance, add `-nkeep`. i{NKEEP option}
+
+> **CAUTION:** Only what IdaiOS's own commands delete or replace is kept. What a Linux program deletes, `rm` for instance, is gone unless you have a backup. Chapter 6 tells you about backups.
 
 ### Seeing a Directory as a Tree {.ext}
 
@@ -377,9 +404,10 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown, AsciiDoc and HTML files shown formatted, following their links with a click or RETURN, and drawings in them that take on the color of the pad, and PAPER for white paper.
 * Web pages in windows with their style sheets, a directory's index page shown for it, addresses with `file:`, links that lead to them, BROWSE, and BACK and FORWARD, the commands behind BACKSPACE and SHIFT/BACKSPACE there. The web came after Aegis.
-* Directory types: -TYPE for CRD, `index.type`, the type `notes`, and pages that a script makes from the files in a directory. Aegis's types were for files, and each had a program, not a script or an icon.
+* Directory types: -TYPE for CRD, `index.type`, the types `notes` and `deleted`, their pictures in the menu of links, and pages that a script makes from the files in a directory. Aegis's types were for files, and each had a program, not a script or an icon.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
+* Keeping what DLF, DLT and DLL delete and what CPF, CPT and MVF replace, bringing it back with RBAK, and -NKEEP. In Aegis, what you deleted was gone, and RBAK read only tapes.
 * OPD with its prompt `OPD>`, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.

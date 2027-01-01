@@ -9,15 +9,23 @@ came from a wildcard, DLF asks first; answer y (yes), n (no), q (quit)
 or g (go: yes to all the rest). D YES or D NO sets what a bare Return
 means.
 
+[ext] RBAK and the same name bring a file back, for 30 days.
+
 Options
   -NQ  Never ask before acting.
   -QW  Ask about names that came from a wildcard (the default).
   -QA  Ask about every name.
   -L   List each name as it is deleted.
+  -NKEEP  [ext] Delete for good. RBAK can't bring it back.
 
 Examples
   $ dlf old_notes
   $ dlf ?*.bak -nq
       Delete every .bak file without asking.
+  $ rbak old_notes
+      Bring it back.
 
-See also: DLT, DLL
+Extensions to Aegis
+  Keeping what was deleted, and -NKEEP. In Aegis it was gone at once.
+
+See also: RBAK, DLT, DLL
