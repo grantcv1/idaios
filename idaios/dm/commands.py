@@ -21,6 +21,7 @@ import pygame
 from .. import borrow, screens, wsl
 from ..aegis import names, regex
 from ..aegis.complete import SHELL, spell
+from ..aegis.shell import OPD_PROMPTS, PROMPTS
 from ..mail import MailError, post
 from ..net import mount
 from . import clipboard, editpad, script, settings
@@ -1345,7 +1346,9 @@ class Commands:
                     return self.path(m[1])
                 except (DMError, OSError):
                     return None
-            if n < v.line and (line.startswith('$ ') or _LISTED_END.fullmatch(line)):
+            if n < v.line and (
+                line.startswith((PROMPTS[0], OPD_PROMPTS[0])) or _LISTED_END.fullmatch(line)
+            ):
                 return None  # it belongs to another command, or to a listing before this
         return None
 

@@ -341,6 +341,7 @@ model it recommends for that; the pad shows which model answered.
   box goes to a directory, and a name dragged to another directory moves there. Each of these is
   a command typed for you (`SEL`, `WD`, `CLD`, `MVF`), so the transcript has all you did and
   its lines can be run again as a script. A command that changes files waits for Return.
+  The prompt is `OPD>` as long as the directory is there, and `$` in a plain shell.
 
   ![A directory at the top of a shell's window](directory.png)
 * **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/links`:

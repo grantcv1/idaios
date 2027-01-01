@@ -100,6 +100,7 @@ Additions to Aegis commands
   SALVOL       checks before it asks; images of disks
   SCRTO        30 minutes, not 15, and kept; the waking key is lost; password
   SEND_ALARM   needs no alarm server; -USER reaches every screen of a user
+  SET          the prompt OPD> while OPD shows a directory
   SIGP         -PAUSE, -C, process numbers
   STCODE       -LINUX
   TZ           changes this shell, not the node

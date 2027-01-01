@@ -11,7 +11,7 @@ command. WD or OPD opens it again, and OPD -OFF takes the whole tree away.
 With no pathname, CLD typed at the $ prompt takes the selected names.
 
 Examples
-  $ cld keypad
+  OPD> cld keypad
 
 Extensions to Aegis
   All of it. HELP OPD tells where the tree comes from.

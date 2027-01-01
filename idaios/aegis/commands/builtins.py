@@ -310,7 +310,7 @@ def cmd_set(ctx: Ctx) -> int:
     if not args:
         for k, v in sh.flags.items():
             ctx.stdout.write(f'-{k} {"on" if v else "off"}\n')
-        ctx.stdout.write(f'prompts "{sh.prompt1}" "{sh.prompt2}"\n')
+        ctx.stdout.write('prompts "{}" "{}"\n'.format(*sh.prompts()))
         return OK
     i = 0
     while i < len(args):
@@ -423,6 +423,7 @@ def cmd_sh(ctx: Ctx) -> int:
     for f in 'EVXB':
         sub.flags[f] = p.has(f)
     sub.ready = parent.ready
+    sub.tree = parent.tree  # as for a script: the window is the same
     saved = os.getcwd()
     try:
         if p.get('C') is not None:
@@ -430,6 +431,7 @@ def cmd_sh(ctx: Ctx) -> int:
         return sub.repl()
     finally:
         parent.ready = parent.ready or sub.ready
+        parent.tree = sub.tree
         os.chdir(saved)
 
 

@@ -84,6 +84,7 @@ Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the
 | SALVOL | A check before it asks about repairs; files that hold the image of a disk |
 | SCRTO | Half an hour where Aegis had 15 minutes; the setting is remembered; the key that lights the screen does nothing else; your password; works with a borrowed screen |
 | SEND_ALARM | Works without an alarm server; the sender and the time; longer text; -USER and -ME reach every screen of that user |
+| SET | The prompt `OPD>` while OPD shows a directory |
 | SIGP | -PAUSE and -C; process numbers |
 | STCODE | -LINUX |
 | TZ | Changes one shell and not the node |

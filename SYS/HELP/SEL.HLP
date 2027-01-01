@@ -12,8 +12,8 @@ Options
   -ADD     Keep the names selected before. Otherwise they are let go.
 
 Examples
-  $ sel notes todo
-  $ sel keypad/?*.txt -add
+  OPD> sel notes todo
+  OPD> sel keypad/?*.txt -add
 
 Extensions to Aegis
   All of it. HELP OPD tells where the tree comes from.

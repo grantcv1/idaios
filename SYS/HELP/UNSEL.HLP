@@ -8,8 +8,8 @@ With no pathname, none stays selected. A click below the names in the tree
 types that.
 
 Examples
-  $ unsel
-  $ unsel keypad/parts.txt
+  OPD> unsel
+  OPD> unsel keypad/parts.txt
 
 Extensions to Aegis
   All of it. HELP OPD tells where the tree comes from.

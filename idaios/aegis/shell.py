@@ -50,6 +50,10 @@ from .tree import EVERY, Tree
 #: holds the checkout as "idaios" Python would take that folder for the package.
 AEGIS = ['env', f'PYTHONPATH={DN_HOME}', sys.executable, '-m', 'idaios.aegis.main']
 
+#: For a command, and for the rest of one that needs more lines.
+PROMPTS = ('$ ', '$_ ')
+OPD_PROMPTS = ('OPD> ', 'OPD_> ')  # while the shell has a directory on top
+
 # Status values.  0 is OK and TRUE; IF and WHILE treat anything else as false.
 OK = 0
 FALSE = 1
@@ -303,8 +307,7 @@ class Shell:
         self.ready = False  # RDYM: tell the time used after each command
         self.ready_mark = _times()
         self.ignore_case = False
-        self.prompt1 = '$ '
-        self.prompt2 = '$_ '
+        self.prompt1, self.prompt2 = PROMPTS
         self.interactive = interactive
         self.dm_token = os.environ.get('IDAIOS_DM', '')
         self.under_dm = bool(self.dm_token)
@@ -1068,6 +1071,15 @@ class Shell:
     #: The line being run was a question, typed without ASK in front.
     plain_question = False
 
+    def prompts(self) -> tuple[str, str]:
+        """For a command, and for the rest of one.  With a directory on top they are OPD's,
+        but a prompt that SET gave stays."""
+        mine = (self.prompt1, self.prompt2)
+        if self.tree is None:
+            return mine
+        first, rest = (o if m == p else m for m, p, o in zip(mine, PROMPTS, OPD_PROMPTS))
+        return first, rest
+
     def read_line(self, prompt: str) -> str:
         """Read one line of input, showing ``prompt`` when interactive."""
         if self.use_readline:
@@ -1115,9 +1127,8 @@ class Shell:
         """Read commands from standard input until end of file."""
         buf = ''
         while True:
-            prompt = self.prompt2 if buf else self.prompt1
             try:
-                line = self.read_line(prompt)
+                line = self.read_line(self.prompts()[1 if buf else 0])
             except KeyboardInterrupt:
                 self.stdout.write('\n')
                 buf = ''
