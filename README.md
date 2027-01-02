@@ -25,6 +25,8 @@ uConsole, an NVIDIA Jetson or a PC with Ubuntu:
   formatted documents in windows, a directory shown as a tree on top of a shell, a web
   browser on a borrowed screen, and `ask`, a language model at the prompt. `rbak` brings back
   what you deleted, and `syhdir` brings a laptop's files up to date after a trip.
+  A Git repository shows its branches, changes and commits, zip and tar files open like
+  directories, and `notes.txt/yesterday` is a file as it was yesterday.
 
 IdaiOS is written from scratch, in Python. It is not an emulator and contains no
 Apollo software. It follows the 1987 manuals, and whatever it adds to Aegis, Apollo's
