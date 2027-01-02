@@ -17,9 +17,11 @@ from collections.abc import Callable, Iterator
 from ..net import mount, peers
 from . import archives, names
 from .dirtypes import Registry
+from .marks import Marks
 from .node import catalogue, local_node
 
 EVERY = 2.0  # seconds between looks at the disk while you do nothing
+SOON = 0.1  # seconds, while a type's script is at work
 FEW = 500  # rows that a look by itself may ask the disk about
 MOST = 10_000  # rows in all
 
@@ -66,6 +68,7 @@ class Tree:
         self._far_stats: dict[str, os.stat_result] = {}
         self._types: dict[tuple, str] = {}
         self._kinds = Registry()  # of directories
+        self._marks = Marks(self._kinds)
         self._looked = 0.0
         self._count = 0
 
@@ -123,7 +126,8 @@ class Tree:
 
     def rows(self, name_of: Callable[[str], str]) -> list[list]:
         """What to draw: depth, kind, name, full name, type, length, date, node, selected,
-        and for a link the type of the directory that it leads to."""
+        for a link the type of the directory that it leads to, and the word beside it."""
+        self._marks.look()
         return [
             row
             for row, _ in zip(self._walk(self.top, name_of(self.top), '', 0, name_of), range(MOST))
@@ -166,7 +170,11 @@ class Tree:
         full = full or name_of(path)
         if is_open and kind != 'file':
             kind = 'open'
-        yield [depth, kind, name, full, what, length, when, node, path in self.selected, to]
+        mark = ''
+        if not node and path != names.NET_ROOT and not archives.leads_in(path):
+            mark = self._marks.word(path, kind == 'open')
+        chosen = path in self.selected
+        yield [depth, kind, name, full, what, length, when, node, chosen, to, mark]
         if kind != 'open':
             return
         for name_, path_ in self.inside(path):
@@ -197,12 +205,13 @@ class Tree:
         return self._types[key]
 
     # -------------------------------------------------------------- telling the DM
-    def note(self, shell) -> str:
-        """The news for the DM, or '' if there is none."""
+    def note(self, shell, changed: bool = True) -> str:
+        """The news for the DM, or '' if there is none.  ``changed`` after a command."""
         name_of = names.for_other_nodes if shell.remote else names.to_aegis
         self._kinds.refresh()
         self.selected = [s for s in self.selected if names.leads_away(s) or os.path.lexists(s)]
         rows = self.rows(name_of)
+        self._marks.start(changed)
         self._looked, self._count = time.monotonic(), len(rows)
         types = self._kinds.types
         used = {row[9] or row[4] for row in rows if row[1] != 'file'}
@@ -225,7 +234,16 @@ class Tree:
     def due(self) -> bool:
         """Time for another look, for files that other windows made?  Not with a long list,
         since a Pi has better things to do."""
+        if self._marks.news():
+            return True
         return self._count <= FEW and time.monotonic() - self._looked >= EVERY
+
+    def pause(self) -> float:
+        """Seconds until it is worth asking whether a look is due."""
+        return SOON if self._marks.running else EVERY
+
+    def close(self) -> None:
+        self._marks.close()
 
 
 def _reach_now(path: str) -> None:

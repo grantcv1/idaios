@@ -27,7 +27,8 @@ What CV shows of a directory, the first of these that there is
   3  the page of the type whose files are in it (see below)
   4  its files, as a tree
   If the files are those of several types, you see the tree, and the DM
-  says which types. A file index.type settles it.
+  says which types. A file index.type settles it. A type that goes only by
+  names with a dot in front gives way to one that goes by the files you see.
 
 The types
   LTY lists them. Two come with IdaiOS:
@@ -50,6 +51,7 @@ Making a type
   type   The first line says what it is. Each line below that is a name,
          with wildcards if you like (HELP SHELL). A directory that has
          all of them is of this type without index.type. There may be none.
+         Names of directories count too, and names with a dot in front.
   icon   18 lines of 24 characters: # is a dot, anything else is none.
          EDFONT draws it: edfont ~/user_data/types/photos/icon
   small  The same in small, for the menu of links and the tree: up to 13
@@ -58,6 +60,8 @@ Making a type
   show   The script. It gets the directory's pathname as ^1, and runs in an
          empty directory of its own. There it writes index.md or index.html,
          and pictures if it likes. All that is gone with the window.
+  marks  A script that finds words for names in OPD's tree (see below). It
+         may be left out.
 
   This one shows the photos in a directory, one below the other:
 
@@ -66,6 +70,24 @@ Making a type
 
   A script in another language begins with #! and its program, for example
   #!/usr/bin/env python3. /SYS/TYPES/notes/show is one of those.
+
+Words beside names in OPD
+  A type can have a word for some of the names in its directory, such as
+  paid in a directory of bills. OPD shows it under Mark. The script marks
+  gets the directory's pathname as ^1, and writes a line for each of these
+  names: the word, a blank, and the name from that directory on. A word has
+  up to 8 characters.
+
+    paid 2027/january.pdf     this file
+    old 2019/                 this directory, and all that is in it
+    late .                    the directory of this type itself, while open
+
+  The names can be in any directory below it. The script runs when a
+  command has ended, and every other second or less often while you do
+  nothing. You don't wait for it. If it fails or takes longer than 10
+  seconds, there are no words. They are there also if index.type names
+  another type, whose page CV shows. A directory on another node has none,
+  but in a shell on that node (HELP CRP) it does.
 
 When there is no page
   A script has 10 seconds. If it takes longer, fails or writes no page, you

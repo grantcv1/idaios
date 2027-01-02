@@ -149,6 +149,7 @@ It works as it is, and shows a list of the files. To make it your own, change it
 | `icon` | 18 lines of 24 characters, where `#` is a dot. The window shows it as an icon. |
 | `small` | The same in small, for the menu of links and the tree: 10 lines, each of up to 13 characters. You can leave it out. |
 | `show` | A script. It gets the directory's name as `^1` and writes a page, `index.md` or `index.html`. |
+| `marks` | Another script, which you can leave out. It finds words for names in the directory, such as `paid` for a bill, and OPD shows them under Mark. |
 
 </div>
 
@@ -161,7 +162,7 @@ ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >>index.md
 
 Now `crd ~/crete -type photos` makes a directory that opens as such a page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files.
 
-LTY lists the types, and DLTY deletes one. INTY installs one that somebody else has made, from a directory or a zip file. Read its script `show` first, since CV runs it with all the rights you have. i{INTY command} i{LTY command} i{DLTY command}
+LTY lists the types, and DLTY deletes one. INTY installs one that somebody else has made, from a directory or a zip file. Read its scripts `show` and `marks` first, since CV and OPD run them with all the rights you have. i{INTY command} i{LTY command} i{DLTY command}
 
 ```
 $ «inty kicad ~/downloads/kicad-type.zip»

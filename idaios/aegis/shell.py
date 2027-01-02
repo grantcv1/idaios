@@ -44,7 +44,7 @@ from .parser import (
 )
 from .question import is_question
 from .regex import AegisRegexError
-from .tree import EVERY, Tree
+from .tree import Tree
 
 #: Starts another Aegis shell.  PYTHONPATH, because in a home directory that
 #: holds the checkout as "idaios" Python would take that folder for the package.
@@ -1086,19 +1086,19 @@ class Shell:
         self.stdout.write(dm_note(self.dm_token, kind, text))
         self.stdout.flush()
 
-    def tell_tree(self) -> None:
-        """Have the DM draw the directory on top as it is now."""
+    def tell_tree(self, changed: bool = True) -> None:
+        """Have the DM draw the directory on top as it is now; ``changed`` after a command."""
         if self.tree:
-            news = self.tree.note(self)
+            news = self.tree.note(self, changed)
             if news:
                 self.dm_note('tree', news)
 
     def look_until_typed(self) -> None:
         """While nothing is typed, see to it that the directory on top stays true: other
         windows make and delete files too."""
-        while self.tree and not select.select([self.stdin], [], [], EVERY)[0]:
+        while self.tree and not select.select([self.stdin], [], [], self.tree.pause())[0]:
             if self.tree.due():
-                self.tell_tree()
+                self.tell_tree(changed=False)
 
     use_readline = False
     #: The line being run was a question, typed without ASK in front.

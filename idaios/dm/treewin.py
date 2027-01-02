@@ -22,6 +22,7 @@ from ..aegis import names, wild
 from ..aegis.archives import leads_in
 from ..aegis.complete import DM_LINE, SHELL, spell
 from ..aegis.dmnames import for_xdmc
+from ..aegis.marks import LONGEST
 from ..aegis.node import local_node
 from ..aegis.regex import AegisRegexError
 from ..aegis.tree import as_typed
@@ -30,6 +31,7 @@ from .window import DMError, ShellWindow
 
 STEP = 3  # columns to the right for each level
 TO_NAME = 18  # dots from the left of a directory's box to its name
+WORD = LONGEST + 2  # columns
 STARTS_DRAG = 4  # dots that a hand moves without meaning to
 #: Commands that take the selected names when they are given none, and run at once.
 ABOUT_NAMES = {'SEL', 'OPD', 'CLD', 'CATF'}
@@ -51,6 +53,7 @@ class Row(NamedTuple):
     node: str  # the other node it is on
     selected: bool
     to: str = ''  # for a link, the type of the directory that it leads to
+    mark: str = ''  # a word from the type of a directory above it
 
     @property
     def archive(self) -> bool:
@@ -88,7 +91,7 @@ class TreePane:
         """What the shell says is there now.  Raises ValueError and the like for nonsense."""
         d = json.loads(what)
         rows = [
-            Row(int(r[0]), *(str(c) for c in r[1:8]), bool(r[8]), *r[9:10])  # type: ignore[arg-type]
+            Row(int(r[0]), *(str(c) for c in r[1:8]), bool(r[8]), *r[9:11])  # type: ignore[arg-type]
             for r in d['rows']
         ]
         if not rows:
@@ -120,6 +123,11 @@ class TreePane:
     @property
     def selected(self) -> list[Row]:
         return [r for r in self.rows if r.selected]
+
+    @property
+    def marked(self) -> bool:
+        """Is there a column for words?  Only while there are some."""
+        return any(r.mark for r in self.rows)
 
     def look(self) -> tuple:
         return self.rows, self.here, self.top, self.lines, self.sweep, self.target, self.more
@@ -268,9 +276,11 @@ class TreePane:
     def draw(self, dm, win: ShellWindow, area: pygame.Rect, ink: tuple, paper: tuple) -> None:
         s, f, cw, ch = dm.screen, dm.font, dm.font.w, dm.font.h
         x0, right = area.x + dm.pad_x, area.right - dm.pad_x
-        columns = (right - x0) // cw >= 62
+        columns = (right - x0) // cw >= 62 + (WORD if self.marked else 0)
         out = win.top_places(area, ch)[0]
         head = 'Type    Length  Modified        ' if columns else 'Length'
+        if self.marked:
+            head = f'{"Mark":<{WORD}}{head}'
         f.draw(s, x0 + 2 * cw, area.y + 3, 'Name', ink)
         f.draw(s, right - len(head) * cw, area.y + 3, head, ink)
         pygame.draw.line(s, ink, (x0, area.y + ch + 4), (right - 1, area.y + ch + 4))
@@ -354,6 +364,8 @@ class TreePane:
         typed = row.kind != 'file' and row.type not in ('dir', 'link') and not row.archive
         said = row.type[:14] if typed else f'{row.type:<6}{row.length:>8}'
         side = f'{said:<14}  {when:<16}' if columns else said if typed else row.length
+        if self.marked:
+            side = f'{row.mark[:LONGEST]:<{WORD}}{side:>{0 if columns else len("Length")}}'
         room = (at.right - name_x) // cw - len(side) - 1
         name = ''.join(c if c.isprintable() else '?' for c in row.name)
         name = name if len(name) <= room else name[: max(1, room - 3)] + '...'
