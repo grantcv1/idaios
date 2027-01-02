@@ -75,7 +75,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 | EDSTR | A pattern in front of a command meaning every line that matches; several W for one file |
 | EQS | -I |
 | EXPORT | *name*`=`*value*; names keep their case |
-| HELP | Linux manual pages, your own pages, TOPICS, EXTENSIONS, -SEARCH, one window for all pages |
+| HELP | Linux manual pages, man in the help window, your own pages, TOPICS, EXTENSIONS, -SEARCH, one window for all pages |
 | ICON | -R, which reads the icons again |
 | LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
 | DLF, DLT, DLL | Keeping what they delete for 30 days, for RBAK; -NKEEP |

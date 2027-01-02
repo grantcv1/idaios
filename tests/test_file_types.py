@@ -281,6 +281,7 @@ def test_cv_shows_the_page_of_an_older_version(start, kind, sh, tmp_path, monkey
     d = start()
     for name in 'water.bill', 'set':
         d.cmd(f'cv {tmp_path}/{name}/-1')
+        assert d.wait(lambda: not d.dm.held)  # Git may take its time to get it
         assert isinstance(reading(d), TypeWindow) and d.lines[0] == 'Bill 12'
         d.cmd(f'cv {tmp_path}/{name}')
         assert isinstance(reading(d), TypeWindow) and d.lines[0] == 'Bill 13'
@@ -468,7 +469,12 @@ def test_a_table_reads_what_excel_writes(table):
 
 def test_a_table_shows_what_is_in_the_cells_as_text(table):
     page = table('a,b\n"<script>x</script>","two\nlines, ""q"""\n$(rm x),`y`\n', '<i>.csv')
-    assert '<script>' not in page and '&lt;script&gt;' in page and '<h1>&lt;i&gt;.csv' in page
+    assert (
+        '<script>' not in page
+        and '&lt;script&gt;' in page
+        and '<title>&lt;i&gt;.csv<' in page
+        and '<h1' not in page
+    )
     assert 'two\nlines, &quot;q&quot;' in page and '$(rm x)' in page
 
 

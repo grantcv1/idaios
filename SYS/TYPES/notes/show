@@ -47,8 +47,6 @@ def main(directory):
             notes.append((when, link(title or name, path)))
     notes.sort(key=lambda note: note[0], reverse=True)
     with open('index.md', 'w', encoding='utf-8', errors='replace') as page:
-        name = re.sub(r'([\\`*_<>&\[\]])', r'\\\1', os.path.basename(directory))
-        print(f'# {name}\n', file=page)
         for when, note in notes:
             print(f'* {time.strftime("%Y/%m/%d", time.localtime(when))}  {note}', file=page)
         if not notes:

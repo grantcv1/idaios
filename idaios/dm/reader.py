@@ -15,6 +15,7 @@ from urllib.parse import unquote
 import pygame
 
 from ..aegis import dirtypes, filetypes, names
+from ..aegis.commands import help as pages
 from ..aegis.dirtypes import MARK, DirectoryType
 from . import browser
 from .commands import DMError
@@ -290,6 +291,12 @@ class Reading:
             return
         if isinstance(win, TypeWindow) and link.startswith('sh:'):
             self.write_command(win.pad.path, unquote(link[3:], errors='surrogateescape'))
+            return
+        if isinstance(win, TypeWindow) and link.startswith('help:'):
+            topic = unquote(link[5:])
+            if (text := pages.page_text(topic)) is None:
+                raise DMError(f'No help for "{topic}".')
+            self.show_help_page(text, topic.upper())
             return
         if not path:
             self.dm_output = '' if win.go_anchor(anchor) else f'There is no "{anchor}" here.'

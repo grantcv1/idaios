@@ -177,9 +177,10 @@ It works as it is, and shows a list of the files. To make it your own, change it
 This `show` puts the photos of a directory on a page:
 
 ```
-args "# Photos" "" >index.md
-ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >>index.md
+ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >index.md
 ```
+
+The name of the directory and that of the type are in the title bar, so the page doesn't repeat them.
 
 Now `crd ~/crete -type photos` makes a directory that opens as such a page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files.
 

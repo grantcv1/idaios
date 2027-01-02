@@ -1,11 +1,15 @@
 """Phase 3: windows, icons and the help window, driven with keys and the mouse."""
 
 import os
+import shlex
+import subprocess
 import time
 
 import pygame
 import pytest
 from driver import CTRL, SHIFT, F, Mouse, make
+
+from idaios.aegis.shell import PAD_ENV
 
 
 def files(d, tmp_path, n):
@@ -487,6 +491,32 @@ def test_help_opens_one_window_and_goes_back(d):
     assert 'is a shell command' in d.dm.dm_output
     d.cmd('help -file /etc/passwd x')
     assert os.path.exists('/etc/passwd') and "shell's HELP" in d.dm.dm_output
+
+
+def test_man_opens_in_the_help_window(d, tmp_path, monkeypatch):
+    man = tmp_path / 'bin' / 'man'
+    man.parent.mkdir()
+    # as the real one does it: a pager only if it would write to the terminal
+    man.write_text(
+        '#!/bin/sh\npage() { printf "G\\bGIT(1)\\n  _\\bto switch\\n"; }\n'
+        'if [ -t 1 ]; then export MAN_PN="git-switch(1)"; page | $MANPAGER; else page; fi\n'
+    )
+    man.chmod(0o755)
+    monkeypatch.setenv('PATH', f'{man.parent}:{os.environ["PATH"]}')
+    d.cmd('cp /bin/sh')
+    shell = d.dm.cur
+    for line in ('man git-switch', 'exec man git-switch'):
+        d.dm.go_view(shell.inp)
+        d.type(line + '\n')
+        assert d.wait(lambda: d.dm.cur.title() == 'Help: man git-switch')
+        assert d.lines == ['GIT(1)', '  to switch'] and 'switch' not in shell.transcript.lines
+        d.cmd('wc')
+
+
+def test_man_in_a_pipe_or_to_a_file_is_plain_output():
+    pager = shlex.split(PAD_ENV['MANPAGER'])
+    done = subprocess.run(pager, input=b'x\bx\n', capture_output=True, check=True)
+    assert done.stdout == b'x\bx\n'  # nor is it touched where there is no window
 
 
 def test_cp_runs_a_program_in_its_own_window(d):

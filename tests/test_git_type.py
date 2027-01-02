@@ -118,7 +118,7 @@ def commits(repo, where):
     """The lines of the graph, without their marks."""
     assert run('show', repo, where).returncode == 0
     page = (where / 'index.html').read_text()
-    return unmarked(page.partition('Commits')[2])
+    return unmarked(page.partition('Commits')[2].partition('</pre>')[0])
 
 
 def unmarked(page):
@@ -212,6 +212,7 @@ def test_cv_shows_the_page_and_opd_the_marks(repo, tmp_path, monkeypatch):
     win = reading(d)
     text = '\n'.join(d.lines)
     assert isinstance(win, TypeWindow) and d.lines[0] == 'Changed since the last commit'
+    assert d.lines[-1] == 'Help'
     for line in ('deleted gone', 'changed rtl/c d.v', 'new new', '●  [main] First *one* <b>  '):
         assert line in text
     d.cmd('wc')

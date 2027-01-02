@@ -134,7 +134,9 @@ To do without it
   dlty git        turns the type off, and updates of IdaiOS leave it off
   inty git        turns it on again
 
-Linux's own page about the program is man git.
+Linux's own page about the program is man git, and each of its commands has
+one too, such as man git-switch. The page of a repository has a link to this
+page at the end.
 
 Extensions to Aegis
   All of it. On the Apollo, DSEE kept the versions of files. It was a

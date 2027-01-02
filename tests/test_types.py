@@ -140,6 +140,7 @@ def test_a_page_leads_to_further_pages_of_the_directory(start, kits):
 
 def test_a_page_writes_a_command_and_keeps_up_with_it(start, kits):
     links = '<a href="sh:args%20%23two%20%3Ename">go</a> <a href="sh:args%0Adlf%20name">bad</a>'
+    links += ' <a href="help:types">about</a> <a href="help:nothing">none</a>'
     kits('kit', show=f'#!/bin/sh\necho "<p>$(cat "$1/name")</p>" \'{links}\' >index.html\n')
     d = start()
     d.cmd(f'cv {kits.dir}')
@@ -147,6 +148,14 @@ def test_a_page_writes_a_command_and_keeps_up_with_it(start, kits):
     find(d, 'bad')
     d.key(pygame.K_RETURN)
     assert 'cannot be typed' in d.dm.dm_output and d.dm.cur is main
+    find(d, 'none')
+    d.key(pygame.K_RETURN)
+    assert 'No help for "nothing"' in d.dm.dm_output
+    find(d, 'about')
+    d.key(pygame.K_RETURN)
+    assert d.dm.cur.title() == '/sys/help/types.hlp' and d.lines[0].startswith('TYPES')
+    d.cmd('wc')
+    d.dm.go_view(main.active)
     find(d, 'go')
     d.key(pygame.K_RETURN)
     shell = d.dm.cur
@@ -434,7 +443,8 @@ def test_a_directory_of_notes_lists_them_by_their_first_lines(start, tmp_path):
     assert d.wait(lambda: d.dm.formatted_window)
     reading(d)
     said = '\n'.join(d.lines)
-    order = ['my notes', 'Pay *the* [man]', 'Buy <wood> & 1_000 nails', 'empty', 'Also here']
+    assert 'my notes' not in said and 'my notes' in d.dm.cur.title()  # once is enough
+    order = ['Pay *the* [man]', 'Buy <wood> & 1_000 nails', 'empty', 'Also here']
     assert [said.index(s) for s in order] == sorted(said.index(s) for s in order)
     assert 'old/' in said and 'photo.jpg' in said
     assert not any(s in said for s in ('nothing', 'index.type', 'hidden'))
@@ -499,7 +509,7 @@ def test_the_photos_in_the_help_page_are_shown(sh, types_dir, tmp_path):
     (tmp_path / 'p' / 'a b.jpg').write_text('')
     (tmp_path / 'show').write_text(show)
     sh(f'sh show {tmp_path}/p')
-    assert (tmp_path / 'index.md').read_text() == f'# Photos\n\n![](<{tmp_path}/p/a b.jpg>)\n'
+    assert (tmp_path / 'index.md').read_text() == f'![](<{tmp_path}/p/a b.jpg>)\n'
 
 
 def test_a_type_is_installed_from_wherever_it_is(sh, types_dir, tmp_path):
