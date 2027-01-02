@@ -783,7 +783,8 @@ def test_the_way_through_a_rebase_from_the_page(start, repo):
     d.key(pygame.K_RETURN)
     assert d.dm.cur is shell and d.prompt()
     d.type('\n')
-    assert d.wait(lambda: any(line.startswith('mine ') for line in branches(main)))
+    # "mine" is in the list all along, but you are on no branch until the rebase is over
+    assert d.wait(lambda: re.match('mine .*you are here', branches(main)[0]))
     assert git(repo, 'log', '--format=%s', '-2') == 'In mine\nIn main\n'
 
 
