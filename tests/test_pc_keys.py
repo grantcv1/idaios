@@ -141,5 +141,9 @@ def test_the_example_with_a_pcs_ctrl_keys(d, edit):  # noqa: F811
     for line in apollos:
         d.cmd(line)
     assert [d.dm.keys.get(k) for k in ('^X', '^V', '^Y')] == apollo
+    d.key(pygame.K_F5)
+    assert d.dm.marks
+    d.cmd('abrt')
+    assert not d.dm.marks
     d.cmd('kd ^V ke')
     assert d.dm.keys.get('^V') is None  # nothing at all, not the Apollo's

@@ -133,7 +133,7 @@ commands to run each time you log in, and CMDF name runs any file of them.
 Ctrl+X, Ctrl+V and Ctrl+Y as on a PC
   These three are the Apollo's: cancel the mark, the latest output, and EXIT,
   which saves and closes the window. If your fingers expect CUT, PASTE and
-  REDO there, type this once:
+  REDO ([ext] REDO is ours) there, type this once:
 
     Command: kd ^X xd ke
     Command: kd ^V xp ke
