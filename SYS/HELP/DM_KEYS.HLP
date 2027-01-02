@@ -119,16 +119,36 @@ Mouse
   Right    read the file whose name is there
   Wheel    scroll the window under the pointer
 
-Changing a key: KD name commands KE on the DM line. KD name shows it, and
-KD name KE takes it away. Names are the legends above (COPY, READ) or the
-Apollo's key names: ^P is Ctrl+P, F1 to F8 are Ctrl+F1 to Ctrl+F8 and are
-free for you (in the mail window they are its boxes). The PC's other keys are
-INS, DEL, PRTSC, SCROLL, PAUSE and MENU. In a definition & asks
-for input, and @@ stands for @. Yours are kept in ~/user_data/key_defs; the
+Changing a key: KD name commands KE on the DM line. KD name shows it, and KD
+name KE leaves the key with nothing to do. Names are the legends above (COPY,
+READ) or the Apollo's key names: ^P is Ctrl+P, F1 to F8 are Ctrl+F1 to Ctrl+F8
+and are free for you (in the mail window they are its boxes). The PC's other
+keys are INS, DEL, PRTSC, SCROLL, PAUSE and MENU. In a definition & asks for
+input, and @@ stands for @. Yours are kept in ~/user_data/key_defs; the
 standard ones are in /SYS/DM/STD_KEYS. A file ~/user_data/startup_dm holds DM
 commands to run each time you log in, and CMDF name runs any file of them.
 
   Command: kd F1 es 'ld -a'; en ke
+
+Ctrl+X, Ctrl+V and Ctrl+Y as on a PC
+  These three are the Apollo's: cancel the mark, the latest output, and EXIT,
+  which saves and closes the window. If your fingers expect CUT, PASTE and
+  REDO ([ext] REDO is ours) there, type this once:
+
+    Command: kd ^X xd ke
+    Command: kd ^V xp ke
+    Command: kd ^Y redo ke
+
+  The Apollo's meanings are then gone from these keys. Without a key, ABRT on
+  the DM line cancels the mark, and TI; PB goes to the latest output. F11 is
+  still EXIT. To have the Apollo's back:
+
+    Command: kd ^X abrt ke
+    Command: kd ^V ti; pb ke
+    Command: kd ^Y pw; wc -q ke
+
+  Ctrl+C is COPY on both. Ctrl+Z is not UNDO but end of file, which ends a
+  shell; UNDO is Shift+F3.
 
 Extensions to Aegis
   The commands are the Apollo DM's, but these keys are ours:

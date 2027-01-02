@@ -110,7 +110,27 @@ And this makes CTRL/F3 go to the input line and type `help`, so that only the na
 Command: «kd F3 ti; es 'help ' ke»
 ```
 
-`kd F1` by itself shows what a key does, and `kd F1 ke` takes your definition away. Your definitions are kept in `~/user_data/key_defs`. The standard ones are in `/SYS/DM/STD_KEYS`, which is worth reading for ideas.
+`kd F1` by itself shows what a key does, and `kd F1 ke` leaves the key with nothing to do. Your definitions are kept in `~/user_data/key_defs`. The standard ones are in `/SYS/DM/STD_KEYS`, which is worth reading for ideas.
+
+### CTRL/X, CTRL/V and CTRL/Y as on a PC
+
+These three keys are the Apollo's. CTRL/X cancels the mark, CTRL/V goes to the latest output, and CTRL/Y is k{EXIT}, which saves and closes the window. On most systems today they cut, paste and redo. If your fingers expect that, type these lines once: i{CTRL/X, CTRL/V and CTRL/Y as on a PC} i{keys!as on a PC}
+
+```
+Command: «kd ^X xd ke»
+Command: «kd ^V xp ke»
+Command: «kd ^Y redo ke»
+```
+
+REDO is an extension. x{} The keys no longer do what they did on the Apollo. F11 is still k{EXIT}, and `abrt` and `ti; pb` on the DM line do the work of the other two. To have the Apollo's keys back, give them their standard definitions again:
+
+```
+Command: «kd ^X abrt ke»
+Command: «kd ^V ti; pb ke»
+Command: «kd ^Y pw; wc -q ke»
+```
+
+> **CAUTION:** CTRL/Z doesn't undo. It is end of file, and ends a shell. k{UNDO} is SHIFT/F3.
 
 ## Adding Commands of Your Own
 
