@@ -64,12 +64,11 @@ def page(top, words):
 def of_file(top, name):
     """The last commit against the file as it is now, whatever of that is staged."""
     path = os.path.join(top, name)
-    lines = [f'<h1>{plain(name)}</h1>']
     if os.path.lexists(path):
         now = f'<a href="{quote(os.fsencode(path))}">the file as it is now</a>'
     else:
         now = 'now, where the file is gone'
-    lines.append(f'<p>The last commit, and {now}.</p>')
+    lines = [f'<p>The last commit, and {now}.</p>']
     asked = ('diff', *PLAIN, '--no-renames')
     what = ('HEAD', '--', f':(top,literal){name}')
     settings = [*SETTINGS, *repo.without_filters(top)]

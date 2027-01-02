@@ -434,7 +434,8 @@ def test_a_directory_of_notes_lists_them_by_their_first_lines(start, tmp_path):
     assert d.wait(lambda: d.dm.formatted_window)
     reading(d)
     said = '\n'.join(d.lines)
-    order = ['my notes', 'Pay *the* [man]', 'Buy <wood> & 1_000 nails', 'empty', 'Also here']
+    assert 'my notes' not in said and 'my notes' in d.dm.cur.title()  # once is enough
+    order = ['Pay *the* [man]', 'Buy <wood> & 1_000 nails', 'empty', 'Also here']
     assert [said.index(s) for s in order] == sorted(said.index(s) for s in order)
     assert 'old/' in said and 'photo.jpg' in said
     assert not any(s in said for s in ('nothing', 'index.type', 'hidden'))
@@ -499,7 +500,7 @@ def test_the_photos_in_the_help_page_are_shown(sh, types_dir, tmp_path):
     (tmp_path / 'p' / 'a b.jpg').write_text('')
     (tmp_path / 'show').write_text(show)
     sh(f'sh show {tmp_path}/p')
-    assert (tmp_path / 'index.md').read_text() == f'# Photos\n\n![](<{tmp_path}/p/a b.jpg>)\n'
+    assert (tmp_path / 'index.md').read_text() == f'![](<{tmp_path}/p/a b.jpg>)\n'
 
 
 def test_a_type_is_installed_from_wherever_it_is(sh, types_dir, tmp_path):

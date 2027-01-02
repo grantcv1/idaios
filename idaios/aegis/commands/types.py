@@ -44,8 +44,7 @@ STARTER = {
     'show': """\
 # Writes index.md, the page that CV shows.  ^1 is the directory it is about.
 # This lists the files in it, with links to them.  HELP TYPES tells more.
-args "# ^1" "" >index.md
-ld ^1/?* -c | edstr 's/?*@/{[~@/]*}$/* [@1](<&>)/' >>index.md
+ld ^1/?* -c | edstr 's/?*@/{[~@/]*}$/* [@1](<&>)/' >index.md
 """,
 }
 
@@ -75,8 +74,7 @@ FOR_FILES = {
     'show': """\
 # Writes index.md, the page that CV shows.  ^1 is the file it is about.
 # This shows how the file begins, as it is.  HELP TYPES tells more.
-args "# ^1" "" >index.md
-head -n 50 "^1" | edstr 's/%/    /' >>index.md
+head -n 50 "^1" | edstr 's/%/    /' >index.md
 """,
 }
 

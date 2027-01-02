@@ -103,8 +103,11 @@ Making a type
 
   This one shows the photos in a directory, one below the other:
 
-    args "# Photos" "" >index.md
-    ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >>index.md
+    ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >index.md
+
+  The title bar has the name of the directory or file, and that of the type.
+  So leave them out of the page. None of those that come with IdaiOS has a
+  heading that says them again.
 
   A script in another language begins with #! and its program, for example
   #!/usr/bin/env python3. /SYS/TYPES/notes/show is one of those.
@@ -112,8 +115,7 @@ Making a type
   And this one shows how a file begins. Four blanks in front of a line make
   Markdown show it as it is:
 
-    args "# ^1" "" >index.md
-    head -n 50 "^1" | edstr 's/%/    /' >>index.md
+    head -n 50 "^1" | edstr 's/%/    /' >index.md
 
   The name or the text may come from anybody. So treat them as text: put
   ^1 in quotes, and never run what is in the file. In a page of HTML, write

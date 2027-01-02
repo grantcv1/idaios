@@ -468,7 +468,12 @@ def test_a_table_reads_what_excel_writes(table):
 
 def test_a_table_shows_what_is_in_the_cells_as_text(table):
     page = table('a,b\n"<script>x</script>","two\nlines, ""q"""\n$(rm x),`y`\n', '<i>.csv')
-    assert '<script>' not in page and '&lt;script&gt;' in page and '<h1>&lt;i&gt;.csv' in page
+    assert (
+        '<script>' not in page
+        and '&lt;script&gt;' in page
+        and '<title>&lt;i&gt;.csv<' in page
+        and '<h1' not in page
+    )
     assert 'two\nlines, &quot;q&quot;' in page and '$(rm x)' in page
 
 

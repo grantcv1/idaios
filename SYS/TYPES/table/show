@@ -54,7 +54,7 @@ def main(path):
     rows = list(rows_of(text, separator(text)))
     name = escape(os.path.basename(path))
     with open('index.html', 'w', encoding='utf-8', errors='replace') as page:
-        print(f'<title>{name}</title><h1>{name}</h1>', file=page)
+        print(f'<title>{name}</title>', file=page)
         if not rows:
             print('<p>There is nothing in it.', file=page)
             return
