@@ -32,9 +32,13 @@ def typed(name):
     return f"'{name}'" if name.isprintable() and not SPECIAL.search(name) else ''
 
 
+def writes(command, shown):
+    """A link that puts a command at a prompt."""
+    return f'<a href="sh:{quote(os.fsencode(command))}">{escape(shown)}</a>'
+
+
 def step(command, does):
-    link = f'<a href="sh:{quote(os.fsencode(command))}">{escape(command)}</a>'
-    return f'<li>{link}<br>{does}</li>'
+    return f'<li>{writes(command, command)}<br>{does}</li>'
 
 
 def times(n, what):
@@ -57,7 +61,7 @@ def listed(top, about, found):
     if what := under_way(top):
         yield f'<p>A {what} is under way. <code>git status</code> says how to go on.</p>'
         return
-    steps = [*to_commit(about, found), *with_server(top, about)]
+    steps = [*to_commit(top, about, found), *with_server(top, about)]
     if steps:
         yield '<h2>Next</h2>'
         yield '<ul>'
@@ -65,8 +69,11 @@ def listed(top, about, found):
         yield '</ul>'
 
 
-def to_commit(about, found):
+def to_commit(top, about, found):
     if not found or 'conflict' in found.values():
+        return
+    if unknown := list(who_you_are(top)):
+        yield from unknown
         return
     staged, others = about['staged'], about['others']
     if staged:
@@ -77,11 +84,52 @@ def to_commit(about, found):
         yield step('git commit -a -m ""', 'commits all changes')
 
 
-def of_file(name):
+def who_you_are(top):
+    """Git puts your name and address into each commit, and makes none without them."""
+    for key, does in (
+        ('name', 'says who you are. Git wants that before your first commit'),
+        ('email', 'gives your address. Whoever gets your commits can see it'),
+    ):
+        # what Git itself would take, other than a guess from the name of the node
+        given = all(os.environ.get(f'GIT_{who}_{key.upper()}') for who in ('AUTHOR', 'COMMITTER'))
+        given = given or (key == 'email' and os.environ.get('EMAIL'))
+        if given or setting(top, f'user.{key}'):
+            continue
+        if not all(setting(top, f'{who}.{key}') for who in ('author', 'committer')):
+            yield step(f'git config --global user.{key} ""', does)
+
+
+def setting(top, name):
+    return repo.git(top, 'config', '--get', name)[1].strip()
+
+
+def of_file(top, name):
     """For the page of one file."""
-    if name := typed(name):
+    if unknown := list(who_you_are(top)):
+        yield f'<ul>{"".join(unknown)}</ul>'
+    elif name := typed(name):
         does = 'commits this file, and no other'
         yield f'<ul>{step(f"""git commit -m "" -- {name}""", does)}</ul>'
+
+
+def to_branch(ref, ours):
+    """The command that goes to a branch, or '' if that takes more thought.  ``ours`` are the
+    names of those that are here."""
+    if ref.startswith('refs/heads/'):
+        name = typed(ref.removeprefix('refs/heads/'))
+        return name and f'git switch {name}'
+    name = ref.removeprefix('refs/remotes/')
+    if name.partition('/')[2] in ours:
+        return ''  # the one of that name here has nothing to do with it
+    return f'git switch --track {typed(name)}' if typed(name) else ''
+
+
+def new_branch(commit=''):
+    """Where you are, or from an older commit."""
+    command, start = 'git switch -c ""', 'where you are'
+    if commit:
+        command, start = f'{command} {commit}', 'from this commit'
+    return f'<ul>{step(command, f"makes a branch that starts {start}, and goes to it")}</ul>'
 
 
 def with_server(top, about):

@@ -63,9 +63,9 @@ def changed(top, found):
         yield f'<p>There are {more} more. <code>git status</code> lists them all.</p>'
 
 
-def branches(top):
+def branches(top, can_switch):
     """All of them, the one with the newest commit first.  A branch and the one of its name
-    on the server are in one line."""
+    on the server are in one line.  Its name leads to the command that goes there."""
     fields = (
         'refname',
         'symref',
@@ -87,13 +87,15 @@ def branches(top):
     )
     found = [line.split('\0', len(fields) - 1) for line in said.split('\n')[:-1]]
     together = {up for ref, _, _, up, *_ in found if up and same_name(ref, up)}
+    ours = {short(ref) for ref, *_ in found if ref.startswith('refs/heads/')}
     rows = []
     for ref, leads_to, here, up, track, when, commit, subject in found:
         if leads_to or ref in together:
             continue  # origin/HEAD is a second name for another
         day = time.strftime('%Y/%m/%d', time.localtime(int(when or 0)))
         where = on_server(ref, up, track) + (', you are here' if here == '*' else '')
-        rows.append((here == '*', clean(short(ref)), where, day, commit, clean(subject)))
+        to = steps.to_branch(ref, ours) if can_switch and here != '*' else ''
+        rows.append((here == '*', clean(short(ref)), where, day, commit, clean(subject), to))
     yield '<h2>Branches</h2>'
     if not rows:
         yield '<p>None.</p>'
@@ -102,9 +104,10 @@ def branches(top):
     shown += [r for r in rows[MOST_BRANCHES:] if r[0]]  # yours, however old
     wide = [max(len(r[i]) for r in shown) for i in (1, 2)]
     lines = []
-    for here, name, where, day, commit, subject in shown:
-        name = escape(name.ljust(wide[0]))
-        name = f'<b>{name}</b>' if here else name
+    for here, name, where, day, commit, subject, to in shown:
+        beside = ' ' * (wide[0] - len(name))
+        name = steps.writes(to, name) if to else escape(name)
+        name = (f'<b>{name}</b>' if here else name) + beside
         rest = f'{where.ljust(wide[1])}  {day}'
         subject = escape(cut(subject, LEAST * 2).rstrip())
         lines.append(f'{name}  {escape(rest)}  {link(f"commit {commit}", commit)}  {subject}')
@@ -216,8 +219,11 @@ def main(top, words):
     lines = [f'<h1>{plain(os.path.basename(top) or top)}</h1>', branch(about)]
     lines += changed(top, found)
     lines += steps.listed(top, about, found)
-    lines += branches(top)
+    # Git goes nowhere in the middle of a rebase, or with both sides in a file
+    settled = not steps.under_way(top) and 'conflict' not in found.values()
+    lines += branches(top, settled)
     if about.get('branch.oid') != '(initial)':
+        lines += [steps.new_branch()] if settled else []
         lines += graph(top)
     write(lines)
 

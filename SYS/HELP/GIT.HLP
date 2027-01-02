@@ -67,6 +67,30 @@ the same window, and takes the place of a command that you haven't changed.
   git push origin carry          sends your commits
   git push -u origin carry       puts a new branch on the server
 
+  Git wants your name and address before your first commit on a node. When it
+  has none, Next has the commands for these in place of the commit:
+    git config --global user.name ""
+    git config --global user.email ""
+  They go in the file .gitconfig in your home. Others see the address in the
+  commits that you push, so choose one that you don't mind them having.
+
+To switch to a branch, or make one
+A click on the name of a branch writes the command that goes there, in the
+same way. Your files are then as they are on that branch.
+
+  git switch main                a branch that is here
+  git switch --track origin/gray one that is only on the server. It makes gray
+                                 here, which goes with it from then on.
+  git switch -c ""               a new branch, from where you are. Write its
+                                 name between the quotes. This one is below
+                                 the list.
+  git switch -c "" 83e243f       the same from an older commit: this is on the
+                                 page of that commit
+
+  What you have changed and not committed comes along. If that would
+  overwrite something on the other branch, Git refuses and changes nothing.
+  Commit first then. The branch you are on has no such link.
+
 After a rebase
   The server still has your commits as they were. Then the page has
     git push --force-with-lease --force-if-includes origin carry
@@ -76,7 +100,8 @@ After a rebase
   from those. It can't keep you from typing it.
 
   While a rebase or a merge is under way, or files are in conflict, there are
-  no commands, and git status says how to go on.
+  no commands, and git status says how to go on. The names of the branches
+  lead nowhere then.
 
 The page only looks
   Nothing is written, committed or fetched. Programs that the settings of a

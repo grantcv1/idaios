@@ -146,6 +146,15 @@ OPD> «git commit -a -m "Count down too"»
 OPD> «git push origin carry»
 ```
 
+The first time, Git wants to know who you are, and Next has the commands for your name and address instead. Others see the address in the commits that you push.
+
+A click on the name of a branch writes the command that switches to it. Below the list is the one for a new branch: x{} i{Git repositories!branches} i{branches, in Git}
+
+```
+OPD> «git switch main»
+OPD> «git switch -c "overflow"»
+```
+
 When the command has ended, the page and the marks follow by themselves. After a rebase, the page has the push that puts your commits in the place of your old ones, and that refuses if somebody else has pushed in the meantime. It never has it for `main`. i{rebase, in Git}
 
 ### Addresses of Files {.ext}

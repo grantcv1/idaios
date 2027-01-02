@@ -76,7 +76,7 @@ def of_file(top, name):
     if not repo.asked(top, *asked, '--name-only', *what, settings=settings):
         return [*lines, '<p>They are the same.</p>']
     found = read(repo.beginning(top, *asked, '-U10', *what, settings=settings), MOST_LINES)
-    lines += steps.of_file(name)
+    lines += steps.of_file(top, name)
     return [*lines, *shown(*found, alone=True)]
 
 
@@ -107,6 +107,8 @@ def of_commit(top, commit):
     if more.strip():
         said = '\n'.join(clean(line.expandtabs()) for line in more.strip('\n').split('\n'))
         lines.append(f'<pre>{escape(said)}</pre>')
+    if not steps.under_way(top):
+        lines.append(steps.new_branch(number))
     asked = ('diff-tree', '-r', '--no-commit-id', '-M', *PLAIN)
     between = ('--root', number) if not before else (parents.split()[0], number)
     names = repo.asked(top, *asked, '--name-status', '-z', *between, '--', settings=SETTINGS)
