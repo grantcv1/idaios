@@ -1,20 +1,22 @@
 LTY (LIST_TYPES)                                            IdaiOS help
 
-List the types of directories, with what each one is.
+List the types of directories and files, with what each one is.
 
   LTY
 
 [ext] Your own types come first, from ~/user_data/types, and then those of
-/SYS/TYPES. If you have one of the same name as one there, only yours is
-listed, since only that is used. Those that DLTY has turned off are named at
-the end.
+/SYS/TYPES. The names of files that are of a type are in brackets behind it.
+Then come the words for what IdaiOS shows by itself, such as pdf. If you
+have a type of the same name as one in /SYS/TYPES, only yours is listed, since
+only that is used. Those that DLTY has turned off are named at the end.
 
 Example
   $ lty
 
 Extensions to Aegis
-  Types for directories. In Aegis they were for files, and LTY listed the
-  names on one disk. -N, for another node, and -U, for the numbers, are left
-  out, and so are -GLOB and -PRIV.
+  Types with a script, also for directories, and the names of files. In
+  Aegis types were for files only, and LTY listed the types on one disk.
+  -N, for another node, and -U, for the numbers, are left out, and so are
+  -GLOB and -PRIV.
 
-See also: TYPES, CRTY, DLTY, INTY
+See also: TYPES, CRTY, DLTY, INTY, OBTY

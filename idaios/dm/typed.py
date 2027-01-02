@@ -1,7 +1,7 @@
-"""The page that a directory's type makes of it, in a window.
+"""The page that the type of a directory or a file makes of it, in a window.
 
-An extension.  CV on a directory that is of some type (see ``aegis/dirtypes.py``) runs the
-type's script in an empty directory, with the name of the one it is about.  The script
+An extension.  CV on a directory or a file that is of some type (see ``aegis/dirtypes.py``)
+runs the type's script in an empty directory, with the name of the one it is about.  The script
 writes ``index.md``, or another of the pages that a directory can have, and that is shown
 as any page is.  It is gone with the window, and written anew by the next CV.
 
@@ -111,8 +111,6 @@ def _last_line(said) -> str:
 class TypeWindow(FormattedWindow):
     """The pad goes by the directory's name, since the page has none that would last."""
 
-    fixed = 'This page is made from the files in the directory.  OPD shows them.'
-
     def __init__(
         self,
         path: str,
@@ -123,6 +121,11 @@ class TypeWindow(FormattedWindow):
     ) -> None:
         self.kind, self.words = kind, words  # these are for a further page
         super().__init__(path, wake, screen=screen)
+        self.fixed = (
+            'This page is made from the files in the directory.  OPD shows them.'
+            if os.path.isdir(path)
+            else 'This page is made from the file.  EDIT (F10) opens its text.'
+        )
 
     @property
     def page(self) -> str:

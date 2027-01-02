@@ -1,18 +1,20 @@
-"""Directory types: kinds of directories that can show what is in them.
+"""Types of directories and files: kinds that can show what is in them.
 
 An extension.  A type is a directory itself, with these files of text in it:
 
 ``type``   what it is, in a line, and below that names, which may be wildcards.  A directory
            that has all of these is of this type without being told so
+``files``  names of files that are of this type: one of them is enough.  It may be left out
 ``icon``   a picture for the parked window, a character to a dot
 ``show``   a script that writes a page about the directory
 ``small``  a smaller picture, for lists of names.  It may be left out
 ``marks``  a script that finds words for names in the tree (see ``marks.py``), or none
 
 They are in ``~/user_data/types`` and ``/SYS/TYPES``, the first of these first, as help pages
-are.  A directory says which type it is with that one word in a file ``index.type``.  It
-can only name a type and never bring a script, so that looking at a stranger's directory
-runs nothing of theirs.
+are.  A directory says which type it is with that one word in a file ``index.type``.  A
+line there with a type and a name is for a file in it (see ``filetypes.py``).  Both can only
+name a type and never bring a script, so that looking at a stranger's directory runs
+nothing of theirs.
 
 Those in ``/SYS/TYPES`` come with IdaiOS.  A file in the place where your own of that name
 would be, with the word ``off`` in it, turns one off.  It is in the home, so an update leaves
@@ -25,6 +27,7 @@ import functools
 import os
 import re
 import shlex
+from collections.abc import Container
 from dataclasses import dataclass, field
 
 from .. import SYS_DIR
@@ -37,6 +40,7 @@ ICON = 24, 18  # dots across and down, at most
 SMALL = 13, 13
 OFF = 'off'
 MOST_TEXT = 4096  # bytes that are read of these files
+MOST_MARKS = 1 << 18  # and of an index.type, which has a line for each file with a type
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,8 @@ class DirectoryType:
     signs: tuple[str, ...] = ()
     icon: tuple[str, ...] = ()
     small: tuple[str, ...] = ()
+    files: tuple[str, ...] = ()
+    own: bool = False  # in the home, and not one that comes with IdaiOS
 
     @property
     def script(self) -> str:
@@ -70,11 +76,17 @@ class DirectoryType:
             for pattern in map(_pattern, self.signs)
         )
 
+    def fits_file(self, name: str) -> bool:
+        """Is a file of this name of this type?  Capitals don't matter, as they don't for
+        the endings that IdaiOS knows itself: Windows programs write BILLS.CSV."""
+        patterns = (_pattern(name_, re.I) for name_ in self.files)
+        return any(pattern and pattern.fullmatch(name) for pattern in patterns)
+
 
 @functools.lru_cache(maxsize=256)
-def _pattern(sign: str) -> re.Pattern | None:
+def _pattern(sign: str, flags: int = 0) -> re.Pattern | None:
     try:
-        return re.compile(wild._component_regex(sign))
+        return re.compile(wild._component_regex(sign), flags)
     except (AegisRegexError, re.error):
         return None  # half a wildcard fits nothing
 
@@ -101,12 +113,16 @@ def _drawing(path: str, size: tuple[int, int] = ICON) -> tuple[str, ...]:
     return rows if any('#' in row for row in rows) else ()
 
 
-def _read(name: str, path: str) -> DirectoryType:
+def _names(lines: list[str]) -> tuple[str, ...]:
+    return tuple(line.strip() for line in lines if line.strip())
+
+
+def _read(name: str, path: str, own: bool) -> DirectoryType:
     about, *more = _text(os.path.join(path, 'type')) or ['']
-    signs = tuple(line.strip() for line in more if line.strip())
+    files = _names(_text(os.path.join(path, 'files')))
     icon = _drawing(os.path.join(path, 'icon'))
     small = _drawing(os.path.join(path, 'small'), SMALL)
-    return DirectoryType(name, path, about.strip(), signs, icon, small)
+    return DirectoryType(name, path, about.strip(), _names(more), icon, small, files, own)
 
 
 def places(home: str) -> list[str]:
@@ -121,7 +137,7 @@ def is_off(home: str, name: str) -> bool:
 def types_in(home: str) -> dict[str, DirectoryType]:
     """All types for the account that lives in ``home``, by their names."""
     found: dict[str, DirectoryType] = {}
-    for place in places(home):
+    for own, place in zip((True, False), places(home)):
         try:
             entries = sorted(os.listdir(place))
         except OSError:
@@ -131,13 +147,40 @@ def types_in(home: str) -> dict[str, DirectoryType]:
             if name in found or name.startswith('.') or not name.isprintable():
                 continue
             if os.path.isdir(path) and not is_off(home, name):
-                found[name] = _read(name, path)
+                found[name] = _read(name, path, own)
     return found
 
 
-def mark_in(path: str) -> str:
+def marks_in(path: str, types: Container[str] = ()) -> tuple[str, dict[str, str]]:
+    """What an ``index.type`` says: the type of its directory, or '', and those of files by
+    their names.  A type of your own may have a blank in its name, which only a look at the
+    types that there are can tell."""
+    words, files = [], {}
+    for line in mark_lines(path):
+        word = line.strip()
+        kind, blank, name = line.lstrip().partition(' ')
+        if not blank or not name.strip() or word in types:
+            words += [word] if word else []
+        else:
+            files[name] = kind
+    return ' '.join(words), files
+
+
+def mark_lines(path: str) -> list[str]:
+    """The lines of a directory's ``index.type``.  Names that aren't UTF-8 survive."""
+    path = os.path.join(path, MARK)
+    if not os.path.isfile(path):
+        return []
+    try:
+        with open(path, encoding='utf-8', errors='surrogateescape') as f:
+            return f.read(MOST_MARKS).removesuffix('\n').split('\n')
+    except OSError:
+        return []
+
+
+def mark_in(path: str, types: Container[str] = ()) -> str:
     """What the directory says that it is, or ''."""
-    return ' '.join(_text(os.path.join(path, MARK))).strip()
+    return marks_in(path, types)[0]
 
 
 def fitting(
@@ -145,7 +188,7 @@ def fitting(
 ) -> tuple[list[DirectoryType], str]:
     """The types of a directory with these names in it, and its mark.  A mark that is
     no type's name stands for none, whatever else is there."""
-    said = mark_in(path) if MARK in found else ''
+    said = mark_in(path, types) if MARK in found else ''
     if said:
         return [types[said]] if said in types else [], said
     fit = [t for t in types.values() if t.fits(found)]
@@ -206,7 +249,7 @@ class Registry:
             found = self._names_in(path, os.stat(path).st_mtime_ns)
         except OSError:
             return []
-        said = mark_in(path) if MARK in found else ''
+        said = mark_in(path, self.types) if MARK in found else ''
         return [t for t in self.types.values() if t.name == said or t.fits(found)]
 
     def through(self, path: str) -> str:

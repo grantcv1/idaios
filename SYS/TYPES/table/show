@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""The page of a file with rows and columns, such as spreadsheets and banks write.
+
+It is given the file's name, and writes index.html where it is started.  Whatever is in the
+file is text here and nothing else, since it may be from anybody."""
+
+import csv
+import itertools
+import os
+import re
+import sys
+from html import escape
+
+MOST = 1000  # rows on the page
+NUMBER = re.compile(r'\(?[-+]?\s*[$€£]?\s*[-+]?\d[\d.,\' ]*%?\)?')
+
+
+def text_of(path):
+    """Excel writes UTF-16 if asked for Unicode, and older programs Windows' own letters."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    if data.startswith((b'\xff\xfe', b'\xfe\xff')):
+        return data.decode('utf-16', 'replace')
+    if b'\0' in data:
+        sys.exit('it is not text')
+    try:
+        return data.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        return data.decode('cp1252', 'replace')
+
+
+def rows_of(text, between):
+    return (row for row in csv.reader(text.splitlines(keepends=True), delimiter=between) if row)
+
+
+def separator(text):
+    """What is between the cells: the one that gives the most columns, in most of the first
+    rows.  Where a comma is for decimals, it is a semicolon."""
+
+    def columns(between):
+        wide = [len(row) for row in itertools.islice(rows_of(text, between), 20)]
+        usual = max(set(wide), key=wide.count, default=1)
+        return usual > 1, wide.count(usual), usual
+
+    return max(',;\t', key=columns)
+
+
+def number(cell):
+    return bool(NUMBER.fullmatch(cell.strip()))
+
+
+def main(path):
+    text = text_of(path)
+    rows = list(rows_of(text, separator(text)))
+    name = escape(os.path.basename(path))
+    with open('index.html', 'w', encoding='utf-8', errors='replace') as page:
+        print(f'<title>{name}</title><h1>{name}</h1>', file=page)
+        if not rows:
+            print('<p>There is nothing in it.', file=page)
+            return
+        wide = max(map(len, rows))
+        # A first row of words is the heading.  One with a number in it is a row like the rest.
+        head = [] if any(map(number, rows[0])) else rows.pop(0)
+        said = f'{len(rows)} row{"s" * (len(rows) != 1)}, {wide} column{"s" * (wide != 1)}.'
+        if len(rows) > MOST:
+            said += f' These are the first {MOST} rows. EDIT (F10) opens the whole file.'
+        print(f'<p>{said}', file=page)
+        shown = rows[:MOST]
+        right = [
+            all(number(row[n]) for row in shown if n < len(row) and row[n].strip())
+            and any(n < len(row) and row[n].strip() for row in shown)
+            for n in range(wide)
+        ]
+        print('<table>', file=page)
+        for cells, tag in itertools.chain([(head, 'th')] * bool(head), ((r, 'td') for r in shown)):
+            print('<tr>', file=page)
+            for n in range(wide):
+                side = ' align=right' if right[n] else ''
+                cell = escape(cells[n].strip()) if n < len(cells) else ''
+                print(f'<{tag}{side}>{cell}</{tag}>', file=page)
+        print('</table>', file=page)
+
+
+csv.field_size_limit(1 << 24)
+main(sys.argv[1])

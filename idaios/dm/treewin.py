@@ -37,6 +37,8 @@ STARTS_DRAG = 4  # dots that a hand moves without meaning to
 ABOUT_NAMES = {'SEL', 'OPD', 'CLD', 'CATF'}
 #: These change files.  Return first writes the names out; the next one does it.
 DELETES = {'DLF', 'DLT', 'DLL'}
+ABOUT = 16  # letters for the type and the length of a file
+
 #: What clicks type.  They may come faster than the shell gets through them.
 LOOKING = {'wd', 'sel', 'unsel', 'opd', 'cld', 'xdmc cv', 'xdmc ce', 'xdmc cpo', 'xdmc cmdf'}
 MOVES = {'MVF', 'CPF', 'CPT', 'CHN', 'CPL'}
@@ -276,9 +278,9 @@ class TreePane:
     def draw(self, dm, win: ShellWindow, area: pygame.Rect, ink: tuple, paper: tuple) -> None:
         s, f, cw, ch = dm.screen, dm.font, dm.font.w, dm.font.h
         x0, right = area.x + dm.pad_x, area.right - dm.pad_x
-        columns = (right - x0) // cw >= 62 + (WORD if self.marked else 0)
+        columns = (right - x0) // cw >= 64 + (WORD if self.marked else 0)
         out = win.top_places(area, ch)[0]
-        head = 'Type    Length  Modified        ' if columns else 'Length'
+        head = 'Type      Length  Modified        ' if columns else 'Length'
         if self.marked:
             head = f'{"Mark":<{WORD}}{head}'
         f.draw(s, x0 + 2 * cw, area.y + 3, 'Name', ink)
@@ -362,8 +364,9 @@ class TreePane:
         when = row.when
         # see dirtypes.py
         typed = row.kind != 'file' and row.type not in ('dir', 'link') and not row.archive
-        said = row.type[:14] if typed else f'{row.type:<6}{row.length:>8}'
-        side = f'{said:<14}  {when:<16}' if columns else said if typed else row.length
+        word = row.type[: ABOUT if typed else ABOUT - 1 - len(row.length)]
+        said = word if typed else f'{word}{row.length:>{ABOUT - len(word)}}'
+        side = f'{said:<{ABOUT}}  {when:<16}' if columns else said if typed else row.length
         if self.marked:
             side = f'{row.mark[:LONGEST]:<{WORD}}{side:>{0 if columns else len("Length")}}'
         room = (at.right - name_x) // cw - len(side) - 1

@@ -72,8 +72,9 @@ def test_a_mark_comes_before_the_files_and_only_names_a_type(kits, tmp_path):
     assert of('parts') == of('one.a_prox') == of() == []
     assert of('one.a_pro', mark=' kit \n') == ['kit']
     assert of('one.a_pro', mark='') == ['a']
-    for stranger in ('none', '../types/kit', str(tmp_path / 'user_data/types/kit'), 'kit a'):
+    for stranger in ('none', '../types/kit', str(tmp_path / 'user_data/types/kit')):
         assert of('one.a_pro', mark=stranger) == []
+    assert of('one.a_pro', mark='kit a\n') == ['a']  # which is about a file in it, named a
 
 
 def test_a_type_of_your_own_comes_before_the_one_of_that_name(kits, tmp_path):
@@ -572,6 +573,7 @@ def test_a_shell_of_an_older_version_still_shows_its_tree():
 def test_the_types_that_come_with_it_have_whole_icons():
     for kind in dirtypes.types_in('/nowhere').values():
         assert [len(row) for row in kind.icon] == [24] * 18, kind.name
-        assert len(kind.small) == 10, kind.name  # fits a line on the uConsole
-        assert len({len(row) for row in kind.small}) == 1, kind.name
+        if not kind.files:  # lists of names have a picture for directories only
+            assert len(kind.small) == 10, kind.name  # fits a line on the uConsole
+            assert len({len(row) for row in kind.small}) == 1, kind.name
         assert kind.about and os.access(kind.script, os.R_OK)

@@ -9,7 +9,8 @@ came from a wildcard, DLF asks first; answer y (yes), n (no), q (quit)
 or g (go: yes to all the rest). D YES or D NO sets what a bare Return
 means.
 
-[ext] RBAK and the same name bring a file back, for 30 days.
+[ext] RBAK and the same name bring a file back, for 30 days, with the type that
+OBTY had set.
 
 Options
   -NQ  Never ask before acting.

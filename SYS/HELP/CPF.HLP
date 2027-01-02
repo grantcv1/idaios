@@ -12,6 +12,8 @@ name: = stands for the source's leaf name, and @1 to @9 for the parts of
 the source name you tagged with { }. With a wildcard or a (group) as the
 source, every match gets its own derived target.
 
+[ext] A type that OBTY has set goes along with the copy.
+
 Options
   -R    Replace a target that already exists.
   -PDT  Keep the source's dates.
@@ -30,6 +32,7 @@ Examples
 Extensions to Aegis
   -L. In Aegis the option that lists the copies was -LF.
   Keeping what -R replaces, and -NKEEP.
+  Taking the type along in index.type. In Aegis it was part of the file.
   Copying a file out of a zip or tar file: cpf parts.zip/readme .
 
-See also: ARCHIVES, CPT, MVF, CHN, RBAK
+See also: ARCHIVES, CPT, MVF, CHN, OBTY, RBAK

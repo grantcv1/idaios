@@ -150,7 +150,7 @@ Command: «ce ~/user_data/help/GREET.HLP»
 
 From then on, `help greet` shows it, and `help -search` finds it.
 
-## Adding Directory Types {.ext}
+## Adding Types of Directories and Files {.ext}
 
 Chapter 3 showed a directory of notes that opens as a page. You can teach the system other kinds of directories. x{} CRTY makes a type, here one for photos: i{directory types!making} i{types!of directories} i{CRTY command}
 
@@ -166,9 +166,10 @@ It works as it is, and shows a list of the files. To make it your own, change it
 | | |
 |---|---|
 | `type` | What it is, in one line. Below that, names or wildcards, one to a line: a directory that has all of them is of this type. |
+| `files` | Names or wildcards of files, one to a line. A file with any one of them is of this type. You can leave it out. |
 | `icon` | 18 lines of 24 characters, where `#` is a dot. The window shows it as an icon. |
 | `small` | The same in small, for the menu of links and the tree: 10 lines, each of up to 13 characters. You can leave it out. |
-| `show` | A script. It gets the directory's name as `^1` and writes a page, `index.md` or `index.html`. |
+| `show` | A script. It gets the name of the directory or file as `^1` and writes a page, `index.md` or `index.html`. |
 | `marks` | Another script, which you can leave out. It finds words for names in the directory, such as `paid` for a bill, and OPD shows them under Mark. |
 
 </div>
@@ -181,6 +182,15 @@ ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >>index.md
 ```
 
 Now `crd ~/crete -type photos` makes a directory that opens as such a page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files.
+
+For a type of file, add -FILES. This one is for files whose names end in `.bill`, and its page shows how the file begins: i{types!of files} i{CRTY command!-FILES}
+
+```
+$ «crty bill -files»
+Command: «cv water.bill»
+```
+
+What is in a file may come from anybody. A script should put it on the page as text, and never run it.
 
 LTY lists the types, and DLTY deletes one. A type that comes with IdaiOS it turns off instead, until you type INTY and the name. INTY installs one that somebody else has made, from a directory or a zip file. Read its scripts `show` and `marks` first, since CV and OPD run them with all the rights you have. i{INTY command} i{LTY command} i{DLTY command}
 
@@ -269,7 +279,7 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 * The black desktop after MONO. In Aegis it was grey until you gave BGC -OFF.
 * ENV on the DM line to set a variable. In Aegis it could only show one there.
 * Help pages in `~/user_data/help`.
-* Directory types in `~/user_data/types`, and CRTY, INTY, LTY and DLTY for them. On the Apollo these commands were for the types of files, and a compiled program stood behind each type.
+* Types of directories and files with a script in `~/user_data/types`, and CRTY with -FILES, INTY, LTY and DLTY for them. On the Apollo these commands were for the types of files, and a compiled program stood behind each type.
 * In EDFONT, the commands in the transcript for what the mouse does, SAVE, CUT, PASTE, your own icons over the standard ones, BDF as the format, and the icons of directory types. The rest follows the manual of 1988, because the one of 1987 doesn't describe the menus.
 * CTRL/E for the transcript alone, and k{RETURN} to bring the rest back.
 * KEYCARD, and SHIFT/F6 for it.

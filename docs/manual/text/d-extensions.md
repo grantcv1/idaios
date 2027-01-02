@@ -34,7 +34,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
 | WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
 
-XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK and FORWARD, which go to the web page before and after; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is, and so are names that lead into a zip or tar file, such as `parts.zip/readme`. Directory types, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files.
+XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK and FORWARD, which go to the web page before and after; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is, and so are names that lead into a zip or tar file, such as `parts.zip/readme`. Types with a script, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files, and a program for each.
 
 ## Commands That Work Differently
 
@@ -45,7 +45,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 | SHUT | Returns to Linux. -POWEROFF turns the node off. | Shut the node down |
 | CPT -R | Copies over the target and leaves its other files alone | Deleted the target first. -MS did what -R does here. |
 | CPT -DU | Copies only files that are newer | Not in CPT. In CPF, -DU meant something else. |
-| CRTY, INTY, LTY, DLTY | For types of directories, each with a script and an icon. `notes`, `git` and `deleted` come with IdaiOS, and DLTY turns them off. | For types of files, each with a program |
+| CRTY, INTY, LTY, DLTY, OBTY | For types of directories and files, each with a script and an icon. -FILES for CRTY. OBTY keeps what it sets in `index.type`. `notes`, `git`, `deleted` and `table` come with IdaiOS, and DLTY turns them off. | For types of files, each with a program. The type was part of the file |
 | LVOLFS -A | Adds the file systems in memory | Reported on the whole network |
 | LD -DTC | When the attributes last changed | When the file was created |
 | CHN, CPF, MVF -L | Lists what is done | CHN used -S; CPF and MVF used -LF |
@@ -58,7 +58,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 
 | Command | What we added |
 |---|---|
-| CV | Shows directories, zip and tar files, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the index page of a directory or the page of its type |
+| CV | Shows directories, zip and tar files, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the index page of a directory or the page of its type, and the pages of files that are of a type |
 | CHHDIR | Changes a link in `/user`, on every node |
 | CHPAT | -I, and -OUT = to change a file in place |
 | CRD | -TYPE |
@@ -79,9 +79,10 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 | ICON | -R, which reads the icons again |
 | LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
 | DLF, DLT, DLL | Keeping what they delete for 30 days, for RBAK; -NKEEP |
+| CPF, MVF, CHN | Taking the type along that OBTY has set, in `index.type` |
 | CPF, CPT, MVF, CPL, CRL | Keeping what -R replaces for 30 days, for RBAK; -NKEEP |
 | LD, WD, CPT | Zip and tar files, as if they were directories |
-| LD | The types `binary` and `elf`; containers in `ld //` |
+| LD | The types other than `uasc`, `dir` and `link`; containers in `ld //` |
 | LLKOB | The process that holds each lock |
 | MAIL | All of the options and what they do, and the mail window. Apollo's mail was a separate product (see the end of this appendix). |
 | MTVOL, DMTVOL | What the letters W, S and F stand for; the list of volumes; drives of Windows, with C: as `/windows`; images of disks; -FU ending the processes that use the volume |
