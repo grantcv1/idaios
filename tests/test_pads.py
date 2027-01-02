@@ -1078,8 +1078,6 @@ def test_keypad_matches_the_apollo_block_key_for_key():
         assert keys.key_name(1 << 30, SHIFT, code) == f'F{n}S'  # no symbol on X11
     assert table.get(keys.key_name(pygame.K_PAUSE, 0)) == 'icon'
     assert keys.key_name(pygame.K_F13, SHIFT) == 'F13S' and keys.key_name(pygame.K_F15, 0) == 'F15'
-    for k in (pygame.K_PRINTSCREEN, (1 << 30) | 154):  # on a desktop, on the console
-        assert table.get(keys.key_name(k, 0)) == 'wp'
 
 
 def test_keypad_keys_can_be_defined_on_their_own(d, edit):

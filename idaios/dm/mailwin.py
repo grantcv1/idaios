@@ -182,6 +182,14 @@ class MailWindow(ShellWindow):
             name in ('L8', 'LE') and self.active is self.inp and not self.waiting and not self.bare
         ):
             self.select(self.at + (1 if name == 'LE' else -1))
+        elif (
+            name == 'DEL'
+            and self.active is self.inp
+            and self.in_pad.lines == ['']
+            and not self.waiting
+            and not self.bare
+        ):
+            self.pick('delete')
         else:
             return False
         return True

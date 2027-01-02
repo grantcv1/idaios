@@ -392,7 +392,7 @@ CPSCR, for COPY_SCREEN, makes a picture of the screen. i{CPSCR command} i{screen
 Command: «cpo cpscr»
 ```
 
-The picture is a PNG file x{} in the directory `~/user_data/screens`, with the node and the time in its name. x{} At its lower left it says IdaiOS, so that nobody takes it for a picture of an Apollo. x{} SHIFT/Print Screen and CTRL/Print Screen do the same. x{} You can also give a name: `cpo cpscr ~/desk`. At the `$` prompt you type CPSCR without CPO, and then the command is in the picture.
+The picture is a PNG file x{} in the directory `~/user_data/screens`, with the node and the time in its name. x{} At its lower left it says IdaiOS, so that nobody takes it for a picture of an Apollo. x{} The Print Screen key does the same. x{} You can also give a name: `cpo cpscr ~/desk`. At the `$` prompt you type CPSCR without CPO, and then the command is in the picture.
 
 Your home is the same from every node, so a picture of one node's screen is there on all the others at once. Print it with PRF, or send it to somebody.
 

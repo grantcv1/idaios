@@ -76,3 +76,4 @@
 0.87 Links, pictures of the screen and the tutorial's files move to ~/user_data, and SYHDIR brings your setup along: links, types, keys and start-up files (HELP LINKS, SYHDIR)
 0.88 QUIT at the OPD> prompt takes the directory away, as QUIT ends MAIL and EDFONT (HELP OPD)
 0.89 Zip and tar files open like directories, to read and to copy from; COMPRESS makes one and UNCOMPRESS unpacks it (HELP ARCHIVES, COMPRESS)
+0.90 The other keys of a PC do DM work: Delete on a name in a tree, in the mail window and on dragged text, Print Screen, Scroll Lock, the menu key, and Insert and Delete with Ctrl and Shift (HELP DM_KEYS)

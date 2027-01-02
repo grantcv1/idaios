@@ -1045,9 +1045,16 @@ class DisplayManager(
             return
         if self.mail_key(name) or self.calc_pad(name) or self.tree_key(name):
             return
-        defn = self.page_key(name, self.keys.get(name))
+        defn = self.marked_key(name, self.page_key(name, self.keys.get(name)))
         if defn and not self.tree_file_key(defn):
             self.execute(defn, prompts=True)
+
+    def marked_key(self, name: str, defn: str | None) -> str | None:
+        """Delete takes away what was dragged over, as LINE DEL does a line.  CHAR DEL and
+        a mark made with MARK stay the Apollo's."""
+        dragged = self.drag_mark is not None and self.marks[-1:] == [self.drag_mark]
+        here = name == 'DEL' and dragged and defn == self.keys.standard.get(name)
+        return 'xd -here' if here else defn
 
     def login_key(self, ev: pygame.event.Event) -> None:
         """Before log-in only plain line editing works (nothing that could
