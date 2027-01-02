@@ -24,6 +24,9 @@ def d(tmp_path, monkeypatch, far):
     drv = make(tmp_path, monkeypatch)
     yield drv
     drv.dm.end_session()
+    # SAVE's versions are kept in a thread, which asks the node too: not in the next test
+    far.answers.set()
+    drv.dm.kept_versions.finish(10)
     pygame.quit()
 
 
