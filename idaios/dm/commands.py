@@ -1460,6 +1460,7 @@ class Commands:
         def write() -> None:
             names.reach(pad.path)
             note = pad.save()
+            self.keep_version(pad)
             self.saved(pad.path)
             if pad.mail:
                 self.dm_output = 'Draft kept.  MAIL -DRAFT opens it.'
@@ -2088,6 +2089,8 @@ def _unpacked(path: str, readonly: bool, formatted: bool) -> str:
 
 
 def _cannot_write(path: str) -> str:
+    if archives.is_version(path):
+        return 'An older version can only be read.  CPF copies it.'
     if archives.holds(path):
         return 'In an archive files can only be read.  CPF copies one out of it.'
     if not os.access(path, os.W_OK):

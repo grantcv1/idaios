@@ -158,6 +158,19 @@ What you type is in the pad, not yet in the file. You decide when it goes there.
 
 The first time you save, the file as it was before is kept beside it, with `.bak` after its name. If you regret everything you did today, yesterday's file is still there. i{.bak files}
 
+Each time you save, IdaiOS also keeps a version, and you can name the older ones: x{} i{versions of a file} i{older versions}
+
+```
+$ «catf todo.txt/-1»
+$ «cmf todo.txt/yesterday todo.txt»
+$ «ld todo.txt/»
+$ «cpf todo.txt/-1 todo.txt -r»
+```
+
+The first shows the version before this one. The second shows what has changed since yesterday. The third lists the versions, and the last puts an older one back. A date such as `/2026-12-30` and `/original` work as well, and so does CV on the DM line. In a Git repository, the commits are the versions. i{Git!versions of a file}
+
+An older version can only be read. Every version stays for 30 days, and after that the last one of each day. Programs that aren't part of IdaiOS don't tell it when they save. `help versions` has the rest.
+
 The DM also looks before it writes. If somebody has changed the same file since you opened it, from this node or another, it tells you and asks what to do.
 
 ### Deleting Text
@@ -442,6 +455,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Keeping what DLF, DLT and DLL delete and what CPF, CPT and MVF replace, bringing it back with RBAK, and -NKEEP. In Aegis, what you deleted was gone, and RBAK read only tapes.
 * OPD with its prompt `OPD>` and QUIT there, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
+* Versions of a file that SAVE keeps, or that are the commits of a Git repository, and names for them such as `todo.txt/-1`. Aegis by itself kept none. DSEE, which Apollo sold apart, did, and it had longer names for them too.
 * Zip and tar files that open like directories, COMPRESS and UNCOMPRESS. Aegis had no archives of these kinds. The two names are from the Unix environment of Domain/OS, where `compress` packed one file and replaced it.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.

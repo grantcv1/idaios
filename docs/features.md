@@ -248,6 +248,16 @@ come back, and `-nkeep` deletes for good. `cv ~/user_data/deleted` shows that li
 `crl ~/user_data/links/deleted ~/user_data/deleted` puts it in the menu of links with a wastebasket in front. What Linux programs such as `rm` delete isn't kept. In Aegis,
 RBAK read only backups.
 
+## Older versions of a file
+
+Each SAVE keeps a version (extension), and a longer name leads to it: `catf notes.txt/-1` shows the version before
+this one, and `/yesterday`, `/2026-12-30` and `/original` work too. `ld notes.txt/` lists them, and
+`cpf notes.txt/-1 notes.txt -r` puts one back. Every command that reads takes such names, and so do CV and Linux
+programs started from the shell. In a Git repository the commits are the versions. Elsewhere Git keeps them out
+of sight in `~/user_data/versions`, all of them for 30 days and then the last of each day. What a program such as
+VS Code saves there isn't seen until the next SAVE. Aegis by itself kept no versions, but Apollo's DSEE did, and
+had such names for them. `HELP VERSIONS` has the rest.
+
 ## Backups
 
 `backup -on` (extension) has your home saved every night to another node, in full once a week and only

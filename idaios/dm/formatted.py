@@ -18,7 +18,7 @@ from urllib.parse import unquote
 
 import pygame
 
-from ..aegis import names
+from ..aegis import archives, names
 from . import browser, markup, web, webpage
 from .boxes import StyledLayout
 from .cssvalue import Color, Screen, lightness, readable
@@ -96,6 +96,8 @@ def file_from(page: str, link: str, ask: bool = True) -> str:
         return names.to_linux(file, '/', '/') if ask else names.unasked(file)
     if not link or link.startswith('//') or _ELSEWHERE.match(link):
         return ''
+    if archives.is_version(page):  # the pictures are where the file is, as they are now
+        page = os.path.dirname(archives.outer(page))
     return os.path.join(os.path.dirname(os.path.abspath(page)), unquote(link))
 
 

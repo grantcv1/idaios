@@ -50,6 +50,7 @@ Commands that are all ours
   UNCOMPRESS   unpack a zip or tar file
   UNSEL        let go of the names that SEL selected
   VERSION      show the version; idaios-update moves to another
+  VERSIONS     older versions of a file by name, such as notes/yesterday
   WEB          web pages in windows, with their style sheets and links
   WIFI         join a Wi-Fi network, picked from a list
   WIN          start a Windows program, where IdaiOS runs in Windows
@@ -59,6 +60,7 @@ Commands that are all ours
 In every command
   file:///x and file://node_7ffa/x are taken as the pathnames in them.
   parts.zip/lib/x is the file lib/x in an archive (HELP ARCHIVES).
+  notes/-1 is the version of the file notes before this one (HELP VERSIONS).
 
 The same name, but Aegis did something else
   CPT          -DU, and -R leaves the target's other files alone; -NKEEP;
@@ -76,9 +78,11 @@ The same name, but Aegis did something else
 Additions to Aegis commands
   ACL          rights come from Linux permissions
   CHHDIR       a link in /user on every node
-  CHN          -L
+  CE           SAVE keeps each version of a file
+  CHN          -L; the versions of a file go along
   CHPAT        -I, and -OUT = to change a file in place
-  CPF          -L; keeps what -R replaces; -NKEEP; copies out of archives
+  CPF          -L; keeps what -R replaces; -NKEEP; copies out of archives,
+               and older versions
   CPSCR        PNG files, the name IdaiOS in them, a name of its own, -R; keys;
                pasting the picture in other programs
   CRD          -TYPE
@@ -86,7 +90,8 @@ Additions to Aegis commands
   CRP          Docker containers; //node without -ON
   CSR          /SYS/COM and the Linux PATH in the default list
   CTNODE       -AT, -LOGIN, network codes, telling the other nodes
-  CV           directories, archives, pictures, PDFs, Markdown, web pages
+  CV           directories, archives, pictures, PDFs, Markdown, web pages,
+               older versions
   DATE         -UTC
   DSPST        text outside a pad; other rows under Network IO
   ED           the reason after the ?; a status for scripts
@@ -103,11 +108,12 @@ Additions to Aegis commands
   HELP         Linux manual pages, your own pages, TOPICS, -SEARCH
   ICONS        the two sizes, BDF as the format, and your own over ours
   LCNODE       containers, silent nodes, nodes not added yet; the cable in -ME
-  LD           types binary and elf; -DTC; containers in LD //; archives
+  LD           types binary and elf; -DTC; containers in LD //; archives;
+               versions of a file
   LLKOB        the process that holds each lock
   MAIL         Apollo's was a separate product; the options and window are ours
   MTVOL        what W, S and F mean; the list; /windows, other drives; images
-  MVF          -L; keeps what -R replaces; -NKEEP
+  MVF          -L; keeps what -R replaces; -NKEEP; versions go along
   PRF          finds printers itself, on any node; -SIDES; PDFs and pictures
   PST          -ALL, -U, -LONG
   RBAK         what was deleted or replaced; a folder as the tape; finds the

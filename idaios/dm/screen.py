@@ -52,7 +52,7 @@ from .savewin import LateLine, Saving
 from .session import ShellSession
 from .treewin import Press, TreeMouse
 from .viewer import Viewing, enlarged
-from .waiting import Held, LastWrite, Waiting
+from .waiting import Held, KeptVersions, LastWrite, Waiting
 from .window import AlarmWindow, EditWindow, ShellWindow, View, Window
 from .wm import Band, WindowManager
 
@@ -147,6 +147,7 @@ class DisplayManager(
         self.late: list[LateLine] = []  # those whose files are on a node that hasn't answered yet
         self.held: list[Held] = []  # commands that wait for one
         self.last_writes: list[LastWrite] = []
+        self.kept_versions = KeptVersions(self._wake)
         self.colors = 0  # windows given a colour so far
         self.cur: Window | None = None  # the window (or icon) the cursor is in
         self.last: Window | None = None  # the one before it (TLW)

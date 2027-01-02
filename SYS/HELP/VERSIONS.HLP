@@ -1,0 +1,65 @@
+VERSIONS                                                Aegis extension
+
+Older versions of a file, by name.
+
+  $ catf notes.txt/yesterday
+  $ cmf notes.txt/-1 notes.txt
+  $ cpf notes.txt/-1 notes.txt -r
+
+The name of a file alone is the file as it is now. Add a slash and one of
+these, and it is the file as it was:
+
+  /-1           the version before this one; /-2 the one before that
+  /yesterday    as it was at the end of yesterday
+  /2026-12-30   as it was at the end of that day
+  /original     the first version that there is
+  /3            version 3. A version keeps its number.
+
+Every command that reads a file takes such names. So do CV and CE on the DM
+line, and Linux programs started from the shell.
+
+  ld notes.txt/        which versions there are; -A gives sizes and dates
+  cv notes.txt/-1      (DM line) read one in a window
+  cpf notes.txt/-1 notes.txt -r
+                       put an older one back. What it replaces is a version
+                       too if you saved it, and RBAK has it in any case.
+
+Where versions come from
+  SAVE and EXIT in an edit pad keep one each time. If another program has
+  changed the file since the last time, SAVE keeps what that wrote first.
+
+  For a file in a Git repository, each commit is a version, and SAVE keeps
+  none. A file that Git doesn't know yet has SAVE's versions. HELP GIT.
+
+  Other programs, such as VS Code, don't tell IdaiOS when they save. Outside
+  a Git repository, what they write is a version only once SAVE finds it.
+
+An older version can only be read
+  Nothing can be written to one, and CE opens it read-only. CPF copies it,
+  and the copy is an ordinary file.
+
+Names that change
+  The versions go along when MVF or CHN gives a file or its directory
+  another name. If there are versions under the new name already, those
+  stay. Linux's mv leaves the versions under the old name. A copy of a file
+  starts without any. Git finds a file's versions under its earlier names.
+
+How long they stay
+  Each version stays for 30 days. Of the days before that, the last version
+  of each day stays, and so does the original.
+
+  They are in ~/user_data/versions in your home, which only you can read.
+  Git keeps them there, and two hundred versions of a page take little more
+  room than a few. DLT ~/user_data/versions forgets all of them. Each node
+  has the versions of its own home, and SYHDIR leaves them there.
+
+  Passwords that you have saved in a file stay in its versions too.
+
+Extensions to Aegis
+  All of it. Aegis by itself kept no versions. DSEE, which Apollo sold
+  apart, did, and any program could read one by a longer name, such as
+  gate.pas/[3]. Apollo's book on the design of Domain/OS (1989) has names
+  that end in /-1, /yesterday and /original as examples. SAVE making
+  versions, the other names, and Git underneath are ours.
+
+See also: CE, CV, CPF, CMF, LD, RBAK, GIT

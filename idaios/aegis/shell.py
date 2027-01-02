@@ -27,7 +27,7 @@ from typing import TextIO
 
 from .. import DN_HOME
 from ..net import away, mount
-from . import archives, dmnames, names, wild
+from . import archives, dmnames, names, versions, wild
 from .expr import ExprError, evaluate, to_text
 from .parser import (
     For,
@@ -956,7 +956,7 @@ class Shell:
                 path = names.to_linux(s, self.cwd, self.nd)
                 if not names.is_user_name(path):  # in /home; otherwise the name is right as typed
                     s = path + ('/' if s.endswith('/') else '')
-            elif archives.leads_in(s):
+            elif archives.leads_in(s) or versions.leads_in(os.path.join(self.cwd, s)):
                 path = names.to_linux(s, self.cwd, self.nd)
                 if archives.holds(path):
                     s = path

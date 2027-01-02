@@ -92,6 +92,10 @@ class About:
     #: Each file: which one in the archive it is, its permissions and its size
     files: dict[str, tuple[int, int, int]] = field(default_factory=dict)
     left_out: int = 0
+    #: For the versions of a file (see :mod:`.versions`): Git's repository, and what it calls
+    #: the contents of each
+    versions: list[str] = field(default_factory=list)
+    blobs: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -141,12 +145,20 @@ def _split(path: str) -> tuple[str, str] | None:
         return None
     key, _, rest = path[len(base) + 1 :].partition('/')
     top, _, name = rest.partition('/')
+    if top == 'as':  # a version of a file, under the file's own name
+        return f'{base}/{key}', name.partition('/')[0]
     return (f'{base}/{key}', name) if top == 'in' else None
 
 
 def holds(path: str) -> bool:
-    """Is this Linux path in an archive?"""
+    """Is this Linux path in an archive, or is it an older version of a file?"""
     return _split(path) is not None
+
+
+def is_version(path: str) -> bool:
+    at = _split(path)
+    about = _about(at[0]) if at else None
+    return bool(about and about.versions)
 
 
 def outer(path: str) -> str:
@@ -219,7 +231,8 @@ def _about(folder: str) -> About | None:
 def _read_about(folder: str, changed: int) -> About:
     with open(f'{folder}/about.json', encoding='utf-8') as f:
         d = json.load(f)
-    return About(d['path'], {k: tuple(v) for k, v in d['files'].items()}, d['left_out'])
+    d['files'] = {k: tuple(v) for k, v in d['files'].items()}
+    return About(**d)
 
 
 def _root(path: str) -> str:
@@ -329,6 +342,21 @@ def _remove(folder: str) -> None:
 
 
 def _build(path: str, folder: str) -> None:
+    _make_directory(folder, lambda at: _Maker(path, f'{at}/in').make())
+
+
+def directory_for(key: str, make: Callable[[str], About]) -> str:
+    """The same kind of directory for what isn't an archive.  ``make`` fills its ``in``."""
+    folder = f'{_base()}/{key}'
+    if _about(folder) is None:
+        _make_directory(folder, make)
+    _used(folder)
+    if at_once:
+        fill([f'{folder}/in'], deep=True)
+    return folder
+
+
+def _make_directory(folder: str, make: Callable[[str], About]) -> None:
     base = _make_base()
     _tidy(base)
     with _alone(folder):
@@ -336,7 +364,7 @@ def _build(path: str, folder: str) -> None:
             return
         _remove(folder)  # one that was stopped half-way
         os.makedirs(f'{folder}/in', mode=0o700)
-        about = _Maker(path, f'{folder}/in').make()
+        about = make(folder)
         part = f'{folder}/about.part'
         with open(part, 'w', encoding='utf-8') as f:
             json.dump(about.__dict__, f)
@@ -518,6 +546,9 @@ def fill(paths: list[str], deep: bool = False) -> None:
 
 
 def _fill(folder: str, about: About, names: set[str]) -> None:
+    if about.versions:
+        _fill_versions(folder, about, names)
+        return
     if not folder.endswith(f'/{_stamp(about.path)}'):
         raise ArchiveError('has changed since.  Name it again')
     with _alone(folder):
@@ -537,6 +568,23 @@ def _fill(folder: str, about: About, names: set[str]) -> None:
                         os.unlink(out.name)
                         raise
                 _put(out.name, [f'{folder}/in/{n}' for n in by_number[number]])
+
+
+def _fill_versions(folder: str, about: About, names: set[str]) -> None:
+    from . import versions
+
+    with _alone(folder):
+        for name in names:
+            at = f'{folder}/in/{name}'
+            if not _empty(at):
+                continue
+            with tempfile.NamedTemporaryFile(dir=folder, delete=False) as out:
+                try:
+                    out.write(versions.contents(about, name))
+                except BaseException:
+                    os.unlink(out.name)
+                    raise
+            _put(out.name, [at])
 
 
 def _copy(source, out, size: int) -> None:

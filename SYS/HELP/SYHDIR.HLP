@@ -50,7 +50,8 @@ Your setup comes along
 What stays as it is on each node
   In user_data: what is about that node. These are the screen's settings
   (dm), the windows that WSAVE kept for its log-in (windows_dm), ASK's key
-  and settings, the settings of BACKUP, and what was deleted there.
+  and settings, the settings of BACKUP, the older versions of files, and
+  what was deleted there.
   In your home itself: names that begin with a period, such as .ssh and
   .config, and the directory snap. They hold keys and settings of Linux
   programs.

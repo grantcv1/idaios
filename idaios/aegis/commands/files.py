@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 from ... import volumes
 from ...bak import deleted
-from .. import archives, dirtypes, names, wild
+from .. import archives, dirtypes, names, versions, wild
 from ..node import catalogue, local_node
 from ..opts import QUERY, Parsed, parse
 from ..shell import ERROR, OK, WARNING, Arg, Ctx, ShellError, command
@@ -92,7 +92,9 @@ def pairs(ctx: Ctx, args: list[Arg]) -> list[tuple[wild.Match, str, str]]:
             raise ShellError(f'"{target}" - a target name cannot hold wildcards')
         for m in sources:
             if derived:
-                shown = wild.derive(target.raw, m.shown, m.tags)
+                # of gate.v/-1 the name is gate.v, and not -1
+                named = m.path if versions.is_named(m.path) else m.shown
+                shown = wild.derive(target.raw, named, m.tags)
                 tpath = ctx.path(shown)
             else:
                 shown = str(target)
@@ -780,6 +782,7 @@ def cmd_mvf(ctx: Ctx) -> int:
             ctx.err(f'"{shown}" - is a directory')
             st = ERROR
             continue
+        renaming = versions.Renaming(m.path)
         ans = keeper.replace(
             tpath,
             shown,
@@ -788,6 +791,9 @@ def cmd_mvf(ctx: Ctx) -> int:
         )
         if ans == 'q':
             break
+        if ans == 'y' and (said := renaming.done(tpath)):
+            ctx.err(f'"{shown}" - {said}')
+            st = ERROR
         if ans == 'y' and p.has('L'):
             ctx.stdout.write(f'"{m.shown}" moved to "{shown}".\n')
     return st
@@ -821,7 +827,11 @@ def cmd_chn(ctx: Ctx) -> int:
             ctx.err(f'"{shown}" - name already exists')
             st = ERROR
             continue
+        renaming = versions.Renaming(m.path)
         os.rename(m.path, tpath)
+        if said := renaming.done(tpath):
+            ctx.err(f'"{shown}" - {said}')
+            st = ERROR
         if p.has('L'):
             ctx.stdout.write(f'"{m.shown}" renamed to "{shown}".\n')
     return st
