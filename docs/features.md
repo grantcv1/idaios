@@ -88,7 +88,7 @@ Everything is a pad, and the same keys work in all of them:
   A type can also have a script `marks` that finds a word for some of the names, which `opd` shows beside them. `HELP TYPES` has the rest.
 
 * **Git repositories** (extension): `cv` on a directory that holds `.git` shows its branch, what has changed since
-  the last commit and the latest commits. In `opd` the files are marked `changed`, `new` or `conflict`. It only looks: to
+  the last commit, all its branches, and the graph of commits. In `opd` the files are marked `changed`, `new` or `conflict`. It only looks: to
   commit or rebase you type Git's own commands. `dlty git` turns it off. `HELP GIT` has the rest.
 
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)

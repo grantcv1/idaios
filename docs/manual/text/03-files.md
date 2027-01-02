@@ -110,7 +110,7 @@ The page lists the notes, the newest first, each by its first line, and a click 
 
 ### Git Repositories {.ext}
 
-A directory that Git keeps the versions of is known by the `.git` in it, and you have nothing to set up. CV shows its branch, what has changed since the last commit, and the latest commits. A click on a changed file opens it: x{} i{Git repositories} i{directories!Git repositories}
+A directory that Git keeps the versions of is known by the `.git` in it, and you have nothing to set up. CV shows its branch, what has changed since the last commit, every branch, and the graph of commits, with the names of the branches where they stand and yours in bold. A click on a changed file opens it: x{} i{Git repositories} i{directories!Git repositories}
 
 ```
 Command: «cv ~/counter»

@@ -79,3 +79,4 @@
 0.90 The other keys of a PC do DM work: Delete on a name in a tree, in the mail window and on dragged text, Print Screen, Scroll Lock, the menu key, and Insert and Delete with Ctrl and Shift (HELP DM_KEYS)
 0.91 A type of directory can have words for the names in it, which OPD shows under Mark, and a type that goes by hidden names gives way to one that goes by the files (HELP TYPES)
 0.92 A Git repository shows itself: CV has its branch, what has changed and the latest commits, and OPD marks the changed files; DLTY turns off a type that comes with IdaiOS, and INTY turns it on (HELP GIT, TYPES)
+0.93 The page of a Git repository lists all its branches and draws the graph of commits (HELP GIT)
