@@ -11,8 +11,10 @@ from urllib.parse import unquote
 import driver
 import pygame
 import pytest
+from driver import F
 from test_formatted import find, reading
 from test_marks import words
+from test_tree import click
 
 from idaios import SYS_DIR
 from idaios.aegis import dirtypes
@@ -166,6 +168,14 @@ def test_every_branch_is_listed_here_and_on_the_server(repo, tmp_path, monkeypat
     assert listed[0].startswith('old') and listed[0].endswith('More') and '<b>old' in page
 
 
+def test_the_page_says_where_you_are_only_if_the_branches_do_not(repo, tmp_path):
+    assert '<p>On ' not in page_of(repo, tmp_path)
+    git(repo, 'checkout', '-q', '--detach')
+    assert 'On no branch, at commit ' in page_of(repo, tmp_path)
+    git(repo, 'checkout', '-q', '--orphan', 'fresh')
+    assert 'On branch <b>fresh</b>, with no commits yet.' in page_of(repo, tmp_path)
+
+
 def test_an_old_branch_is_still_in_the_graph(repo, tmp_path):
     git(repo, 'branch', 'old')
     lines = 'commit refs/heads/main\ncommitter Ann <a@example.com> {} +0000\ndata 1\nx\n'
@@ -201,7 +211,7 @@ def test_cv_shows_the_page_and_opd_the_marks(repo, tmp_path, monkeypatch):
     d.cmd(f'cv {repo}')
     win = reading(d)
     text = '\n'.join(d.lines)
-    assert isinstance(win, TypeWindow) and d.lines[0] == 'counter' and 'On branch main.' in text
+    assert isinstance(win, TypeWindow) and d.lines[0] == 'Changed since the last commit'
     for line in ('deleted gone', 'changed rtl/c d.v', 'new new', '●  [main] First *one* <b>  '):
         assert line in text
     d.cmd('wc')
@@ -486,6 +496,36 @@ def test_another_name_for_the_branch_you_are_on(repo, hub, tmp_path):
     assert rename not in offered(repo, tmp_path, new=True)
 
 
+def branches(page):
+    lines = page.pad.lines
+    return [line.strip() for line in lines[lines.index('Branches') + 3 :]]
+
+
+def test_a_click_in_the_tree_adds_nothing_to_a_command_from_the_page(start, repo):
+    git(repo, 'branch', 'try')
+    d = start()
+    d.cmd(f'cv {repo}')
+    main = reading(d)
+    find(d, 'try')
+    d.key(pygame.K_RETURN)
+    shell = d.dm.cur
+    assert d.prompt() and d.wait(lambda: shell.tree)
+    click(d, 'same')
+    assert d.wait(lambda: shell.tree.selected) and d.prompt()
+    assert shell.in_pad.lines == ['git switch try']  # Return still does it
+    d.type(' ')
+    click(d, 'same')
+    assert shell.in_pad.lines == ['git switch try same']  # now it is you who types
+    d.key(F[6])
+    d.dm.go_view(main.active)
+    d.key(pygame.K_RETURN)
+    assert shell.in_pad.lines == ['git switch try']
+    click(d, 'rtl')
+    assert d.prompt()
+    click(d, 'rtl')
+    assert d.prompt() and shell.in_pad.lines == ['']  # it isn't for the directory you go to
+
+
 def test_to_another_branch_from_the_page(start, repo):
     git(repo, 'branch', 'try')
     d = start()
@@ -495,12 +535,15 @@ def test_to_another_branch_from_the_page(start, repo):
     d.key(pygame.K_RETURN)
     assert d.prompt() and d.dm.cur.in_pad.lines == ['git switch try']
     d.type('\n')  # what has changed comes along
-    assert d.wait(lambda: 'On branch try.' in main.pad.lines and 'changed a' in str(main.pad.lines))
+    assert d.wait(lambda: git(repo, 'branch', '--show-current') == 'try\n')
+    assert d.wait(
+        lambda: branches(main)[0].startswith('try ') and 'changed a' in str(main.pad.lines)
+    )
     d.dm.go_view(main.active)
     find(d, 'git switch -c')
     d.key(pygame.K_RETURN)
     d.type('more\n')
-    assert d.wait(lambda: 'On branch more.' in main.pad.lines)
+    assert d.wait(lambda: branches(main)[0].startswith('more '))  # yours is the first
 
 
 def test_a_new_branch_from_here_or_from_a_commit(repo, tmp_path):

@@ -25,22 +25,13 @@ SUBJECT, LEAST, NAME = 58, 14, 16  # columns, at most: with the branches there, 
 LINES = str.maketrans({'*': '●', '|': '│', '/': '╱', '\\': '╲', '_': '─'})
 
 
-def branch(about):
-    """Where the repository is, in a sentence or two."""
+def unusual(about):
+    """Where the repository is, if the list of branches doesn't say it."""
     name, commit = about.get('branch.head', ''), about.get('branch.oid', '')
     if name == '(detached)':
-        said = f'On no branch, at commit {commit[:7]}.'
-    else:
-        said = f'On branch <b>{plain(name)}</b>'
-        said += ', with no commits yet.' if commit == '(initial)' else '.'
-    upstream = about.get('branch.upstream')
-    if upstream and 'branch.ab' in about:
-        ahead, behind = (abs(int(n)) for n in about['branch.ab'].split())
-        news = [f'{steps.times(ahead, "commit")} to push'] * bool(ahead)
-        news += [f'{steps.times(behind, "commit")} to pull'] * bool(behind)
-        said += f' Against {plain(upstream)}, as Git last saw it: '
-        said += f'{" and ".join(news) or "the same"}.'
-    return f'<p>{said}</p>'
+        yield f'<p>On no branch, at commit {commit[:7]}.</p>'
+    elif commit == '(initial)':
+        yield f'<p>On branch <b>{plain(name)}</b>, with no commits yet.</p>'
 
 
 def changed(top, found):
@@ -64,8 +55,9 @@ def changed(top, found):
 
 
 def branches(top, can_switch):
-    """All of them, the one with the newest commit first.  A branch and the one of its name
-    on the server are in one line.  Its name leads to the command that goes there."""
+    """All of them: yours, and then the one with the newest commit first.  A branch and the
+    one of its name on the server are in one line.  Its name leads to the command that goes
+    there."""
     fields = (
         'refname',
         'symref',
@@ -100,8 +92,8 @@ def branches(top, can_switch):
     if not rows:
         yield '<p>None.</p>'
         return
+    rows.sort(key=lambda row: not row[0])
     shown = rows[:MOST_BRANCHES]
-    shown += [r for r in rows[MOST_BRANCHES:] if r[0]]  # yours, however old
     wide = [max(len(r[i]) for r in shown) for i in (1, 2)]
     lines = []
     for here, name, where, day, commit, subject, to in shown:
@@ -216,8 +208,7 @@ def main(top, words):
         write(differences.page(top, words))
         return
     found, about = repo.changes(top, branch=True)
-    lines = [f'<h1>{plain(os.path.basename(top) or top)}</h1>', branch(about)]
-    lines += changed(top, found)
+    lines = [*unusual(about), *changed(top, found)]
     lines += steps.listed(top, about, found)
     # Git goes nowhere in the middle of a rebase, or with both sides in a file
     settled = not steps.under_way(top) and 'conflict' not in found.values()

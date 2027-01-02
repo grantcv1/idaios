@@ -93,7 +93,7 @@ Everything is a pad, and the same keys work in all of them:
   the tree of `opd` give each file's type. OBTY is Aegis's command; there a type named the program that read the file, and was stored with it, while
   ours is a line in a text file, `index.type`, beside it. `HELP TYPES` and `HELP OBTY` have the rest.
 
-* **Git repositories** (extension): `cv` on a directory that holds `.git` shows its branch, what has changed since
+* **Git repositories** (extension): `cv` on a directory that holds `.git` shows what has changed since
   the last commit, all its branches, and the graph of commits. A click on a changed file shows its differences, and one on a commit what it changed. In `opd` the files are marked `changed`, `new` or `conflict`. The page also has Git's own commands
   for what you can do next, to commit, pull and push: a click writes one at a prompt, and Return runs it. After a rebase that
   is the push that replaces only your own commits, and never one on `main`. A click on a branch writes the command that switches to it,

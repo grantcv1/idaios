@@ -9,14 +9,13 @@ Any directory that holds .git is of the type git (HELP TYPES). There is
 nothing to set up. Clone a repository, and it is one.
 
 CV and READ (F9) show its page:
-  The branch, and how many commits there are to push and to pull. This is
-  as of the last git fetch. The page doesn't ask the server.
   What has changed since the last commit. A click on a changed or deleted
   file shows the differences. A new file is opened, and so is one with a
   conflict, since both sides are in it.
-  Every branch, the one with the newest commit first, and where you are. Each
-  says how it stands to the one on the server: how many commits there are to
-  push or pull, or that it is only here or only on the server.
+  Every branch, the one you are on first, and then the one with the newest
+  commit. Each says how it stands to the one on the server: how many commits
+  there are to push or pull, or that it is only here or only on the server.
+  This is as of the last git fetch. The page doesn't ask the server.
   The graph of commits, of all branches, the newest at the top. Each dot is
   one, and the lines lead down to those it was made from. A name in brackets
   is a branch or a tag that stands there. Yours is in bold, and origin/ is
@@ -52,6 +51,8 @@ writes one at the prompt of a shell in the repository, or in a new window if
 there is none. It runs when you press Return, and LINE DEL (F6) forgets it.
 You can change it first, or type such commands yourself. The next click uses
 the same window, and takes the place of a command that you haven't changed.
+A click on a name in the tree above it selects that, and adds it only to a
+command that you have changed.
 
   git commit -a -m ""            all changes. Write what you did between the
                                  quotes: the cursor is there.

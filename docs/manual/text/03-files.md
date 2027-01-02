@@ -130,7 +130,7 @@ The type `uasc` shows the text, `markdown` shows a file formatted, whatever its 
 
 ### Git Repositories {.ext}
 
-A directory that Git keeps the versions of is known by the `.git` in it, and you have nothing to set up. CV shows its branch, what has changed since the last commit, every branch, and the graph of commits, with the names of the branches where they stand and yours in bold. A click on a changed file shows its differences, the lines that are gone in red and the new ones in green. A click on the number of a commit shows its message and what it changed: x{} i{Git repositories} i{directories!Git repositories}
+A directory that Git keeps the versions of is known by the `.git` in it, and you have nothing to set up. CV shows what has changed since the last commit, every branch with yours first, and the graph of commits, with the names of the branches where they stand and yours in bold. A click on a changed file shows its differences, the lines that are gone in red and the new ones in green. A click on the number of a commit shows its message and what it changed: x{} i{Git repositories} i{directories!Git repositories}
 
 ```
 Command: «cv ~/counter»

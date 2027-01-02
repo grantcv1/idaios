@@ -587,7 +587,7 @@ $ ld notes
 ```
 
 What you have deleted is such a directory too, and `cv ~/user_data/deleted` shows it. So is a Git
-repository: CV shows its branch, its changes, its branches and the graph of its commits. Click a changed
+repository: CV shows its changes, its branches and the graph of its commits. Click a changed
 file or a commit there to see what changed in it. Under Next are Git's commands to commit, pull and
 push: a click writes one at a prompt, and Return runs it. So does a click on the name of a branch, to
 switch to it. A link to one has
