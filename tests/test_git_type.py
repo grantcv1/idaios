@@ -363,11 +363,15 @@ def test_a_click_opens_the_differences_and_a_commit(start, repo):
 # ------------------------------------------------------------------ what to do next
 def offered(repo, where, words='', new=False):
     """The commands that the page would write, each with what it says of it.  ``new``: also
-    that for a new branch, which is always there."""
+    those below the branches, which are always there."""
     page = page_of(repo, where, *([words] if words else []))
     found = re.findall(r'<a href="sh:([^"]*)">[^<]*</a><br>([^<]*)', page)
     found = {unquote(command): said for command, said in found}
-    return {c: said for c, said in found.items() if new or not c.startswith('git switch -c')}
+    return {
+        c: said
+        for c, said in found.items()
+        if new or not c.startswith(('git switch -c', 'git branch'))
+    }
 
 
 @pytest.fixture
@@ -463,6 +467,23 @@ def test_the_name_of_a_branch_leads_to_it(repo, hub, tmp_path):
     assert switches(repo, tmp_path).keys() == {'main', 'mine', 'fix#1'}
     git(repo, 'checkout', '-q', '--detach')
     assert switches(repo, tmp_path)['gray'] == 'git switch gray'
+
+
+def test_another_name_for_the_branch_you_are_on(repo, hub, tmp_path):
+    rename = 'git branch -m ""'
+    assert 'The server keeps mine until' in offered(repo, tmp_path, new=True)[rename]
+    git(repo, 'branch', '-m', 'yours')
+    assert offered(repo, tmp_path, new=True)[rename] == 'gives yours another name'
+    (command,) = server_steps(repo, tmp_path)
+    assert command == 'git push -u origin yours'
+    git(repo, *command.split()[1:])
+    assert switches(repo, tmp_path)['origin/mine'] == 'git switch --track origin/mine'
+    git(repo, 'checkout', '-q', 'main')  # others go by this one
+    assert rename not in offered(repo, tmp_path, new=True)
+    git(repo, 'remote', 'remove', 'origin')
+    assert rename in offered(repo, tmp_path, new=True)
+    git(repo, 'checkout', '-q', '--detach')
+    assert rename not in offered(repo, tmp_path, new=True)
 
 
 def test_to_another_branch_from_the_page(start, repo):

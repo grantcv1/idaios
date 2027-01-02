@@ -84,4 +84,4 @@
 0.95 Files have types too: CV shows a CSV file as a table, and any file by a script of yours; OBTY sets a type, and CRTY -FILES makes one (HELP TYPES, OBTY)
 0.96 Older versions of a file by name, such as notes.txt/-1, /yesterday and /original: SAVE keeps them, and in a Git repository they are the commits (HELP VERSIONS)
 0.97 The page of a Git repository writes the commands to commit, pull and push at a prompt, for Return to run; the page of a directory keeps up with your commands by itself (HELP GIT, TYPES)
-0.98 In the page of a Git repository, a click on a branch writes the command that switches to it, and there is one for a new branch; before your first commit it has the commands that give Git your name and address (HELP GIT)
+0.98 In the page of a Git repository, a click on a branch writes the command that switches to it, and there are some to make a branch and to rename yours; before your first commit it has the commands that give Git your name and address (HELP GIT)

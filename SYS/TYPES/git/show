@@ -223,7 +223,8 @@ def main(top, words):
     settled = not steps.under_way(top) and 'conflict' not in found.values()
     lines += branches(top, settled)
     if about.get('branch.oid') != '(initial)':
-        lines += [steps.new_branch()] if settled else []
+        if settled:
+            lines += ['<ul>', steps.new_branch(), steps.rename(top, about), '</ul>']
         lines += graph(top)
     write(lines)
 

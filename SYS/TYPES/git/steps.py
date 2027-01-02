@@ -129,7 +129,19 @@ def new_branch(commit=''):
     command, start = 'git switch -c ""', 'where you are'
     if commit:
         command, start = f'{command} {commit}', 'from this commit'
-    return f'<ul>{step(command, f"makes a branch that starts {start}, and goes to it")}</ul>'
+    return step(command, f'makes a branch that starts {start}, and goes to it')
+
+
+def rename(top, about):
+    """For the branch you are on, unless others go by its name."""
+    branch, upstream = about.get('branch.head', ''), about.get('branch.upstream', '')
+    server = upstream.removesuffix(f'/{branch}') if upstream.endswith(f'/{branch}') else ''
+    if branch == '(detached)' or (server and branch in SHARED | {head_of(top, server)}):
+        return ''
+    command, does = 'git branch -m ""', f'gives {escape(branch)} another name'
+    if server:
+        does += f' here. The server keeps {escape(branch)} until it is deleted there'
+    return step(command, does)
 
 
 def with_server(top, about):

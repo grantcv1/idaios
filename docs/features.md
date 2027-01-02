@@ -97,7 +97,7 @@ Everything is a pad, and the same keys work in all of them:
   the last commit, all its branches, and the graph of commits. A click on a changed file shows its differences, and one on a commit what it changed. In `opd` the files are marked `changed`, `new` or `conflict`. The page also has Git's own commands
   for what you can do next, to commit, pull and push: a click writes one at a prompt, and Return runs it. After a rebase that
   is the push that replaces only your own commits, and never one on `main`. A click on a branch writes the command that switches to it,
-  and there is one for a new branch. The page follows by itself when a command has ended. `dlty git` turns it off. `HELP GIT` has the rest.
+  and there are some to make a branch and to rename yours. The page follows by itself when a command has ended. `dlty git` turns it off. `HELP GIT` has the rest.
 
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.

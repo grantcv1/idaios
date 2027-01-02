@@ -74,7 +74,7 @@ the same window, and takes the place of a command that you haven't changed.
   They go in the file .gitconfig in your home. Others see the address in the
   commits that you push, so choose one that you don't mind them having.
 
-To switch to a branch, or make one
+To switch to a branch, make one or rename one
 A click on the name of a branch writes the command that goes there, in the
 same way. Your files are then as they are on that branch.
 
@@ -90,6 +90,17 @@ same way. Your files are then as they are on that branch.
   What you have changed and not committed comes along. If that would
   overwrite something on the other branch, Git refuses and changes nothing.
   Commit first then. The branch you are on has no such link.
+
+  git branch -m ""               another name for the branch you are on, also
+                                 below the list
+
+  The new name is only here. To give it to the server too, click the push
+  that Next has then. The old one stays there, for others may use it. When
+  nobody does:
+    git push origin --delete carry
+  On GitHub that closes a pull request that is open from the old name. The
+  page has no rename for main, master or the server's own branch when they
+  are on the server.
 
 After a rebase
   The server still has your commits as they were. Then the page has
