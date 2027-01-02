@@ -11,8 +11,10 @@ from urllib.parse import unquote
 import driver
 import pygame
 import pytest
+from driver import F
 from test_formatted import find, reading
 from test_marks import words
+from test_tree import click
 
 from idaios import SYS_DIR
 from idaios.aegis import dirtypes
@@ -166,6 +168,14 @@ def test_every_branch_is_listed_here_and_on_the_server(repo, tmp_path, monkeypat
     assert listed[0].startswith('old') and listed[0].endswith('More') and '<b>old' in page
 
 
+def test_the_page_says_where_you_are_only_if_the_branches_do_not(repo, tmp_path):
+    assert '<p>On ' not in page_of(repo, tmp_path)
+    git(repo, 'checkout', '-q', '--detach')
+    assert 'On no branch, at commit ' in page_of(repo, tmp_path)
+    git(repo, 'checkout', '-q', '--orphan', 'fresh')
+    assert 'On branch <b>fresh</b>, with no commits yet.' in page_of(repo, tmp_path)
+
+
 def test_an_old_branch_is_still_in_the_graph(repo, tmp_path):
     git(repo, 'branch', 'old')
     lines = 'commit refs/heads/main\ncommitter Ann <a@example.com> {} +0000\ndata 1\nx\n'
@@ -201,7 +211,7 @@ def test_cv_shows_the_page_and_opd_the_marks(repo, tmp_path, monkeypatch):
     d.cmd(f'cv {repo}')
     win = reading(d)
     text = '\n'.join(d.lines)
-    assert isinstance(win, TypeWindow) and d.lines[0] == 'counter' and 'On branch main.' in text
+    assert isinstance(win, TypeWindow) and d.lines[0] == 'Changed since the last commit'
     for line in ('deleted gone', 'changed rtl/c d.v', 'new new', '●  [main] First *one* <b>  '):
         assert line in text
     d.cmd('wc')
@@ -291,7 +301,8 @@ def test_what_a_commit_changed(repo, tmp_path):
     page = page_of(repo, tmp_path, 'commit ' + git(repo, 'rev-parse', '--short', 'HEAD').strip())
     assert 'And &lt;why&gt;' in page and f'href="?commit%20{first}"' in page
     assert 'here: main, try.' in page
-    listed = [re.sub('<[^>]+>', '', li) for li in re.findall('<li>(.*)</li>', page)]
+    files = page.partition('<h2>Files')[2]
+    listed = [re.sub('<[^>]+>', '', li) for li in re.findall('<li>(.*)</li>', files)]
     assert sorted(listed) == [
         'changed a',
         'changed rtl/c d.v',
@@ -360,11 +371,17 @@ def test_a_click_opens_the_differences_and_a_commit(start, repo):
 
 
 # ------------------------------------------------------------------ what to do next
-def offered(repo, where, words=''):
-    """The commands that the page would write, each with what it says of it."""
+def offered(repo, where, words='', new=False):
+    """The commands that the page would write, each with what it says of it.  ``new``: also
+    those below the branches, which are always there."""
     page = page_of(repo, where, *([words] if words else []))
     found = re.findall(r'<a href="sh:([^"]*)">[^<]*</a><br>([^<]*)', page)
-    return {unquote(command): said for command, said in found}
+    found = {unquote(command): said for command, said in found}
+    return {
+        c: said
+        for c, said in found.items()
+        if new or not c.startswith(('git switch -c', 'git branch'))
+    }
 
 
 @pytest.fixture
@@ -418,6 +435,124 @@ def test_a_name_that_could_mean_something_else_gets_no_command(repo, tmp_path, n
     git(repo, 'commit', '-qm', 'Odd')
     (repo / name).write_text('2\n')
     assert offered(repo, tmp_path, f'file {name}') == {}
+
+
+def test_git_wants_your_name_before_a_commit(repo, tmp_path, monkeypatch):
+    config = tmp_path / '.gitconfig'
+    config.write_text('')
+    name, email = (f'git config --global user.{key} ""' for key in ('name', 'email'))
+    assert list(offered(repo, tmp_path)) == [name, email]
+    assert list(offered(repo, tmp_path, 'file a')) == [name, email]
+    config.write_text('[user]\n\tname = Ann\n')
+    assert next(iter(offered(repo, tmp_path))) == email
+    monkeypatch.setenv('EMAIL', 'ann@example.com')
+    assert next(iter(offered(repo, tmp_path))).startswith('git add')
+    config.write_text('[author]\n\tname = Ann\n[committer]\n\tname = Ann\n')
+    assert next(iter(offered(repo, tmp_path))).startswith('git add')
+    config.rename(tmp_path / 'mine')
+    monkeypatch.setenv('GIT_CONFIG_GLOBAL', str(tmp_path / 'mine'))
+    assert next(iter(offered(repo, tmp_path))).startswith('git add')
+    monkeypatch.delenv('GIT_CONFIG_GLOBAL')
+    for who in ('AUTHOR', 'COMMITTER'):
+        monkeypatch.setenv(f'GIT_{who}_NAME', 'Ann')
+    assert next(iter(offered(repo, tmp_path))).startswith('git add')
+
+
+def switches(repo, where):
+    """What a click on the name of a branch writes."""
+    page = page_of(repo, where)
+    return {name: unquote(c) for c, name in re.findall(r'<a href="sh:([^"]*)">([^<]*)</a>  ', page)}
+
+
+def test_the_name_of_a_branch_leads_to_it(repo, hub, tmp_path):
+    commit(hub, 'theirs')
+    git(hub, 'push', '-q', 'origin', 'mine:gray', 'mine:refs/heads/fix#1', 'mine:at@x')
+    git(repo, 'fetch', '-q')
+    git(repo, 'branch', '-q', '--no-track', 'fix#1')
+    to = {'main': 'git switch main', 'origin/gray': 'git switch --track origin/gray'}
+    assert switches(repo, tmp_path) == {**to, 'fix#1': "git switch 'fix#1'"}  # and not "mine"
+    for command in to.values():
+        git(repo, *command.split()[1:])
+    assert git(repo, 'branch', '--show-current') == 'gray\n'
+    assert switches(repo, tmp_path).keys() == {'main', 'mine', 'fix#1'}
+    git(repo, 'checkout', '-q', '--detach')
+    assert switches(repo, tmp_path)['gray'] == 'git switch gray'
+
+
+def test_another_name_for_the_branch_you_are_on(repo, hub, tmp_path):
+    rename = 'git branch -m ""'
+    assert 'The server keeps mine until' in offered(repo, tmp_path, new=True)[rename]
+    git(repo, 'branch', '-m', 'yours')
+    assert offered(repo, tmp_path, new=True)[rename] == 'gives yours another name'
+    (command,) = server_steps(repo, tmp_path)
+    assert command == 'git push -u origin yours'
+    git(repo, *command.split()[1:])
+    assert switches(repo, tmp_path)['origin/mine'] == 'git switch --track origin/mine'
+    git(repo, 'checkout', '-q', 'main')  # others go by this one
+    assert rename not in offered(repo, tmp_path, new=True)
+    git(repo, 'remote', 'remove', 'origin')
+    assert rename in offered(repo, tmp_path, new=True)
+    git(repo, 'checkout', '-q', '--detach')
+    assert rename not in offered(repo, tmp_path, new=True)
+
+
+def branches(page):
+    lines = page.pad.lines
+    return [line.strip() for line in lines[lines.index('Branches') + 3 :]]
+
+
+def test_a_click_in_the_tree_adds_nothing_to_a_command_from_the_page(start, repo):
+    git(repo, 'branch', 'try')
+    d = start()
+    d.cmd(f'cv {repo}')
+    main = reading(d)
+    find(d, 'try')
+    d.key(pygame.K_RETURN)
+    shell = d.dm.cur
+    assert d.prompt() and d.wait(lambda: shell.tree)
+    click(d, 'same')
+    assert d.wait(lambda: shell.tree.selected) and d.prompt()
+    assert shell.in_pad.lines == ['git switch try']  # Return still does it
+    d.type(' ')
+    click(d, 'same')
+    assert shell.in_pad.lines == ['git switch try same']  # now it is you who types
+    d.key(F[6])
+    d.dm.go_view(main.active)
+    d.key(pygame.K_RETURN)
+    assert shell.in_pad.lines == ['git switch try']
+    click(d, 'rtl')
+    assert d.prompt()
+    click(d, 'rtl')
+    assert d.prompt() and shell.in_pad.lines == ['']  # it isn't for the directory you go to
+
+
+def test_to_another_branch_from_the_page(start, repo):
+    git(repo, 'branch', 'try')
+    d = start()
+    d.cmd(f'cv {repo}')
+    main = reading(d)
+    find(d, 'try')
+    d.key(pygame.K_RETURN)
+    assert d.prompt() and d.dm.cur.in_pad.lines == ['git switch try']
+    d.type('\n')  # what has changed comes along
+    assert d.wait(lambda: git(repo, 'branch', '--show-current') == 'try\n')
+    assert d.wait(
+        lambda: branches(main)[0].startswith('try ') and 'changed a' in str(main.pad.lines)
+    )
+    d.dm.go_view(main.active)
+    find(d, 'git switch -c')
+    d.key(pygame.K_RETURN)
+    d.type('more\n')
+    assert d.wait(lambda: branches(main)[0].startswith('more '))  # yours is the first
+
+
+def test_a_new_branch_from_here_or_from_a_commit(repo, tmp_path):
+    assert 'git switch -c ""' in offered(repo, tmp_path, new=True)
+    number = git(repo, 'rev-parse', '--short', 'HEAD').strip()
+    (command,) = offered(repo, tmp_path, f'commit {number}', new=True)
+    assert command == f'git switch -c "" {number}'
+    git(repo, 'checkout', '-q', '--orphan', 'empty')
+    assert 'git switch -c ""' not in offered(repo, tmp_path, new=True)
 
 
 def test_the_commands_for_the_server(repo, hub, tmp_path):
@@ -487,7 +622,7 @@ def test_in_the_middle_of_a_rebase_there_are_no_commands(repo, tmp_path):
     git(repo, 'commit', '-qam', 'theirs')
     with pytest.raises(subprocess.CalledProcessError):
         git(repo, 'rebase', 'main')
-    assert offered(repo, tmp_path) == {}
+    assert offered(repo, tmp_path, new=True) == switches(repo, tmp_path) == {}
     assert 'A rebase is under way' in (tmp_path / 'index.html').read_text()
 
 

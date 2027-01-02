@@ -22,7 +22,8 @@ class Trouble(Exception):
 
 
 def environment(top):
-    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+    yours = 'GIT_CONFIG_GLOBAL'  # where your own settings are, if not in ~/.gitconfig
+    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_') or k == yours}
     env.update(
         LC_ALL='C.UTF-8',
         GIT_OPTIONAL_LOCKS='0',  # leaves the index as it is, and out of your way

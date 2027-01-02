@@ -130,7 +130,7 @@ The type `uasc` shows the text, `markdown` shows a file formatted, whatever its 
 
 ### Git Repositories {.ext}
 
-A directory that Git keeps the versions of is known by the `.git` in it, and you have nothing to set up. CV shows its branch, what has changed since the last commit, every branch, and the graph of commits, with the names of the branches where they stand and yours in bold. A click on a changed file shows its differences, the lines that are gone in red and the new ones in green. A click on the number of a commit shows its message and what it changed: x{} i{Git repositories} i{directories!Git repositories}
+A directory that Git keeps the versions of is known by the `.git` in it, and you have nothing to set up. CV shows what has changed since the last commit, every branch with yours first, and the graph of commits, with the names of the branches where they stand and yours in bold. A click on a changed file shows its differences, the lines that are gone in red and the new ones in green. A click on the number of a commit shows its message and what it changed: x{} i{Git repositories} i{directories!Git repositories}
 
 ```
 Command: «cv ~/counter»
@@ -144,6 +144,16 @@ Under Next, the page has Git's own commands for what you can do now: to commit, 
 ```
 OPD> «git commit -a -m "Count down too"»
 OPD> «git push origin carry»
+```
+
+The first time, Git wants to know who you are, and Next has the commands for your name and address instead. Others see the address in the commits that you push.
+
+A click on the name of a branch writes the command that switches to it. Below the list are the ones for a new branch, and for another name for the branch you are on: x{} i{Git repositories!branches} i{branches, in Git}
+
+```
+OPD> «git switch main»
+OPD> «git switch -c "overflow"»
+OPD> «git branch -m "overflow-flag"»
 ```
 
 When the command has ended, the page and the marks follow by themselves. After a rebase, the page has the push that puts your commits in the place of your old ones, and that refuses if somebody else has pushed in the meantime. It never has it for `main`. i{rebase, in Git}

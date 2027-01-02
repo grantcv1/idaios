@@ -501,6 +501,9 @@ class TreeMouse:
             self.dm_output = 'A command is still running in this window.'
             return
         self.dm_output = ''
+        if win.in_pad.lines[-1] == win.dragged and _verb(line) == 'wd':
+            win.in_pad.lines[-1] = win.dragged = ''  # that was for the directory you leave
+            win.inp.go(win.in_pad.count - 1, 0)
         win.enter(line)
 
     def tree_motion(self) -> None:
@@ -551,7 +554,7 @@ class TreeMouse:
         tree, row = win.tree, win.tree.rows[i]
         last = win.in_pad.count - 1
         line = win.in_pad.line(last)
-        if line.strip():  # the name goes into the command that is being typed
+        if line.strip() and line != win.dragged:  # the name goes into what you are typing
             self.go_view(win.inp)
             v = win.inp
             before = v.pad.line(v.line)[: v.col]

@@ -9,14 +9,13 @@ Any directory that holds .git is of the type git (HELP TYPES). There is
 nothing to set up. Clone a repository, and it is one.
 
 CV and READ (F9) show its page:
-  The branch, and how many commits there are to push and to pull. This is
-  as of the last git fetch. The page doesn't ask the server.
   What has changed since the last commit. A click on a changed or deleted
   file shows the differences. A new file is opened, and so is one with a
   conflict, since both sides are in it.
-  Every branch, the one with the newest commit first, and where you are. Each
-  says how it stands to the one on the server: how many commits there are to
-  push or pull, or that it is only here or only on the server.
+  Every branch, the one you are on first, and then the one with the newest
+  commit. Each says how it stands to the one on the server: how many commits
+  there are to push or pull, or that it is only here or only on the server.
+  This is as of the last git fetch. The page doesn't ask the server.
   The graph of commits, of all branches, the newest at the top. Each dot is
   one, and the lines lead down to those it was made from. A name in brackets
   is a branch or a tag that stands there. Yours is in bold, and origin/ is
@@ -52,6 +51,8 @@ writes one at the prompt of a shell in the repository, or in a new window if
 there is none. It runs when you press Return, and LINE DEL (F6) forgets it.
 You can change it first, or type such commands yourself. The next click uses
 the same window, and takes the place of a command that you haven't changed.
+A click on a name in the tree above it selects that, and adds it only to a
+command that you have changed.
 
   git commit -a -m ""            all changes. Write what you did between the
                                  quotes: the cursor is there.
@@ -67,6 +68,41 @@ the same window, and takes the place of a command that you haven't changed.
   git push origin carry          sends your commits
   git push -u origin carry       puts a new branch on the server
 
+  Git wants your name and address before your first commit on a node. When it
+  has none, Next has the commands for these in place of the commit:
+    git config --global user.name ""
+    git config --global user.email ""
+  They go in the file .gitconfig in your home. Others see the address in the
+  commits that you push, so choose one that you don't mind them having.
+
+To switch to a branch, make one or rename one
+A click on the name of a branch writes the command that goes there, in the
+same way. Your files are then as they are on that branch.
+
+  git switch main                a branch that is here
+  git switch --track origin/gray one that is only on the server. It makes gray
+                                 here, which goes with it from then on.
+  git switch -c ""               a new branch, from where you are. Write its
+                                 name between the quotes. This one is below
+                                 the list.
+  git switch -c "" 83e243f       the same from an older commit: this is on the
+                                 page of that commit
+
+  What you have changed and not committed comes along. If that would
+  overwrite something on the other branch, Git refuses and changes nothing.
+  Commit first then. The branch you are on has no such link.
+
+  git branch -m ""               another name for the branch you are on, also
+                                 below the list
+
+  The new name is only here. To give it to the server too, click the push
+  that Next has then. The old one stays there, for others may use it. When
+  nobody does:
+    git push origin --delete carry
+  On GitHub that closes a pull request that is open from the old name. The
+  page has no rename for main, master or the server's own branch when they
+  are on the server.
+
 After a rebase
   The server still has your commits as they were. Then the page has
     git push --force-with-lease --force-if-includes origin carry
@@ -76,7 +112,8 @@ After a rebase
   from those. It can't keep you from typing it.
 
   While a rebase or a merge is under way, or files are in conflict, there are
-  no commands, and git status says how to go on.
+  no commands, and git status says how to go on. The names of the branches
+  lead nowhere then.
 
 The page only looks
   Nothing is written, committed or fetched. Programs that the settings of a
