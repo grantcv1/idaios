@@ -308,18 +308,24 @@ class Reading:
 
     def write_command(self, folder: str, line: str) -> None:
         """Put a command at the prompt of a shell in this directory, or the one that this
-        file is in.  It is never run from here: what a page offers is for you to read first."""
+        file is in.  It is never run from here: what a page offers is for you to read first.
+        One window does for all the commands of a page, whatever you do in between."""
         if not line.isprintable():
             raise DMError('This link has a command that cannot be typed.')
         folder = folder if os.path.isdir(folder) else os.path.dirname(folder)
         place = names.real(folder)
-        free = [w for w in self.stack if isinstance(w, ShellWindow) and w.free_in(place)]
-        if free:
+        shells = [w for w in self.stack if isinstance(w, ShellWindow)]
+        free = [w for w in shells if w.free_in(place)]
+        if free := free or [w for w in shells if w.takes_links(place)]:
             self.open_window(free[-1])
         else:
             self.open_directory(folder, None)
         win = self.cur
         self.go_view(win.inp)
+        if win.half_typed():
+            self.dm_output = 'Return does this one first.  LINE DEL (F6) forgets it.'
+            return
+        win.for_links = True
         self.tree_suggest(win, line)
         if (at := line.find('""')) >= 0:  # something is left for you to say
             win.inp.go(win.in_pad.count - 1, at + 1)

@@ -132,7 +132,9 @@ Further pages
 Commands in a page
   A link to sh: and a command writes that command at the prompt of a shell in
   the directory, or in a new window if there is none. It never runs before
-  you press Return. If it has "" in it, the cursor goes between the two.
+  you press Return. If it has "" in it, the cursor goes between the two. The
+  next such link uses the same window. It opens another only if a program in
+  the first one is asking for something.
 
     <a href="sh:prf%20report.txt">Print the report</a>
 

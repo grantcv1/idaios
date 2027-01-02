@@ -9,6 +9,7 @@ import signal
 import time
 import zipfile
 from pathlib import Path
+from urllib.parse import quote
 
 import pygame
 import pytest
@@ -163,6 +164,44 @@ def test_a_page_writes_a_command_and_keeps_up_with_it(start, kits):
     assert main.doc.made == old  # one that is out of sight can wait
     main.hidden = False
     assert d.wait(lambda: main.doc.made != old)
+
+
+def test_one_shell_does_for_all_the_commands_of_a_page(start, kits):
+    links = ' '.join(
+        f'<a href="sh:{quote(line)}">{name}</a>'
+        for name, line in (
+            ('slow', '/bin/sh -c "sleep 1"'),
+            ('say', 'args ""'),
+            ('ask', '/bin/sh -c "read x"'),
+        )
+    )
+    kits('kit', show=f"#!/bin/sh\necho '<p>{links}</p>' >index.html\n")
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    page = reading(d)
+
+    def press(name):
+        d.dm.go_view(page.active)
+        find(d, name)
+        d.key(pygame.K_RETURN)
+        return d.dm.cur
+
+    shell = press('slow')
+    assert not shell.at_prompt and press('say') is shell  # before it has even started
+    assert shell.in_pad.lines[-1] == 'args ""' and d.prompt()
+    assert press('slow') is shell and shell.in_pad.lines == ['/bin/sh -c "sleep 1"']
+    d.type('\n')
+    assert d.wait(lambda: shell.programs) and press('say') is shell  # while it runs
+    d.type('one')
+    assert press('slow') is shell and shell.in_pad.lines == ['args "one"']  # not lost
+    assert 'this one first' in d.dm.dm_output
+    d.type('\n')
+    assert d.wait(lambda: 'one' in shell.transcript.lines) and d.prompt()
+    assert press('ask') is shell
+    d.type('\n')
+    assert d.wait(lambda: shell.programs and shell.wants_line())
+    assert (other := press('say')) is not shell  # it would be the answer
+    assert d.prompt() and press('slow') is other
 
 
 @pytest.mark.parametrize('here', [False, True])

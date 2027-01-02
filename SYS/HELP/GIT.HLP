@@ -50,7 +50,8 @@ To commit, pull and push
 Under Next, the page has Git's own commands for what can be done now. A click
 writes one at the prompt of a shell in the repository, or in a new window if
 there is none. It runs when you press Return, and LINE DEL (F6) forgets it.
-You can change it first, or type such commands yourself.
+You can change it first, or type such commands yourself. The next click uses
+the same window, and takes the place of a command that you haven't changed.
 
   git commit -a -m ""            all changes. Write what you did between the
                                  quotes: the cursor is there.
