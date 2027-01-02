@@ -2,8 +2,8 @@
 the command at a prompt.  Nothing here runs one.
 
 There is no command where Git would need one that takes thought, such as in the middle of a
-merge, or to replace commits on a branch that others work on too.  For the middle of a rebase
-see rebase.py."""
+cherry-pick, or to replace commits on a branch that others work on too.  For the middle of a
+rebase or a merge see conflicts.py."""
 
 import os
 import re
@@ -17,6 +17,7 @@ SHARED = {'main', 'master'}  # and what the server calls its HEAD
 PLAIN = re.compile(r'[A-Za-z0-9_./][A-Za-z0-9_./+,=-]*')
 # not in a name that is put in quotes: what means something there, or to Git in a pathname
 SPECIAL = re.compile(r'[\'"@^`*?\[\]\\]|^[-:+]')
+MOST_MERGES = 5
 UNDER_WAY = (
     ('rebase-merge', 'rebase'),
     ('rebase-apply/applying', 'git am'),
@@ -194,14 +195,19 @@ def with_server(top, about):
 
 
 def on_trunk(top, about, found):
-    """The rebase that puts your branch on top of what main has by now."""
+    """The rebase that puts your branch on top of what main has by now.  On main, the merges
+    of branches where that is done: these have no conflicts."""
     branch, trunk = about.get('branch.head', ''), trunk_of(top, about)
     if not typed(trunk) or branch == '(detached)' or about.get('branch.oid') == '(initial)':
         return
-    if branch == trunk.rpartition('/')[2] or about['staged'] or set(found.values()) - {'new'}:
+    if about['staged'] or set(found.values()) - {'new'}:
         return  # Git makes none before you have committed
     upstream = about.get('branch.upstream', '')
     behind = not about.get('branch.ab', '-0').endswith('-0')
+    if branch == trunk.removeprefix(f'{server_of(top, about)}/'):
+        if not behind:
+            yield from merges(top, branch)
+        return
     if behind and upstream != trunk and not rewritten(top, branch, upstream):
         return  # first the commits that the server has of this branch
     both = repo.asked(top, 'rev-list', '--left-right', '--count', f'{trunk}...HEAD', '--')
@@ -214,12 +220,38 @@ def on_trunk(top, about, found):
     yield step(f'git rebase {typed(trunk)}', f"{does}{escape(trunk)} has and you don't")
 
 
-def trunk_of(top, about):
-    """The branch that others start from: the server's, or main here if that is further."""
+def merges(top, branch):
+    """Those that are on top of this one, the newest first."""
+    form = ('--format=%(symref)%00%(refname)', '--sort=-committerdate')
+    which = ('--contains=HEAD', '--no-merged=HEAD', 'refs/heads', 'refs/remotes')
+    found = [
+        line.partition('\0')[2]
+        for line in repo.asked(top, 'for-each-ref', *form, *which).split('\n')
+        if line.startswith('\0')  # or it is a second name, as origin/HEAD
+    ]
+    ours = repo.asked(top, 'for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads').split('\n')
+    names = []
+    for ref in found:
+        name = ref.removeprefix('refs/heads/').removeprefix('refs/remotes/')
+        # the one of that name here is yours, and may be further
+        if typed(name) and (name in ours or name.partition('/')[2] not in ours):
+            names.append((name, ref))
+    for name, ref in names[:MOST_MERGES]:
+        count = int(repo.asked(top, 'rev-list', '--count', f'HEAD..{ref}', '--'))
+        does = f'brings {times(count, "commit")} of {escape(name)} into {escape(branch)}'
+        yield step(f'git merge --ff-only {typed(name)}', does)
+
+
+def server_of(top, about):
     remotes = repo.asked(top, 'remote').split('\n')[:-1]
     upstream = about.get('branch.upstream', '')
     server = next((r for r in remotes if upstream.startswith(f'{r}/')), '')
-    server = server or ('origin' if 'origin' in remotes else ''.join(remotes[:1]))
+    return server or ('origin' if 'origin' in remotes else ''.join(remotes[:1]))
+
+
+def trunk_of(top, about):
+    """The branch that others start from: the server's, or main here if that is further."""
+    server = server_of(top, about)
     for name in (server and head_of(top, server), 'main', 'master'):
         here, there = f'refs/heads/{name}', f'refs/remotes/{server}/{name}'
         if name and server and exists(top, there):

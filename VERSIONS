@@ -87,3 +87,4 @@
 0.98 In the page of a Git repository, a click on a branch writes the command that switches to it, and there are some to make a branch and to rename yours; before your first commit it has the commands that give Git your name and address (HELP GIT)
 0.99 man opens in the help window instead of filling the transcript; no page that IdaiOS makes repeats its title bar; the page of a Git repository ends with a link to its help (HELP GIT, TYPES)
 0.100 The page of a Git repository has the rebase on what main has by now, and in the middle of one it says which files to sort out, and has the command that goes on and the one that gives it up (HELP GIT)
+0.101 On main, the page of a Git repository has the merge of each branch that is on top of it, and it helps with the conflicts of any merge as with those of a rebase (HELP GIT)
