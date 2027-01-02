@@ -28,6 +28,7 @@ from datetime import date, timedelta
 
 from ..aegis import names
 from ..aegis.dirtypes import MARK
+from ..aegis.filetypes import set_in
 from ..aegis.node import local_node
 
 FOLDER = 'user_data/deleted'
@@ -54,6 +55,7 @@ class Item:
     replaced: bool = False
     #: A directory with only those of its files that were replaced
     part: bool = False
+    type: str = ''  # that was set for a file, in the index.type beside it
 
 
 def full_name(path: str, home: str) -> str:
@@ -79,19 +81,21 @@ class Store:
         return _inside(self.name(path), self.name(self.path))
 
     # ------------------------------------------------------------ keeping
-    def take(self, path: str, by: str, *, name: str = '', replaced: bool = False) -> None:
+    def take(
+        self, path: str, by: str, *, name: str = '', replaced: bool = False, kind: str = ''
+    ) -> None:
         """Delete an object, and keep it.  ``name`` is what it was called, if it has
-        another name by now."""
+        another name by now, and ``kind`` the type that was set for it under that one."""
         st = os.lstat(path)
         if not (stat.S_ISREG(st.st_mode) or stat.S_ISDIR(st.st_mode) or stat.S_ISLNK(st.st_mode)):
             os.unlink(path)  # a pipe, a socket or a device has nothing in it to keep
             return
-        name = name or self.name(path)
+        name, kind = name or self.name(path), kind or set_in(path)
         if _inside(self.name(self.path), name):
             raise CannotKeep('what was deleted before is in it')
         if not os.access(os.path.dirname(path) or '.', os.W_OK):
             raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), path)
-        with self._place(name, by, replaced=replaced) as place:
+        with self._place(name, by, replaced=replaced, kind=kind) as place:
             if _rename(path, place):
                 return
             self._copy(path, place)
@@ -118,7 +122,11 @@ class Store:
             yield
             return
         mine = was.st_uid == os.getuid() and was.st_nlink == 1
-        target = part.place(path) if part else self._place(self.name(path), by, replaced=True)
+        target = (
+            part.place(path)
+            if part
+            else self._place(self.name(path), by, replaced=True, kind=set_in(path))
+        )
         with target as place:
             moved = (mine or not over) and _rename(path, place)
             if not moved:
@@ -138,7 +146,7 @@ class Store:
 
     @contextmanager
     def _place(
-        self, name: str, by: str, *, replaced: bool = False, part: bool = False
+        self, name: str, by: str, *, replaced: bool = False, part: bool = False, kind: str = ''
     ) -> Iterator[str]:
         """A free name in today's directory, for the caller to put the object there."""
         place = ''
@@ -151,7 +159,8 @@ class Store:
             place = _free_name(day, name.rpartition('/')[2])
             about = {'name': name, 'when': time.time(), 'by': by, 'replaced': replaced}
             with open(_note(place), 'w', encoding='ascii') as f:
-                json.dump(about | {'part': part}, f)
+                # A version before 0.95 passes over a note that has anything more in it.
+                json.dump(about | {'part': part} | ({'type': kind} if kind else {}), f)
             yield place
         except BaseException as exc:
             if place and not os.path.lexists(place):

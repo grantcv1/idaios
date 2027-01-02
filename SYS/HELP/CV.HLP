@@ -14,6 +14,8 @@ EXIT (F11) closes it.
 [ext] A picture, an SVG drawing or a PDF is shown as one (HELP PICTURES).
 [ext] A Markdown, AsciiDoc or HTML file is shown formatted: headings,
 lists, tables and pictures instead of the marks for them (HELP MARKDOWN).
+[ext] A file of some type, such as a table in a .csv file, shows its page
+(HELP TYPES). EDIT (F10) has the text.
 [ext] A directory opens in a window of its own, as a tree with a shell
 under it (HELP OPD). If it has a file index.html, index.htm, index.md or
 index.adoc, you see that page instead, the first one of these there is.
@@ -30,7 +32,8 @@ Shift+F9, or the right mouse button, reads the file whose name is under
 the cursor, for instance in an LD listing. The name is looked up in the
 directory that LD listed, then in the shell's working directory. A name
 with blanks in it is found there too, but not in a longer pathname.
-[ext] They show a Markdown, AsciiDoc or HTML file as its text.
+[ext] They show a Markdown, AsciiDoc or HTML file, or one of another type, as
+its text.
 [ext] On an address, of the web or with file:, they open the page.
 
 Examples
@@ -42,8 +45,9 @@ Extensions to Aegis
   Shift+F9 is Aegis's Shift+READ, but that took the name from the cursor on,
   not all of it.
   Pictures, SVG drawings and PDFs: Aegis's CV showed only text.
-  Markdown, AsciiDoc and HTML files, formatted.
+  Markdown, AsciiDoc and HTML files, formatted, and the pages of types.
   Web pages, and directories, with their index page or the page of their
   type. Zip and tar files. Addresses with file:.
 
-See also: ARCHIVES, CE, MARKDOWN, OPD, PICTURES, TYPES, WEB, DM_EDIT, DM_KEYS
+See also: ARCHIVES, CE, MARKDOWN, OBTY, OPD, PICTURES, TYPES, WEB, DM_EDIT,
+  DM_KEYS

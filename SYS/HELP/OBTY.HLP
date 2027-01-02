@@ -1,0 +1,45 @@
+OBTY (OBJECT_TYPE)                                          IdaiOS help
+
+Show or set the type of a file or directory.
+
+  OBTY pathname ... [object_type]
+
+With only names, OBTY says which type each one is of. With a type at the
+end, it gives them that type. LTY lists the types there are.
+
+[ext] A type has a script that shows such a file as a page, and CV and READ
+(F9) show that page (HELP TYPES). Most files need no OBTY, since their
+names tell the type: a name that ends in .csv is a table. OBTY is for the
+others, and for a file that you want to see in another way.
+
+Types that are not in LTY's first two lists [ext]
+  markdown, asciidoc, html   show it formatted, whatever its name is
+  uasc   show the text, whatever its name is
+  nil    take away what was set, so that it goes by its name again
+
+What is in the file stays as it is. The type is a line in a text file
+index.type in the same directory: the type, a blank and the file's name. You
+can write such lines yourself. A line with only one word is the type of the
+directory. When there is nothing left in it, OBTY deletes that file.
+
+CPF, MVF and CHN take the type along, DLF takes the line away, and RBAK
+brings it back. CPT copies index.type with the directory. Linux programs
+such as cp and mv don't know about it, and leave the line where it was.
+
+Examples
+  $ obty ?*.txt
+      Say what each one is.
+  $ obty accounts.txt table
+      CV shows it as a table from now on.
+  $ obty readme markdown
+  $ obty accounts.txt nil
+  $ obty ~/notes notes
+      Make a directory that you have a directory of notes.
+
+Extensions to Aegis
+  Types with a script, for files and for directories, and the names
+  markdown, asciidoc and html. In Aegis the type told which program could read
+  and write the file, and was kept with the object itself, not in a file
+  beside it.
+
+See also: TYPES, CRTY, LTY, CV, LD

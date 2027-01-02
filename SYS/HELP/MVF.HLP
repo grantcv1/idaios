@@ -8,6 +8,8 @@ Move files to another directory or volume.
 The target can be a new name, a directory, or a derived name as for CPF.
 MVF will not replace an existing file unless you say -R.
 
+[ext] A type that OBTY has set goes along.
+
 Options
   -R  Replace a target that already exists.
   -L  [ext] List each move.
@@ -20,5 +22,6 @@ Examples
 Extensions to Aegis
   -L. In Aegis the option that lists the moves was -LF.
   Keeping what -R replaces, and -NKEEP.
+  Taking the type along in index.type. In Aegis it was part of the file.
 
-See also: CHN, CPF, RBAK
+See also: CHN, CPF, OBTY, RBAK

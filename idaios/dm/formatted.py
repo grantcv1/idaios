@@ -19,6 +19,7 @@ from urllib.parse import unquote
 import pygame
 
 from ..aegis import names
+from ..aegis.filetypes import ENDINGS
 from . import browser, markup, web, webpage
 from .boxes import StyledLayout
 from .cssvalue import Color, Screen, lightness, readable
@@ -44,15 +45,6 @@ from .markup import (
 from .picturewin import dither, on_paper
 from .window import EditWindow, View
 
-ENDINGS = {
-    '.md': 'Markdown',
-    '.markdown': 'Markdown',
-    '.adoc': 'AsciiDoc',
-    '.asciidoc': 'AsciiDoc',
-    '.html': 'HTML',
-    '.htm': 'HTML',
-    '.xhtml': 'HTML',
-}
 NOT_THE_TEXT = 'This is how the file reads.  EDIT (F10) opens its text.'
 PROGRAMS = {'Markdown': 'cmark-gfm', 'AsciiDoc': 'asciidoctor'}  # and the Ubuntu packages
 
@@ -109,8 +101,10 @@ class Formatted(Document):
         wake: Callable[[], object],
         screen: Screen | None = None,
         run: bool = False,
+        form: str = '',
     ) -> None:
         self.run = run
+        self.form = form or format_of(path)  # a type that was set comes before the name
         self.screen = replace(screen or Screen(), scripts=run)
         self.tree = Node('body')
         self.paper: Color | None = None  # that of a page with style sheets
@@ -123,7 +117,7 @@ class Formatted(Document):
             text = read_text(self.path).replace('\r\n', '\n')
         except PadError as exc:
             raise DocumentError(str(exc)) from None
-        kind = format_of(self.path)
+        kind = self.form
         if kind == 'HTML':
             # its letters by the rules for a page from the web, which sent no word on them
             data = text.encode('utf-8', 'surrogateescape')
@@ -212,8 +206,9 @@ class FormattedWindow(EditWindow):
         title: str = '',
         run: bool = False,
         screen: Screen | None = None,
+        form: str = '',
     ) -> None:
-        self.run = run
+        self.run, self.form = run, form
         self.screen = screen  # what it will probably be shown on
         pad = Pad('formatted', ['Reading ...'], path=path or None, readonly=True, title=title)
         super().__init__(pad)
@@ -237,7 +232,7 @@ class FormattedWindow(EditWindow):
 
     def read(self) -> None:
         self.pad.stamp = stamp_of(self.pad.path)
-        self.doc = Formatted(self.pad.path, self.wake, self.screen, self.run)
+        self.doc = Formatted(self.pad.path, self.wake, self.screen, self.run, self.form)
 
     def read_again(self) -> bool:
         """If the file has changed.  It stays at the same place."""
@@ -247,9 +242,9 @@ class FormattedWindow(EditWindow):
         self.read()
         return True
 
-    def show_run(self, run: bool) -> None:
-        """The same page anew, with its programs run or without."""
-        self.start, self.run = self.here(), run
+    def show_run(self, run: bool, form: str = '') -> None:
+        """The same page anew, with its programs run or without, or in another format."""
+        self.start, self.run, self.form = self.here(), run, form
         self._forget()
         self.read()
 
@@ -336,7 +331,7 @@ class FormattedWindow(EditWindow):
     def layout_for(self, cell: tuple[int, int]) -> markup.Layout:
         if self.doc.paper:
             return StyledLayout(self.size_of, cell, self.doc.paper)
-        html = format_of(self.page) == 'HTML'
+        html = (self.form or format_of(self.page)) == 'HTML'
         return (webpage.WebLayout if html else markup.Layout)(self.size_of, cell)
 
     def says(self, problem: str) -> str:

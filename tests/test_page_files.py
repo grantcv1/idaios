@@ -1,6 +1,7 @@
 """Pages in files here: addresses that begin with file:, a directory with an index.html,
 and the style sheets that belong to a page, here and on the web."""
 
+import json
 import os
 
 import pygame
@@ -105,6 +106,8 @@ def test_links_from_file_to_file(start, kits, tmp_path):
 
 
 def test_a_link_to_another_node_does_not_hold_up_drawing(start, far, tmp_path):
+    nodes = tmp_path / 'ssh' / 'nodes.json'  # the home is here: CV looks there for types
+    nodes.write_text(json.dumps(json.loads(nodes.read_text()) | {'homes': {}}))
     (tmp_path / 'a.html').write_text(
         '<p>See <a href="//node_32d8/home/grant/b.html">b</a> and '
         '<a href="//node_9999/x">c</a><img src="file://node_32d8/home/grant/x.png" alt="x">'

@@ -26,6 +26,8 @@ from typing import ClassVar
 
 import pygame
 
+from ..aegis.filetypes import kind_in
+
 Size = tuple[int, int]
 Box = tuple[float, float, float, float]  # left, top, right, bottom, as parts of the page
 
@@ -42,8 +44,6 @@ WHITE = (255, 255, 255)
 NEEDS_POPPLER = 'PDFs need poppler-utils: sudo apt install poppler-utils'
 NEEDS_RSVG = 'SVG files need two packages: sudo apt install librsvg2-bin poppler-utils'
 
-_BEFORE_XML = re.compile(rb'\s+|<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^>[]*(?:\[.*?\]\s*)?>', re.S)
-
 
 class DocumentError(Exception):
     pass
@@ -59,31 +59,6 @@ def kind_of(path: str) -> str | None:
     except OSError:
         return None  # opening it as a pad says what is wrong
     return kind_in(head)
-
-
-def kind_in(head: bytes) -> str | None:
-    """The same, by the first bytes."""
-    if b'%PDF-' in head[:1024]:
-        return 'pdf'
-    if (
-        head.startswith(
-            (b'\x89PNG\r\n\x1a\n', b'\xff\xd8\xff', b'GIF87a', b'GIF89a', b'II*\0', b'MM\0*')
-        )
-        or (head[:4] == b'RIFF' and head[8:12] == b'WEBP')
-        or (head[:2] == b'BM' and head[6:10] == bytes(4))
-    ):
-        return 'picture'
-    return 'svg' if _is_svg(head) else None
-
-
-def _is_svg(head: bytes) -> bool:
-    """Is svg the first element?  A web page may have one further on."""
-    at = 3 if head.startswith(b'\xef\xbb\xbf') else 0
-    # Step by step: one pattern for all of it takes for ever on a file that begins
-    # with many blanks or comments and is something else.
-    while m := _BEFORE_XML.match(head, at):
-        at = m.end()
-    return re.compile(rb'<(?:\w+:)?svg[\s>]').match(head, at) is not None
 
 
 def _jpeg_parts(head: bytes):

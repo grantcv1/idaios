@@ -20,17 +20,18 @@ This appendix lists the commands that you need most, by what they are for. `help
 | CRD | CREATE_DIRECTORY | Creates a directory |
 | CRF | CREATE_FILE | Creates an empty file |
 | CRL | CREATE_LINK | Creates a link |
-| CRTY x{} | CREATE_TYPE | Makes a type of directory |
+| CRTY x{} | CREATE_TYPE | Makes a type of directory or file |
 | DLF | DELETE_FILE | Deletes files |
 | DLL | DELETE_LINK | Deletes links |
 | DLT | DELETE_TREE | Deletes a directory and what is in it |
-| DLTY x{} | DELETE_TYPE | Deletes a type of directory |
+| DLTY x{} | DELETE_TYPE | Deletes a type of directory or file |
 | EDACL | EDIT_ACCESS_CONTROL_LIST | Changes who may use a file |
-| INTY x{} | INSTALL_TYPE | Installs a type of directory that somebody has made |
+| INTY x{} | INSTALL_TYPE | Installs a type of directory or file that somebody has made |
 | LD | LIST_DIRECTORY | Lists a directory |
-| LTY x{} | LIST_TYPES | Lists the types of directories |
+| LTY x{} | LIST_TYPES | Lists the types of directories and files |
 | MVF | MOVE_FILE | Moves files |
 | ND | NAMING_DIRECTORY | Shows or changes what `~` means |
+| OBTY x{} | OBJECT_TYPE | Shows or sets the type of a file or directory |
 | OPD x{} | OPEN_DIRECTORY | Shows a directory at the top of the window, as a tree |
 | SEL x{} | SELECT_NAME | Selects names in the tree |
 | UNCOMPRESS x{} | | Unpacks a zip or tar file |
@@ -129,7 +130,7 @@ i{commands!lists of}
 |---|---|
 | `ce` *name* | Edits a file |
 | `cpo` *command* | Runs a program or a shell command without a window |
-| `cv` *name* | Reads a file, or shows a picture, an SVG drawing or a PDF x{}, or a Markdown, AsciiDoc or HTML file formatted x{}, or a web page x{}, or the index page of a directory x{}, or the page of its type x{} |
+| `cv` *name* | Reads a file, or shows a picture, an SVG drawing or a PDF x{}, or a Markdown, AsciiDoc or HTML file formatted x{}, or the page of a file's type x{}, or a web page x{}, or the index page of a directory x{}, or the page of its type x{} |
 | `back` x{} | Shows the page that this window showed before |
 | `forward` x{} | Shows the page that `back` has left |
 | `browse` *address* or *name* x{} | Shows a web page, or one in a file, after its programs have run |

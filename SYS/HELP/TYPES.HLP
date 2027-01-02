@@ -1,11 +1,13 @@
 TYPES                                                   Aegis extension
 
-Directories that show what is in them: a directory of notes, a design.
+Directories and files that show what is in them: notes, a design, a table.
 
-A directory can be of a type. A type has an icon and a script, and the
-script writes a page about the directory. CV and READ (F9) show that page.
-OPD shows the files, which stay plain files that every command works on.
+A directory or a file can be of a type. A type has an icon and a script, and the
+script writes a page about it. CV and READ (F9) show that page. OPD shows the
+files of a directory, and CE and EDIT (F10) the text of a file. They stay
+plain files that every command works on.
 
+Directories
   $ crd ~/notes -type notes
   Command: cv ~/notes
 
@@ -30,16 +32,43 @@ What CV shows of a directory, the first of these that there is
   says which types. A file index.type settles it. A type that goes only by
   names with a dot in front gives way to one that goes by the files you see.
 
+Files
+  Command: cv accounts.csv
+
+  A file is of a type by its name. One that ends in .csv or .tsv is a table:
+  CV shows its rows and columns. For a file with another name, set the type:
+
+  $ obty accounts.txt table
+
+  OBTY keeps it as a line in the file index.type of the directory, which
+  CPF, MVF, CHN, DLF and RBAK look after (HELP OBTY). Made into an icon, the
+  window has the type's picture. LD -ST and the tree of OPD give the type. The
+  right mouse button and Shift+F9 on a name in a pad show the text.
+
+What CV shows of a file, the first of these that there is
+  1  the page of the type that OBTY has set
+  2  the page of a type of your own that has such names
+  3  the page of a type that comes with IdaiOS and has such names
+  4  what IdaiOS shows by itself: Markdown, AsciiDoc and HTML formatted,
+     PDFs, pictures and SVG drawings, and zip and tar files as directories
+  5  its text
+  If two types fit in one of these steps, you see what comes at 4 or 5, and
+  the DM says which two. OBTY settles it.
+
 The types
-  LTY lists them. Three come with IdaiOS:
+  LTY lists them. Four come with IdaiOS:
   notes     for the text files in a directory, the newest first, by their
             first lines
   deleted   for ~/user_data/deleted, which has it by itself: what you deleted
             or replaced, and RBAK can bring back (HELP RBAK)
   git       for a Git repository, which is one by its .git: what has
             changed, the branches and the graph of commits (HELP GIT)
+  table     for files with rows and columns, as spreadsheets and banks write
+            them, with commas, semicolons or tabs between the cells. Columns
+            of numbers are set right. It shows the first 1000 rows.
 
   crty photos               make a type, with files to change
+  crty bill -files          make one for files whose names end in .bill
   inty kicad kicad.zip      install one that somebody else has made
   dlty photos               delete one
   dlty git                  turn off one that comes with IdaiOS
@@ -56,14 +85,18 @@ Making a type
          with wildcards if you like (HELP SHELL). A directory that has
          all of them is of this type without index.type. There may be none.
          Names of directories count too, and names with a dot in front.
+  files  Names, with wildcards, one to a line. A file with any one of them is
+         of this type. Capitals don't matter. Without it the type is for
+         directories, and for files only if OBTY sets it. A type can be for
+         both: a directory with a design, and a single drawing.
   icon   18 lines of 24 characters: # is a dot, anything else is none.
          EDFONT draws it: edfont ~/user_data/types/photos/icon
   small  The same in small, for the menu of links and the tree: up to 13
          lines of 13 characters, and 10 lines to fit there on a small
          screen. Without it they show a directory like any other.
-  show   The script. It gets the directory's pathname as ^1, and runs in an
-         empty directory of its own. There it writes index.md or index.html,
-         and pictures if it likes. All that is gone with the window.
+  show   The script. It gets the pathname of the directory or file as ^1, and
+         runs in an empty directory of its own. There it writes index.md or
+         index.html, and pictures if it likes. All that is gone with the window.
   marks  A script that finds words for names in OPD's tree (see below). It
          may be left out.
 
@@ -75,9 +108,19 @@ Making a type
   A script in another language begins with #! and its program, for example
   #!/usr/bin/env python3. /SYS/TYPES/notes/show is one of those.
 
+  And this one shows how a file begins. Four blanks in front of a line make
+  Markdown show it as it is:
+
+    args "# ^1" "" >index.md
+    head -n 50 "^1" | edstr 's/%/    /' >>index.md
+
+  The name or the text may come from anybody. So treat them as text: put
+  ^1 in quotes, and never run what is in the file. In a page of HTML, write
+  &lt; for <, &gt; for > and &amp; for &.
+
 Further pages
-  A link to ? and some words leads to another page of the same directory. A
-  click runs the script again with these words as ^2, and the page has a
+  A link to ? and some words leads to another page of the same directory or
+  file. A click runs the script again with these words as ^2, and the page has a
   window of its own. In a link, a blank is %20.
 
     <a href="?year%202026">2026</a>
@@ -86,7 +129,7 @@ Further pages
   come from the page, so let the script check them.
 
 Words beside names in OPD
-  A type can have a word for some of the names in its directory, such as
+  A type of directory can have a word for some of the names in it, such as
   paid in a directory of bills. OPD shows it under Mark. The script marks
   gets the directory's pathname as ^1, and writes a line for each of these
   names: the word, a blank, and the name from that directory on. A word has
@@ -105,8 +148,8 @@ Words beside names in OPD
 
 When there is no page
   A script has 10 seconds. If it takes longer, fails or writes no page, you
-  see the files, and the DM says why. What it has written to its error
-  output last is shown there. You can go on working while it runs.
+  see the files, or the file's text, and the DM says why. What it has written
+  to its error output last is shown there. You can go on working while it runs.
 
 Whose script it is
   Only scripts in the two directories above are run. A directory can name
@@ -115,9 +158,10 @@ Whose script it is
   on yours, with your types.
 
 Extensions to Aegis
-  All of it. Aegis had types too, with CRTY, INTY, LTY and DLTY, but for
-  files: each named a program that could read and write them, and every disk
-  had its own list. They had no icon, no script, and nothing to do with
-  directories.
+  All of it. Aegis had types too, with OBTY, CRTY, INTY, LTY and DLTY, but
+  for files only: each named a program that could read and write them, and
+  every disk had its own list. The type was kept with the file, not in a line
+  beside it, and a name told nothing. They had no icon and no script.
 
-See also: CRD, CRTY, DLTY, INTY, LTY, CV, EDFONT, GIT, OPD, MARKDOWN, SCRIPTS
+See also: CRD, CRTY, DLTY, INTY, LTY, CV, EDFONT, GIT, OBTY, OPD, MARKDOWN,
+  SCRIPTS

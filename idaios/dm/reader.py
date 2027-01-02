@@ -14,7 +14,7 @@ from urllib.parse import unquote
 
 import pygame
 
-from ..aegis import dirtypes, names
+from ..aegis import dirtypes, filetypes, names
 from ..aegis.dirtypes import MARK, DirectoryType
 from . import browser
 from .commands import DMError
@@ -29,6 +29,7 @@ from .webwin import WebWindow
 from .window import EditWindow, View, Window
 
 MADE = 'This page is made from the files here.  OPD shows them.'
+MADE_OF_FILE = 'This page is made from the file.  EDIT (F10) opens its text.'
 
 
 class Reading:
@@ -50,13 +51,19 @@ class Reading:
         return Screen(max(1, min(WIDEST, (across - 4 - 2 * self.pad_x) // self.font.w)), self.mono)
 
     def open_formatted(
-        self, path: str, region: pygame.Rect | None, anchor: str = '', run: bool = False
+        self,
+        path: str,
+        region: pygame.Rect | None,
+        anchor: str = '',
+        run: bool = False,
+        form: str = '',
     ) -> str:
-        """Returns '', or why it can't be, and then there is no window."""
-        if problem := needs(format_of(path)):
+        """Returns '', or why it can't be, and then there is no window.  ``form`` is a format
+        that was set for it, whatever its name says."""
+        if problem := needs(form or format_of(path)):
             return problem
         names.reach(path)
-        win = FormattedWindow(path, self._wake, run=run, screen=self.page_screen(region))
+        win = FormattedWindow(path, self._wake, run=run, screen=self.page_screen(region), form=form)
         win.anchor = anchor
         win.doc.opened.wait(AT_ONCE)
         if win.doc.problem:
@@ -96,8 +103,42 @@ class Reading:
                 return ''
         why = self.open_typed(path, kind, region, words)
         if not why:
-            self.dm_output = MADE
+            self.dm_output = MADE if os.path.isdir(path) else MADE_OF_FILE
         return why
+
+    def show_typed_file(
+        self, name: str, path: str, region: pygame.Rect | None, anchor: str, run: bool
+    ) -> bool:
+        """A file as its type has it.  False if it has none but those that are built in."""
+        home, off = names.home_to_use()
+        types, set_as = dirtypes.types_in(home), ''
+        kinds: list[DirectoryType] = []
+        for place in dict.fromkeys((path, names.real(path))):  # what a link leads to counts too
+            kinds, set_as = filetypes.fitting(place, types)
+            if kinds or set_as:
+                break
+        if len(kinds) == 1:
+            why = self.show_typed(path, kinds[0], region)
+            if not why:
+                return True
+        elif kinds:
+            both = ' and '.join(k.name for k in kinds)
+            why = f'It could be any of {both}.  OBTY with one of them settles it.'
+        elif set_as in filetypes.SETTABLE:
+            self.open_file(name, path, True, True, region, anchor, run, form=set_as)
+            return True
+        elif set_as:
+            why = f'"{set_as[:40]}" in {MARK} - no such type{off and f": {off}"}'
+        else:
+            return False
+        self.open_file(name, path, True, True, region, anchor, run, form='')
+        self.dm_output = why
+        return True
+
+    def made_by_cv(self, path: str) -> bool:
+        """Would CV show something else than the text, because of a type?"""
+        kinds, set_as = filetypes.fitting(path, dirtypes.types_in(names.home_to_use()[0]))
+        return bool(kinds) or set_as in filetypes.FORMATS
 
     def type_of(self, path: str) -> tuple[DirectoryType | None, str]:
         """A directory's type, or what to say if there is none though there might be."""
@@ -130,9 +171,16 @@ class Reading:
 
     def show_files_for(self, win: TypeWindow) -> None:
         """The script has failed after all, or took too long."""
-        before = self.cur
+        before, path = self.cur, win.pad.path
         self.remove_window(win)
-        self.open_directory(win.pad.path, win.rect.copy())
+        if os.path.isdir(path):
+            self.open_directory(path, win.rect.copy())
+        else:
+            try:
+                self.open_file(path, path, True, True, win.rect.copy(), form='')
+            except DMError:  # it isn't text: then there is only the reason to show
+                self.dm_output = win.why_not()
+                return
         self._instead_of(win)
         if before is not win and before in self.windows:
             self.show(before)  # you went on with something else meanwhile
@@ -189,7 +237,7 @@ class Reading:
                 if why := self.open_typed(win.pad.path, win.kind, where, win.words):
                     raise DMError(why)
             else:
-                self.open_formatted(win.pad.path, self.region_for(cmd), run=win.run)
+                self.open_formatted(win.pad.path, self.region_for(cmd), run=win.run, form=win.form)
                 self.cur.folder = win.folder
             new = self.cur
             new.start = win.here()

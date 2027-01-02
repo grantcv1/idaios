@@ -18,7 +18,9 @@ attributes and LD switches to one line per entry.
 Options
   -A    All the usual attributes: type, blocks, length, rights and date
         modified.
-  -ST   Object type: uasc (text), binary, elf, dir, link.
+  -ST   Object type: uasc (text), binary, elf, dir, link. [ext] Or the type
+        that the file's name tells or OBTY has set, such as table, and
+        markdown, asciidoc, html, pdf, picture, svg, zip and tar (HELP TYPES).
   -BL   Disk blocks used (1 KB each), with a total.
   -LEN  Length in bytes.
   -R    Your rights: p owner, d may delete, r read, w write, x execute.
@@ -47,8 +49,8 @@ Examples
       The nodes on the network, and the containers on them.
 
 Extensions to Aegis
-  The object types binary and elf; Aegis had a set of its own. -DTC differs:
-  in Aegis it was the date the object was created. LD // listing containers
-  is ours too, and so is listing what is in zip and tar files.
+  The object types other than uasc, dir and link; Aegis had a set of its own.
+  -DTC differs: in Aegis it was the date the object was created. LD // listing
+  containers is ours too, and so is listing what is in zip and tar files.
 
-See also: WD, ARCHIVES, CATF, EXISTF
+See also: WD, ARCHIVES, CATF, EXISTF, OBTY

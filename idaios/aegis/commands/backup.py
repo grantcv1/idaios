@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import filecmp
 import os
 import re
 import secrets
@@ -13,7 +14,7 @@ from ...bak import BackupError, archive, deleted, nightly
 from ...bak.restore import Restorer, from_tape, part_of, swap
 from ...bak.tape import Tape, is_tape
 from ...net import peers
-from .. import names, wild
+from .. import filetypes, names, wild
 from ..node import find_node, local_node
 from ..opts import parse
 from ..regex import AegisRegexError
@@ -481,7 +482,29 @@ def _bring_back(ctx: Ctx, p, mode: str, item: deleted.Item, name: str, place: st
             with open(places[id(entry)], 'rb') as f:
                 yield entry, archive.contents(f.read, entry)
 
-    return _go(ctx, p, mode, {'item': item}, [(name, to)], [e for e, _ in saved], read)
+    status = _go(ctx, p, mode, {'item': item}, [(name, to)], [e for e, _ in saved], read)
+    if status == OK and name == item.name and not os.path.isdir(place):
+        _type_back(ctx, mode, item, place, to)
+    return status
+
+
+def _type_back(ctx: Ctx, mode: str, item: deleted.Item, place: str, to: str) -> None:
+    """The type that was set for a file is in the index.type beside it, and so has to be set
+    again.  With -MD the file there may be another, which keeps its own."""
+    path = ctx.path(to)
+    if item.type == filetypes.set_in(path) or (mode == 'md' and not _same(path, place)):
+        return
+    try:
+        filetypes.set_type(path, item.type)
+    except OSError as exc:
+        ctx.err(f'"{_plain(to)}" - its type is not restored: {exc.strerror.lower()}')
+
+
+def _same(path: str, place: str) -> bool:
+    try:
+        return filecmp.cmp(path, place, shallow=False)
+    except OSError:
+        return False
 
 
 def _gone(item: deleted.Item) -> str:
@@ -691,7 +714,13 @@ class _Aside:
     def gone(self, old: str, dest: str) -> None:
         """-R: what was ``dest`` has been moved to ``old``."""
         try:
-            self.store.take(old, 'RBAK', name=self.store.name(dest), replaced=True)
+            self.store.take(
+                old,
+                'RBAK',
+                name=self.store.name(dest),
+                replaced=True,
+                kind=filetypes.set_in(dest),
+            )
         except deleted.CannotKeep as exc:
             self._say(dest, exc)
             deleted.remove(old)
