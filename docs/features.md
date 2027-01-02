@@ -97,7 +97,7 @@ Everything is a pad, and the same keys work in all of them:
   for what you can do next, to commit, pull and push: a click writes one at a prompt, and Return runs it. When main has moved on there is the rebase,
   and if that stops at a conflict, the page says which files to sort out and has the command that goes on once you have. After it comes
   the push that replaces only your own commits, and never one on `main`. A click on a branch writes the command that switches to it,
-  and there are some to make a branch and to rename yours. The page follows by itself when a command has ended. `dlty git` turns it off. `HELP GIT` has the rest.
+  and there are some to make a branch and to rename yours. On main there is the merge of each branch that is on top of it. The page follows by itself when a command has ended. `dlty git` turns it off. `HELP GIT` has the rest.
 
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.

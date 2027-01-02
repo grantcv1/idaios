@@ -169,6 +169,13 @@ If both have changed the same lines, Git stops, and the page names the files to 
 
 Afterwards, the page has the push that puts your commits in the place of your old ones on the server, and that refuses if somebody else has pushed in the meantime. It never has it for `main`.
 
+A branch that is on top of `main` can be merged without a conflict. Switch to `main`, and Next has the merge, and then the push: x{} i{Git repositories!merge} i{merge, in Git}
+
+```
+OPD> «git merge --ff-only carry»
+OPD> «git push origin main»
+```
+
 ### Addresses of Files {.ext}
 
 A browser has an address for a file too, which begins with `file:`. You can type it wherever a file name goes. With three slashes the file is on the node you are on. After two comes the name of a node: x{} i{file: addresses} i{addresses of files}
