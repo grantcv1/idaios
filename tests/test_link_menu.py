@@ -239,7 +239,17 @@ def test_the_documentation_is_there_and_opens(d):
     d.mouse.click(d.dm.button().center)
     d.mouse.move(row(d, 'Documentation'))
     items = d.dm.link_menu.panels[1].items
-    assert names(d, 1) == ['Tutorial', 'Getting Started', 'All help pages', 'Keys', 'What is new']
+    assert names(d, 1) == [
+        'Tutorial',
+        'Getting Started',
+        'All help pages',
+        'DM commands',
+        'Extensions to Aegis',
+        'Features',
+        'Keys',
+        'What is new',
+        'Windows',
+    ]
     assert items[0].command == 'cpo /SYS/LINKS/Documentation/Tutorial'  # tried in test_tutorial
     for item in items[1:]:
         before = d.dm.cur
