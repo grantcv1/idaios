@@ -141,7 +141,7 @@ What your node doesn't have is left out. A message takes the whole window for te
 
 ## Changing the Size of the Text {.ext}
 
-If the text is too small or too large, change it. x{} It changes at once, and the node remembers it for that screen. i{SCALE command} i{FONT command} i{text, size of}
+If the text is too small or too large, change it. x{} It changes at once, and the node remembers it for that screen. i{SCALE command} i{FL command} i{text, size of}
 
 ```
 Command: «scale +»
@@ -149,7 +149,7 @@ Command: «scale -»
 Command: «scale auto»
 ```
 
-SCALE draws each dot of the letters two, three or four times as large, so they stay sharp. For a smaller step, change the font: `font 7x13` is the larger one, and `font 6x10` the smaller.
+SCALE draws each dot of the letters two, three or four times as large, so they stay sharp. For a smaller step, change the font: `fl 7x13` is the larger one, and `fl 6x10` the smaller.
 
 ## When You Leave the Screen Alone
 
@@ -229,7 +229,7 @@ Appendix C lists the DM commands you are most likely to need. `help dm_commands`
 * What the shell says when you type a DM command at the `$` prompt.
 * The symbol of IdaiOS on the bottom line, and the menu that it brings up.
 * The indicators, and the STATUS command.
-* The SCALE and FONT commands.
+* The SCALE command, and FL's AUTO, its changing the whole screen at once, and its being remembered. In Aegis FL took any font file, for the pads that you opened after it.
 * The SAVER command. The 1987 manuals have no screen saver, but somebody who used an Apollo remembers moving lines.
 * The password after the screen saver, or after the display was turned off.
 * In SCRTO, half an hour as the usual time, where Aegis had 15 minutes, and a setting that is still there after a restart. The Apollo manuals don't say what became of the key that lit the screen; ours does nothing else.

@@ -19,13 +19,12 @@ if TYPE_CHECKING:
 #: Those that worked at the $ prompt until 0.69, with their long names.  A Linux program
 #: with one of these names (xdg-utils has a "browse") is not what somebody is after.
 MOVED = {
-    'ASIDE': 'DESKTOP',
+    'ASIDE': 'ASIDE',
     'BROWSE': 'BROWSE',
     'CALC': 'CALCULATOR',
     'CE': 'CREATE_EDIT',
     'CLOCK': 'CLOCK',
     'CV': 'CREATE_VIEW',
-    'FONT': 'FONT',
     'KEYCARD': 'KEY_CARD',
     'LO': 'LOG_OFF',
     'SAVER': 'SCREEN_SAVER',
@@ -35,7 +34,7 @@ MOVED = {
 }
 _LONG = {long: name for name, long in MOVED.items()}
 #: Those that leave the DM.
-_LEAVE = {'ASIDE', 'LO', 'SHUT'}
+_LEAVE = {'ASIDE', 'EX', 'LO', 'SHUT'}
 #: Those that take one name.
 _ONE_NAME = {'BROWSE', 'CE', 'CV'}
 #: Where Linux keeps its own programs.  Anything else on the search rules is yours.
@@ -60,6 +59,12 @@ def linux_link_refuses(args: Sequence[str]) -> bool:
     return len(args) < 2 and not any(a.startswith('--') for a in args)
 
 
+def linux_ex_refuses(args: Sequence[str]) -> bool:
+    """Linux has an EX too, an old editor that is hard to get out of.  Somebody who means
+    that one names a file."""
+    return all(a.upper() == '-F' for a in args)
+
+
 def advice(typed: str, args: Sequence[str], shell: Shell) -> str:
     """Why this DM command doesn't run here, and what to type instead."""
     name = moved(typed) or typed.upper()
@@ -70,7 +75,9 @@ def advice(typed: str, args: Sequence[str], shell: Shell) -> str:
         return (
             f'"{typed}" - is a DM command, for the node you sit at.  Ctrl+Z ends this node\'s shell'
         )
-    if name == 'LINK' and not any(names.web_address(a) for a in args):
+    if name == 'LINK' and any(names.web_address(a) for a in args):
+        return f'"{typed}" - is a DM command, for what is in a window.  CRL links to an address'
+    if name == 'LINK':
         # XDMC would link this shell's directory
         return (
             f'"{typed}" - is a DM command.  With the cursor in the window that the link is for, '

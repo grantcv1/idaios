@@ -41,9 +41,8 @@ else than they did in Aegis.
 * **The IdaiOS screen** (`dm`): windows over a black desktop, with
   the DM strip along the bottom (the IdaiOS symbol (extension), `Command:`, bells, DM output), in the X11
   misc-fixed 7x13 font (6x10 on screens 768 pixels high or less). Color and
-  monochrome looks. `Please log in:` at start, `LO` back to it, `SHUT` out to
-  Linux (extension; in Aegis it shut the node down), `SHUT -POWEROFF` (extension)
-  to turn the node off after asking.
+  monochrome looks. `Please log in:` at start, `LO` back to it, `EX` out to
+  Linux (in Aegis, to the Boot Shell), and `SHUT` to turn the node off after asking.
 
 ## Pads
 
@@ -80,7 +79,7 @@ Everything is a pad, and the same keys work in all of them:
   `index.adoc` opens as that page with READ and `cv`; `opd` shows its files.
 
 * **Directory types** (extension): a directory can show what is in it. Make one with
-  `crd ~/notes -type notes`, and READ and `cv` show the directory as a page with its notes, the newest first, each by its
+  `crd ~/notes; obty ~/notes notes`, and READ and `cv` show the directory as a page with its notes, the newest first, each by its
   first line. What you deleted is another one (see below), and so is a Git repository. A type is a small directory with an icon and a script in `~/user_data/types`, or in `/SYS/TYPES` for those that
   come with IdaiOS, so you can add your own: `crty` makes one, `inty` installs one that somebody else made, `lty` lists them and
   `dlty` deletes one, or turns off one that comes with IdaiOS. These were Aegis's commands for the types of files. A link to such a
@@ -98,7 +97,7 @@ Everything is a pad, and the same keys work in all of them:
   for what you can do next, to commit, pull and push: a click writes one at a prompt, and Return runs it. When main has moved on there is the rebase,
   and if that stops at a conflict, the page says which files to sort out and has the command that goes on once you have. After it comes
   the push that replaces only your own commits, and never one on `main`. A click on a branch writes the command that switches to it,
-  and there are some to make a branch and to rename yours. The page follows by itself when a command has ended. `dlty git` turns it off. `HELP GIT` has the rest.
+  and there are some to make a branch and to rename yours. On main there is the merge of each branch that is on top of it. The page follows by itself when a command has ended. `dlty git` turns it off. `HELP GIT` has the rest.
 
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.
@@ -202,10 +201,10 @@ Everything is a pad, and the same keys work in all of them:
 
 * **A cable goes before Wi-Fi** (extension). Nodes plugged into one network switch find each other
   there without a router and with nothing to set up, because each one's address follows from its node
-  ID. Pull the cable out, and the next command goes by Wi-Fi. **`wire`** (extension) shows which
-  nodes are reached which way. When a node leaves the cable, the others say so on the DM line,
+  ID. Pull the cable out, and the next command goes by Wi-Fi. `lcnode` shows which
+  nodes are reached which way (extension). When a node leaves the cable, the others say so on the DM line,
   `//node_32d8 has left the cable.`, and again when it is back (extension). Apollo's ring had
-  something like it: the node behind a break told the rest where to look. `wire -msg off` stops it.
+  something like it: the node behind a break told the rest where to look.
 
 * **A node that doesn't answer** doesn't hold you up (extension). The DM says which one it is waiting
   for, and you go on; the file opens, or is saved, when the node answers. At the `$`, a command says
@@ -316,7 +315,7 @@ lets you do two things without a password, show that console and go back.
 In WSL, the Ubuntu that Windows can run, IdaiOS takes the whole screen from an icon in the
 Windows Start menu. Type `slack`, `code`, `gitkraken`, `chrome` or any other name from the Start
 menu and the Windows program opens; Alt+Tab comes back. `WIN` lists them and starts one whose
-name you only half know, `WIN -COPY` hands files to Windows, and `ASIDE` puts IdaiOS aside. The other
+name you only half know, the disk of Windows is `/windows`, and `ASIDE` puts IdaiOS aside. The other
 nodes reach the PC like any node while IdaiOS is open there, with no setting in Windows. `HELP WIN` has the details, and
 [Installing](installing.md#windows) the steps.
 
@@ -382,7 +381,7 @@ model it recommends for that; the pad shows which model answered.
 * **A directory on top of a shell** (extension): `OPD` shows it as a tree of names, and CV,
   READ or the right button on a directory open a window with one. A click selects a name, a
   box goes to a directory, and a name dragged to another directory moves there. Each of these is
-  a command typed for you (`SEL`, `WD`, `CLD`, `MVF`), so the transcript has all you did and
+  a command typed for you (`SEL`, `WD`, `OPD`, `MVF`), so the transcript has all you did and
   its lines can be run again as a script. A command that changes files waits for Return.
   A directory of some type has the type's small picture in place of the box, and may have words beside
   the names in it.
@@ -396,10 +395,10 @@ model it recommends for that; the pad shows which model answered.
   unpacks one (both extensions, with names from Apollo's Unix environment). `HELP ARCHIVES` has the rest.
 * **LINKS** (extension, Ctrl+D) is a window with the links you use most, in the directory `~/user_data/links`
   (`~/links` before 0.87, which moves them):
-  web pages, files and directories. `LINK` adds what is in the window you are in, and `LINK name address` a web address.
+  web pages, files and directories. `LINK` adds what is in the window you are in, and Aegis's `CRL` a web address.
   A click on the IdaiOS symbol, to the left of `Command:`, brings up the same links as a menu
   (extension, `LINKS -MENU`). Directories among them open beside their names, and what you pick
-  is a CV command, as if you had typed it. The manual, the keys and the help pages are in the menu from
+  is a CV command, as if you had typed it. The tutorial, the manual, the keys, what is new and the help pages are in the menu from
   the start, out of `/SYS/LINKS`.
 
   **Action links** do something (extension). A link to a script in `~/com` runs it, and a link to
@@ -478,8 +477,8 @@ gives the last text.
 that is marked, without the cursor and the windows in front. `xi -f name` writes a file instead. PNG
 files, pasting in other programs, and a part of the screen between two points are extensions; Aegis
 wrote a GMF file each time.
-On a Windows PC, `win -copy` (extension) puts the newest one in the Pictures folder of Windows, ready
-to upload to a web page.
+On a Windows PC, `cpf ~/user_data/screens/desk.png /windows/Users/tom/Pictures/=` puts one in the Pictures
+folder of Windows, ready to upload to a web page.
 
 ## Alarms
 
@@ -554,5 +553,6 @@ K0 Max and K1 Max.
 [Keyboard maps to print](keymaps/README.md) has this one, one for a Samsung laptop, and paper cards for
 F1 to F12 on any keyboard and the uConsole.
 
-`SCALE [1|2|3|4|+|-|AUTO]` and `FONT [7x13|6x10|AUTO]`, on the DM line, are extensions.
-They change the text size at once and remember it in `~/user_data/dm/settings`.
+`SCALE [1|2|3|4|+|-|AUTO]` (extension) and `FL [7x13|6x10|AUTO]`, on the DM line, change the text size at
+once and remember it in `~/user_data/dm/settings`. Aegis's `FL` loaded any font file, for the pads opened after it;
+AUTO and remembering it are ours.

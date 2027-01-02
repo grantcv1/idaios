@@ -271,17 +271,18 @@ def test_a_pad_that_cannot_be_rescued_is_not_lost_in_silence(d, edit, tmp_path, 
 def test_leaving_with_unsaved_pads(d, edit):
     edit('one\n')
     d.type('x')
-    d.cmd('shut')
-    assert d.dm.exit_action is None and 'f.txt not saved' in d.dm.dm_output
+    for line in ('ex', 'shut'):
+        d.cmd(line)
+        assert d.dm.exit_action is None and 'f.txt not saved' in d.dm.dm_output
     d.cmd('lo')
     assert d.dm.state == 'session'
-    d.cmd('shut -f')
-    assert d.dm.exit_action == 'shut'
+    d.cmd('ex -f')
+    assert d.dm.exit_action == 'exit'
 
 
 @pytest.mark.parametrize(
     'line, answer, action',
-    [('shut', None, 'shut'), ('shut -f', None, 'shut'), ('shut -poweroff', 'y', 'poweroff')],
+    [('ex', None, 'exit'), ('ex -f', None, 'exit'), ('shut', 'y', 'poweroff')],
 )
 def test_the_cursor_stays_on_the_dm_line_when_leaving(d, line, answer, action):
     d.cmd(line)
@@ -292,13 +293,13 @@ def test_the_cursor_stays_on_the_dm_line_when_leaving(d, line, answer, action):
 
 
 def test_the_cursor_goes_back_when_not_leaving(d, edit):
-    d.cmd('shut -poweroff')
+    d.cmd('shut')
     d.type('n')
     d.key(pygame.K_RETURN)
     assert d.dm.exit_action is None and d.dm.focus == 'pad'
     edit('one\n')
     d.type('x')
-    d.cmd('shut')  # refused: a pad is not saved
+    d.cmd('ex')  # refused: a pad is not saved
     assert d.dm.exit_action is None and d.dm.focus == 'pad'
     d.cmd('rs')
     assert d.dm.focus == 'pad'

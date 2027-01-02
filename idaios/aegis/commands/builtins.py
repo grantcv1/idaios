@@ -458,8 +458,6 @@ def cmd_win(ctx: Ctx) -> int:
     if sh.remote:
         raise ShellError("only from the node's own screen")
     try:
-        if ctx.args and str(ctx.args[0]).upper() == '-COPY':
-            return _copy_to_windows(ctx)
         programs = wsl.ask_programs()
         if not ctx.args or str(ctx.args[0]).upper() == '-L':
             for name in wsl.like(' '.join(str(a) for a in ctx.args[1:]), programs):
@@ -482,25 +480,6 @@ def cmd_win(ctx: Ctx) -> int:
         wsl.start(name, programs[name], sh.program_args(ctx.args[1:]), sh.cwd)
     except wsl.WindowsError as exc:
         raise ShellError(str(exc)) from None
-    return OK
-
-
-def _copy_to_windows(ctx: Ctx) -> int:
-    """WIN -COPY [pathname ...]; without a name, the last picture CPSCR made."""
-    from ... import screens, wsl
-
-    paths = [m.path for a in ctx.args[1:] for m in ctx.expand(a)]
-    if not ctx.args[1:]:
-        last = screens.newest()
-        if last is None:
-            raise ShellError('there is no picture in ~/user_data/screens.  CPSCR makes one')
-        paths = [last]
-    for p in paths:
-        if not os.path.isfile(p):
-            why = 'is a directory' if os.path.isdir(p) else 'name not found'
-            raise ShellError(f'"{ctx.show(p)}" - {why}')
-    for name in wsl.copy_to_pictures(paths):
-        ctx.stdout.write(name + '\n')
     return OK
 
 

@@ -563,10 +563,11 @@ Command: kd F1 ke
 > **Extension.** This whole path is ours. Aegis had types for files, with a program for each, but
 > no directories or files that make a page of themselves.
 
-Make a directory for notes, and write two:
+Make a directory, say with OBTY that it is of the type `notes`, and write two notes:
 
 ```
-$ crd notes -type notes
+$ crd notes
+$ obty notes notes
 ```
 
 Press F10, name the file `notes/first`, type a line or two, and press F11. Do the same with

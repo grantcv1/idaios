@@ -44,15 +44,3 @@ def short(path: str) -> str:
     if path.startswith(home + '/'):
         return '~' + path[len(home) :]
     return names.to_aegis(path)
-
-
-def newest() -> str | None:
-    """The last picture in the folder, or in the one on this node, where they go while the
-    home can't be reached."""
-    found = []
-    for place in {folder()[0], os.path.join(os.path.expanduser('~'), FOLDER)}:
-        try:
-            found += [e for e in os.scandir(place) if e.name.endswith(ENDING) and e.is_file()]
-        except OSError:
-            pass  # there are none
-    return max(found, key=lambda e: e.stat().st_mtime).path if found else None

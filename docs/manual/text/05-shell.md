@@ -319,5 +319,5 @@ A small window comes up at the top left of every screen where you are logged in,
 * In LLKOB, the process that holds each lock. ULKOB -F ending that process; in Aegis it took the lock away and let the process run on.
 * The DM showing alarms by itself, with the sender and the time. In Aegis you first started a program called the alarm server. SEND_ALARM -ME reaching all of your screens, and not one.
 * In ED, the reason after the `?`, and the status it gives a script.
-* In SIGP, naming a process by its number, and the options -PAUSE and -C.
+* In SIGP, naming a process by its number.
 * CTRL/G, and the command RECALL -O behind it. No such key is in the 1987 manuals, but John Yates, who worked at Apollo, remembers that most people had made themselves one.

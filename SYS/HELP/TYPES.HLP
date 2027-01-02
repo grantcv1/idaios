@@ -8,13 +8,14 @@ files of a directory, and CE and EDIT (F10) the text of a file. They stay
 plain files that every command works on.
 
 Directories
-  $ crd ~/notes -type notes
+  $ crd ~/notes
+  $ obty ~/notes notes
   Command: cv ~/notes
 
-CRD -TYPE writes the word notes in a file index.type in the new directory.
+OBTY writes the word notes in a file index.type in the directory.
 That is all there is to it: nothing has to be registered but the type, so
-such a directory can be copied, moved and renamed like any other. To make
-one that you have a directory of notes: args notes >index.type
+such a directory can be copied, moved and renamed like any other. You
+can also write the file yourself: args notes >index.type
 
 The page is made anew each time you give CV, when a command has ended in
 any window on this node, and when you SAVE a file. Made into an icon, the

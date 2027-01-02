@@ -11,8 +11,8 @@ import time
 from html import escape
 from urllib.parse import quote
 
+import conflicts
 import differences
-import rebase
 import repo
 import steps
 from differences import clean, link, plain
@@ -210,11 +210,12 @@ def main(top, words):
         return
     found, about = repo.changes(top, branch=True)
     under_way = steps.under_way(top)
-    if under_way == 'rebase':
-        lines = [*rebase.heading(top), *changed(top, found), *rebase.listed(top, about, found)]
+    if under_way in conflicts.GO_ON:
+        lines = [*conflicts.heading(top, under_way, about), *changed(top, found)]
+        lines += conflicts.listed(top, under_way, about, found)
     else:
         lines = [*unusual(about), *changed(top, found), *steps.listed(top, about, found)]
-    # Git goes nowhere in the middle of a rebase, or with both sides in a file
+    # Git goes nowhere in the middle of a rebase or merge, or with both sides in a file
     settled = not under_way and 'conflict' not in found.values()
     lines += branches(top, settled)
     if about.get('branch.oid') != '(initial)':

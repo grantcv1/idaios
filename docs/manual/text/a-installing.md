@@ -71,34 +71,34 @@ Restart the computer. It starts Linux, and then IdaiOS comes up with `Please log
 |---|---|
 | Start IdaiOS from a Linux prompt | Type `dm` |
 | Log off, and leave IdaiOS running | `Command: lo` |
-| Leave IdaiOS for the Linux prompt | `Command: shut` |
-| Turn the node off | `Command: shut -poweroff` |
+| Leave IdaiOS for the Linux prompt | `Command: ex` |
+| Turn the node off | `Command: shut` |
 | Go to the Linux desktop | `Command: aside` |
 
 If IdaiOS is ever stopped without being asked, say by CTRL/C in the terminal you started it from, the pads you hadn't saved are kept in `~/user_data/dm/recover`. i{recovering unsaved pads} CTRL/Z there doesn't pause it, since that would leave a dead picture on the screen.
 
 ## Updating
 
-At a `$` prompt or a Linux prompt: i{updating} i{idaios-update} i{VERSION command}
+At a `$` prompt or a Linux prompt: i{updating} i{idaios-update} i{BLDT command}
 
 !table(update | Updating IdaiOS)
 
 | Type | To |
 |---|---|
-| `version` | See which version you have |
+| `bldt` | See which version you have |
 | `idaios-update` | Get the latest corrections to it |
 | `idaios-update latest` | Move to the newest version |
 | `idaios-update -list` | See which versions there are |
 | `idaios-update 0.30` | Move to that one |
 
-Then type SHUT, and start again with `dm`. The version on the screen doesn't change until you do. If the update says that the installer has changed, run it once more on that node, with the command the update shows. It goes on saying so until you have. Update all your nodes on the same day, so that they agree with each other.
+Then type EX, and start again with `dm`. The version on the screen doesn't change until you do. If the update says that the installer has changed, run it once more on that node, with the command the update shows. It goes on saying so until you have. Update all your nodes on the same day, so that they agree with each other.
 
 ## Using a uConsole
 
 * The function keys are Fn and the number keys, as Chapter 1 explains. i{uConsole}
 * The text is drawn at double size, about 100 characters by 27 lines. `scale 1` shows much more, very small. f{uconsole} shows what to expect.
 * If the picture is upside down, start with `dm --rotate 270`.
-* If you plug in a monitor before IdaiOS starts, it uses the monitor. If you plug one in later, type SHUT and then `dm`. i{monitor, external}
+* If you plug in a monitor before IdaiOS starts, it uses the monitor. If you plug one in later, type EX and then `dm`. i{monitor, external}
 
 !fig(uconsole | The Display on a uConsole | f_uconsole.png | 5.0in)
 
@@ -155,4 +155,4 @@ $ «mtvol d: /data»
 
 !extnone
 
-Everything in this appendix is about IdaiOS itself. The installer, DM and its options, `idaios-update`, VERSION, SHUT -POWEROFF, ASIDE, WIN and running inside Windows are all extensions of Aegis.
+Everything in this appendix is about IdaiOS itself. The installer, DM and its options, `idaios-update`, ASIDE, WIN and running inside Windows are all extensions of Aegis.

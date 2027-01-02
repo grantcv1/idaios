@@ -180,7 +180,7 @@ The same links are in a menu. Click the symbol of IdaiOS, a mountain, at the lef
 
 To add the page, the file or the directory that you are looking at, press k{CMD} and type LINK. The DM line suggests a name, a page's title for instance. Change it if you like, and press RETURN. i{LINK command}
 
-For a web address, type both: `link boeing https://www.boeing.com`.
+For a web address that you aren't looking at, use CRL: `crl ~/user_data/links/boeing https://www.boeing.com`.
 
 Most links show something, and an *action link* does something. x{} A link to a script in `~/com` runs it, and a link to windows that WSAVE kept in a file opens them (see Chapter 8). They have a triangle in front. The tutorial is one. Only links do this: the script or the file itself is shown, like any other. To run the script `~/com/morning` from the menu: i{action links} i{links!that do something}
 

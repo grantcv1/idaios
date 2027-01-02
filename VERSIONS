@@ -32,10 +32,10 @@
 0.32 MONO, ENV, LLKOB, LKOB, ULKOB and SALVOL: black and white, variables for every shell, locks, disks (HELP LLKOB, SALVOL)
 0.33 KEYCARD: which keys bring the key card up, or have it stay; the numeric keypad on it (HELP KEYCARD)
 0.34 CPSCR, INV, BGC, EDSTR, SEND_ALARM, ED and STCODE: a picture of the screen, line editors for scripts, alarms on other screens (HELP CPSCR)
-0.35 A cable between nodes: a switch without a router will do, with Wi-Fi when it is pulled (HELP WIRE)
+0.35 A cable between nodes: a switch without a router will do, with Wi-Fi when it is pulled (HELP NETWORK)
 0.36 Short commands at the Mail> prompt, written out in the transcript; Ctrl+Shift writes them out before Return (HELP MAIL)
 0.37 A PC with Windows can be reached from the other nodes; NETMAP shows the cable
-0.38 The DM says when a node leaves the cable, and when it is back (HELP WIRE)
+0.38 The DM says when a node leaves the cable, and when it is back (HELP NETWORK)
 0.39 REDO: make the change again that UNDO took back, on Shift+F7 (HELP DM_EDIT)
 0.40 Copy and paste between IdaiOS and other programs: a browser, Slack, anything in Windows (HELP DM_EDIT)
 0.41 Your password brings the screen back after the screen saver (HELP SAVER)
@@ -87,3 +87,5 @@
 0.98 In the page of a Git repository, a click on a branch writes the command that switches to it, and there are some to make a branch and to rename yours; before your first commit it has the commands that give Git your name and address (HELP GIT)
 0.99 man opens in the help window instead of filling the transcript; no page that IdaiOS makes repeats its title bar; the page of a Git repository ends with a link to its help (HELP GIT, TYPES)
 0.100 The page of a Git repository has the rebase on what main has by now, and in the middle of one it says which files to sort out, and has the command that goes on and the one that gives it up (HELP GIT)
+0.101 On main, the page of a Git repository has the merge of each branch that is on top of it, and it helps with the conflicts of any merge as with those of a rebase (HELP GIT)
+0.102 Apollo's commands in place of ours: EX leaves for Linux and SHUT turns the node off, BLDT for VERSION, FL for FONT, DS and DC for SIGP -PAUSE and -C, OBTY for CRD -TYPE, CRL for LINK with an address, CPF for WIN -COPY; LCNODE says who is on the cable, for WIRE; OPD -OFF and SEL -OFF for CLD and UNSEL; TOW and DESKTOP are gone

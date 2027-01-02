@@ -38,15 +38,15 @@ The mouse types commands
   the lines out of it, and you have a script that does the same again.
 
   Click a name                 sel name
-  Shift+click                  sel name -add, or unsel name
+  Shift+click                  sel name -add, or sel name -off
   Drag, starting beside a name     sel with all the names you pass
-  Click the box of a directory     wd name, or cld name if it is open
+  Click the box of a directory     wd name, or opd name -off if it is open
   Shift+click the box          opd name: opens it, and you stay where you are
   Click a selected directory   wd name; for a link to a directory with a
                                type, xdmc cv name, which shows its page
   Click a selected file, or right button     xdmc cv name
   Click a selected action link     xdmc cpo name, or xdmc cmdf name
-  Click below the names        unsel
+  Click below the names        sel -off
   Drag a name to a directory   mvf name dir/=
 
   The last one only types the command. Return does it, LINE DEL (F6)
@@ -66,7 +66,7 @@ The keys, while nothing is typed
   xdmc ce for each name. With none selected they ask for a name, as ever.
 
 Commands without a name
-  XDMC CV, XDMC CE, CATF, SEL, OPD, CLD, DLF, DLT and DLL take the selected
+  XDMC CV, XDMC CE, CATF, SEL, OPD, DLF, DLT and DLL take the selected
   names, or the one in the frame if none is selected. So do MVF, CPF, CPT and
   CPL with only a target, and CHN with only a new name. The transcript shows
   the names. Those that change files show them to you first; press Return once
@@ -87,7 +87,8 @@ COPY (F2) at the prompt takes the selected names, in full, one to a line.
 
 The tree and the working directory go together: opening a directory with the
 mouse or the arrows is a WD, and a WD you type opens it here. OPD with a name
-only opens it. CLD does not move you.
+only opens it, and OPD with a name and -OFF only closes it: you stay where
+you are.
 
 The tree follows what other windows do to the files. It leaves out
 names that begin with a dot. WSAVE brings it back at log-in.
@@ -105,4 +106,4 @@ Extensions to Aegis
   the shell's commands. The indented list, and clicks that are commands in a
   transcript, are after Mentor Graphics' programs on the Apollo.
 
-See also: ARCHIVES, LINKS, CLD, SEL, UNSEL, LD, MVF, CPF, DLF, CV, TYPES, SCRIPTS
+See also: ARCHIVES, LINKS, SEL, LD, MVF, CPF, DLF, CV, TYPES, SCRIPTS

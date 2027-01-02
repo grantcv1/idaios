@@ -40,7 +40,7 @@ LETTERS = {
 #: Commands that act on the window, or lead out of it.  The rest are about text.
 AS_USUAL = frozenset(
     'WP WC WGE WME WG WM WI WSAVE ICON TN TNI TLW TDM TI PW AA AP CE CV CP CPO HELP CALC CLOCK '
-    'STATUS LINKS LINK SAVER KEYCARD SCALE FONT MONO INV BGC PAPER CPSCR XI MAIL ASIDE LO SHUT KD CMDF ENV MSG RS '
+    'STATUS LINKS LINK SAVER KEYCARD SCALE FL MONO INV BGC PAPER CPSCR XI MAIL ASIDE LO EX SHUT KD CMDF ENV MSG RS '
     'WDF BORROW CMS ABRT SQ SC'.split()
 )
 
@@ -156,7 +156,7 @@ class Viewing:
             self.second_view(win, self.region_for(cmd))
         elif name == 'XC':
             self.copy_page(win, cmd)
-        elif name not in ('TH', 'THL', 'COMPLETE', 'ECHO', 'TOW'):
+        elif name not in ('TH', 'THL', 'COMPLETE', 'ECHO'):
             if not hasattr(self, 'cmd_' + name.lower()):
                 return False  # to be told that there is no such command
             what = 'PDF' if win.kind == 'pdf' else 'picture'

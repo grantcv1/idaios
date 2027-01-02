@@ -20,7 +20,7 @@ types.
 Examples
   $ crty photos
   Command: ce ~/user_data/types/photos/show
-  $ crd ~/pictures/crete -type photos
+  $ crd ~/pictures/crete; obty ~/pictures/crete photos
   Command: cv ~/pictures/crete
   $ crty bill -files
   Command: cv water.bill

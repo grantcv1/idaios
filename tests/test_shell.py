@@ -386,13 +386,6 @@ def test_ld_long_columns_fit_big_files(sh, files):
     assert len(name_at) == 1, out  # every name starts in the same column
 
 
-def test_version_names_this_release(sh):
-    from idaios import __version__
-
-    number, _, title = sh('version').rstrip().removeprefix('IdaiOS ').partition('  ')
-    assert number == __version__ and title  # every release has a line in VERSIONS
-
-
 def test_a_folder_called_idaios_is_not_taken_for_the_package(tmp_path):
     import subprocess
 
@@ -410,7 +403,7 @@ def test_sigp_stop_ends_a_process_even_a_paused_one(sh):
     for stop in ('-s', '-stop'):
         p = subprocess.Popen(['sleep', '60'])
         try:
-            sh(f'sigp {p.pid} -pause')
+            p.send_signal(signal.SIGSTOP)
             os.waitid(os.P_PID, p.pid, os.WSTOPPED)
             assert state(p) == 'T'
             sh(f'sigp {p.pid} {stop}')

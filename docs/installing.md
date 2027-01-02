@@ -121,12 +121,12 @@ cd ~/idaios
 * Installs Ubuntu packages, and a Python environment in `.venv` in the IdaiOS folder.
 * On a node with a screen, logs its owner in on the first console without a
   password and starts `dm`, which asks for one. It draws through SDL's kmsdrm
-  driver, with no X or Wayland. **After `SHUT` the Linux prompt is open to whoever
+  driver, with no X or Wayland. **After `EX` the Linux prompt is open to whoever
   is at the keyboard**; use `--no-autologin` if that matters where the machine stands.
 * If the machine started to a desktop, it starts to the console from now on.
 * Turns on an ssh server and mDNS, unless you say `--no-network`.
 * Gives the node an address on any Ethernet cable that is plugged in, now or later, which works without a
-  router (extension; `HELP WIRE`). Cable settings with a fixed address that you made yourself are left alone.
+  router (extension; `HELP NETWORK`). Cable settings with a fixed address that you made yourself are left alone.
 * Writes the node's ID to `/etc/idaios/node.conf`, and makes `/user`, `/local_user`
   and `/net`.
 * Adds a timer that looks every quarter of an hour whether a nightly backup is due. There is none
@@ -158,11 +158,11 @@ GPU, such as an NVIDIA Jetson. `--uninstall` takes the setting out again. `HELP 
 
 ## Updating
 
-`VERSION` shows which version you have. `idaios-update` pulls its latest fixes,
+`BLDT` shows which version you have. `idaios-update` pulls its latest fixes,
 `idaios-update latest` moves to the newest finished version, `idaios-update 0.30` to that one,
-and `idaios-update -list` lists them. Then `SHUT`, and type `dm`.
+and `idaios-update -list` lists them. Then `EX`, and type `dm`.
 
-To rename or move the IdaiOS folder, `SHUT` first, move it, and run `install/install.sh` from its new
+To rename or move the IdaiOS folder, `EX` first, move it, and run `install/install.sh` from its new
 place once. That points the commands, the services and the Python environment there. Your
 settings, keys and node ID are kept elsewhere and stay as they are.
 
@@ -187,7 +187,7 @@ haven't been tried.
 
 ### Getting out of a screen you can't read
 
-After a restart the screen shows the log-in prompt, and `SHUT` works only after you log in. From another
+After a restart the screen shows the log-in prompt, and `EX` works only after you log in. From another
 node you can see what you type:
 
 ```
@@ -203,7 +203,7 @@ With only the machine's own keyboard, type blind:
 
 1. Press Ctrl+U, then Return, and wait 5 seconds. That clears whatever was typed before.
 2. Type your user name and press Return, then your password and Return. Wait 5 seconds.
-3. Type `shut` and press Return.
+3. Type `ex` and press Return.
 
 Then run `install/install.sh`, and type `dm`.
 
@@ -259,7 +259,7 @@ The entry that is only called IdaiOS is WSL's own and opens a Linux terminal. `d
 from there. IdaiOS takes the whole screen; `dm --window` opens it in a window instead. The
 installer changes no Windows setting: WSL itself puts Ubuntu's programs in the Start menu.
 
-* The text is drawn at double size on a laptop's fine screen. `SCALE` and `FONT` on the DM line
+* The text is drawn at double size on a laptop's fine screen. `SCALE` and `FL` on the DM line
   change that, and it is remembered for each screen size.
 * If a title bar or the taskbar still shows, `IDAIOS_FULLSCREEN=ask dm` in an Ubuntu window tries
   the other way of taking the screen.
@@ -275,7 +275,7 @@ installer changes no Windows setting: WSL itself puts Ubuntu's programs in the S
 
 From the PC you can reach the other nodes at once. WSL has a private network of its own, so give an
 address: `ctnode node_7ffa -at 192.168.1.20`. A cable in the PC, or in an adapter on its USB, works
-without any setting in Windows. `wire` shows if it is used (extension).
+without any setting in Windows. `lcnode` shows if it is used (extension).
 
 The others reach the PC as well, also without any setting in Windows (extension). Windows lets nobody
 in to Ubuntu, so the PC calls each node it knows, over ssh, and they come back through that call. It

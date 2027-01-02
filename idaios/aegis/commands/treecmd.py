@@ -1,4 +1,4 @@
-"""OPD, its QUIT, CLD, SEL and UNSEL: the directory on top of a shell's window.
+"""OPD, its QUIT, and SEL: the directory on top of a shell's window.
 
 A click or a drag there is one of these commands, typed for you.
 """
@@ -51,13 +51,18 @@ def _take_away(sh: Shell) -> int:
 
 @command('OPD', 'OPEN_DIRECTORY', 'show a directory on top of the window, and open those in it')
 def cmd_opd(ctx: Ctx) -> int:
-    p = parse(ctx, {'-OFF': 'flag'}, 'OPD [pathname ...] | -OFF')
+    p = parse(ctx, {'-OFF': 'flag'}, 'OPD [pathname ...] [-OFF]')
     sh = ctx.shell
     if not sh.under_dm:
         raise ShellError('not running under the IdaiOS Display Manager')
-    if p.has('OFF'):
+    if p.has('OFF') and not p.rest:
         return _take_away(sh)
     paths, status = _paths(ctx, p.rest) if p.rest else ([sh.cwd], OK)
+    if p.has('OFF'):
+        for path in paths:
+            _tree(ctx).close_directory(path)
+        sh.tell_tree()
+        return status
     for path in paths:
         if path != names.NET_ROOT and not os.path.isdir(names.inside(path)):
             ctx.err(f'"{ctx.show(path)}" - not a directory')
@@ -80,45 +85,22 @@ def cmd_quit(ctx: Ctx) -> int:
 OPD_COMMANDS['QUIT'] = CommandInfo('QUIT', 'QUIT', cmd_quit)
 
 
-@command('CLD', 'CLOSE_DIRECTORY', 'close directories in the one on top of the window')
-def cmd_cld(ctx: Ctx) -> int:
-    p = parse(ctx, {}, 'CLD pathname ...')
-    tree = _tree(ctx)
-    if not p.rest:
-        raise ShellError('needs a directory name.  QUIT takes the whole directory away')
-    paths, status = _paths(ctx, p.rest)
-    for path in paths:
-        tree.close_directory(path)
-    ctx.shell.tell_tree()
-    return status
-
-
 @command('SEL', 'SELECT_NAME', 'select names in the directory on top of the window')
 def cmd_sel(ctx: Ctx) -> int:
-    p = parse(ctx, {'-ADD': 'flag'}, 'SEL pathname ... [-ADD]')
+    p = parse(ctx, {'-ADD': 'flag', '-OFF': 'flag'}, 'SEL [pathname ...] [-ADD | -OFF]')
     tree = _tree(ctx)
-    if not p.rest:
+    if not p.rest and not p.has('OFF'):
         raise ShellError('needs a name')
     paths, status = _paths(ctx, p.rest)
+    if p.has('OFF'):
+        tree.selected = [s for s in tree.selected if p.rest and s not in paths]
+        ctx.shell.tell_tree()
+        return status
     if not p.has('ADD') and paths:
         tree.selected = []
     for path in paths:
         tree.show(path)
         if path not in tree.selected:
             tree.selected.append(path)
-    ctx.shell.tell_tree()
-    return status
-
-
-@command('UNSEL', 'UNSELECT_NAME', 'let go of names that SEL selected')
-def cmd_unsel(ctx: Ctx) -> int:
-    p = parse(ctx, {}, 'UNSEL [pathname ...]')
-    tree = _tree(ctx)
-    if not p.rest:
-        tree.selected = []
-        ctx.shell.tell_tree()
-        return OK
-    paths, status = _paths(ctx, p.rest)
-    tree.selected = [s for s in tree.selected if s not in paths]
     ctx.shell.tell_tree()
     return status

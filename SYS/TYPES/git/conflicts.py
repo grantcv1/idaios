@@ -1,8 +1,9 @@
-"""In the middle of a rebase: where it is, and the commands that go on with it or give it up.
+"""In the middle of a rebase or a merge: where it is, and the commands that go on with it or
+give it up.
 
-Git has stopped because a commit of yours and what it goes on top of have changed the same
-lines.  A command to go on is offered only once that is sorted out, for Git itself would take
-a file with both sides still in it."""
+Git has stopped because both sides have changed the same lines.  A command to go on is
+offered only once that is sorted out, for Git itself would take a file with both sides still
+in it."""
 
 import os
 import re
@@ -13,14 +14,22 @@ import steps
 from differences import clean, link, plain
 
 # Git would ask an editor for the message, which the commit has already.  A pad has none.
-GO_ON = 'git -c core.editor=true rebase --continue'
+GO_ON = {
+    'rebase': 'git -c core.editor=true rebase --continue',
+    'merge': 'git commit --no-edit',
+}
 BOTH = re.compile(rb'^(<{7}|>{7}) ', re.MULTILINE)
 ONE_SIDE = {'DU', 'UD', 'AU', 'UA', 'DD'}  # as git status has them
 MOST = 10_000_000  # bytes of a file in which both sides are looked for
 
 
-def heading(top):
+def heading(top, what, about):
     """What is going where."""
+    if what == 'merge':
+        into = about.get('branch.head', '')
+        into = 'the commit you are at' if into == '(detached)' else f'<b>{plain(into)}</b>'
+        yield f'<p>A merge is under way. It brings {coming(top)} into {into}.</p>'
+        return
     branch = said(top, 'head-name').removeprefix('refs/heads/')
     branch = '' if branch == 'detached HEAD' else branch
     number, last = (said(top, a) or said(top, b) for a, b in (('msgnum', 'next'), ('end', 'last')))
@@ -48,8 +57,11 @@ def said(top, name):
 
 
 def onto(top):
+    return named(top, said(top, 'onto'))
+
+
+def named(top, commit):
     """A branch that stands there, or else the commit."""
-    commit = said(top, 'onto')
     if not re.fullmatch('[0-9a-f]{40,64}', commit):
         return 'another commit'
     form = ('--format=%(refname:lstrip=2)', '--sort=-refname', f'--points-at={commit}')
@@ -59,30 +71,44 @@ def onto(top):
     return f'<b>{plain(trunk or found[0])}</b>' if found else link(f'commit {commit}', commit[:7])
 
 
-def listed(top, about, found):
+def coming(top):
+    """What is being merged."""
+    return named(top, repo.git(top, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD')[1].strip())
+
+
+def listed(top, what, about, found):
     """What to do next."""
+    if what == 'merge':
+        here, other = 'it is here', coming(top)
+        whose = (('ours', 'it is here'), ('theirs', f'{other} has it'))
+        undo = 'gives it up. All is then as it was before'
+    else:
+        here, other = f'it is in {onto(top)}', 'your commit'
+        # Git's words are the other way round than one thinks: in a rebase, yours are "theirs"
+        whose = (('theirs', 'your commit has it'), ('ours', f'{onto(top)} has it'))
+        undo = 'gives it up. Your branch is then as it was before'
     yield '<h2>Next</h2>'
     yield '<ul>'
-    both, open_ones, base = [], [], onto(top)
+    both, open_ones = [], []
     unsorted = list(unmerged(top))
     for name, sides in unsorted:
         if sides in ONE_SIDE or not is_text(os.path.join(top, name)):
-            open_ones += choose(name, sides, base)
+            open_ones += choose(name, sides, whose)
         elif has_both(os.path.join(top, name)):
             both.append(name)
     if both:
         yield (
             f'<li>Sort out {names(both)}. Between &lt;&lt;&lt;&lt;&lt;&lt;&lt; and '
-            f'======= is how it is in {base}, and from there to '
-            f'&gt;&gt;&gt;&gt;&gt;&gt;&gt; how your commit has it. Leave what is right, without '
+            f'======= is how {here}, and from there to '
+            f'&gt;&gt;&gt;&gt;&gt;&gt;&gt; how {other} has it. Leave what is right, without '
             f'these three lines, and SAVE. The command that goes on is here then.</li>'
         )
     yield from open_ones
     if not both and not open_ones:
         left = unsorted or (about['others'] and set(found.values()) != {'new'})
         add = 'git add -u; ' if left else ''
-        yield steps.step(add + GO_ON, 'goes on with it, with the files as they are now')
-    yield steps.step('git rebase --abort', 'gives it up. Your branch is then as it was before')
+        yield steps.step(add + GO_ON[what], 'goes on with it, with the files as they are now')
+    yield steps.step(f'git {what} --abort', undo)
     yield '</ul>'
 
 
@@ -123,7 +149,7 @@ def has_both(path):
         return bool(BOTH.search(file.read(MOST)))
 
 
-def choose(name, sides, base):
+def choose(name, sides, whose):
     """For a file that Git can't put both sides in."""
     shown, file = plain(name), steps.typed(name)
     if not file:
@@ -133,7 +159,6 @@ def choose(name, sides, base):
             yield steps.step(f'git add {file}', f'keeps {shown}, which one side has deleted')
         yield steps.step(f'git rm {file}', f'deletes {shown}')
     else:
-        # Git's words are the other way round than one thinks: in a rebase, yours are "theirs"
-        for side, whose in (('theirs', 'your commit'), ('ours', base)):
-            does = f'takes {shown} as {whose} has it, for it is not text'
+        for side, has_it in whose:
+            does = f'takes {shown} as {has_it}, for it is not text'
             yield steps.step(f'git checkout --{side} {file}; git add {file}', does)

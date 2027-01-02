@@ -43,4 +43,4 @@ Extensions to Aegis
   works too, but not while a film is playing there. That needs swayidle,
   which install/install.sh --apps adds.
 
-See also: SAVER, BORROW, STATUS, SHUT
+See also: SAVER, BORROW, STATUS, EX

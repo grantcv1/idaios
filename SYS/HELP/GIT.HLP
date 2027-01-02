@@ -137,9 +137,26 @@ puts yours on top of them. It is there once you have committed your changes.
   master, or the branch that the server calls its own, since others work
   from those. It can't keep you from typing it.
 
-  While a merge is under way, or files are in conflict without a rebase, there
-  are no commands, and git status says how to go on. Then, and during a
-  rebase, the names of the branches lead nowhere.
+To merge
+On main, Next has a merge for each branch that is on top of it, which a branch
+is after its rebase.
+
+  git merge --ff-only carry      brings the commits of carry into main. There
+                                 is never a conflict, and no commit for the
+                                 merge itself.
+
+  After that Next has the push. On GitHub it also closes the pull request of
+  the branch as merged, if its last commits were there. Branches that are only
+  on the server are offered too. When nobody needs the branch any more:
+    git branch -d carry
+  You can type a merge of any other branch yourself. If it stops at a
+  conflict, or git pull does, the page helps as it does in a rebase: the
+  command that goes on is git commit --no-edit, and git merge --abort gives it
+  up.
+
+  During a rebase or a merge, the names of the branches lead nowhere. When Git
+  is in the middle of something else, there are no commands, and git status
+  says how to go on.
 
 The page only looks
   Nothing is written, committed or fetched. Programs that the settings of a
@@ -148,6 +165,11 @@ The page only looks
   be called changed when they are not. In a submodule, only another commit
   counts as a change. With the commands that you run yourself it is another
   matter: Git then goes by all the settings, and runs the hooks.
+
+Files to leave out
+  The first SAVE of a file leaves the old one beside it, with .bak after its
+  name. To have Git take no notice of those, type this in the repository once:
+    args "*.bak" >>.gitignore
 
 When you see something else
   A repository with its own index.html or index.md shows that page. A type

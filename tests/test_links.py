@@ -83,7 +83,7 @@ def test_links_from_before_0_87_move_out_of_the_home_at_login(start, tmp_path):
     assert '~/links has moved to ~/user_data.' in d.dm.dm_output
 
 
-@pytest.mark.parametrize('how', ['links', 'links -menu', 'link x https://idaios.org'])
+@pytest.mark.parametrize('how', ['links', 'links -menu', 'link x'])
 def test_links_that_come_later_from_an_older_node_join_the_others(start, tmp_path, how):
     d = start()
     now = tmp_path / 'user_data/links'
@@ -272,21 +272,18 @@ def test_names():
     assert name_for('https://x.y/') == 'x.y'
 
 
-def test_link_with_an_address(start, site, tmp_path):  # noqa: F811
+def test_crl_makes_the_link_to_an_address(start, site, tmp_path):  # noqa: F811
     d = start()
     links = tmp_path / 'user_data/links'
     d.type(f'link two {site.at}/two.html\n')  # Linux has a LINK too
-    assert d.wait(lambda: any(f'xdmc link two {site.at}' in s for s in d.dm.transcript.lines))
+    assert d.wait(lambda: any('CRL links to an address' in s for s in d.dm.transcript.lines))
+    d.cmd(f'link two {site.at}/two.html')
+    assert 'crl ~/user_data/links/name address' in d.dm.dm_output
     assert not (links / 'two').is_symlink()
-    d.type(f'xdmc link two {site.at}/two.html\n')
+    links.mkdir(parents=True, exist_ok=True)
+    d.type(f'crl ~/user_data/links/two {site.at}/two.html\n')
     assert d.wait((links / 'two').is_symlink)
     assert os.readlink(links / 'two') == f'{site.at}/two.html'
-    d.cmd('link my site www.example.com/a')
-    assert os.readlink(links / 'my site') == 'https://www.example.com/a'
-    d.cmd('link https://example.com/news/')
-    assert d.dm.dm_input == 'news'
-    d.type('\n')
-    assert os.readlink(links / 'news') == 'https://example.com/news/'
     first = d.dm.cur
     d.type('xdmc links\n')
     win = shown(d)

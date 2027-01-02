@@ -4,18 +4,23 @@ List the nodes that answer on the network.
 
   LCNODE [-ME] [-BRIEF [-ID]] [-COUNT]
 
-For each node: its ID, when it was started, the time there, and its
-entry directory. Running Docker containers come after, then nodes in the
-catalogue that did not answer, then IdaiOS nodes that are on the local
-network but have not been added yet.
+For each node: its ID, when it was started, the time there, its entry
+directory, and how it is reached [ext]. Running Docker containers come
+after, then nodes in the catalogue that did not answer, then IdaiOS nodes
+that are on the local network but have not been added yet.
 
 Options
-  -ME       Only this node: its ID, and its network code and address [ext].
+  -ME       Only this node: its ID, and its network code and addresses [ext].
   -BRIEF    Entry directories only; with -ID, the IDs too.
   -COUNT    Only how many answered.
 
-Extensions to Aegis
-  Containers, nodes that did not answer, nodes not added yet, and the network
-  code and address that -ME shows.
+[ext] Under "Reached by" is cable for a node that answered on the cable just
+now, and "Wi-Fi or router" for the others (HELP NETWORK). A node that runs
+inside Windows calls the others itself, and there it is the way that the call
+came.
 
-See also: NETMAP, NETWORK, CTNODE, LD
+Extensions to Aegis
+  The way a node is reached, containers, nodes that did not answer, nodes
+  not added yet, and the network code and address that -ME shows.
+
+See also: NETMAP, NETWORK, BLDT, CTNODE, LD

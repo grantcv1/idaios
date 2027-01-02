@@ -8,7 +8,7 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 
 | Command | What it does |
 |---|---|
-| ASIDE | Goes to the Linux desktop, or on a PC to Windows. DESKTOP is its other name. |
+| ASIDE | Goes to the Linux desktop, or on a PC to Windows. |
 | ASK | Asks a language model a question, or holds a conversation. The model is Claude, or one on your own node. At the `$` prompt, a line that ends in `?` and is no command goes to ASK by itself. |
 | BACKUP | Backs up your home every night, to another node or disk |
 | BLUETOOTH | Connects a Bluetooth device, picked from a list |
@@ -18,23 +18,20 @@ This appendix lists everything in IdaiOS that isn't from Aegis, as the 1987 manu
 | CASEMODE | Has wildcards and the search for commands ignore case |
 | CLOCK | Shows a clock |
 | COMPRESS, UNCOMPRESS | Make a zip or tar file, and unpack one. The names are from the Unix environment of Domain/OS. |
-| FONT | Picks the font for all text |
 | KEYCARD | Shows the key card to stay, or sets which keys bring it up and whether the numeric keypad is on it |
 | LINKS, LINK | A window or a menu with the links you use most, action links among them, and making one |
 | NETMAP | Draws a map of the nodes and their containers |
-| OPD, CLD, SEL, UNSEL | Show a directory at the top of a shell's window, open and close directories in it, and select names. The mouse types them. |
+| OPD, SEL | Show a directory at the top of a shell's window, open and close directories in it, and select names. The mouse types them. |
 | PAPER | Puts documents and web pages on white paper, or on the color of the pad |
 | SAVER | Starts the screen saver, a moving line, or sets when it starts and whether it takes your password to end it |
 | SCALE | Makes the text larger or smaller |
 | STATUS | Controls the pictures at the lower right |
 | SYHDIR | Makes your homes on two nodes the same |
 | TUTORIAL | Opens six lessons for newcomers, beside a shell to practice in |
-| VERSION | Shows the version. The program `idaios-update` changes it. |
 | WIFI | Joins a Wi-Fi network, picked from a list |
-| WIN | Starts a Windows program, or copies files to Windows, where IdaiOS runs inside Windows |
-| WIRE | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
+| WIN | Starts a Windows program, where IdaiOS runs inside Windows |
 
-XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK and FORWARD, which go to the web page before and after; TOW, which goes to the transcript, and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is, and so are names that lead into a zip or tar file, such as `parts.zip/readme`, and names of the older versions of a file, such as `todo.txt/-1` and `todo.txt/yesterday`. Types with a script, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files, and a program for each.
+XI is Aegis's, but its PNG files, pasting them in other programs, and copying a part of the screen between two points are ours. Some smaller DM commands are ours too: GRAPHICS, behind CTRL/E, which leaves the transcript alone; ZOOM and TURN, for pictures and PDF files; BACK and FORWARD, which go to the web page before and after; and RECALL, which is behind CTRL/up arrow, CTRL/down arrow, SHIFT/F8 and CTRL/G. The program `idaios-mcp`, which lets other programs use your nodes, is ours, and so is DM, which starts the Display Manager, with its options. Addresses that begin with `file:` are taken wherever a pathname is, and so are names that lead into a zip or tar file, such as `parts.zip/readme`, and names of the older versions of a file, such as `todo.txt/-1` and `todo.txt/yesterday`. Types with a script, in `/SYS/TYPES` and `~/user_data/types`, and the file `index.type` are ours. Aegis had types only for files, and a program for each.
 
 ## Commands That Work Differently
 
@@ -42,7 +39,9 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 
 | Command | In IdaiOS | In Aegis |
 |---|---|---|
-| SHUT | Returns to Linux. -POWEROFF turns the node off. | Shut the node down |
+| EX | Goes to the Linux prompt. -F leaves even if a program runs. | Went to the Boot Shell |
+| SHUT | Turns the node off, after asking | Left the node on, at a prompt of its boot PROM |
+| FL | One of two fonts, for the whole screen, and remembered. AUTO. | Loaded any font file, for the pads opened after it |
 | CPT -R | Copies over the target and leaves its other files alone | Deleted the target first. -MS did what -R does here. |
 | CPT -DU | Copies only files that are newer | Not in CPT. In CPF, -DU meant something else. |
 | CRTY, INTY, LTY, DLTY, OBTY | For types of directories and files, each with a script and an icon. -FILES for CRTY. OBTY keeps what it sets in `index.type`. `notes`, `git`, `deleted` and `table` come with IdaiOS, and DLTY turns them off. | For types of files, each with a program. The type was part of the file |
@@ -59,9 +58,9 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 | Command | What we added |
 |---|---|
 | CV | Shows directories, zip and tar files, pictures, SVG drawings and PDF files, Markdown, AsciiDoc and HTML files formatted, web pages, and the index page of a directory or the page of its type, and the pages of files that are of a type |
+| BLDT | The program `idaios-update`, which moves to another version |
 | CHHDIR | Changes a link in `/user`, on every node |
 | CHPAT | -I, and -OUT = to change a file in place |
-| CRD | -TYPE |
 | CP | A shell when no program is named; options after the name; CP CRP, CP NETMAP and CP DSPST |
 | CPSCR | PNG files, with the name IdaiOS at the bottom; a name with the node and the time; -R; its keys; pasting the picture in other programs |
 | CRL | A web address, which the link then leads to |
@@ -77,7 +76,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 | EXPORT | *name*`=`*value*; names keep their case |
 | HELP | Linux manual pages, man in the help window, your own pages, TOPICS, EXTENSIONS, -SEARCH, one window for all pages |
 | ICON | -R, which reads the icons again |
-| LCNODE | Containers, silent nodes, nodes not added yet; the code and address in -ME |
+| LCNODE | Cable or Wi-Fi, containers, silent nodes, nodes not added yet; the code and address in -ME |
 | DLF, DLT, DLL | Keeping what they delete for 30 days, for RBAK; -NKEEP |
 | CPF, MVF, CHN | Taking the type along that OBTY has set, in `index.type` |
 | CPF, CPT, MVF, CPL, CRL | Keeping what -R replaces for 30 days, for RBAK; -NKEEP |
@@ -93,7 +92,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 | SCRTO | Half an hour where Aegis had 15 minutes; the setting is remembered; the key that lights the screen does nothing else; your password; works with a borrowed screen |
 | SEND_ALARM | Works without an alarm server; the sender and the time; longer text; -USER and -ME reach every screen of that user |
 | SET | The prompt `OPD>` while OPD shows a directory |
-| SIGP | -PAUSE and -C; process numbers |
+| SIGP | Process numbers |
 | STCODE | -LINUX |
 | TZ | Changes one shell and not the node |
 | UCTNODE | Takes the node out on every node |

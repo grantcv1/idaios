@@ -1,0 +1,35 @@
+BLDT (BUILD_TIME)                                           IdaiOS help
+
+Show which version of IdaiOS a node has, and when it was made.
+
+  BLDT [//node | -N node ... | -A]
+
+Without a name it is about this node. The Display Manager also shows the
+version on the DM line when it starts.
+
+Options
+  -N node ...  These nodes. An ID such as 9e00 will do.
+  -A           All the nodes that you know.
+
+To change versions, at a Linux prompt or in a shell pad:
+
+  idaios-update           the latest fixes to the version you have
+  idaios-update latest    the newest finished version
+  idaios-update 0.30      that version, also one that is still to be tried out
+  idaios-update -list     the versions there are
+
+It says which version it is now, such as 0.102.0. Then EX and type dm:
+the version on the screen doesn't change until you do.
+
+Sometimes it says that the installer has changed, and shows the command to
+run it. Do that on the same node. It says so each time until you have.
+
+Example
+  $ bldt -a
+
+Extensions to Aegis
+  idaios-update. The time is that of the last change to IdaiOS's files, since
+  nothing of it is compiled. A node with a version before 0.102 doesn't tell
+  its time.
+
+See also: DM, EX, LCNODE

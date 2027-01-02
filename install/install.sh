@@ -6,7 +6,7 @@
 #     cd ~/idaios && ./install/install.sh --headless # a node with no screen
 #
 # A screen install makes the first console log its owner in automatically and
-# start IdaiOS (the `dm` command).  SHUT inside IdaiOS returns to that Linux
+# start IdaiOS (the `dm` command).  EX inside IdaiOS returns to that Linux
 # shell; type `dm` to go back.  A headless install sets up the Aegis shell
 # (`aegis`), the node's identity and the Domain network only.
 #
@@ -391,7 +391,7 @@ if [ $NETWORK = 1 ]; then
     NETWORK_NOTE="$CODE
 This node now has an ssh server, so $OWNER can log in to it over the network.
 To add another node, type CTNODE node_<its id> in an Aegis shell on either one.
-With a cable to a switch it is $WIRE there, also without a router: HELP WIRE."
+With a cable to a switch it is $WIRE there, also without a router: HELP NETWORK."
     if [ $WSL = 1 ] && [ "$(wslinfo --networking-mode 2>/dev/null)" != mirrored ]; then
         NETWORK_NOTE="$CODE
 From here you can reach the other nodes: CTNODE node_<its id> -AT <its address>.
@@ -500,7 +500,7 @@ CONF
     remove_profile_hook
     cat >> "$PROFILE" <<'HOOK'
 # >>> IdaiOS >>>
-# Start IdaiOS on the first console.  SHUT in IdaiOS comes back here; type dm to return.
+# Start IdaiOS on the first console.  EX in IdaiOS comes back here; type dm to return.
 # A desktop login reads this file too, and can be on tty1 as well: leave that alone.
 case "${XDG_SESSION_TYPE:-tty}" in tty)
     if [ "$(tty)" = "/dev/tty1" ] && [ -z "${IDAIOS_STARTED:-}" ] && [ -z "${SSH_CONNECTION:-}" ]; then

@@ -32,9 +32,8 @@ def dm(tmp_path, monkeypatch):
     pygame.quit()
 
 
-@pytest.mark.parametrize('name', ['aside', 'desktop'])
-def test_aside_command(dm, name):
-    dm.execute(name)
+def test_aside_command(dm):
+    dm.execute('aside')
     assert dm.exit_action == 'desktop'
 
 

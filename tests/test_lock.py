@@ -82,7 +82,7 @@ def test_the_password_brings_everything_back(d):
 
 def test_a_question_on_the_dm_line_is_asked_again(d):
     dm = d.dm
-    d.cmd('shut -poweroff')
+    d.cmd('shut')
     d.type('y')
     prompt = dm.dm_prompt
     assert dm.asking

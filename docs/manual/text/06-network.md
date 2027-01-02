@@ -62,16 +62,16 @@ LCNODE, short for LIST_CONNECTED_NODES, asks every node to answer: i{LCNODE comm
 
 ```
 $ «lcnode»
- Node ID  Started           Time there        Entry directory   Machine
+ Node ID  Started           Time there        Entry directory   Reached by
 
-    7FFA  2026/12/27 07:55  2026/12/27 07:58  //node_7ffa         (this node)
-    32D8  2026/12/27 07:55  2026/12/27 07:58  //node_32d8
-     4E0  2026/12/27 07:55  2026/12/27 07:58  //node_4e0
+    7FFA  2026/12/27 07:55  2026/12/27 07:58  //node_7ffa
+    32D8  2026/12/27 07:55  2026/12/27 07:58  //node_32d8         cable
+     4E0  2026/12/27 07:55  2026/12/27 07:58  //node_4e0          Wi-Fi or router
 
 3 nodes responded.
 ```
 
-After the nodes come the containers that are running on them, the nodes in the catalog that didn't answer, and any IdaiOS nodes on the local network that you haven't added yet. x{}
+The last column, `Reached by` x{}, is about cables, which a section below explains. What kind of machine each node is stands at the end of its line. After the nodes come the containers that are running on them, the nodes in the catalog that didn't answer, and any IdaiOS nodes on the local network that you haven't added yet. x{}
 
 ### Drawing a Map {.ext}
 
@@ -95,20 +95,11 @@ Command: «cp netmap»
 
 ## Joining Nodes by Cable {.ext}
 
-Wi-Fi is enough for the network, but a cable is faster and doesn't fade. All it takes is a **switch**, a small box with a row of sockets, and a cable from each node to it. x{} i{cable} i{switch, for cables} i{WIRE command}
+Wi-Fi is enough for the network, but a cable is faster and doesn't fade. All it takes is a **switch**, a small box with a row of sockets, and a cable from each node to it. x{} i{cable} i{switch, for cables}
 
 Plug them in, in any order. There is nothing to set up, and you don't need a router. To add a node, plug it in as well. When all the sockets are taken, connect a second switch to the first.
 
-WIRE shows who is there:
-
-```
-$ «wire»
-This node is //node_7ffa, 169.254.127.250 on the cable (eth0, 1000 Mb/s).
-
-  Node              Reached by          Time  On the cable it is
-  //node_32d8       cable             0.4 ms  169.254.50.216
-  //node_4e0        Wi-Fi or router           169.254.4.224
-```
+LCNODE shows who is there. x{} Under `Reached by` it says `cable` for a node that answered on the cable, and `Wi-Fi or router` for the others. LCNODE -ME shows your own node's address on the cable. i{LCNODE command}
 
 Nodes that are both on the cable use it. For the others, and for the internet, there is still Wi-Fi. When you pull the cable out to take a node with you, the next command goes by Wi-Fi. A copy that is under way at that moment stops with an error, so let it finish first.
 
@@ -118,7 +109,7 @@ When a node leaves the cable, because it was unplugged or switched off, the DM o
 //node_32d8 has left the cable.
 ```
 
-The message takes about a quarter of a minute to come, and goes by itself. If the cable that came out is your own node's, it says `This node is off the cable.` If you would rather not be told, type `wire -msg off`.
+The message takes about a quarter of a minute to come, and goes by itself. If the cable that came out is your own node's, it says `This node is off the cable.`
 
 > **NOTE:** If a node was installed with a version before 0.35, run the installer on it once more, as Appendix A explains. That gives it an address on the cable.
 
@@ -406,14 +397,13 @@ Command: «xi»
 
 If you mark something first, XI copies only that, as the smallest rectangle around it. The cursor isn't in the picture, and neither are other windows in front. It goes to the paste buffer for other programs x{}, and `xi -f ~/desk` puts it in a PNG file x{} instead.
 
-To put a picture of another node's screen on a web page, go to a node with a browser. On a PC with Windows, WIN -COPY x{} takes the newest picture from `screens`, puts it in the folder IdaiOS among your Pictures in Windows, and shows it there: i{Windows PC as a node!pictures for}
+To put a picture of another node's screen on a web page, go to a node with a browser. On a PC with Windows, the disk of Windows is `/windows` x{}, and CPF copies the picture there. Put your name in Windows in place of `tom`: i{Windows PC as a node!pictures for}
 
 ```
-$ «win -copy»
-C:\Users\tom\Pictures\IdaiOS\screen_7ffa_20261229_081500.png
+$ «cpf ~/user_data/screens/desk.png /windows/Users/tom/Pictures/=»
 ```
 
-Pick that file on the page, or drag it there.
+Then pick that file on the page.
 
 ## Backing Up Your Home
 
@@ -595,7 +585,7 @@ The idea is Aegis's: one tree of names under `//`, cataloged nodes, and CRP. The
 
 * Docker containers as nodes.
 * NETMAP. The 1987 command reference has no command that draws a map.
-* WIRE, the choice between cable and Wi-Fi, and the messages about who leaves the cable. An Apollo had one network, a ring of cable from node to node. When it broke, the node behind the break told the others.
+* `Reached by` in LCNODE, the choice between cable and Wi-Fi, and the messages about who leaves the cable. An Apollo had one network, a ring of cable from node to node. When it broke, the node behind the break told the others.
 * Reaching a node inside Windows through a call that it makes.
 * Going on with your work while the DM waits for a node, the messages about it at the `$`, and the home on this node in place of one that can't be reached. Waiting only once for a node that is off, the message when it is back, and telling it what it missed.
 * The network code, the password, -AT and -LOGIN in CTNODE, and telling the other nodes. In Aegis you gave a name and a node ID, and the nodes on a ring trusted each other.

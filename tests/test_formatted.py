@@ -501,7 +501,7 @@ def test_black_and_white_and_small_letters(start, tmp_path):
     (tmp_path / 'notes.md').write_text(NOTES + '\n`code` ***both*** ~~gone~~ é ☃ \U0001f600\n')
     d.cmd('cv ~/notes.md')
     win = reading(d)
-    for line in ('mono', 'font 6x10', 'inv'):
+    for line in ('mono', 'fl 6x10', 'inv'):
         d.cmd(line)
         d.dm.draw()
     r = win.rect

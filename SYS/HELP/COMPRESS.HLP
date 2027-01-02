@@ -35,7 +35,8 @@ and replaces it with one that ends in .Z. At the $ you get this command, and
 that one by its full name, /usr/bin/compress.
 
 Extensions to Aegis
-  All of it. Aegis had nothing like it. The name is from the Unix environment
-  of Domain/OS, where COMPRESS worked as Ubuntu's does.
+  All of it. Aegis's ARCF kept text files together in one file, uncompressed,
+  in a format of its own, and is not here. The name COMPRESS is from the Unix
+  environment of Domain/OS, where COMPRESS worked as Ubuntu's does.
 
 See also: UNCOMPRESS, ARCHIVES, WBAK

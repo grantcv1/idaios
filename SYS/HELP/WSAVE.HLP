@@ -7,7 +7,7 @@ Keep the windows you have now, and have them back when you log in.
 
 At your next log-in they open again, in the same places. Type it on the DM
 line (CMD, F1), or in a shell as XDMC WSAVE. To save and leave at
-once: wsave; shut
+once: wsave; ex
 
 With a pathname, such as wsave ~/desks/writing, the windows are kept in that
 file, and your next log-in stays as it was. CMDF ~/desks/writing opens them,
@@ -73,4 +73,4 @@ Extensions to Aegis
   nothing in the manuals remembers them. The windows you always wanted went
   into startup_dm, by hand.
 
-See also: DM_WINDOWS, DM_COMMANDS, LO, SHUT
+See also: DM_WINDOWS, DM_COMMANDS, LO, EX

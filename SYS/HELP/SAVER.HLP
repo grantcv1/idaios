@@ -42,7 +42,7 @@ What it doesn't protect
       still there underneath; lock it too, with the Windows key and L
     - takes the disk or the memory card out. It isn't encrypted by this
   Restarting the node closes your programs, and it asks for your password
-  again. After SHUT, Linux is open to anybody.
+  again. After EX, Linux is open to anybody.
 
 Examples
   Command: saver

@@ -6,7 +6,7 @@
 #   idaios-update 0.30      that version
 #   idaios-update -list     the versions there are
 #
-# Then SHUT and type dm to restart it.  idaios-update is a copy of
+# Then EX and type dm to restart it.  idaios-update is a copy of
 # install/update.sh that install.sh puts in /usr/local/bin, so that it is still
 # there after going back to a version from before it existed.
 #
@@ -121,7 +121,7 @@ main() {
     if [ -x "$DN_HOME/.venv/bin/pip" ]; then
         "$DN_HOME/.venv/bin/pip" install -q --no-deps -e "$DN_HOME"
     fi
-    echo "This is IdaiOS $(full).  In IdaiOS, SHUT and then type dm to restart."
+    echo "This is IdaiOS $(full).  In IdaiOS, EX and then type dm to restart."
     echo "It is in $DN_HOME."
     if installer_due; then
         echo "The installer has changed since it last ran on this node.  Run it once, with"

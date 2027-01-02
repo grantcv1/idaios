@@ -68,7 +68,7 @@ LIGHT = frozenset('0123456789.+-*/=') | {'sign'}
 #: DM commands that are a key here, and those about a cursor in text, which do nothing.
 AS_KEYS = {'EN': '=', 'EE': 'back', 'ED': 'back'}
 NOTHING_TO_DO = frozenset(
-    'AU AD AL AR TL TR TT TB PT PB PP PV PH TH THL COMPLETE ECHO TOW TI EI RO DR'.split()
+    'AU AD AL AR TL TR TT TB PT PB PP PV PH TH THL COMPLETE ECHO TI EI RO DR'.split()
 )
 MOST_UNDONE = 100
 LONGEST_SUM = 1000  # characters that PASTE takes

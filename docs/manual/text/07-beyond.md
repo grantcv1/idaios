@@ -75,13 +75,13 @@ A model that fits on a small node knows less than Claude and is wrong more often
 
 ## Going to the Linux Desktop {.ext}
 
-If the node also has a Linux desktop, one command puts IdaiOS aside and takes you there: x{} i{ASIDE command} i{DESKTOP command}
+If the node also has a Linux desktop, one command puts IdaiOS aside and takes you there: x{} i{ASIDE command}
 
 ```
 Command: «aside»
 ```
 
-IdaiOS closes, and the desktop's log-in screen comes up. To come back, open the IdaiOS icon among the desktop's programs. Only one of the two runs at a time. When you turn the node on, it always starts in IdaiOS. The command's first name, `desktop`, works too.
+IdaiOS closes, and the desktop's log-in screen comes up. To come back, open the IdaiOS icon among the desktop's programs. Only one of the two runs at a time. When you turn the node on, it always starts in IdaiOS.
 
 ## Joining a Wi-Fi Network {.ext}
 

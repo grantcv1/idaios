@@ -225,7 +225,6 @@ def load_commands() -> None:
         text,
         treecmd,
         types,
-        wired,
         wireless,
     )
 
@@ -824,9 +823,11 @@ class Shell:
             return not path or dmnames.is_linux(path)
         return (
             self.under_dm
-            and argv[0].lower() == 'link'
             and dmnames.is_linux(path)
-            and dmnames.linux_link_refuses(argv[1:])
+            and (
+                (argv[0].lower() == 'link' and dmnames.linux_link_refuses(argv[1:]))
+                or (argv[0].lower() == 'ex' and dmnames.linux_ex_refuses(argv[1:]))
+            )
         )
 
     def start_windows_program(self, argv: list[Arg]) -> bool:

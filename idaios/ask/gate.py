@@ -24,6 +24,7 @@ from ..aegis.shell import Arg, Shell, lookup_command
 LOOKS = {
     'ACL',
     'ARGS',
+    'BLDT',
     'CATF',
     'CMF',
     'CMT',
@@ -53,7 +54,6 @@ LOOKS = {
     'SRF',
     'STCODE',
     'TLC',
-    'VERSION',
 }
 #: These only look when they are given nothing.
 LOOKS_ALONE = {'CASEMODE', 'CSR', 'ND', 'SCRTO', 'TZ', 'UMASK', 'WD'}

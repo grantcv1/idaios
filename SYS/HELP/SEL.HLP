@@ -2,7 +2,7 @@ SEL (SELECT_NAME)                                       Aegis extension
 
 Select names in the tree at the top of the shell's window.
 
-  SEL pathname ... [-ADD]
+  SEL [pathname ...] [-ADD | -OFF]
 
 The names are shown reversed, for the next command to use: DLF, for one,
 with no name after it takes them (HELP OPD). A directory that is closed is
@@ -10,12 +10,15 @@ opened if it has one of the names. A click on a name types this command.
 
 Options
   -ADD     Keep the names selected before. Otherwise they are let go.
+  -OFF     Let go of these names. With no name, none stays selected. A
+           click below the names in the tree types that.
 
 Examples
   OPD> sel notes todo
   OPD> sel keypad/?*.txt -add
+  OPD> sel keypad/parts.txt -off
 
 Extensions to Aegis
   All of it. HELP OPD tells where the tree comes from.
 
-See also: UNSEL, OPD, CLD, PATTERNS
+See also: OPD, PATTERNS

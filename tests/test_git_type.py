@@ -743,14 +743,9 @@ def test_a_file_that_can_not_have_both_sides_is_chosen(repo, tmp_path):
     assert not (repo / 'new').exists() and 'In mine' in git(repo, 'log', '-1')
 
 
-def test_what_is_no_rebase_gets_no_commands(repo, tmp_path):
+def test_the_middle_of_a_patch_gets_no_commands(repo, tmp_path):
     in_conflict(repo, a=('three\n', 'four\n'))
     git(repo, 'rebase', '--abort')
-    with pytest.raises(subprocess.CalledProcessError):
-        git(repo, 'merge', 'main')
-    assert offered(repo, tmp_path, new=True) == switches(repo, tmp_path) == {}
-    assert 'A merge is under way' in (tmp_path / 'index.html').read_text()
-    git(repo, 'merge', '--abort')
     patch = git(repo, 'format-patch', '--stdout', '-1', 'mine')
     (tmp_path / 'patch').write_text(patch)
     git(repo, 'switch', '-q', 'main')
@@ -758,6 +753,64 @@ def test_what_is_no_rebase_gets_no_commands(repo, tmp_path):
         git(repo, 'am', tmp_path / 'patch')
     assert offered(repo, tmp_path, new=True) == {}
     assert 'A git am is under way' in (tmp_path / 'index.html').read_text()
+
+
+def merges(repo, where):
+    return [c for c in offered(repo, where) if c.startswith('git merge')]
+
+
+def test_a_branch_on_top_of_main_can_be_merged(repo, hub, tmp_path):
+    commit(repo, 'b')
+    commit(repo, 'c')
+    assert merges(repo, tmp_path) == []  # from main only
+    git(hub, 'switch', '-q', '-c', 'theirs')
+    commit(hub, 'd')
+    git(hub, 'push', '-q', 'origin', 'theirs', 'theirs:mine')
+    git(repo, 'fetch', '-q')
+    git(repo, 'branch', 'old', 'main~')
+    git(repo, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+    git(repo, 'switch', '-q', 'main')
+    steps = offered(repo, tmp_path)
+    command = 'git merge --ff-only mine'
+    assert steps[command] == 'brings 2 commits of mine into main'
+    assert set(merges(repo, tmp_path)) == {command, 'git merge --ff-only origin/theirs'}
+    (repo / 'a').write_text('more\n')
+    assert merges(repo, tmp_path) == []
+    git(repo, 'checkout', '-q', 'a')
+    done(repo, command)
+    # the other one has to be rebased now
+    assert list(server_steps(repo, tmp_path)) == ['git push origin main']
+    git(repo, 'reset', '-q', '--hard', 'HEAD~2')
+    git(hub, 'switch', '-q', 'main')
+    commit(hub, 'e')
+    git(hub, 'push', '-q')
+    git(repo, 'fetch', '-q')
+    assert list(server_steps(repo, tmp_path)) == ['git pull --ff-only']
+
+
+def test_a_merge_with_a_conflict_goes_on_too(repo, tmp_path):
+    in_conflict(repo, a=('three\n', 'four\n'), new=('\0main', '\0mine'))
+    git(repo, 'rebase', '--abort')
+    with pytest.raises(subprocess.CalledProcessError):
+        git(repo, 'merge', 'main')
+    steps = offered(repo, tmp_path, new=True)
+    (ours, theirs, give_up) = steps
+    assert ours == 'git checkout --ours new; git add new' and 'as it is here' in steps[ours]
+    assert theirs.startswith('git checkout --theirs')
+    assert 'as <b>main</b> has it' in page_text(tmp_path)
+    assert give_up == 'git merge --abort' and switches(repo, tmp_path) == {}
+    assert 'It brings <b>main</b> into <b>mine</b>.' in page_text(tmp_path)
+    (repo / 'a').write_text('both\n')
+    done(repo, theirs)
+    command = next(iter(offered(repo, tmp_path)))
+    assert command == 'git add -u; git commit --no-edit'
+    done(repo, command)
+    assert len(git(repo, 'log', '-1', '--format=%p').split()) == 2
+    assert (repo / 'new').read_text() == '\0main' and offered(repo, tmp_path) == {}
+
+
+def page_text(where):
+    return (where / 'index.html').read_text()
 
 
 def test_the_way_through_a_rebase_from_the_page(start, repo):

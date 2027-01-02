@@ -137,6 +137,13 @@ class ShellSession:
         """Ctrl+Q: quit the running command (the terminal's interrupt character)."""
         self._write(bytes([termios.tcgetattr(self.master)[6][termios.VINTR][0]]))
 
+    def send_signal(self, number: int) -> None:
+        """Send a signal to the program in front, or to the shell if there is none."""
+        try:
+            os.killpg(os.tcgetpgrp(self.master), number)
+        except ProcessLookupError:
+            pass  # it has just ended
+
     def eof(self) -> None:
         """Ctrl+Z (EEF): end of file for whatever is reading the pad."""
         self._write(bytes([termios.tcgetattr(self.master)[6][termios.VEOF][0]]))
@@ -289,6 +296,7 @@ class ShellSession:
         if self.alive:
             try:
                 os.killpg(self.proc.pid, signal.SIGHUP)
+                os.killpg(self.proc.pid, signal.SIGCONT)  # DS may have stopped it
             except OSError:
                 pass
             try:

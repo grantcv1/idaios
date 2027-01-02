@@ -1,21 +1,26 @@
 SHUT                                                        IdaiOS help
 
-Leave IdaiOS for the Linux console.
+Turn the node off.
 
-  SHUT [-F] [-POWEROFF]
+  SHUT [-F]
 
-A DM command: type it on the DM line (press CMD, F1). SHUT closes every
-pad and returns you to the Linux shell IdaiOS was started from; type dm
-to come back. -F skips the check for
-programs still running. -POWEROFF [ext] also turns the node off, after
-asking; that is never the default.
+A DM command: type it on the DM line (press CMD, F1). SHUT closes every pad,
+shuts Linux down and turns the node off, after asking. Use it before you
+unplug a node.
 
-Examples
-  Command: shut
-      Back to the Linux shell. The node stays on.
-  Command: shut -poweroff
-      Turns the node off.
+It refuses while a program is running or a pad isn't saved.
+
+  -F   Don't refuse. Changes that you haven't saved are lost. It still asks.
+
+To leave IdaiOS and have the node stay on, type EX.
+
+On a PC where IdaiOS runs in Windows, only the Linux there is shut down, with
+every shell in it. The PC stays on.
 
 Extensions to Aegis
-  -POWEROFF, and coming back to a Linux shell.
-  In Aegis SHUT was a DM command that shut the whole node down.
+  Asking first, and turning the node off. In Aegis, SHUT left you at the
+  prompt of a small program in the node's boot PROM, the Mnemonic Debugger,
+  and EX AEGIS there started the system again. There is no such prompt below
+  Linux. Until version 0.102, SHUT did what EX does now.
+
+See also: EX, LO, DM

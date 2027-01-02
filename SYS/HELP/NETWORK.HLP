@@ -22,9 +22,9 @@ node to all the rest.
 
 Using it
   LD //                      the nodes, and Docker containers on them
-  LCNODE                     which nodes answer, and new ones it can see
+  LCNODE                     which nodes answer, and new ones it can see;
+                             [ext] which of them by cable
   NETMAP                     [ext] a map of the nodes and containers
-  WIRE                       [ext] which nodes are reached by cable
   CRP -ON 9e00               a shell on that node, in this pad
   CRP -ME //docker_5dc4      [ext] a shell in a container, wherever it runs
   WD //node_9e00/etc         work in a directory there
@@ -70,15 +70,45 @@ How it works
   anyone who can use your account on one node can use it on them all;
   UCTNODE takes a lost machine out.
 
-  [ext] A cable goes before Wi-Fi. Nodes on one switch need no router and
-  no setting up, and go back to Wi-Fi when the cable is pulled: HELP WIRE.
-  When a node leaves the cable, the DM of the others says so.
-
   [ext] Windows lets nobody in to a node that runs inside it. So a PC calls
   each node it knows, and they come back to it through that call. It takes
   up to a minute after IdaiOS opens on the PC, and ends when the PC sleeps
   or IdaiOS closes there. Both ends need IdaiOS 0.37. To turn it off, on
   the PC:  sudo systemctl disable --now idaios-doors
+
+By cable [ext]
+  A network switch joins nodes by cable, with or without a router. Plug them
+  into it, in any port, and that is all. A node on the cable is reached that
+  way, and Wi-Fi is there for the rest, and for the internet.
+
+  Plug the cable in, and what you do next goes by cable, after at most half a
+  minute. LCNODE has it noticed at once. Files on a node where a shell or
+  program of yours is at work stay on Wi-Fi until it is done.
+
+  Pull the cable out, and the next command goes by Wi-Fi. That can take some
+  seconds if it was pulled at the other end. A copy that is under way stops
+  with an error, and a shell that CRP opened ends after a while. Do it again.
+
+  When a node leaves the cable, the DM of every other node on it says so at the
+  lower right, for ten seconds: "//node_32d8 has left the cable." It was
+  unplugged or switched off, or it has gone to sleep. That takes a quarter of a
+  minute to show, and "has joined the cable" up to half a minute. If it is this
+  node's own cable, it says "This node is off the cable", and nothing of the
+  others. While the screen is dark nobody is asked. What has changed is said
+  afterwards.
+
+  Each node's address on the cable follows from its node ID: 7FFA is
+  169.254.127.250. LCNODE -ME shows it.
+
+  If a node isn't on the cable: is the light at its port on? If not, try
+  another cable. Has it IdaiOS 0.35 or later? Run install.sh again after an
+  update from an older one. Has it cable settings that you made yourself, with
+  a fixed address? They are left alone, and LCNODE knows nothing of them.
+
+  On a PC with Windows, the cable is in the care of Windows. A PC only looks
+  for the cable every five minutes, or when you type LCNODE. The message that a
+  PC has left comes after a minute and a half, and one that only sleeps is not
+  noticed, as a rule.
 
 When a node doesn't answer
   The first name you use on a node that is switched off fails after some ten
@@ -108,14 +138,15 @@ When a node doesn't answer
 Extensions to Aegis
   The idea of // and one set of names is Aegis's. These are ours: Docker
   containers as nodes, the map (NETMAP), network codes and passwords to add a
-  node, telling the other nodes, choosing cable or Wi-Fi, the messages
-  about who leaves the cable, reaching a PC, going on with your work while a
-  node doesn't answer, remembering that it is off, and mDNS, ssh and /net
-  underneath.
+  node, telling the other nodes, choosing cable or Wi-Fi, the messages about
+  who leaves the cable (an Apollo's network was a ring of cable, and the node
+  behind a break told the others where to look), reaching a PC, going on with
+  your work while a node doesn't answer, remembering that it is off, and mDNS,
+  ssh and /net underneath.
   /local_user and the links in /user are not in the 1987 manuals; they are a
   custom that an Apollo user remembers. In the manuals a home could be any
   directory on any node, as in //node/name. Here /local_user is Linux's
   /home by another name.
 
-See also: CTNODE, CHHDIR, SYHDIR, LCNODE, NETMAP, WIRE, CRP, UCTNODE, LUSR, MAIL,
-          PRF, BACKUP
+See also: CTNODE, CHHDIR, SYHDIR, LCNODE, NETMAP, BLDT, CRP, UCTNODE, LUSR,
+          MAIL, PRF, BACKUP

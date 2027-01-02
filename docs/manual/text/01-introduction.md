@@ -263,20 +263,20 @@ The windows go away, and the `Please log in:` prompt returns. If you still have 
 ?(dm) a program is still running in a shell.  LO -F logs off anyway
 ```
 
-Two other commands go further: i{SHUT command} i{turning off a node}
+Two other commands go further: i{EX command} i{SHUT command} i{turning off a node}
 
 <div class="deflist narrow" markdown="1">
 
 | | |
 |---|---|
-| `shut` | Leaves IdaiOS and returns to the Linux prompt. Type `dm` there to come back. x{} |
-| `shut -poweroff` x{} | Turns the node off, after asking you. |
+| `ex` | Leaves IdaiOS and returns to the Linux prompt. Type `dm` there to come back. x{} |
+| `shut` | Turns the node off, after asking you. |
 
 </div>
 
 Always turn a node off this way before you unplug it. Like any computer, it may lose files if the power goes while it is writing.
 
-LO and SHUT are commands of the Display Manager. In a shell, put XDMC in front: `xdmc lo`.
+LO, EX and SHUT are commands of the Display Manager. In a shell, put XDMC in front: `xdmc lo`.
 
 ## Congratulations
 
@@ -287,7 +287,8 @@ You can now log in and out, give commands to the shell and the Display Manager, 
 * TAB finishing a name. On the Apollo it was always the next tab stop.
 * The function keys F1 to F12 as the DM keys, the numeric keypad on the left, ESC, PGUP, PGDN and CTRL/TAB. The commands behind them are Aegis's.
 * The key card on the screen while you hold down CTRL or SHIFT, and SHIFT/F6 to have it stay. Apollo's key cards were made of paper.
-* Typing DM to start the Display Manager, and SHUT returning to Linux. In Aegis, SHUT shut the whole node down. SHUT -POWEROFF does that here.
+* Typing DM to start the Display Manager, EX returning to Linux, and its -F. In Aegis, EX went to the Boot Shell, where GO started the Display Manager again.
+* SHUT asking first and turning the node off. In Aegis it left the node on, at the prompt of a small program in its boot PROM.
 * The symbol of IdaiOS at the left of the bottom line, and its menu.
 * The pictures of Wi-Fi, Bluetooth, battery and time, and of a mailbox.
 * CTRL/up arrow, CTRL/down arrow and SHIFT/F8 to bring back earlier lines. The Aegis shell kept no list of them; k{AGAIN} was the way to use a line again. John Yates, who worked at Apollo, remembers keys that people made for themselves to bring back a command with its output.
