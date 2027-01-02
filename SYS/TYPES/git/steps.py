@@ -1,0 +1,141 @@
+"""What you can do next in a repository: Git's commands for it, each as a link that writes
+the command at a prompt.  Nothing here runs one.
+
+There is no command where Git would need one that takes thought, such as in the middle of a
+rebase, or to replace commits on a branch that others work on too."""
+
+import os
+import re
+import time
+from html import escape
+from urllib.parse import quote
+
+import repo
+
+SHARED = {'main', 'master'}  # and what the server calls its HEAD
+PLAIN = re.compile(r'[A-Za-z0-9_./][A-Za-z0-9_./+,=-]*')
+# not in a name that is put in quotes: what means something there, or to Git in a pathname
+SPECIAL = re.compile(r'[\'"@^`*?\[\]\\]|^[-:+]')
+UNDER_WAY = (
+    ('rebase-merge', 'rebase'),
+    ('rebase-apply', 'rebase'),
+    ('MERGE_HEAD', 'merge'),
+    ('CHERRY_PICK_HEAD', 'cherry-pick'),
+    ('REVERT_HEAD', 'revert'),
+)
+
+
+def typed(name):
+    """A name as the shell takes it, or '' if that isn't safe to say."""
+    if PLAIN.fullmatch(name):
+        return name
+    return f"'{name}'" if name.isprintable() and not SPECIAL.search(name) else ''
+
+
+def step(command, does):
+    link = f'<a href="sh:{quote(os.fsencode(command))}">{escape(command)}</a>'
+    return f'<li>{link}<br>{does}</li>'
+
+
+def times(n, what):
+    return f'{n} {what}{"" if n == 1 else "s"}'
+
+
+def under_way(top):
+    """What Git is in the middle of, or ''."""
+    places = repo.asked(
+        top, 'rev-parse', *(word for name, _ in UNDER_WAY for word in ('--git-path', name))
+    ).split('\n')
+    for place, (_, what) in zip(places, UNDER_WAY):
+        if os.path.exists(os.path.join(top, place)):
+            return what
+    return ''
+
+
+def listed(top, about, found):
+    """A list of them, for the top of the page."""
+    if what := under_way(top):
+        yield f'<p>A {what} is under way. <code>git status</code> says how to go on.</p>'
+        return
+    steps = [*to_commit(about, found), *with_server(top, about)]
+    if steps:
+        yield '<h2>Next</h2>'
+        yield '<ul>'
+        yield from steps
+        yield '</ul>'
+
+
+def to_commit(about, found):
+    if not found or 'conflict' in found.values():
+        return
+    staged, others = about['staged'], about['others']
+    if staged:
+        yield step('git commit -m ""', f'commits what is staged, {times(staged, "file")}')
+    if others and 'new' in found.values():
+        yield step('git add -A; git commit -m ""', 'commits all changes and new files')
+    elif others:
+        yield step('git commit -a -m ""', 'commits all changes')
+
+
+def of_file(name):
+    """For the page of one file."""
+    if name := typed(name):
+        does = 'commits this file, and no other'
+        yield f'<ul>{step(f"""git commit -m "" -- {name}""", does)}</ul>'
+
+
+def with_server(top, about):
+    remotes = repo.asked(top, 'remote').split('\n')[:-1]
+    if not remotes:
+        return
+    fetched = repo.asked(top, 'rev-parse', '--git-path', 'FETCH_HEAD').rstrip('\n')
+    try:
+        when = time.localtime(os.path.getmtime(os.path.join(top, fetched)))
+        last = f', last on {time.strftime("%Y/%m/%d at %H:%M", when)}'
+    except OSError:
+        last = ''  # never since it was cloned
+    yield step('git fetch', f'asks the server what is new{last}')
+    branch = about.get('branch.head', '')
+    if branch == '(detached)' or about.get('branch.oid') == '(initial)' or not typed(branch):
+        return
+    upstream = about.get('branch.upstream', '')
+    server = next((r for r in remotes if upstream == f'{r}/{branch}'), '')
+    if not server:
+        server = 'origin' if 'origin' in remotes else remotes[0] if len(remotes) == 1 else ''
+        if typed(server):
+            does = f'puts this branch on the server, as {escape(server)}/{escape(branch)}'
+            yield step(f'git push -u {typed(server)} {typed(branch)}', does)
+        return
+    if 'branch.ab' not in about or not typed(server):
+        return  # it is gone from the server, often because it was merged
+    ahead, behind = (abs(int(n)) for n in about['branch.ab'].split())
+    yours, theirs = times(ahead, 'commit'), times(behind, 'commit')
+    if ahead and not behind:
+        yield step(f'git push {typed(server)} {typed(branch)}', f'sends your {yours}')
+    elif behind and not ahead:
+        yield step('git pull --ff-only', f'brings {theirs} from the server')
+    elif behind and not rewritten(top, branch, upstream):
+        yield step('git pull --rebase', f'brings {theirs} and puts your {yours} on top')
+    elif behind and branch in SHARED | {head_of(top, server)}:
+        yield (
+            f'<li>Commits that are on the server already are different here, as after a rebase. '
+            f'Others may have them from {escape(branch)}, so there is no command for it here.</li>'
+        )
+    elif behind:
+        yield step(
+            f'git push --force-with-lease --force-if-includes {typed(server)} {typed(branch)}',
+            f'puts your {yours} in place of {theirs} on the server, which you have changed '
+            f'since, as by a rebase. If somebody else has pushed, it refuses',
+        )
+
+
+def rewritten(top, branch, upstream):
+    """Was what the server has once this branch here?  Then it is you who changed it."""
+    theirs = repo.asked(top, 'rev-parse', f'refs/remotes/{upstream}').strip()
+    status, out, _ = repo.git(top, 'log', '-g', '--format=%H', f'refs/heads/{branch}', '--')
+    return not status and theirs in out.split('\n')
+
+
+def head_of(top, server):
+    _, out, _ = repo.git(top, 'symbolic-ref', '--quiet', f'refs/remotes/{server}/HEAD')
+    return out.strip().removeprefix(f'refs/remotes/{server}/')

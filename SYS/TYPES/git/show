@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 import differences
 import repo
+import steps
 from differences import clean, link, plain
 
 MOST_CHANGES = 200
@@ -22,10 +23,6 @@ FURTHER = 300  # if yours is an old branch: as far down as this, for its last co
 BELOW = 3  # commits under that one
 SUBJECT, LEAST, NAME = 58, 14, 16  # columns, at most: with the branches there, beside them
 LINES = str.maketrans({'*': '●', '|': '│', '/': '╱', '\\': '╲', '_': '─'})
-
-
-def times(n, what):
-    return f'{n} {what}{"" if n == 1 else "s"}'
 
 
 def branch(about):
@@ -39,8 +36,8 @@ def branch(about):
     upstream = about.get('branch.upstream')
     if upstream and 'branch.ab' in about:
         ahead, behind = (abs(int(n)) for n in about['branch.ab'].split())
-        news = [f'{times(ahead, "commit")} to push'] * bool(ahead)
-        news += [f'{times(behind, "commit")} to pull'] * bool(behind)
+        news = [f'{steps.times(ahead, "commit")} to push'] * bool(ahead)
+        news += [f'{steps.times(behind, "commit")} to pull'] * bool(behind)
         said += f' Against {plain(upstream)}, as Git last saw it: '
         said += f'{" and ".join(news) or "the same"}.'
     return f'<p>{said}</p>'
@@ -218,6 +215,7 @@ def main(top, words):
     found, about = repo.changes(top, branch=True)
     lines = [f'<h1>{plain(os.path.basename(top) or top)}</h1>', branch(about)]
     lines += changed(top, found)
+    lines += steps.listed(top, about, found)
     lines += branches(top)
     if about.get('branch.oid') != '(initial)':
         lines += graph(top)

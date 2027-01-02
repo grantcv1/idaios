@@ -254,7 +254,9 @@ class ShellWindow(Window):
         self.links = False  # it is the window of LINKS
         self.glyph = None  # the character that EDFONT is drawing (see glyphpane)
         self.bare = False  # GRAPHICS has put away what is on top, for the transcript alone
-        self.dragged = ''  # the command that a drag in it has typed
+        self.dragged = ''  # the command that a drag in it, or a link on a page, has typed
+        self.for_links = False  # a page has written a command here
+        self.heads_for = ''  # the directory that it starts in, until it is there
         self.autoclose = command is None  # close when the shell ends (WC -A, WC -S)
         self.crp = self.arrived = False
         self.node = ''  # the node or container that CRP has this pad on
@@ -267,6 +269,7 @@ class ShellWindow(Window):
         # for each line in inp.history, where it is in the transcript
         self.line_places: list[int] = []
         self.at_prompt = False  # the next line goes to a shell, not to a program
+        self.prompted = False  # it has come back to the prompt since the DM last looked
         self.programs = 0  # that the shell has lent the terminal to
         # the shell's naming directory and command search rules, for completing names
         self.directories: tuple[str, tuple[str, ...]] = _directories('')
@@ -352,6 +355,36 @@ class ShellWindow(Window):
         tall = self.out.rows * ch + 7
         return pygame.Rect(area.x, area.bottom - grown - tall, area.w, tall), grown
 
+    def free_in(self, place: str) -> bool:
+        """Is this a shell in that directory, with nothing typed at its prompt?"""
+        return bool(
+            self.at_prompt and not self.hold and not self.half_typed() and self.works_in(place)
+        )
+
+    def half_typed(self) -> bool:
+        """Is there something of yours on the line that Return hasn't sent?"""
+        return self.in_pad.lines[-1] not in ('', self.dragged)
+
+    def takes_links(self, place: str) -> bool:
+        """Has a page of that directory written here before, and can it again?  While a
+        command runs, the next one waits below it.  But a program that asks for something
+        would take it for the answer."""
+        if not self.for_links or not self.works_in(place):
+            return False
+        asks = not self.at_prompt and (self.programs or self.transcript.partial)
+        return not (asks and self.wants_line())
+
+    def works_in(self, place: str) -> bool:
+        """Is this a shell in that directory, or on its way there?"""
+        if not self.session or not self.session.alive or self.node:
+            return False
+        if self.heads_for == place:
+            return True
+        try:
+            return os.readlink(f'/proc/{self.session.proc.pid}/cwd') == place
+        except OSError:
+            return False  # it has just ended
+
     def enter(self, line: str) -> None:
         """Type a command and send it, in front of anything half typed."""
         if self.session is None:
@@ -405,7 +438,9 @@ class ShellWindow(Window):
     def take_note(self, kind: str, what: str) -> None:
         """What a shell that CRP made on another node tells this DM."""
         if kind == 'prompt':
-            self.at_prompt = True
+            self.at_prompt = self.prompted = True
+            if not self.waiting:
+                self.heads_for = ''
             if not self.node:
                 self.programs = 0  # also if the end of one got lost
             self.directories = _directories(what)

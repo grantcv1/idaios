@@ -106,7 +106,7 @@ $ «crd ~/notes -type notes»
 Command: «cv ~/notes»
 ```
 
-The page lists the notes, the newest first, each by its first line, and a click opens one. Give CV again after you have changed something, and the page is made anew. The notes are files like any others. OPD shows them, and names the type of each directory under Type, with a small picture in front. A type can also have words for some of the files, and then they are under Mark. CRD has written the word `notes` in a file `index.type` there, and you can write it yourself to make a directory of notes out of one that you have. i{index.type file} Chapter 8 tells how to make a type of your own.
+The page lists the notes, the newest first, each by its first line, and a click opens one. The page follows by itself when you save a note, or when a command has ended. The notes are files like any others. OPD shows them, and names the type of each directory under Type, with a small picture in front. A type can also have words for some of the files, and then they are under Mark. CRD has written the word `notes` in a file `index.type` there, and you can write it yourself to make a directory of notes out of one that you have. i{index.type file} Chapter 8 tells how to make a type of your own.
 
 ### Files That Show What Is in Them {.ext}
 
@@ -137,7 +137,16 @@ Command: «cv ~/counter»
 $ «opd ~/counter»
 ```
 
-In the tree of OPD, the files have `changed`, `new` or `conflict` beside them, under Mark. All this only looks. To commit, push or rebase, type Git's own commands at the prompt, and the marks follow. If you would rather see only files, `dlty git` turns this off, and `inty git` turns it on again. `help git` has the rest. i{marks!in a tree}
+In the tree of OPD, the files have `changed`, `new` or `conflict` beside them, under Mark. If you would rather see only files, `dlty git` turns this off, and `inty git` turns it on again. `help git` has the rest. i{marks!in a tree}
+
+Under Next, the page has Git's own commands for what you can do now: to commit, to ask the server what is new, to pull and to push. A click writes the command at the prompt of a shell in the repository, and nothing happens before you press k{RETURN}. For a commit, the cursor is between the quotes, where you write what you did: x{} i{Git repositories!commit, pull and push} i{commit, to Git}
+
+```
+OPD> «git commit -a -m "Count down too"»
+OPD> «git push origin carry»
+```
+
+When the command has ended, the page and the marks follow by themselves. After a rebase, the page has the push that puts your commits in the place of your old ones, and that refuses if somebody else has pushed in the meantime. It never has it for `main`. i{rebase, in Git}
 
 ### Addresses of Files {.ext}
 

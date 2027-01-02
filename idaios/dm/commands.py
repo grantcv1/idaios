@@ -1347,6 +1347,7 @@ class Commands:
         win = self.cur
         win.in_pad.lines[:] = [f'wd {spell(names.to_aegis(path), SHELL)}', 'opd', '']
         win.inp.go(2, 0)
+        win.heads_for = names.real(path)
         self.dm_output = ''
 
     def cmd_ce(self, cmd: Command) -> None:

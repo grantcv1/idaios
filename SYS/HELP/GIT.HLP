@@ -22,7 +22,9 @@ CV and READ (F9) show its page:
   is a branch or a tag that stands there. Yours is in bold, and origin/ is
   in front of those on the server, as of the last git fetch. There are 30
   commits, or more if yours is further down.
-CV again brings the page up to date.
+  What you can do next, see below.
+The page follows by itself when a command has ended in any window on this
+node, and when you SAVE a file. CV again brings it up to date at any time.
 
 The differences in a file are between the last commit and the file as it is
 now, also when you have staged it with git add. In front of a line is its
@@ -44,17 +46,45 @@ OPD shows the files, and under Mark what there is to say about them:
 The marks are there while the repository, or a directory in it, is open in
 the tree. Files that Git ignores have none.
 
-To commit, pull, push or rebase, type Git's own commands at the prompt.
-  OPD> git commit -m 'Count down too' rtl/counter.v
-The marks follow when the command has ended. After a rebase, CV shows your
-commits on top of the others.
+To commit, pull and push
+Under Next, the page has Git's own commands for what can be done now. A click
+writes one at the prompt of a shell in the repository, or in a new window if
+there is none. It runs when you press Return, and LINE DEL (F6) forgets it.
+You can change it first, or type such commands yourself. The next click uses
+the same window, and takes the place of a command that you haven't changed.
 
-It only looks
+  git commit -a -m ""            all changes. Write what you did between the
+                                 quotes: the cursor is there.
+  git add -A; git commit -m ""   the same when there are new files
+  git commit -m ""               only what you have staged with git add
+  git commit -m "" -- a.v        one file: this is on the page with its
+                                 differences
+  git fetch                      asks the server what is new. Until then the
+                                 page doesn't know.
+  git pull --ff-only             brings new commits from the server
+  git pull --rebase              the same when you have some too: yours go on
+                                 top
+  git push origin carry          sends your commits
+  git push -u origin carry       puts a new branch on the server
+
+After a rebase
+  The server still has your commits as they were. Then the page has
+    git push --force-with-lease --force-if-includes origin carry
+  which puts yours in their place, and refuses if somebody else has pushed
+  commits that you don't have. The page never has this command for main,
+  master, or the branch that the server calls its own, since others work
+  from those. It can't keep you from typing it.
+
+  While a rebase or a merge is under way, or files are in conflict, there are
+  no commands, and git status says how to go on.
+
+The page only looks
   Nothing is written, committed or fetched. Programs that the settings of a
   repository ask Git to run are not run, so you can look at one from a
   stranger. If these settings have a filter for some files, such files may
   be called changed when they are not. In a submodule, only another commit
-  counts as a change.
+  counts as a change. With the commands that you run yourself it is another
+  matter: Git then goes by all the settings, and runs the hooks.
 
 When you see something else
   A repository with its own index.html or index.md shows that page. A type
