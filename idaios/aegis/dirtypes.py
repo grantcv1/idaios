@@ -7,6 +7,7 @@ An extension.  A type is a directory itself, with these files of text in it:
 ``icon``   a picture for the parked window, a character to a dot
 ``show``   a script that writes a page about the directory
 ``small``  a smaller picture, for lists of names.  It may be left out
+``marks``  a script that finds words for names in the tree (see ``marks.py``), or none
 
 They are in ``~/user_data/types`` and ``/SYS/TYPES``, the first of these first, as help pages
 are.  A directory says which type it is with that one word in a file ``index.type``.  It
@@ -19,6 +20,7 @@ from __future__ import annotations
 import functools
 import os
 import re
+import shlex
 from dataclasses import dataclass, field
 
 from .. import SYS_DIR
@@ -44,6 +46,17 @@ class DirectoryType:
     @property
     def script(self) -> str:
         return os.path.join(self.path, 'show')
+
+    @property
+    def marks(self) -> str:
+        path = os.path.join(self.path, 'marks')
+        return path if os.path.isfile(path) else ''
+
+    @property
+    def gives_way(self) -> bool:
+        """Does it go only by names with a dot in front?  Those tell how a directory is kept
+        and not what is in it, so a type that knows the files themselves goes first."""
+        return all(sign.startswith('.') for sign in self.signs)
 
     def fits(self, found: list[str]) -> bool:
         """Are all its signs among these names?"""
@@ -125,7 +138,21 @@ def fitting(
     said = mark_in(path) if MARK in found else ''
     if said:
         return [types[said]] if said in types else [], said
-    return [t for t in types.values() if t.fits(found)], ''
+    fit = [t for t in types.values() if t.fits(found)]
+    return [t for t in fit if not t.gives_way] or fit, ''
+
+
+def program_of(path: str) -> list[str]:
+    """What runs a script: the program in its first line, if it names one as Linux's
+    scripts do, or else our shell.  A script that was copied may have lost the right to be
+    run by itself, so this doesn't ask for it."""
+    from .shell import AEGIS  # which needs the tree, and that the types
+
+    with open(path, 'rb') as f:
+        first = f.readline(1000)
+    if not first.startswith(b'#!'):
+        return [*AEGIS, '-n']
+    return shlex.split(first[2:].decode('utf-8', 'replace')) or ['/bin/sh']
 
 
 @dataclass
@@ -147,6 +174,11 @@ class Registry:
 
     def name_for(self, path: str, changed: int) -> str:
         """The name of a directory's type, or '' if it has none or could be of several."""
+        # the mark is read each time: a new word in it doesn't change the directory's date
+        found, _ = fitting(path, self._names_in(path, changed), self.types)
+        return found[0].name if len(found) == 1 else ''
+
+    def _names_in(self, path: str, changed: int) -> list[str]:
         had = self._names.get(path)
         if had is None or had[0] != changed:
             if len(self._names) > 1000:
@@ -154,11 +186,18 @@ class Registry:
             try:
                 had = changed, os.listdir(path)
             except OSError:
-                return ''
+                return []
             self._names[path] = had
-        # the mark is read each time: a new word in it doesn't change the directory's date
-        found, _ = fitting(path, had[1], self.types)
-        return found[0].name if len(found) == 1 else ''
+        return had[1]
+
+    def all_for(self, path: str) -> list[DirectoryType]:
+        """Every type that fits a directory on this node, also where its mark says another."""
+        try:
+            found = self._names_in(path, os.stat(path).st_mtime_ns)
+        except OSError:
+            return []
+        said = mark_in(path) if MARK in found else ''
+        return [t for t in self.types.values() if t.name == said or t.fits(found)]
 
     def through(self, path: str) -> str:
         """The same for what a link on this node leads to."""

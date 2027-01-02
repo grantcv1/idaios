@@ -43,6 +43,7 @@ def _paths(ctx: Ctx, args: list[Arg]) -> tuple[list[str], int]:
 
 def _take_away(sh: Shell) -> int:
     if sh.tree is not None:
+        sh.tree.close()
         sh.tree = None
         sh.dm_note('tree', '')
     return OK

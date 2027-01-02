@@ -11,8 +11,8 @@ directory, or a home, or [ext] a zip file. The type is copied to
   -R  Replace a type of that name that you have. Its files are deleted.
   -L  List the files.
 
-CV runs the script of a type with all the rights you have. So read the
-file show first, as you would any program from a stranger.
+CV and OPD run the scripts of a type with all the rights you have. So read its
+files show and marks first, as you would any program from a stranger.
 
 A type that comes with IdaiOS can be installed too, to change it. Yours is
 then taken, and DLTY brings the other one back.

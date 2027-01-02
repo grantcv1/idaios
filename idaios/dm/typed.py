@@ -9,7 +9,6 @@ as any page is.  It is gone with the window, and written anew by the next CV.
 from __future__ import annotations
 
 import os
-import shlex
 import signal
 import subprocess
 import tempfile
@@ -18,8 +17,7 @@ from collections.abc import Callable
 import pygame
 
 from ..aegis import names
-from ..aegis.dirtypes import ICON, DirectoryType
-from ..aegis.shell import AEGIS
+from ..aegis.dirtypes import ICON, DirectoryType, program_of
 from .cssvalue import Screen
 from .document import DocumentError
 from .formatted import Formatted, FormattedWindow, format_of, index_in, needs
@@ -32,7 +30,10 @@ class Script:
     """A type's script at work, with whatever it starts."""
 
     def __init__(self, path: str, about: str, folder: str, said) -> None:
-        command = [*_program_of(path), path, about]
+        try:
+            command = [*program_of(path), path, about]
+        except ValueError:
+            raise DocumentError('has a first line that names no program') from None
         try:
             self.process = subprocess.Popen(
                 command,
@@ -51,20 +52,6 @@ class Script:
             os.killpg(self.process.pid, signal.SIGKILL)
         except OSError:
             pass  # it has ended
-
-
-def _program_of(path: str) -> list[str]:
-    """What runs the script: the program in its first line, if it names one as Linux's
-    scripts do, or else our shell.  A script that was copied may have lost the right to be
-    run by itself, so this doesn't ask for it."""
-    with open(path, 'rb') as f:
-        first = f.readline(1000)
-    if not first.startswith(b'#!'):
-        return [*AEGIS, '-n']
-    try:
-        return shlex.split(first[2:].decode('utf-8', 'replace')) or ['/bin/sh']
-    except ValueError:
-        raise DocumentError('has a first line that names no program') from None
 
 
 class MadePage(Formatted):
