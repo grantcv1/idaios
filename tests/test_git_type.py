@@ -609,22 +609,182 @@ def test_no_command_replaces_what_is_on_main_or_what_the_server_has_as_its_own(r
     assert 'Others may have them from main' in (tmp_path / 'index.html').read_text()
     git(repo, 'checkout', '-q', 'mine')
     git(repo, 'commit', '-q', '--amend', '-m', 'Mine')
-    assert len(server_steps(repo, tmp_path)) == 1
+    assert FORCE in server_steps(repo, tmp_path)
     # Git's fetch does this by itself from 2.48 on
     git(repo, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/mine')
     assert server_steps(repo, tmp_path) == {}
     assert 'Others may have them from mine' in (tmp_path / 'index.html').read_text()
 
 
-def test_in_the_middle_of_a_rebase_there_are_no_commands(repo, tmp_path):
-    git(repo, 'commit', '-qam', 'ours')
-    git(repo, 'checkout', '-q', '-b', 'other', 'HEAD~')
-    (repo / 'a').write_text('three\n')
-    git(repo, 'commit', '-qam', 'theirs')
+def rebases(repo, where):
+    return [c for c in offered(repo, where) if c.startswith('git rebase')]
+
+
+def test_the_rebase_on_what_main_has_by_now(repo, hub, tmp_path):
+    commit(repo, 'b')
+    git(repo, 'push', '-q', 'origin', 'mine')
+    assert rebases(repo, tmp_path) == []
+    git(hub, 'switch', '-q', 'main')
+    commit(hub, 'theirs')
+    git(hub, 'push', '-q')
+    git(repo, 'fetch', '-q')
+    steps = offered(repo, tmp_path)
+    assert list(steps) == ['git fetch', 'git rebase origin/main']
+    said = 'puts your 1 commit on top of 1 commit that origin/main has and you don'
+    assert steps['git rebase origin/main'].startswith(said)
+    (repo / 'new').write_text('more\n')  # Git refuses until you have committed
+    assert rebases(repo, tmp_path) == []
+    git(repo, 'checkout', '-q', 'new')
+    (repo / 'other').write_text('')  # and doesn't for a file that it doesn't know
+    assert rebases(repo, tmp_path) == ['git rebase origin/main']
+    git(repo, 'rebase', '-q', 'origin/main')
+    assert list(server_steps(repo, tmp_path)) == ['git add -A; git commit -m ""', FORCE]
+    (repo / 'other').unlink()
+    # main here has gone on from the server's
+    git(repo, 'switch', '-q', 'main')
+    git(repo, 'merge', '-q', '--ff-only', 'origin/main')
+    commit(repo, 'merged')
+    assert rebases(repo, tmp_path) == []  # main itself goes on top of nothing
+    git(repo, 'switch', '-q', 'mine')
+    assert rebases(repo, tmp_path) == ['git rebase main']
+    git(repo, 'merge', '-q', '--no-edit', 'main')
+    git(repo, 'switch', '-q', 'main')
+    commit(repo, 'again')
+    git(repo, 'switch', '-q', 'mine')
+    assert rebases(repo, tmp_path) == []  # it would take the merge apart
+
+
+def test_first_the_pull_and_then_the_rebase(repo, hub, tmp_path):
+    commit(hub, 'theirs')
+    git(hub, 'push', '-q')
+    git(hub, 'switch', '-q', 'main')
+    commit(hub, 'more')
+    git(hub, 'push', '-q')
+    commit(repo, 'b')
+    git(repo, 'fetch', '-q')
+    assert list(server_steps(repo, tmp_path)) == ['git pull --rebase']
+    git(repo, 'pull', '-q', '--rebase')
+    assert rebases(repo, tmp_path) == ['git rebase origin/main']
+
+
+def test_a_rebase_without_a_server(repo, tmp_path):
+    in_conflict(repo, a=('three\n', 'four\n'))
+    git(repo, 'rebase', '--abort')
+    assert rebases(repo, tmp_path) == ['git rebase main']
+
+
+FORCE = 'git push --force-with-lease --force-if-includes origin mine'
+GO_ON = 'git -c core.editor=true rebase --continue'
+GIVE_UP = 'git rebase --abort'
+
+
+def in_conflict(repo, **files):
+    """A rebase of "mine" on main, which has the first text in each file, and mine the
+    second.  None: it is deleted there."""
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Second')
+    git(repo, 'branch', 'mine')
+    for branch, n in (('main', 0), ('mine', 1)):
+        git(repo, 'switch', '-q', branch)
+        for name, texts in files.items():
+            if texts[n] is None:
+                (repo / name).unlink()
+            else:
+                (repo / name).write_text(texts[n])
+        git(repo, 'commit', '-qam', f'In {branch}')
     with pytest.raises(subprocess.CalledProcessError):
         git(repo, 'rebase', 'main')
+
+
+def done(repo, command):
+    for part in command.split('; '):
+        git(repo, *part.split()[1:])
+
+
+def test_a_rebase_goes_on_once_the_files_are_sorted_out(repo, tmp_path, monkeypatch):
+    for name in ('GIT_EDITOR', 'VISUAL', 'EDITOR'):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv('TERM', 'dumb')  # as in a pad, where Git finds no editor
+    in_conflict(repo, a=('three\n', 'four\n'))
+    assert list(offered(repo, tmp_path, new=True)) == [GIVE_UP]
+    assert switches(repo, tmp_path) == {}
+    page = re.sub('<[^>]*>', '', (tmp_path / 'index.html').read_text())
+    assert 'at commit 1 of 1. It puts mine on top of main.' in page and 'In mine' in page
+    assert 'Sort out a.' in page and 'On no branch' not in page
+    (repo / 'a').write_text('both\n')
+    (command, _) = offered(repo, tmp_path)
+    assert command == f'git add -u; {GO_ON}'
+    git(repo, 'add', 'a')
+    assert list(offered(repo, tmp_path)) == [GO_ON, GIVE_UP]
+    done(repo, command)
+    assert git(repo, 'log', '--format=%s', '-2') == 'In mine\nIn main\n'
+    assert (repo / 'a').read_text() == 'both\n' and offered(repo, tmp_path) == {}
+
+
+def test_a_file_that_can_not_have_both_sides_is_chosen(repo, tmp_path):
+    in_conflict(repo, a=('\0main', '\0mine'), same=(None, 'kept\n'), new=('kept\n', None))
+    steps = list(offered(repo, tmp_path))
+    yours, mains = (f'git checkout --{side} a; git add a' for side in ('theirs', 'ours'))
+    assert steps == [
+        yours,
+        mains,
+        'git add new',
+        'git rm new',
+        'git add same',
+        'git rm same',
+        GIVE_UP,
+    ]
+    done(repo, yours)
+    done(repo, 'git rm new')
+    assert list(offered(repo, tmp_path)) == ['git add same', 'git rm same', GIVE_UP]
+    done(repo, 'git add same')
+    done(repo, next(iter(offered(repo, tmp_path))))
+    assert (repo / 'a').read_text() == '\0mine' and (repo / 'same').exists()
+    assert not (repo / 'new').exists() and 'In mine' in git(repo, 'log', '-1')
+
+
+def test_what_is_no_rebase_gets_no_commands(repo, tmp_path):
+    in_conflict(repo, a=('three\n', 'four\n'))
+    git(repo, 'rebase', '--abort')
+    with pytest.raises(subprocess.CalledProcessError):
+        git(repo, 'merge', 'main')
     assert offered(repo, tmp_path, new=True) == switches(repo, tmp_path) == {}
-    assert 'A rebase is under way' in (tmp_path / 'index.html').read_text()
+    assert 'A merge is under way' in (tmp_path / 'index.html').read_text()
+    git(repo, 'merge', '--abort')
+    patch = git(repo, 'format-patch', '--stdout', '-1', 'mine')
+    (tmp_path / 'patch').write_text(patch)
+    git(repo, 'switch', '-q', 'main')
+    with pytest.raises(subprocess.CalledProcessError):
+        git(repo, 'am', tmp_path / 'patch')
+    assert offered(repo, tmp_path, new=True) == {}
+    assert 'A git am is under way' in (tmp_path / 'index.html').read_text()
+
+
+def test_the_way_through_a_rebase_from_the_page(start, repo):
+    in_conflict(repo, a=('three\n', 'four\n'))
+    git(repo, 'rebase', '--abort')
+    d = start()
+    d.cmd(f'cv {repo}')
+    main = reading(d)
+    find(d, 'git rebase main')
+    d.key(pygame.K_RETURN)
+    shell = d.dm.cur
+    assert d.prompt() and shell.in_pad.lines == ['git rebase main']
+    d.type('\n')
+    assert d.wait(lambda: any('Sort out a.' in line for line in main.pad.lines))
+    d.cmd(f'ce {repo}/a')
+    assert '<<<<<<<' in d.dm.cur.pad.lines[0]
+    d.dm.cur.pad.lines[:] = ['both']
+    d.type(' ')
+    d.key(F[10], pygame.KMOD_SHIFT)  # the page follows when it is saved
+    assert d.wait(lambda: any('rebase --continue' in line for line in main.pad.lines))
+    d.dm.go_view(main.active)
+    find(d, 'git add -u')
+    d.key(pygame.K_RETURN)
+    assert d.dm.cur is shell and d.prompt()
+    d.type('\n')
+    assert d.wait(lambda: any(line.startswith('mine ') for line in branches(main)))
+    assert git(repo, 'log', '--format=%s', '-2') == 'In mine\nIn main\n'
 
 
 def test_a_commit_from_the_page(start, repo):
