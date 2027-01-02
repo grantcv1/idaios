@@ -286,7 +286,7 @@ def cmd_obty(ctx: Ctx) -> int:
                 _set_type(m.path, m.shown, kind, types)
             else:
                 ctx.stdout.write(f'"{m.shown}" object type is {_type_of(ctx, m, types)}.\n')
-        except ShellError as exc:
+        except (ShellError, names.NameError_) as exc:
             ctx.err(str(exc))
             st = ERROR
         except OSError as exc:

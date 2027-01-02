@@ -14,6 +14,7 @@ A command that has already done something it can't do twice keeps that in ``Comm
 from __future__ import annotations
 
 import os
+import queue
 import sys
 import threading
 import time
@@ -21,10 +22,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from ..aegis import names
+from ..aegis import names, versions
 from ..net import mount
 from . import editpad
-from .editpad import Mark, PadError
+from .editpad import Mark, Pad, PadError
 from .window import ShellWindow, View, Window
 
 if TYPE_CHECKING:
@@ -107,6 +108,41 @@ class LastWrite(threading.Thread):
             self.said = f'{why}.  The transcript is in {names.to_aegis(path)}'
         except OSError as exc:
             self.said = f'{why}, and the transcript is lost: {exc.strerror or exc}'
+
+
+class KeptVersions:
+    """SAVE's versions are kept in a thread: with the home on another node, Git there may
+    take its time.  One after the other, so that they come in the right order."""
+
+    def __init__(self, wake: Callable[[], object]) -> None:
+        self.wake = wake
+        self.todo: queue.Queue = queue.Queue()
+        self.said: list[str] = []
+        self.thread: threading.Thread | None = None
+
+    def keep(self, path: str, data: bytes, when: float) -> None:
+        self.todo.put((path, data, when))
+        if self.thread is None:
+            self.thread = threading.Thread(target=self._run, name='versions', daemon=True)
+            self.thread.start()
+
+    def _run(self) -> None:
+        while True:
+            path, data, when = self.todo.get()
+            try:
+                names.reach(path)
+                versions.keep(path, data, when)
+            except (OSError, ValueError) as exc:
+                why = getattr(exc, 'strerror', None) or exc
+                self.said.append(f'"{names.to_aegis(path)}" - no older version is kept: {why}')
+                self.wake()
+            finally:
+                self.todo.task_done()
+
+    def finish(self, seconds: float) -> None:
+        until = time.monotonic() + seconds
+        while self.todo.unfinished_tasks and time.monotonic() < until:
+            time.sleep(0.02)
 
 
 class Waiting:
@@ -243,7 +279,22 @@ class Waiting:
         except OSError as exc:
             self.dm_output = f'"{path}" not saved: {exc.strerror or exc}'
 
+    def keep_version(self, pad: Pad) -> None:
+        """After SAVE: what it has written, and before that what it replaced, which another
+        program may have put there."""
+        if pad.mail:
+            return
+        if pad.replaced:
+            self.kept_versions.keep(pad.path, *pad.replaced)
+            pad.replaced = None
+        data = pad.contents().encode('utf-8', 'surrogateescape')
+        self.kept_versions.keep(pad.path, data, time.time())
+
     def last_writes_news(self) -> None:
+        for said in self.kept_versions.said:
+            self.dm_output = said
+            self.dirty = True
+        self.kept_versions.said.clear()
         for write in [w for w in self.last_writes if not w.is_alive()]:
             self.last_writes.remove(write)
             if write.said:
@@ -260,6 +311,7 @@ class Waiting:
     def finish_writes(self) -> None:
         """IdaiOS ends: what another node hasn't taken by now is kept on this one."""
         until = time.monotonic() + AT_THE_END
+        self.kept_versions.finish(AT_THE_END)
         for write in self.last_writes:
             write.join(max(0, until - time.monotonic()))
             if write.is_alive():

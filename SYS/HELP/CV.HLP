@@ -24,6 +24,8 @@ its page (HELP TYPES, HELP GIT).
 OPD shows the files then, and so does the right button.
 [ext] A zip or tar file opens as a directory does, and a file in it can be
 named: cv parts.zip/readme (HELP ARCHIVES).
+[ext] An older version of a file has a name as well: cv notes.txt/yesterday
+(HELP VERSIONS).
 [ext] A web address shows the page: cv https://idaios.org (HELP WEB).
 [ext] So does the name of a link that leads to one (HELP CRL).
 [ext] A name may be an address: file:///etc/hosts (HELP WEB).
@@ -47,7 +49,7 @@ Extensions to Aegis
   Pictures, SVG drawings and PDFs: Aegis's CV showed only text.
   Markdown, AsciiDoc and HTML files, formatted, and the pages of types.
   Web pages, and directories, with their index page or the page of their
-  type. Zip and tar files. Addresses with file:.
+  type. Zip and tar files. Older versions. Addresses with file:.
 
-See also: ARCHIVES, CE, MARKDOWN, OBTY, OPD, PICTURES, TYPES, WEB, DM_EDIT,
-  DM_KEYS
+See also: ARCHIVES, VERSIONS, CE, MARKDOWN, OBTY, OPD, PICTURES, TYPES, WEB,
+  DM_EDIT, DM_KEYS

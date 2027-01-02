@@ -93,8 +93,8 @@ def _plain(path: str, head: bytes) -> str:
 
 # ------------------------------------------------------------------ which type it is
 def set_in(path: str) -> str:
-    """The type that was set for a file, or ''."""
-    folder, name = os.path.split(path)
+    """The type that was set for a file, or ''.  An older version has that of the file."""
+    folder, name = os.path.split(archives.itself(path))
     return marks_in(folder)[1].get(name, '')
 
 
@@ -107,6 +107,7 @@ def by_name(name: str, types: dict[str, DirectoryType]) -> list[DirectoryType]:
 def fitting(path: str, types: dict[str, DirectoryType]) -> tuple[list[DirectoryType], str]:
     """The types of a file, and the one that was set.  A word there that is no type's
     name stands for none, as it does for a directory."""
+    path = archives.itself(path)
     if archives.holds(path):
         names.unpack([os.path.join(os.path.dirname(path), MARK)])
     said = set_in(path)
@@ -130,6 +131,8 @@ class Look:
                 return word
         if not stat.S_ISREG(st.st_mode):
             return 'dev'
+        held = archives.holds(path)
+        path = archives.itself(path)
         folder, name = os.path.split(path)
         if not away:
             if folder not in self._set:
@@ -140,7 +143,7 @@ class Look:
         fit = by_name(name, self.types)
         if len(fit) == 1:
             return fit[0].name
-        if away or archives.holds(path):  # what is in it would have to be fetched first
+        if away or held:  # what is in it would have to be fetched first
             return built_in(path) or 'file'
         key = path, st.st_mtime_ns, st.st_size
         if key not in self._known:

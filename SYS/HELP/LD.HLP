@@ -11,6 +11,8 @@ those.
 [ext] A zip or tar file is listed as if it were a directory: ld parts.zip
 (HELP ARCHIVES). With -ENT you see the file itself.
 
+[ext] ld notes.txt/ lists the older versions of a file (HELP VERSIONS).
+
 The plain listing shows names in rows across the pad, with the
 directory's name above and a count below. Ask for
 attributes and LD switches to one line per entry.
@@ -51,6 +53,7 @@ Examples
 Extensions to Aegis
   The object types other than uasc, dir and link; Aegis had a set of its own.
   -DTC differs: in Aegis it was the date the object was created. LD // listing
-  containers is ours too, and so is listing what is in zip and tar files.
+  containers is ours too, and so is listing what is in zip and tar files, and
+  the older versions of a file.
 
-See also: WD, ARCHIVES, CATF, EXISTF, OBTY
+See also: WD, ARCHIVES, VERSIONS, CATF, EXISTF, OBTY

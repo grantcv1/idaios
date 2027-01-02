@@ -38,7 +38,7 @@ from urllib.parse import quote, unquote
 from .. import SYS_DIR, volumes
 from ..net import mount, peers
 from ..net.peers import HOME_ROOT, NET_MOUNTS, USER_ROOT, NetError, alias
-from . import archives
+from . import archives, versions
 from .node import Node, find_node, local_node
 
 NET_ROOT = '//'
@@ -339,10 +339,20 @@ def to_linux(name: str, cwd: str, naming_dir: str, new_link: bool = False) -> st
     path = _to_linux(name, at, naming_dir, new_link)
     from_inside = at != cwd and f'{at}/'.startswith(f'{path}/') and name[0] not in '/~'
     if not archives.leads_in(f'{path}/'):
-        return path
+        return path if new_link else _version(path, from_inside or name.endswith('/'))
     with _said_of_archives():
         path = archives.enter(path, into=from_inside or name.endswith('/'))
         archives.fill([path])
+    return path
+
+
+def _version(path: str, all_of_them: bool) -> str:
+    """For ``gate.v/-1`` a copy of that version, and for ``gate.v/`` a directory with all."""
+    with _said_of_archives():
+        if at := versions.leads_in(path):
+            return versions.find(*at)
+        if all_of_them and os.path.isfile(path) and not archives.holds(path):
+            return versions.find(path, '')
     return path
 
 
@@ -368,6 +378,11 @@ def unpack(paths: list[str], deep: bool = False) -> None:
 
 def writable(path: str, name: str = '') -> str:
     """The path, for a command that is about to change what is there."""
+    if archives.is_version(path):
+        raise NameError_(
+            f'"{name or to_aegis(path)}" - is an older version, which can only be read.  '
+            'CPF copies it'
+        )
     if archives.holds(path):
         raise NameError_(
             f'"{name or to_aegis(path)}" - is in an archive, which can only be read.  '

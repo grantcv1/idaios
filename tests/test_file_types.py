@@ -13,7 +13,7 @@ from test_formatted import needs_cmark, reading
 from test_savewin import login, saved  # noqa: F401  (a fixture)
 
 from idaios import SYS_DIR
-from idaios.aegis import dirtypes, filetypes
+from idaios.aegis import archives, dirtypes, filetypes, versions
 from idaios.dm.formatted import FormattedWindow
 from idaios.dm.typed import TypeWindow
 
@@ -197,6 +197,38 @@ def test_an_index_type_that_goes_along_too_is_no_trouble(kind, sh, tmp_path, how
     assert os.listdir(tmp_path / 'from') == ([] if how == 'mvf' else os.listdir(tmp_path / 'from'))
 
 
+def older(file, *texts):
+    """Saves each text, the last one just now."""
+    for ago, text in reversed(list(enumerate(reversed(texts)))):
+        file.write_text(text)
+        versions.keep(str(file), text.encode(), time.time() - 60 * ago)
+
+
+@pytest.mark.parametrize('line', ['mvf a d/b', 'chn a b; mvf b d', 'mvf a d/b -r'])
+def test_the_type_and_the_older_versions_go_along_together(kind, sh, tmp_path, line):
+    kind('bill')
+    (tmp_path / 'd').mkdir()
+    older(tmp_path / 'a', 'one', 'two')
+    if line.endswith('-r'):
+        (tmp_path / 'd/b').write_text('in the way')
+    sh(f'obty a bill; {line}')
+    assert marks(tmp_path) is None and marks(tmp_path / 'd') == 'bill b\n'
+    assert sh('catf d/b d/b/-1') == 'twoone' and not sh.errors
+
+
+def test_an_older_version_has_the_type_of_its_file(kind, sh, tmp_path, monkeypatch):
+    monkeypatch.setattr(archives, 'at_once', False)
+    kind('bill')
+    older(tmp_path / 'a', 'one', 'two')
+    sh('obty a bill')
+    assert words(sh, 'a/-1') == ['bill'] and 'type is bill' in sh('obty a/-1')
+    sh('cpf a/-1 a -r; cpf a/original b')  # the first puts it back, and the type stays
+    assert marks(tmp_path) == 'bill a\nbill b\n'
+    assert sh('catf a b') == 'oneone' and not sh.errors
+    sh('obty a/1 nil')
+    assert 'read' in sh.errors and marks(tmp_path) == 'bill a\nbill b\n'
+
+
 def test_rbak_brings_the_type_back(kind, sh, tmp_path):
     kind('bill')
     (tmp_path / 'a').write_text('old')
@@ -238,6 +270,20 @@ def test_cv_shows_the_page_of_a_file_and_edit_its_text(start, kind, tmp_path):
     d.cmd(f"ce '{file}'")
     assert d.lines == ['13'] and not isinstance(d.dm.cur, FormattedWindow)
     assert os.listdir(tmp_path).count('index.type') == 0
+
+
+def test_cv_shows_the_page_of_an_older_version(start, kind, sh, tmp_path, monkeypatch):
+    monkeypatch.setattr(archives, 'at_once', False)
+    kind('bill', '?*.bill')
+    for name in 'water.bill', 'set':
+        older(tmp_path / name, '12', '13')
+    sh('obty set bill')
+    d = start()
+    for name in 'water.bill', 'set':
+        d.cmd(f'cv {tmp_path}/{name}/-1')
+        assert isinstance(reading(d), TypeWindow) and d.lines[0] == 'Bill 12'
+        d.cmd(f'cv {tmp_path}/{name}')
+        assert isinstance(reading(d), TypeWindow) and d.lines[0] == 'Bill 13'
 
 
 def test_a_link_shows_the_page_of_what_it_leads_to(start, kind, tmp_path):

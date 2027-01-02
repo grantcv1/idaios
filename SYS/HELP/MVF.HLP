@@ -22,6 +22,7 @@ Examples
 Extensions to Aegis
   -L. In Aegis the option that lists the moves was -LF.
   Keeping what -R replaces, and -NKEEP.
+  The older versions of a file go along (HELP VERSIONS).
   Taking the type along in index.type. In Aegis it was part of the file.
 
-See also: CHN, CPF, OBTY, RBAK
+See also: CHN, CPF, OBTY, RBAK, VERSIONS

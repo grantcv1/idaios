@@ -103,6 +103,8 @@ class Pad:
         self.stamp: tuple[int, int] | None = None
         self.new_file = False
         self.backed_up = False
+        #: What the last SAVE wrote over, and its date, if that wasn't from here
+        self.replaced: tuple[bytes, float] | None = None
         self.newline = '\n'
         self.final_newline = True
         self._typing_at: tuple[int, int] | None = None
@@ -295,7 +297,9 @@ class Pad:
         """Write the pad to its file.  The first time, the file as it was is
         kept as NAME.bak.  Returns a note for the DM output area, or ''."""
         assert self.path
-        note = ''
+        note, self.replaced = '', None
+        if os.path.exists(self.path) and (not self.backed_up or self.changed_on_disk()):
+            self.replaced = _contents_of(self.path)
         if not self.backed_up and os.path.exists(self.path):
             try:
                 shutil.copy2(self.path, self.path + '.bak')
@@ -307,6 +311,15 @@ class Pad:
         self.stamp = stamp_of(self.path)
         self.saved_version = self.version
         return note
+
+
+def _contents_of(path: str) -> tuple[bytes, float] | None:
+    """What is in the file, and since when."""
+    try:
+        with open(path, 'rb') as f:
+            return f.read(), os.fstat(f.fileno()).st_mtime
+    except OSError:
+        return None  # writing to it says why
 
 
 def stamp_of(path: str) -> tuple[int, int] | None:

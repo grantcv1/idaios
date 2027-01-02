@@ -34,5 +34,6 @@ Extensions to Aegis
   Keeping what -R replaces, and -NKEEP.
   Taking the type along in index.type. In Aegis it was part of the file.
   Copying a file out of a zip or tar file: cpf parts.zip/readme .
+  Copying an older version: cpf memo/-1 memo -r (HELP VERSIONS).
 
-See also: ARCHIVES, CPT, MVF, CHN, OBTY, RBAK
+See also: ARCHIVES, VERSIONS, CPT, MVF, CHN, OBTY, RBAK

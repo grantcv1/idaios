@@ -22,6 +22,7 @@ _NODE = {
     'mail',
     'mail_waiting',
     'syhdir',
+    'versions',
     'windows_dm',
     'windows_dm.bak',
 }

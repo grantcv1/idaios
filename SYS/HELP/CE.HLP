@@ -14,6 +14,8 @@ SAVE (Shift+F10) writes the file, EXIT (F11) writes it and closes the
 pad, ABORT (Shift+F11) closes it without writing and asks first if you
 changed anything. The first time a pad is saved, the file as it was is
 kept as NAME.bak.
+[ext] Each SAVE keeps a version, too: notes.txt/-1 is the one before (HELP
+VERSIONS).
 
 HELP DM_EDIT explains the editing commands and HELP DM_KEYS the keys.
 
@@ -21,4 +23,7 @@ Examples
   Command: ce notes.txt
   $ xdmc ce notes.txt
 
-See also: CV, DM_EDIT, DM_KEYS
+Extensions to Aegis
+  The versions that SAVE keeps. In Aegis there was only the .bak file.
+
+See also: CV, VERSIONS, DM_EDIT, DM_KEYS
