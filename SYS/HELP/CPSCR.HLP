@@ -24,11 +24,15 @@ in .png, CPSCR adds that.
 
 Typed at the $ prompt, the command is in the picture too. To keep it out,
 run it without a window: on the DM line (press CMD, F1) with CPO in front,
-or by its keys, which do that:
+or by its key, which does that:
 
   Command: cpo cpscr ~/user_data/screens/desk
 
-  Shift+Print Screen, Ctrl+Print Screen    [ext] the same as cpo cpscr
+  Print Screen    [ext] the same as cpo cpscr. Also with Shift or Ctrl
+
+On a PC with Windows 11, Windows takes Print Screen for its own Snipping Tool.
+To have it here, turn off "Use the Print screen key to open screen capture" in
+Windows' Settings, under Accessibility, Keyboard.
 
 Hold the Ctrl key until the key card shows, then press Print Screen, and the
 card is in the picture. The uConsole has no Print Screen; use the DM line.
@@ -63,7 +67,7 @@ such as a browser.
 Extensions to Aegis
   PNG files, with the symbol and the name IdaiOS: Aegis wrote a GMF file, or a
   GPR bitmap of a color screen, for its own programs. A picture without a
-  name, the .png, -R, the keys, pasting the picture in other programs, and
+  name, the .png, -R, the key, pasting the picture in other programs, and
   not waiting for a node. Aegis's -APPEND and -GPR belong to its kinds of
   file and are not here.
 

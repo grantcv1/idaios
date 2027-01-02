@@ -35,6 +35,8 @@ The mail window (all of it an extension)
   your mail, the message you are reading, a transcript, and a Mail> prompt.
   In the list, * marks new mail and D what goes when you quit.
   Up and down arrow   choose a message. Return reads it.
+  Delete              marks the message D, as DELETE does, while nothing is
+                      typed. UNDELETE takes that back.
   TAB                 goes to the message, the transcript, and back.
   EXIT (F11)          is QUIT. ABORT (Shift+F11) closes the window and
                       deletes nothing. So does Ctrl+Z, whatever MAIL is

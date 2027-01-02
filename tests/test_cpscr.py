@@ -66,7 +66,7 @@ def test_without_a_name_and_from_the_keys(start, tmp_path):
     shoot(d, 'cpscr')
     (made,) = (tmp_path / 'user_data/screens').iterdir()
     assert made.name.startswith('screen_4e0_') and made.suffix == '.png'
-    for mod in (SHIFT, CTRL):
+    for mod in (0, SHIFT, CTRL):
         made.unlink()
         d.key(pygame.K_PRINTSCREEN, mod)
         assert d.wait(lambda: any((tmp_path / 'user_data/screens').iterdir()))

@@ -105,8 +105,8 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 * The key card, which shows the function keys while Ctrl or Shift is held down, and SHIFT/F6, which has it stay.
 * COMPLETE, which finishes a name, and TAB for it. `kd TAB th ke` makes TAB only the next tab stop again, as it was in Aegis.
 * REDO, and SHIFT/F7 for it.
-* A numeric keypad as the left-hand keys, and the names F13 to F24, Print Screen and Pause.
-* ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S. CTRL/E and k{RETURN} for the transcript alone. SHIFT/Print Screen and CTRL/Print Screen. In a web page, BACKSPACE to go back and SHIFT/BACKSPACE to go forward.
+* A numeric keypad as the left-hand keys, and the names F13 to F24.
+* ESC, HOME, END, PGUP, PGDN, CTRL/TAB, SHIFT/CTRL/TAB, SHIFT/TAB, CTRL/J, CTRL/W, CTRL/up and down arrow, SHIFT/F8, CTRL/G and CTRL/S. CTRL/E and k{RETURN} for the transcript alone. Print Screen, Scroll Lock, Pause and the menu key. DELETE on a name, a message and dragged text. INSERT and DELETE with CTRL or SHIFT. CTRL/HOME and CTRL/END. In a web page, BACKSPACE to go back and SHIFT/BACKSPACE to go forward.
 * With the mouse: marking text by dragging, also in a PDF, moving a window by its legend, bringing it up with a click there, marking out a new window on the bare desktop, opening an icon with a click, and the wheel.
 * Shell windows that close when the shell ends. In Aegis that was a choice, WC -A; the usual way was WC -S.
 * TAB, HOME, END, PGUP and PGDN while growing and moving.

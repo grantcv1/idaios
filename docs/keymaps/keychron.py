@@ -3,7 +3,7 @@
 
 Writes keychron-k0-k1-max.pdf (US Letter, landscape) beside itself and ../keychron-map.png.
 Key positions come from Keychron's own QMK files (LAYOUT_tenkey_27, LAYOUT_ansi_87);
-the legends follow HELP KEYPAD and HELP DM_KEYS, IdaiOS version 0.39.
+the legends follow HELP KEYPAD and HELP DM_KEYS, IdaiOS version 0.90.
 Needs Node with Playwright (Chromium).
 """
 
@@ -127,7 +127,7 @@ def keyboard(x0, y0):
     k(0, 0, 'Esc', 'input|line', '', OURS, size=8)
     for i, (low, up) in enumerate(F):
         k((2, 3, 4, 5, 6.5, 7.5, 8.5, 9.5, 11, 12, 13, 14)[i], 0, f'F{i + 1}', low, up, OURS)
-    k(15.2, 0, 'PrtSc', 'POP', '', OURS)
+    k(15.2, 0, 'PrtSc', 'screen|copy', '', OURS, size=8)
     k(16.2, 0, '', 'ICON', 'next icon', OURS, prog='Pause', size=8)
     k(17.2, 0, 'light')
     for i, c in enumerate('`1234567890-='):
@@ -297,7 +297,7 @@ def page():
     mouse(862, top + 14)
     text(862, top + 184, 'Dragging to mark and', 9, fill='#555')
     text(862, top + 196, 'the wheel are extensions.', 9, fill='#555')
-    text(W - 40, H - 22, 'IdaiOS 0.39 · HELP KEYPAD · HELP DM_KEYS', 8.5, 500, 'end', '#777')
+    text(W - 40, H - 22, 'IdaiOS 0.90 · HELP KEYPAD · HELP DM_KEYS', 8.5, 500, 'end', '#777')
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'font-family="Inter, Arial, sans-serif" xml:space="preserve">{"".join(out)}</svg>'

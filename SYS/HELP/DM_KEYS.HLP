@@ -57,6 +57,7 @@ Moving
   Ctrl+Tab, Ctrl+L    next window, the window before
   Shift+Ctrl+Tab      next icon; Return opens it
   Ctrl+V              the latest output
+  Ctrl+Home, Ctrl+End [ext] the same as Ctrl+T and Ctrl+B
 
 Windows (HELP DM_WINDOWS says more)
   Ctrl+P   POP: bring the window to the top, or send it to the bottom
@@ -65,8 +66,11 @@ Windows (HELP DM_WINDOWS says more)
            a click on the symbol beside Command: shows them as a menu
   Ctrl+E   [ext] the transcript alone, without what EDFONT, MAIL -MENU or OPD
            shows above it; Return on an empty line brings that back
-  Shift+Print Screen, Ctrl+Print Screen   a picture of the screen, in the
-           folder ~/user_data/screens (HELP CPSCR)
+  Print Screen   a picture of the screen, in the folder
+           ~/user_data/screens (HELP CPSCR). Also with Shift or Ctrl. On a PC
+           with Windows, Windows may keep the key (HELP CPSCR).
+  Menu     [ext] the key with a small menu on it, where there is one: read
+           the file whose name the cursor is on, as Shift+F9 does
   GROW and MOVE show an outline. Arrows steer it, with Shift in bigger
   steps; Home, End, PgUp and PgDn take it to the edge of the screen. Tab
   takes another corner. Return keeps it, Esc doesn't.
@@ -78,6 +82,18 @@ Editing
   Ctrl+M   read-only on or off        Ctrl+X   cancel the mark
   Ctrl+Y   the same as EXIT           Ctrl+N   the same as ABORT
 
+  Insert, and Delete by themselves are INS and CHAR DEL. With Ctrl or Shift
+  they are [ext]:
+  Shift+Delete   CUT                  Ctrl+Insert   COPY
+  Ctrl+Delete    delete a word        Shift+Insert  PASTE
+
+  Delete deletes what is there to delete [ext]:
+    text you dragged over    all of it; PASTE or UNDO brings it back
+    a name in a tree         types DLF, DLT or DLL with the selected names, or
+                             the one in the frame. Return does it (HELP OPD)
+    a message in the mail    marks it D, as Ctrl+F5 does (HELP MAIL)
+  CHAR DEL (F7) always deletes one character.
+
 Shells
   Ctrl+Q   stop the program           Ctrl+Z   end of file:
                                         ends the shell and closes it
@@ -85,12 +101,13 @@ Shells
                                       with its output in view
   Ctrl+G   copy the last command's output to the input pad, on hold
   Ctrl+S   hold                       Ctrl+A   hold at every screenful
+  Scroll Lock   [ext] HOLD, as F12
 
 A numeric keypad, on the left, is the Apollo's left-hand block: CMD on /, line
 end on *, the arrows on 8 4 6 2, NEXT WNDW on 5, scroll left and right on 7
 and 9, page up and down on 1 and 3. MARK is on 0, CHAR DEL on the point, COPY
-on +, PASTE on Enter, GROW on -. Print Screen is POP and Pause is ICON. HELP
-KEYPAD shows it all, and how to set up a Keychron K0 Max and K1 Max.
+on +, PASTE on Enter, GROW on -. Pause is ICON. HELP KEYPAD shows it all, and
+how to set up a Keychron K0 Max and K1 Max.
 
 Mouse
   Left     put the cursor there; drag to mark (typing or another click
@@ -105,7 +122,8 @@ Mouse
 Changing a key: KD name commands KE on the DM line. KD name shows it, and
 KD name KE takes it away. Names are the legends above (COPY, READ) or the
 Apollo's key names: ^P is Ctrl+P, F1 to F8 are Ctrl+F1 to Ctrl+F8 and are
-free for you (in the mail window they are its boxes). In a definition & asks
+free for you (in the mail window they are its boxes). The PC's other keys are
+INS, DEL, PRTSC, SCROLL, PAUSE and MENU. In a definition & asks
 for input, and @@ stands for @. Yours are kept in ~/user_data/key_defs; the
 standard ones are in /SYS/DM/STD_KEYS. A file ~/user_data/startup_dm holds DM
 commands to run each time you log in, and CMDF name runs any file of them.
@@ -129,8 +147,11 @@ Extensions to Aegis
     Ctrl+D for LINKS
     Ctrl+J, Ctrl+W (F6 deleted a word), Ctrl+Up and Ctrl+Down
     Ctrl+G (it was WG, grow a window) and Ctrl+S (it was WS, scroll mode)
-    the numeric keypad as the left-hand keys, F13 to F24, Print Screen, Pause
-    Shift+Print Screen and Ctrl+Print Screen for CPSCR
+    the numeric keypad as the left-hand keys, and F13 to F24
+    Print Screen for CPSCR, Scroll Lock, Pause and the menu key. Until 0.89
+    Print Screen by itself was POP
+    Delete on a name, a message and dragged text; Insert and Delete with Ctrl
+    or Shift; Ctrl+Home and Ctrl+End
     with the mouse: dragging to mark text or move a window, clicking a legend,
     an icon or a link, and the wheel
     in a web page, Backspace to go back and Shift+Backspace to go forward

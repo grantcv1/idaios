@@ -9,9 +9,8 @@
 # The numeric keypad (NP0 to NP9, NP+ NP- NP. NPE as on the Apollo, and NP/ NP*)
 # is not defined here.  It stands on the left, and each key does what the key in
 # its place on the Apollo's left-hand block does: NP/ is L5, NP8 is L8, NP5 is LB.
-# So do F13 to F19 and F24, which a programmable keypad can send, and Print
-# Screen (PRTSC).  HELP KEYPAD has the whole table.  Define one of them with KD
-# and it goes its own way.
+# So do F13 to F19 and F24, which a programmable keypad can send.  HELP KEYPAD
+# has the whole table.  Define one of them with KD and it goes its own way.
 #
 # To change a key, use KD on the DM line; your definitions are kept in
 # ~/user_data/key_defs, so this file can be updated without losing them.
@@ -45,7 +44,10 @@ kd PAUSE  icon ke
 kd PAUSES tni ke                             # next icon
 kd ^D   links ke                            # the window with your links, and away (ours)
 kd ^F   rs ke
-kd PRTSCS  cpo cpscr ke                     # a picture of the screen in ~/user_data/screens
+kd SCROLL wh ke                             # Scroll Lock: HOLD
+kd MENU cv -here ke                         # the menu key: the right button's work
+kd PRTSC   cpo cpscr ke                     # a picture of the screen in ~/user_data/screens
+kd PRTSCS  cpo cpscr ke
 kd ^PRTSC  cpo cpscr ke
 
 # --- moving the cursor and the pad
@@ -67,6 +69,8 @@ kd LDS  tt ke
 kd LFS  tb ke
 kd ^T   pt; tt; tl ke
 kd ^B   pb; tb; tr ke
+kd ^L4  pt; tt; tl ke                       # Ctrl+Home and Ctrl+End, as on a PC
+kd ^L6  pb; tb; tr ke
 kd ^K   ad; tl ke
 kd TAB  complete ke                         # the name you are typing (ours), or a tab stop
 kd TABS thl ke
@@ -76,6 +80,8 @@ kd ^V   ti; pb ke                           # latest output, cursor on the input
 kd CR   en ke
 kd BS   ee ke
 kd BSS  ee ke                               #   in a web page: FORWARD, as BS is BACK (ours)
+# In a tree of names (OPD) DEL types the command that deletes them, in the mail
+# window it marks the message, and it deletes all of what you dragged over.
 kd DEL  ed ke
 kd L3   ed ke                               # CHAR DEL
 # With -HERE, what LINE DEL and Ctrl+W delete is for PASTE here only: other
@@ -98,8 +104,14 @@ kd ^X   abrt ke
 kd ^R   // ke
 kd ^U   \\ ke
 kd ^J   er 09 ke                            # a real tab character
+# What Shift and Ctrl with Insert and Delete have long been on a PC
+kd DELS xd ke                               # CUT
+kd ^INS xc ke                               # COPY
+kd INSS xp ke                               # PASTE
+# Ctrl+W, and Ctrl+Delete as on a PC:
 # delete to the end of the word (the class is every character that ends one)
 kd ^W   dr; /[@@n@@t !"@#%&'()*+,@@-.@@/:;<=>?@@@@@@[@@]\^`{|}~]/ xd -here ke
+kd ^DEL dr; /[@@n@@t !"@#%&'()*+,@@-.@@/:;<=>?@@@@@@[@@]\^`{|}~]/ xd -here ke
 
 # --- shells
 kd ^Z   eef ke

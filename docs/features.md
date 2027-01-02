@@ -441,7 +441,7 @@ the details.
 
 `cpo cpscr` on the DM line, or CPSCR in a shell, copies the screen to a file, as on the Apollo. Here it is a PNG picture (extension; Aegis
 wrote its own GMF and GPR files), upright and dot for dot the size of the screen. With CPO, or
-on Shift+Print Screen or Ctrl+Print Screen (extensions), the command itself isn't in the picture.
+on the Print Screen key (extension), the command itself isn't in the picture.
 Without a name the picture goes to `~/user_data/screens` (extension), which is the same folder from every node.
 If the node with your home is off, it goes to your home on this one, and CPSCR says so (extension).
 The picture has the symbol and the name of IdaiOS at the bottom (extension), so that nobody takes it
@@ -495,7 +495,13 @@ F1 to F12 carry the low-profile Apollo keyboard's legends, plain / shifted:
 CMD/SHELL, COPY/CUT, PASTE/UNDO, GROW/MOVE, MARK/INS, LINE DEL, CHAR DEL/REDO (REDO is an extension),
 AGAIN/recall, READ, EDIT/SAVE, EXIT/ABORT, HOLD/HELP. Having them on F1 to F12 is an
 extension: the Apollo had separate keys for them, and its own F1 to F8 are Ctrl+F1 to
-Ctrl+F8 here. Esc goes back to the input line from anywhere (extension). `SYS/HELP/DM_KEYS.HLP` lists the rest.
+Ctrl+F8 here. Esc goes back to the input line from anywhere (extension).
+
+The other keys of a PC do DM work too (extension). Delete is CHAR DEL in text, deletes all of what
+you dragged over, types `dlf` with the selected names in a directory's tree and waits for Return, and marks
+a message in the mail window. Print Screen is CPSCR, Scroll Lock is HOLD, Pause is ICON, and the menu key reads
+the file whose name the cursor is on. Shift+Delete, Ctrl+Insert and Shift+Insert are CUT, COPY and PASTE,
+and Ctrl+Home and Ctrl+End go to the top and bottom of the pad. `SYS/HELP/DM_KEYS.HLP` lists the rest.
 
 **The key card** (extension): hold Ctrl or Shift down by itself and a card along the bottom of
 the screen shows what F1 to F12 do, alone, with Shift and with Ctrl. The line for the key you hold

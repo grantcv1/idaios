@@ -41,6 +41,7 @@ Hold down Ctrl or Shift by itself to see all of this on the screen, as a key car
 | SHIFT/arrows | Move the pad under the cursor |
 | CTRL/T, CTRL/B | The top and bottom of the pad |
 | CTRL/V | The latest output, with the cursor on the input line |
+| CTRL/HOME, CTRL/END x{} | The same as CTRL/T and CTRL/B |
 | CTRL/K | The start of the next line |
 | TAB x{} | Finishes the name you are typing; where there is none, the next tab stop |
 | SHIFT/TAB x{} | The tab stop before |
@@ -63,7 +64,9 @@ Hold down Ctrl or Shift by itself to see all of this on the screen, as a key car
 | CTRL/N | The same as k{ABORT} |
 | CTRL/M | Read-only on or off |
 | CTRL/F | Draws the screen again |
-| SHIFT/Print Screen, CTRL/Print Screen x{} | A picture of the screen, in `~/user_data/screens` |
+| Print Screen x{} | A picture of the screen, in `~/user_data/screens`. Windows may keep this key for itself: see `help cpscr`. |
+| Pause x{} | The same as CTRL/I |
+| Menu x{} | Reads the file whose name the cursor is on |
 
 ## Keys for Editing
 
@@ -73,7 +76,12 @@ Hold down Ctrl or Shift by itself to see all of this on the screen, as a key car
 |---|---|
 | BACKSPACE | Deletes the character before the cursor |
 | BACKSPACE, SHIFT/BACKSPACE in a web page x{} | Back to the page before, and forward again |
-| CTRL/W x{} | Deletes to the end of the word |
+| DELETE | Deletes the character at the cursor, as k{CHAR DEL} does |
+| DELETE on text you dragged over x{} | Deletes all of it |
+| DELETE on a name in a directory's tree x{} | Types the command that deletes the selected names. k{RETURN} does it. |
+| DELETE in the mail window x{} | Marks the message to be deleted |
+| CTRL/W, CTRL/DELETE x{} | Deletes to the end of the word |
+| SHIFT/DELETE, CTRL/INSERT, SHIFT/INSERT x{} | k{CUT}, k{COPY} and k{PASTE} |
 | CTRL/C, CTRL/O | Copy, and paste |
 | CTRL/X | Forgets the mark, or stops what you were doing |
 | CTRL/R, CTRL/U | Repeats the last search, forward and backward |
@@ -91,7 +99,7 @@ Hold down Ctrl or Shift by itself to see all of this on the screen, as a key car
 | CTRL/Z | End of file. At the `$` prompt, ends the shell. Also closes the mail window, and a window whose program has ended x{} i{CTRL/Z} |
 | CTRL/up arrow, CTRL/down arrow x{} | Lines you typed before, each with its output in view |
 | CTRL/G x{} | Copies the last command's output to the input pad, on hold |
-| CTRL/S x{} | Hold |
+| CTRL/S, Scroll Lock x{} | Hold |
 | CTRL/A | Hold at every full screen |
 
 CTRL/G and CTRL/S were other DM commands in 1987. Here they do what many Apollo users are said to have set them to do, and what other systems do.

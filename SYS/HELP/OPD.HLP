@@ -75,6 +75,11 @@ Ctrl+E puts the tree away and leaves the transcript. Return on an empty line
 brings it back. Meanwhile the prompt is still OPD>, and commands need their
 names typed.
 
+Delete types the command that deletes the selected names, or the one in the
+frame: DLF for files, DLT for directories, DLL for links. Nothing is deleted
+until you press Return. LINE DEL (F6) forgets it, and RBAK brings back what was
+deleted (HELP RBAK). It does this only while nothing is typed.
+
 COPY (F2) at the prompt takes the selected names, in full, one to a line.
 
 The tree and the working directory go together: opening a directory with the

@@ -349,7 +349,7 @@ To change a file, click its name and press k{EDIT}.
 
 A name that you drag is not moved at once. Look at the command, and press RETURN to do it, or k{LINE DEL} (F6) to forget it. If several names are selected, drag one of them and the others go with it.
 
-Some commands take the selected names when you leave the names out. Select two files, type `dlf` and press RETURN: the names appear after it. Press RETURN again, and the files are deleted. While you type a wildcard, the names that it stands for are shown in reverse, so that you can see what it would take.
+Some commands take the selected names when you leave the names out. Select two files, type `dlf` and press RETURN: the names appear after it. Press RETURN again, and the files are deleted. The DELETE key does the typing for you: x{} it writes DLF, DLT or DLL with the selected names, and you press RETURN. While you type a wildcard, the names that it stands for are shown in reverse, so that you can see what it would take.
 
 Everything you did is in the transcript, one command to a line. Copy the lines into a file without their `OPD>`, and you have a script that does it all again. Chapter 5 tells about scripts. i{scripts!from a transcript}
 

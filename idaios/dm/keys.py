@@ -61,9 +61,12 @@ _KEYS = {
     pygame.K_KP_ENTER: 'NPE',
     pygame.K_PRINTSCREEN: 'PRTSC',
     pygame.K_PAUSE: 'PAUSE',
+    pygame.K_SCROLLLOCK: 'SCROLL',
+    pygame.K_MENU: 'MENU',
 }
 _SCANCODE = 1 << 30  # SDL's code for a key without a character
 _KEYS[_SCANCODE | 154] = 'PRTSC'  # what the Linux console calls Print Screen
+_KEYS[_SCANCODE | 101] = 'MENU'  # what most keyboards send for it
 #: pygame names only F1 to F15, so these go by scancode.
 _KEYS.update({_SCANCODE | (104 + n): f'F{13 + n}' for n in range(12)})
 
@@ -99,8 +102,6 @@ STANDS_FOR = {
     'F16': 'R6',
     'F19': 'R1',
     'F24': 'R2',
-    # beside F12
-    'PRTSC': 'R1',
 }
 
 #: Legends people may use in KD instead of the names above.

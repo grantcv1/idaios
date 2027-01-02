@@ -232,6 +232,21 @@ class TreePane:
         ]
         return '; '.join(parts)
 
+    def delete(self) -> str:
+        """The commands that delete the selected names, or the framed one without any:
+        Aegis has one for files, one for directories and one for links."""
+        rows = self.selected or [self.rows[self.here]]
+        whole = [r.full + '/' for r in rows if _deletes_with(r) == 'dlt']
+        rows = [r for r in rows if not any(r.full.startswith(d) for d in whole)]
+        if any(r.depth == 0 or re.fullmatch('//[^/]*', r.full) for r in rows):
+            raise DMError('Delete is for the names in the tree, not for the directory it shows.')
+        parts = []
+        for verb in ('dlf', 'dll', 'dlt'):
+            words = [self.word(r) for r in rows if _deletes_with(r) == verb]
+            if words:
+                parts.append(' '.join([verb, *words]))
+        return '; '.join(parts)
+
     def matching(self, line: str) -> set[int]:
         """The rows that the last wildcard in a half-typed line stands for."""
         word = line.split(' ')[-1] or (line.split() or [''])[-1]
@@ -375,6 +390,12 @@ def draw_mark(s: pygame.Surface, ink: tuple, paper: tuple, x: int, y: int, row: 
     elif row.kind == 'dir':
         pygame.draw.rect(s, paper, box)
         pygame.draw.rect(s, ink, box, 1)
+
+
+def _deletes_with(row: Row) -> str:
+    if row.type in ('link', 'action'):
+        return 'dll'
+    return 'dlf' if row.kind == 'file' or row.archive else 'dlt'
 
 
 def _verb(line: str) -> str:
@@ -551,9 +572,13 @@ class TreeMouse:
             self.dm_output = 'There is a command at the prompt already.  LINE DEL clears it.'
             return
         self.go_view(win.inp)
-        win.dragged = win.tree.carry(rows, full, to.node)
-        win.in_pad.lines[last] = win.dragged
-        win.inp.go(last, len(win.dragged))
+        self.tree_suggest(win, win.tree.carry(rows, full, to.node))
+
+    def tree_suggest(self, win: ShellWindow, line: str) -> None:
+        """Put a command that changes files at the prompt, to be seen before Return."""
+        last = win.in_pad.count - 1
+        win.dragged = win.in_pad.lines[last] = line
+        win.inp.go(last, len(line))
         win.inp.show_cursor()
         self.dm_output = 'Return does it.  LINE DEL (F6) forgets it.'
 
@@ -579,7 +604,7 @@ class TreeMouse:
         return wait
 
     def tree_key(self, name: str) -> bool:
-        """The arrows on an empty input line.  True if it was one of them."""
+        """The arrows and Delete on an empty input line.  True if it was one of them."""
         win = self.cur
         if (
             not isinstance(win, ShellWindow)
@@ -606,6 +631,12 @@ class TreeMouse:
         elif name == 'LA' and row.depth:
             depth = row.depth
             tree.go(next(k for k in range(tree.here, -1, -1) if tree.rows[k].depth < depth))
+        elif name == 'DEL' and self.keys.get(name) == self.keys.standard.get(name):
+            try:
+                self.tree_suggest(win, tree.delete())
+            except DMError as exc:
+                self.complain(exc)
+            return True
         elif name not in ('LC', 'LA'):
             return False
         self.dm_output = ''
