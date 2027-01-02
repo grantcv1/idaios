@@ -163,8 +163,9 @@ def test_the_directories_that_show_themselves(d):
     answer(d, 'cpf /SYS/HELP/LD.HLP plan; dlf plan')
     for page in ('cv notes', 'cv ~/user_data/deleted'):
         assert f'Command: {page}\n' in TEXT
-    [line] = typed('crd notes')
-    answer(d, line)
+    for start in ('crd notes', 'obty notes'):
+        [line] = typed(start)
+        answer(d, line)
     for page in ('cv ~/user_data/tutorial/notes', 'cv ~/user_data/deleted'):
         d.cmd(page)
         assert d.wait(lambda: isinstance(d.dm.cur, TypeWindow)), page
