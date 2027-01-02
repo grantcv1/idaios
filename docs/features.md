@@ -85,10 +85,10 @@ Everything is a pad, and the same keys work in all of them:
   come with IdaiOS, so you can add your own: `crty` makes one, `inty` installs one that somebody else made, `lty` lists them and
   `dlty` deletes one, or turns off one that comes with IdaiOS. These were Aegis's commands for the types of files. A link to such a
   directory has its picture in the menu of links and in the window of links, and opens the page. The files stay plain files, and `opd` shows them.
-  A type can also have a script `marks` that finds a word for some of the names, which `opd` shows beside them. `HELP TYPES` has the rest.
+  A type can also have a script `marks` that finds a word for some of the names, which `opd` shows beside them. Its page can lead to further pages, which the same script makes when you click. `HELP TYPES` has the rest.
 
 * **Git repositories** (extension): `cv` on a directory that holds `.git` shows its branch, what has changed since
-  the last commit, all its branches, and the graph of commits. In `opd` the files are marked `changed`, `new` or `conflict`. It only looks: to
+  the last commit, all its branches, and the graph of commits. A click on a changed file shows its differences, and one on a commit what it changed. In `opd` the files are marked `changed`, `new` or `conflict`. It only looks: to
   commit or rebase you type Git's own commands. `dlty git` turns it off. `HELP GIT` has the rest.
 
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)

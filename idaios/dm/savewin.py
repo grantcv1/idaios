@@ -330,8 +330,8 @@ class Saving:
                 return f'{"browse" if win.run else "cv"} {quoted(win.address)}'
             return f'cv {quoted(win.pad.title)}'
         path = win.pad.path
-        if win.folder and not isinstance(win, TypeWindow):
-            return ''  # a file that was made for a page, and goes with it
+        if win.folder and (not isinstance(win, TypeWindow) or win.words):
+            return ''  # made for a page, and goes with it
         if not path or '\n' in path or win.pad.new_file or win.pad.mail:
             return ''  # help, an alarm, a draft, or a pad that was never saved
         name = quoted(names.to_aegis(path))

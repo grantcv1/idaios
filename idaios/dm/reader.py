@@ -71,21 +71,33 @@ class Reading:
         """The page that its type makes of it, or the files in it, and why."""
         kind, why = self.type_of(path)
         if kind:
-            names.unpack([path], deep=True)  # there is no telling what its script reads
-            place = names.real(path)
-            for win in self.windows:
-                if isinstance(win, TypeWindow) and names.real(win.pad.path) == place:
-                    win.kind = kind
-                    win.read_again()
-                    self.open_window(win)
-                    self.dm_output = 'Reading it again ...'
-                    return
-            why = self.open_typed(path, kind, region)
+            why = self.show_typed(path, kind, region)
             if not why:
-                self.dm_output = MADE
                 return
         self.open_directory(path, region)
         self.dm_output = why
+
+    def show_typed(
+        self, path: str, kind: DirectoryType, region: pygame.Rect | None, words: str = ''
+    ) -> str:
+        """The page, anew if a window has it already.  Returns '', or why there is none."""
+        names.unpack([path], deep=True)  # there is no telling what its script reads
+        place = names.real(path)
+        for win in self.windows:
+            if (
+                isinstance(win, TypeWindow)
+                and win.words == words
+                and names.real(win.pad.path) == place
+            ):
+                win.kind = kind
+                win.read_again()
+                self.open_window(win)
+                self.dm_output = 'Reading it again ...'
+                return ''
+        why = self.open_typed(path, kind, region, words)
+        if not why:
+            self.dm_output = MADE
+        return why
 
     def type_of(self, path: str) -> tuple[DirectoryType | None, str]:
         """A directory's type, or what to say if there is none though there might be."""
@@ -102,9 +114,11 @@ class Reading:
             return None, f'"{mark[:40]}" in {MARK} - no such type{off and f": {off}"}'
         return (kinds[0] if kinds else None), ''
 
-    def open_typed(self, path: str, kind: DirectoryType, region: pygame.Rect | None) -> str:
+    def open_typed(
+        self, path: str, kind: DirectoryType, region: pygame.Rect | None, words: str = ''
+    ) -> str:
         """Returns '', or why it can't be, and then there is no window."""
-        win = TypeWindow(path, kind, self._wake, self.page_screen(region))
+        win = TypeWindow(path, kind, self._wake, self.page_screen(region), words)
         if self.missing is None:  # at log-in, there are more windows to come
             win.doc.opened.wait(AT_ONCE)
         if win.doc.problem:
@@ -139,7 +153,7 @@ class Reading:
             self.dirty = True
             if isinstance(win, WebWindow) and win.doc.file:
                 self.show_web_file(win)
-            elif isinstance(win, TypeWindow) and win.doc.problem:
+            elif isinstance(win, TypeWindow) and win.doc.problem and not win.words:
                 self.show_files_for(win)
             else:
                 self.fit(win)
@@ -171,7 +185,8 @@ class Reading:
             self.cur.start = win.here()
         elif cmd.name == 'CC':
             if isinstance(win, TypeWindow):
-                if why := self.open_typed(win.pad.path, win.kind, self.region_for(cmd)):
+                where = self.region_for(cmd)
+                if why := self.open_typed(win.pad.path, win.kind, where, win.words):
                     raise DMError(why)
             else:
                 self.open_formatted(win.pad.path, self.region_for(cmd), run=win.run)
@@ -205,6 +220,11 @@ class Reading:
         """Where the link leads: a place here, or a file, formatted if it can be.  ``own``
         is for a window of its own, whatever a web page says."""
         path, _, anchor = link.partition('#')
+        if isinstance(win, TypeWindow) and path.startswith('?'):
+            words = unquote(path[1:], errors='surrogateescape').replace('\0', '')
+            if why := self.show_typed(win.pad.path, win.kind, None, words):
+                raise DMError(why)
+            return
         if not path:
             self.dm_output = '' if win.go_anchor(anchor) else f'There is no "{anchor}" here.'
             return

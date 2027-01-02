@@ -11,7 +11,9 @@ nothing to set up. Clone a repository, and it is one.
 CV and READ (F9) show its page:
   The branch, and how many commits there are to push and to pull. This is
   as of the last git fetch. The page doesn't ask the server.
-  What has changed since the last commit. A click opens the file.
+  What has changed since the last commit. A click on a changed or deleted
+  file shows the differences. A new file is opened, and so is one with a
+  conflict, since both sides are in it.
   Every branch, the one with the newest commit first, and where you are. Each
   says how it stands to the one on the server: how many commits there are to
   push or pull, or that it is only here or only on the server.
@@ -21,6 +23,19 @@ CV and READ (F9) show its page:
   in front of those on the server, as of the last git fetch. There are 30
   commits, or more if yours is further down.
 CV again brings the page up to date.
+
+The differences in a file are between the last commit and the file as it is
+now, also when you have staged it with git add. In front of a line is its
+number before, and its number now. Lines that are gone have a - and are red,
+and new ones have a + and are green. The link on top opens the file itself.
+After you have changed it, click in the repository's page again.
+
+A click on the number of a commit, such as 83e243f, shows its message, its
+files, and the differences in each from the commit before it. A link leads
+on to that one. For a merge it is what the merge brought to its branch.
+
+Each of these pages has a window of its own. WSAVE and LINK leave them out.
+Of a large commit you see the first 500 lines of each file, and 2000 in all.
 
 OPD shows the files, and under Mark what there is to say about them:
   changed   not as in the last commit, or a directory with such a file in it
