@@ -16,7 +16,8 @@ That is all there is to it: nothing has to be registered but the type, so
 such a directory can be copied, moved and renamed like any other. To make
 one that you have a directory of notes: args notes >index.type
 
-The page is made anew each time you give CV. Made into an icon, the
+The page is made anew each time you give CV, when a command has ended in
+any window on this node, and when you SAVE a file. Made into an icon, the
 window has the type's picture and the directory's name. OPD's tree gives
 the type of each directory on this node under Type, and its small picture in
 place of the box, which is clicked like the box. A link to such a directory
@@ -125,8 +126,15 @@ Further pages
 
     <a href="?year%202026">2026</a>
 
-  /SYS/TYPES/git/show makes the differences in a file that way. The words
-  come from the page, so let the script check them.
+  The type git shows the differences in a file that way. The words come
+  from the page, so let the script check them.
+
+Commands in a page
+  A link to sh: and a command writes that command at the prompt of a shell in
+  the directory, or in a new window if there is none. It never runs before
+  you press Return. If it has "" in it, the cursor goes between the two.
+
+    <a href="sh:prf%20report.txt">Print the report</a>
 
 Words beside names in OPD
   A type of directory can have a word for some of the names in it, such as

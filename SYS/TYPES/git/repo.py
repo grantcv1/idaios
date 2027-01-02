@@ -102,8 +102,8 @@ def without_filters(top):
 
 def changes(top, branch=False):
     """The names that are not as in the last commit, each with a word, and what Git says
-    of the branch."""
-    found, about = {}, {}
+    of the branch, and how many files are staged, and have changes that are not."""
+    found, about = {}, {'staged': 0, 'others': 0}
     options = ['--branch'] if branch else []
     out = asked(
         top,
@@ -123,11 +123,14 @@ def changes(top, branch=False):
             about[key] = value
         elif kind == '?':
             found[rest] = 'changed' if found.get(rest) == 'deleted' else 'new'
+            about['others'] += 1
         elif kind == 'u':
             found[rest.split(' ', 9)[9]] = 'conflict'
         elif kind == '1':
             fields = rest.split(' ', 7)
             found[fields[7]] = _word(*fields[0])
+            about['staged'] += fields[0][0] != '.'
+            about['others'] += fields[0][1] != '.'
     return {name: word for name, word in found.items() if word}, about
 
 

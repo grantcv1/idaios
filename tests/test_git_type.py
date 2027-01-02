@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+from urllib.parse import unquote
 
 import driver
 import pygame
@@ -15,6 +16,7 @@ from test_marks import words
 
 from idaios import SYS_DIR
 from idaios.aegis import dirtypes
+from idaios.dm.markup import paper_of
 from idaios.dm.typed import TypeWindow
 
 TYPE = SYS_DIR / 'TYPES' / 'git'
@@ -233,8 +235,8 @@ def test_it_is_known_by_its_git_and_can_be_turned_off(sh, repo, tmp_path):
 
 
 # ------------------------------------------------------------------ what changed
-def page_of(repo, where, words):
-    done = run('show', repo, where, words)
+def page_of(repo, where, *words):
+    done = run('show', repo, where, *words)
     assert done.returncode == 0, done.stderr
     return (where / 'index.html').read_text()
 
@@ -342,6 +344,7 @@ def test_a_click_opens_the_differences_and_a_commit(start, repo):
     d.key(pygame.K_RETURN)
     page = reading(d)
     assert page is not main and page.title().endswith('(git: file rtl/c d.v)')
+    assert any(paper_of(s.style) for row in page.shown for s in row.spans)  # in color
     find(d, '+ two')
     (repo / 'rtl/c d.v').write_text('three\n')
     d.dm.go_view(main.active)
@@ -354,3 +357,149 @@ def test_a_click_opens_the_differences_and_a_commit(start, repo):
     find(d, git(repo, 'rev-parse', '--short', 'HEAD').strip())
     d.key(pygame.K_RETURN)
     assert reading(d).pad.lines[0].startswith('First *one*')
+
+
+# ------------------------------------------------------------------ what to do next
+def offered(repo, where, words=''):
+    """The commands that the page would write, each with what it says of it."""
+    page = page_of(repo, where, *([words] if words else []))
+    found = re.findall(r'<a href="sh:([^"]*)">[^<]*</a><br>([^<]*)', page)
+    return {unquote(command): said for command, said in found}
+
+
+@pytest.fixture
+def hub(repo, tmp_path):
+    """The repository with all committed, on a branch "mine" that is on a server too, and a
+    second clone for somebody else."""
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Second')
+    git(repo, 'checkout', '-q', '-b', 'mine')
+    git(tmp_path, 'clone', '-q', '--bare', 'counter', 'hub.git')
+    git(repo, 'remote', 'add', 'origin', str(tmp_path / 'hub.git'))
+    for name in ('main', 'mine'):
+        git(repo, 'push', '-q', '-u', 'origin', name)
+    git(tmp_path, 'clone', '-q', '-b', 'mine', 'hub.git', 'other')
+    return tmp_path / 'other'
+
+
+def commit(repo, name, text='x\n', *more):
+    (repo / name).write_text(text)
+    git(repo, 'add', name)
+    git(repo, 'commit', '-qm', f'With {name}', *more)
+
+
+def server_steps(repo, where):
+    steps = offered(repo, where)
+    assert steps.pop('git fetch').startswith('asks the server')
+    return steps
+
+
+def test_the_commands_to_commit_go_by_what_has_changed(repo, tmp_path):
+    assert list(offered(repo, tmp_path)) == ['git add -A; git commit -m ""']  # one is new
+    (repo / 'new').unlink()
+    assert list(offered(repo, tmp_path)) == ['git commit -a -m ""']
+    git(repo, 'add', 'a')
+    some = offered(repo, tmp_path)
+    assert list(some) == ['git commit -m ""', 'git commit -a -m ""']
+    assert some['git commit -m ""'] == 'commits what is staged, 1 file'
+    git(repo, 'add', '-A')
+    assert list(offered(repo, tmp_path)) == ['git commit -m ""']
+    assert list(offered(repo, tmp_path, 'file a')) == ['git commit -m "" -- a']
+    assert list(offered(repo, tmp_path, 'file rtl/c d.v')) == ['git commit -m "" -- \'rtl/c d.v\'']
+    git(repo, 'commit', '-qm', 'Second')
+    assert offered(repo, tmp_path) == {}
+
+
+@pytest.mark.parametrize('name', ["it's", '*', '-x', ':a', '+a', 'a^b', 'a@b', 'a\tb'])
+def test_a_name_that_could_mean_something_else_gets_no_command(repo, tmp_path, name):
+    (repo / name).write_text('1\n')
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Odd')
+    (repo / name).write_text('2\n')
+    assert offered(repo, tmp_path, f'file {name}') == {}
+
+
+def test_the_commands_for_the_server(repo, hub, tmp_path):
+    assert server_steps(repo, tmp_path) == {}
+    commit(repo, 'b')
+    assert server_steps(repo, tmp_path) == {'git push origin mine': 'sends your 1 commit'}
+    commit(hub, 'theirs')
+    git(hub, 'push', '-q')
+    git(repo, 'fetch', '-q')
+    assert list(server_steps(repo, tmp_path)) == ['git pull --rebase']  # both have new ones
+    git(repo, 'pull', '-q', '--rebase')
+    git(repo, 'push', '-q', 'origin', 'mine')
+    commit(hub, 'more')
+    git(hub, 'pull', '-q', '--rebase')
+    git(hub, 'push', '-q')
+    git(repo, 'fetch', '-q')
+    assert list(server_steps(repo, tmp_path)) == ['git pull --ff-only']
+    git(repo, 'checkout', '-q', '-b', 'fresh', 'origin/main')  # follows another's branch
+    assert list(server_steps(repo, tmp_path)) == ['git push -u origin fresh']
+    git(repo, 'checkout', '-q', '--detach')
+    assert server_steps(repo, tmp_path) == {}
+
+
+def test_after_a_rebase_the_push_replaces_only_your_own(repo, hub, tmp_path):
+    commit(repo, 'b')
+    git(repo, 'push', '-q', 'origin', 'mine')
+    git(repo, 'commit', '-q', '--amend', '-m', 'Better')
+    (command,) = server_steps(repo, tmp_path)
+    assert command == 'git push --force-with-lease --force-if-includes origin mine'
+    git(hub, 'pull', '-q')
+    commit(hub, 'theirs')
+    git(hub, 'push', '-q')
+    with pytest.raises(subprocess.CalledProcessError):  # the page is behind, and Git isn't
+        git(repo, *command.split()[1:])
+    git(repo, 'fetch', '-q')
+    assert command not in server_steps(repo, tmp_path)
+    with pytest.raises(subprocess.CalledProcessError):  # also if you know of it
+        git(repo, *command.split()[1:])
+    git(repo, 'pull', '-q', '--rebase', '-X', 'theirs')
+    git(repo, 'push', '-q', 'origin', 'mine')
+    git(repo, 'commit', '-q', '--amend', '-m', 'Best')
+    (command,) = server_steps(repo, tmp_path)
+    git(repo, *command.split()[1:])
+    assert server_steps(repo, tmp_path) == {}
+    assert 'Best' in git(tmp_path / 'hub.git', 'log', '-1', '--format=%s', 'mine')
+
+
+def test_no_command_replaces_what_is_on_main(repo, hub, tmp_path):
+    git(repo, 'checkout', '-q', 'main')
+    git(repo, 'commit', '-q', '--amend', '-m', 'Other')
+    assert server_steps(repo, tmp_path) == {}
+    assert 'Others may have them from main' in (tmp_path / 'index.html').read_text()
+
+
+def test_in_the_middle_of_a_rebase_there_are_no_commands(repo, tmp_path):
+    git(repo, 'commit', '-qam', 'ours')
+    git(repo, 'checkout', '-q', '-b', 'other', 'HEAD~')
+    (repo / 'a').write_text('three\n')
+    git(repo, 'commit', '-qam', 'theirs')
+    with pytest.raises(subprocess.CalledProcessError):
+        git(repo, 'rebase', 'main')
+    assert offered(repo, tmp_path) == {}
+    assert 'A rebase is under way' in (tmp_path / 'index.html').read_text()
+
+
+def test_a_commit_from_the_page(start, repo):
+    d = start()
+    d.cmd(f'cv {repo}')
+    main = reading(d)
+    find(d, 'git add')
+    d.key(pygame.K_RETURN)
+    shell = d.dm.cur
+    assert d.prompt() and 'Write between the quotes' in d.dm.dm_output
+    d.type("It's @ last")
+    assert shell.in_pad.lines == ['git add -A; git commit -m "It\'s @ last"']
+    assert git(repo, 'log', '--format=%s') == 'First *one* <b>\n'  # nothing has run yet
+    d.key(pygame.K_RETURN)
+    assert d.wait(lambda: 'Nothing.' in main.pad.lines)  # the page keeps up by itself
+    assert "It's" in git(repo, 'log', '-1', '--format=%s')
+    (repo / 'a').write_text('more\n')
+    d.type('\n')
+    assert d.wait(lambda: any('changed a' in line for line in main.pad.lines))
+    d.dm.go_view(main.active)
+    find(d, 'git commit')
+    d.key(pygame.K_RETURN)
+    assert d.dm.cur is shell and shell.in_pad.lines == ['git commit -a -m ""']  # the same one

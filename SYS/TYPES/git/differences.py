@@ -9,6 +9,7 @@ from html import escape
 from urllib.parse import quote
 
 import repo
+import steps
 
 MOST_LINES = 2000  # in a page, which has to be laid out
 MOST_OF_ONE = 500  # of each file in a commit, so that the others are seen too
@@ -75,6 +76,7 @@ def of_file(top, name):
     if not repo.asked(top, *asked, '--name-only', *what, settings=settings):
         return [*lines, '<p>They are the same.</p>']
     found = read(repo.beginning(top, *asked, '-U10', *what, settings=settings), MOST_LINES)
+    lines += steps.of_file(name)
     return [*lines, *shown(*found, alone=True)]
 
 

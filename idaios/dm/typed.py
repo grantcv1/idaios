@@ -6,7 +6,11 @@ writes ``index.md``, or another of the pages that a directory can have, and that
 as any page is.  It is gone with the window, and written anew by the next CV.
 
 A link in it to ``?`` and some words leads to a further page of the same directory: the
-script runs again, with these words as well.
+script runs again, with these words as well.  A link to ``sh:`` and a command writes that at
+the prompt of a shell in the directory, for Return to run it.
+
+After each command, and after SAVE, the script runs again on the side.  The window has the
+new page only if it says something else.
 """
 
 from __future__ import annotations
@@ -69,6 +73,7 @@ class MadePage(Formatted):
         words: str = '',
     ) -> None:
         self.kind, self.words = kind, words
+        self.made = b''  # what the script wrote
         self.folder = tempfile.TemporaryDirectory(prefix='idaios-type-', ignore_cleanup_errors=True)
         super().__init__(path, wake, screen)
 
@@ -79,9 +84,12 @@ class MadePage(Formatted):
         page = index_in(self.folder.name)
         if not page:
             raise DocumentError('wrote no index.md or index.html')
-        if problem := needs(format_of(page) or ''):
+        self.form = format_of(page) or ''  # not by the name of what it is about
+        if problem := needs(self.form):
             raise DocumentError(f"wrote a page that can't be shown.  {problem}")
         self.path = page
+        with open(page, 'rb') as f:
+            self.made = f.read()
         super()._open()
 
     def _write(self) -> None:
@@ -120,6 +128,8 @@ class TypeWindow(FormattedWindow):
         words: str = '',
     ) -> None:
         self.kind, self.words = kind, words  # these are for a further page
+        self.stale = False  # something may have changed since the script ran
+        self.coming: MadePage | None = None  # the page as it is by now, when it is made
         super().__init__(path, wake, screen=screen)
         self.fixed = (
             'This page is made from the files in the directory.  OPD shows them.'
@@ -131,8 +141,12 @@ class TypeWindow(FormattedWindow):
     def page(self) -> str:
         return self.doc.path
 
+    def _made(self) -> MadePage:
+        self.stale = False
+        return MadePage(self.pad.path, self.kind, self.wake, self.screen, self.words)
+
     def read(self) -> None:
-        self.doc = MadePage(self.pad.path, self.kind, self.wake, self.screen, self.words)
+        self.doc = self._made()
         self.folder = self.doc.folder
 
     def read_again(self) -> bool:
@@ -141,6 +155,31 @@ class TypeWindow(FormattedWindow):
         self._forget()
         self.read()
         return True
+
+    def keep_up(self) -> None:
+        """Have the script run if need be, and take its page if that is another one.  What
+        is shown stays until then, and if the script fails."""
+        new = self.coming
+        if new is None:
+            if self.stale and self.on_screen and self.doc.opened.is_set():
+                self.coming = self._made()
+            return
+        if not new.opened.is_set():
+            return
+        self.coming = None
+        if new.problem or new.made == self.doc.made:
+            new.close()
+            return
+        v = self.active
+        self.start, self.spot = self.here(), (self.places.of(v.line), v.col)
+        self._forget()
+        self.doc, self.folder = new, new.folder
+
+    def _forget(self) -> None:
+        super()._forget()
+        if self.coming:
+            self.coming.close()
+            self.coming = None
 
     def why_not(self) -> str:
         """What to say when there is no page, and so the files are shown."""

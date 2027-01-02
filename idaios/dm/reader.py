@@ -26,7 +26,7 @@ from .script import Command
 from .typed import TypeWindow
 from .web import address_at, is_address
 from .webwin import WebWindow
-from .window import EditWindow, View, Window
+from .window import EditWindow, ShellWindow, View, Window
 
 MADE = 'This page is made from the files here.  OPD shows them.'
 MADE_OF_FILE = 'This page is made from the file.  EDIT (F10) opens its text.'
@@ -194,7 +194,19 @@ class Reading:
             self.place_icon(new)
         self.into_pile(new)
 
+    def pages_keep_up(self) -> None:
+        """A command may have changed what the pages of directories are made from."""
+        shells = [w for w in self.windows if isinstance(w, ShellWindow)]
+        ended = any(w.prompted for w in shells)
+        for win in shells:
+            win.prompted = False
+        for win in self.windows:
+            if isinstance(win, TypeWindow):
+                win.stale = win.stale or (ended and not names.leads_away(win.pad.path))
+                win.keep_up()
+
     def formatted_news(self) -> None:
+        self.pages_keep_up()
         for win in [w for w in self.windows if isinstance(w, FormattedWindow)]:
             if not win.news():
                 continue
@@ -207,8 +219,11 @@ class Reading:
                 self.fit(win)
 
     def saved(self, path: str) -> None:
-        """A window that shows this file formatted goes along with it."""
+        """A window that shows this file formatted goes along with it, and so do the pages
+        of directories, which it may be in."""
         for win in self.windows:
+            if isinstance(win, TypeWindow):
+                win.stale = True
             if isinstance(win, FormattedWindow) and win.pad.path and _same(win.pad.path, path):
                 win.read_again()
 
@@ -273,6 +288,9 @@ class Reading:
             if why := self.show_typed(win.pad.path, win.kind, None, words):
                 raise DMError(why)
             return
+        if isinstance(win, TypeWindow) and link.startswith('sh:'):
+            self.write_command(win.pad.path, unquote(link[3:], errors='surrogateescape'))
+            return
         if not path:
             self.dm_output = '' if win.go_anchor(anchor) else f'There is no "{anchor}" here.'
             return
@@ -287,6 +305,25 @@ class Reading:
             self.open_web(link)
         else:
             self.dm_output = f'It leads to {link}'
+
+    def write_command(self, folder: str, line: str) -> None:
+        """Put a command at the prompt of a shell in this directory, or the one that this
+        file is in.  It is never run from here: what a page offers is for you to read first."""
+        if not line.isprintable():
+            raise DMError('This link has a command that cannot be typed.')
+        folder = folder if os.path.isdir(folder) else os.path.dirname(folder)
+        place = names.real(folder)
+        free = [w for w in self.stack if isinstance(w, ShellWindow) and w.free_in(place)]
+        if free:
+            self.open_window(free[-1])
+        else:
+            self.open_directory(folder, None)
+        win = self.cur
+        self.go_view(win.inp)
+        self.tree_suggest(win, line)
+        if (at := line.find('""')) >= 0:  # something is left for you to say
+            win.inp.go(win.in_pad.count - 1, at + 1)
+            self.dm_output = 'Write between the quotes.  Return does it, LINE DEL (F6) forgets it.'
 
     def share_folder(self, win: FormattedWindow, file: str) -> None:
         """A file that was made with a page is needed until the last window on them closes."""

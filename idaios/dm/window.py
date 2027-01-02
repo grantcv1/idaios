@@ -267,6 +267,7 @@ class ShellWindow(Window):
         # for each line in inp.history, where it is in the transcript
         self.line_places: list[int] = []
         self.at_prompt = False  # the next line goes to a shell, not to a program
+        self.prompted = False  # it has come back to the prompt since the DM last looked
         self.programs = 0  # that the shell has lent the terminal to
         # the shell's naming directory and command search rules, for completing names
         self.directories: tuple[str, tuple[str, ...]] = _directories('')
@@ -352,6 +353,17 @@ class ShellWindow(Window):
         tall = self.out.rows * ch + 7
         return pygame.Rect(area.x, area.bottom - grown - tall, area.w, tall), grown
 
+    def free_in(self, place: str) -> bool:
+        """Is this a shell in that directory, with nothing typed at its prompt?"""
+        if not self.session or self.node or not self.at_prompt or self.hold:
+            return False
+        if self.in_pad.lines not in ([''], [self.dragged]):
+            return False
+        try:
+            return os.readlink(f'/proc/{self.session.proc.pid}/cwd') == place
+        except OSError:
+            return False  # it has just ended
+
     def enter(self, line: str) -> None:
         """Type a command and send it, in front of anything half typed."""
         if self.session is None:
@@ -405,7 +417,7 @@ class ShellWindow(Window):
     def take_note(self, kind: str, what: str) -> None:
         """What a shell that CRP made on another node tells this DM."""
         if kind == 'prompt':
-            self.at_prompt = True
+            self.at_prompt = self.prompted = True
             if not self.node:
                 self.programs = 0  # also if the end of one got lost
             self.directories = _directories(what)
