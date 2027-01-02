@@ -9,6 +9,7 @@ from test_tree import at_prompt, click, names
 from test_tree import dm as tree  # noqa: F401  (a fixture)
 from test_tree import said as done
 
+from idaios import SYS_DIR
 from idaios.dm import keys
 
 DEL = pygame.K_DELETE
@@ -116,3 +117,33 @@ def test_delete_marks_a_message(folder, start):
     d.key(DEL)
     said(d, 'Mail> DElete 3')
     assert d.wait(lambda: w.rows[1][1].startswith('D')) and (folder / '3').exists()
+
+
+def test_the_example_with_a_pcs_ctrl_keys(d, edit):  # noqa: F811
+    """What HELP DM_KEYS says to type, and what it says to type to go back."""
+    page = (SYS_DIR / 'HELP' / 'DM_KEYS.HLP').read_text()
+    lines = [s.split('Command: ')[1] for s in page.splitlines() if 'Command: kd ^' in s]
+    theirs, apollos = lines[:3], lines[3:]
+    apollo = [d.dm.keys.get(k) for k in ('^X', '^V', '^Y')]
+    edit('one\ntwo\n')
+    for line in theirs:
+        d.cmd(line)
+    d.key(pygame.K_F5)
+    d.key(pygame.K_RIGHT, times=3)
+    d.ctrl('x')
+    assert d.lines[0] == ''
+    d.ctrl('v')
+    assert d.lines[0] == 'one'
+    d.cmd('undo')
+    assert d.lines[0] == ''
+    d.ctrl('y')
+    assert d.lines[0] == 'one'
+    for line in apollos:
+        d.cmd(line)
+    assert [d.dm.keys.get(k) for k in ('^X', '^V', '^Y')] == apollo
+    d.key(pygame.K_F5)
+    assert d.dm.marks
+    d.cmd('abrt')
+    assert not d.dm.marks
+    d.cmd('kd ^V ke')
+    assert d.dm.keys.get('^V') is None  # nothing at all, not the Apollo's
