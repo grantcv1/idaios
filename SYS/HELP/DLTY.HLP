@@ -1,18 +1,23 @@
 DLTY (DELETE_TYPE)                                          IdaiOS help
 
-Delete a type of directory.
+Delete a type of directory, or turn off one that comes with IdaiOS.
 
   DLTY type_name [-L]
 
 [ext] This deletes the type's own directory in ~/user_data/types, with the
 script and the icon. It doesn't ask first. Directories of that type stay as
-they are, and CV shows their files from then on. A type in /SYS/TYPES comes
-with IdaiOS and can't be deleted.
+they are, and CV shows their files from then on.
+
+[ext] A type that comes with IdaiOS, in /SYS/TYPES, is turned off instead, and
+stays off when IdaiOS is updated. INTY with only the name turns it on again. If
+you have your own of the same name, that one is deleted, and the one of
+IdaiOS is used from then on.
 
   -L  Say what was deleted.
 
-Example
+Examples
   $ dlty photos
+  $ dlty git
 
 Extensions to Aegis
   Types for directories. In Aegis they were for files. -N, for another

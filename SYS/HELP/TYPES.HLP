@@ -31,15 +31,19 @@ What CV shows of a directory, the first of these that there is
   names with a dot in front gives way to one that goes by the files you see.
 
 The types
-  LTY lists them. Two come with IdaiOS:
+  LTY lists them. Three come with IdaiOS:
   notes     for the text files in a directory, the newest first, by their
             first lines
   deleted   for ~/user_data/deleted, which has it by itself: what you deleted
             or replaced, and RBAK can bring back (HELP RBAK)
+  git       for a Git repository, which is one by its .git: the branch, what
+            has changed and the latest commits (HELP GIT)
 
   crty photos               make a type, with files to change
   inty kicad kicad.zip      install one that somebody else has made
   dlty photos               delete one
+  dlty git                  turn off one that comes with IdaiOS
+  inty git                  turn it on again
 
 Making a type
   CRTY makes one that works, and you change its files with CE.
@@ -106,4 +110,4 @@ Extensions to Aegis
   had its own list. They had no icon, no script, and nothing to do with
   directories.
 
-See also: CRD, CRTY, DLTY, INTY, LTY, CV, EDFONT, OPD, MARKDOWN, SCRIPTS
+See also: CRD, CRTY, DLTY, INTY, LTY, CV, EDFONT, GIT, OPD, MARKDOWN, SCRIPTS

@@ -162,7 +162,7 @@ ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >>index.md
 
 Now `crd ~/crete -type photos` makes a directory that opens as such a page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files.
 
-LTY lists the types, and DLTY deletes one. INTY installs one that somebody else has made, from a directory or a zip file. Read its scripts `show` and `marks` first, since CV and OPD run them with all the rights you have. i{INTY command} i{LTY command} i{DLTY command}
+LTY lists the types, and DLTY deletes one. A type that comes with IdaiOS it turns off instead, until you type INTY and the name. INTY installs one that somebody else has made, from a directory or a zip file. Read its scripts `show` and `marks` first, since CV and OPD run them with all the rights you have. i{INTY command} i{LTY command} i{DLTY command}
 
 ```
 $ «inty kicad ~/downloads/kicad-type.zip»

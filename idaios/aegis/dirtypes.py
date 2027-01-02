@@ -13,6 +13,10 @@ They are in ``~/user_data/types`` and ``/SYS/TYPES``, the first of these first, 
 are.  A directory says which type it is with that one word in a file ``index.type``.  It
 can only name a type and never bring a script, so that looking at a stranger's directory
 runs nothing of theirs.
+
+Those in ``/SYS/TYPES`` come with IdaiOS.  A file in the place where your own of that name
+would be, with the word ``off`` in it, turns one off.  It is in the home, so an update leaves
+it alone.
 """
 
 from __future__ import annotations
@@ -31,6 +35,7 @@ from .regex import AegisRegexError
 MARK = 'index.type'
 ICON = 24, 18  # dots across and down, at most
 SMALL = 13, 13
+OFF = 'off'
 MOST_TEXT = 4096  # bytes that are read of these files
 
 
@@ -108,6 +113,11 @@ def places(home: str) -> list[str]:
     return [os.path.join(home, 'user_data', 'types'), str(SYS_DIR / 'TYPES')]
 
 
+def is_off(home: str, name: str) -> bool:
+    """Has the account turned off the type of this name that comes with IdaiOS?"""
+    return _text(os.path.join(places(home)[0], name)) == [OFF]
+
+
 def types_in(home: str) -> dict[str, DirectoryType]:
     """All types for the account that lives in ``home``, by their names."""
     found: dict[str, DirectoryType] = {}
@@ -120,7 +130,7 @@ def types_in(home: str) -> dict[str, DirectoryType]:
             path = os.path.join(place, name)
             if name in found or name.startswith('.') or not name.isprintable():
                 continue
-            if os.path.isdir(path):
+            if os.path.isdir(path) and not is_off(home, name):
                 found[name] = _read(name, path)
     return found
 
