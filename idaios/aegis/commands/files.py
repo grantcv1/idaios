@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 from ... import volumes
 from ...bak import deleted
-from .. import archives, dirtypes, names, versions, wild
+from .. import archives, dirtypes, filetypes, names, versions, wild
 from ..node import catalogue, local_node
 from ..opts import QUERY, Parsed, parse
 from ..shell import ERROR, OK, WARNING, Arg, Ctx, ShellError, command
@@ -128,6 +128,12 @@ class Keeper:
 
     def delete(self, path: str, shown: str) -> str:
         names.writable(path, shown)
+        ans = self._delete(path, shown)
+        if ans == 'y' and filetypes.set_in(path):
+            _keep_type(self.ctx, '', path, shown, True)
+        return ans
+
+    def _delete(self, path: str, shown: str) -> str:
         if self.good or self.store.holds(path):
             deleted.remove(path)
             return 'y'
@@ -185,6 +191,20 @@ class Keeper:
             )
 
 
+def _marks_first(todo: list[tuple[wild.Match, str, str]]) -> list[tuple[wild.Match, str, str]]:
+    """If an index.type goes along, it goes ahead of the files that have a line in it: they
+    would make one where they go, and it would find its place taken."""
+    return sorted(todo, key=lambda pair: os.path.basename(pair[0].path) != dirtypes.MARK)
+
+
+def _keep_type(ctx: Ctx, said: str, target: str, shown: str, was_there: bool) -> None:
+    """The type that was set for a file goes where the file went."""
+    try:
+        filetypes.carry(said, target, was_there)
+    except OSError as exc:
+        ctx.err(f'"{shown}" - its type is not kept: {exc.strerror.lower()}')
+
+
 def _local_path(path: str, arg: str) -> str:
     if path == names.NET_ROOT:
         raise ShellError(f'"{arg}" - the network root is not a file')
@@ -193,27 +213,6 @@ def _local_path(path: str, arg: str) -> str:
 
 # --------------------------------------------------------------------------
 # LD
-
-
-def _sys_type(path: str, st: os.stat_result) -> str:
-    if stat.S_ISDIR(st.st_mode):
-        return 'dir'
-    if stat.S_ISLNK(st.st_mode):
-        return 'link'
-    if not stat.S_ISREG(st.st_mode):
-        return 'dev'
-    if archives.holds(path):
-        return 'file'  # what is in it would have to be unpacked first
-    try:
-        with open(path, 'rb') as f:
-            head = f.read(1024)
-    except OSError:
-        return 'file'  # a plain file we may not read, e.g. /swapfile
-    if head.startswith(b'\x7fELF'):
-        return 'elf'
-    if b'\0' in head:
-        return 'binary'
-    return 'uasc'
 
 
 def _rights(path: str, st: os.stat_result) -> str:
@@ -292,7 +291,7 @@ def _blocks(path: str, st: os.stat_result) -> int:
 #: LD's columns, from the left: heading, whether it is set to the right, the options
 #: that show it, and its value.
 _LD_COLUMNS: list[tuple[str, bool, tuple[str, ...], Callable[[str, os.stat_result], str]]] = [
-    ('type', False, ('A', 'ST'), _sys_type),
+    ('type', False, ('A', 'ST'), filetypes.Look({}).word),  # LD puts in one with your types
     ('blocks', True, ('A', 'BL'), lambda path, st: str(_blocks(path, st))),
     ('length', True, ('A', 'LEN'), lambda path, st: str(st.st_size)),
     ('rights', False, ('A', 'R'), _rights),
@@ -398,6 +397,9 @@ def _ld_list(
 ) -> None:
     """One directory's entries, in the form the options ask for, and how many there are."""
     columns = [c for c in _LD_COLUMNS if p.has(*c[2])]
+    if p.has('A', 'ST'):
+        look = filetypes.Look(dirtypes.types_in(names.home_to_use()[0]))
+        columns[0] = (*columns[0][:3], look.word)
     links = p.has('A', 'LT')
     blocks = 0
     if columns or links:
@@ -665,7 +667,7 @@ def cmd_cpf(ctx: Ctx) -> int:
     if not p.rest:
         raise ShellError('needs a source and a target')
     st = OK
-    for m, tpath, shown in pairs(ctx, p.rest):
+    for m, tpath, shown in _marks_first(pairs(ctx, p.rest)):
         if os.path.isdir(m.path):
             ctx.err(f'"{m.shown}" - is a directory (use CPT to copy a tree)')
             st = ERROR
@@ -691,10 +693,14 @@ def cmd_cpf(ctx: Ctx) -> int:
                 shutil.copymode(source, tpath)
             archives.copied(source, tpath)
 
+        said, was_there = filetypes.set_in(m.path), os.path.lexists(tpath)
         ans = keeper.replace(tpath, shown, copy, m.path, over=True)
         if ans == 'q':
             break
-        if ans == 'y' and p.has('L'):
+        if ans != 'y':
+            continue
+        _keep_type(ctx, said, tpath, shown, was_there)
+        if p.has('L'):
             ctx.stdout.write(f'"{m.shown}" copied to "{shown}".\n')
     return st
 
@@ -769,7 +775,7 @@ def cmd_mvf(ctx: Ctx) -> int:
     if not p.rest:
         raise ShellError('needs a source and a target')
     st = OK
-    for m, tpath, shown in pairs(ctx, p.rest):
+    for m, tpath, shown in _marks_first(pairs(ctx, p.rest)):
         if not os.path.lexists(m.path):
             ctx.err(f'"{m.shown}" - name not found')
             st = ERROR
@@ -783,6 +789,7 @@ def cmd_mvf(ctx: Ctx) -> int:
             st = ERROR
             continue
         renaming = versions.Renaming(m.path)
+        said, was_there = filetypes.set_in(m.path), os.path.lexists(tpath)
         ans = keeper.replace(
             tpath,
             shown,
@@ -791,10 +798,15 @@ def cmd_mvf(ctx: Ctx) -> int:
         )
         if ans == 'q':
             break
-        if ans == 'y' and (said := renaming.done(tpath)):
-            ctx.err(f'"{shown}" - {said}')
+        if ans != 'y':
+            continue
+        _keep_type(ctx, said, tpath, shown, was_there)
+        if said and not os.path.lexists(m.path):
+            _keep_type(ctx, '', m.path, m.shown, True)
+        if problem := renaming.done(tpath):
+            ctx.err(f'"{shown}" - {problem}')
             st = ERROR
-        if ans == 'y' and p.has('L'):
+        if p.has('L'):
             ctx.stdout.write(f'"{m.shown}" moved to "{shown}".\n')
     return st
 
@@ -828,9 +840,13 @@ def cmd_chn(ctx: Ctx) -> int:
             st = ERROR
             continue
         renaming = versions.Renaming(m.path)
+        said = filetypes.set_in(m.path)
         os.rename(m.path, tpath)
-        if said := renaming.done(tpath):
-            ctx.err(f'"{shown}" - {said}')
+        if said:
+            _keep_type(ctx, said, tpath, shown, False)
+            _keep_type(ctx, '', m.path, m.shown, True)
+        if problem := renaming.done(tpath):
+            ctx.err(f'"{shown}" - {problem}')
             st = ERROR
         if p.has('L'):
             ctx.stdout.write(f'"{m.shown}" renamed to "{shown}".\n')

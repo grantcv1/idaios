@@ -1,6 +1,6 @@
 INTY (INSTALL_TYPE)                                         IdaiOS help
 
-Install a type of directory that somebody else has made.
+Install a type of directory or file that somebody else has made.
 
   INTY type_name [source] [-R] [-L]
 
@@ -27,7 +27,8 @@ Examples
   $ inty git
 
 Extensions to Aegis
-  Types for directories, zip files, and a source that isn't a whole disk.
+  Types with scripts, also for directories, zip files, and a source that
+  isn't a whole disk.
   In Aegis a type was for files, and INTY copied it from one disk to
   another, with the program that belonged to it. -N, the disk to copy it
   to, is left out: your types are in your home.

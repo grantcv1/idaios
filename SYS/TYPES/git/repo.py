@@ -14,6 +14,7 @@ NEVER = [
     'core.hooksPath=/dev/null',
     'log.showSignature=false',
 ]
+MOST = 2_000_000  # bytes that are read of what may have no end
 
 
 class Trouble(Exception):
@@ -34,11 +35,15 @@ def environment(top):
     return env
 
 
-def git(top, *args, settings=()):
+def command(top, args, settings):
     options = [word for setting in (*NEVER, *settings) for word in ('-c', setting)]
+    return ['git', *options, '-C', top, *args]
+
+
+def git(top, *args, settings=()):
     try:
         done = subprocess.run(
-            ['git', *options, '-C', top, *args],
+            command(top, args, settings),
             env=environment(top),
             stdin=subprocess.DEVNULL,
             capture_output=True,
@@ -57,6 +62,21 @@ def asked(top, *args, settings=()):
     if status:
         raise Trouble(said.splitlines()[0] if said else 'could not be read')
     return out
+
+
+def beginning(top, *args, settings=()):
+    """What Git says, as far as MOST, after which it is stopped.  Call this only once it has
+    answered something else, since it doesn't tell what is wrong."""
+    with subprocess.Popen(
+        command(top, args, settings),
+        env=environment(top),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    ) as process:
+        out = process.stdout.read(MOST)
+        process.kill()
+    return os.fsdecode(out)
 
 
 def without_filters(top):

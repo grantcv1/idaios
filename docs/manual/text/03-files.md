@@ -99,7 +99,7 @@ $ «opd ~/site»
 
 ### Directories That Show What Is in Them {.ext}
 
-A directory can also be of a **type**, and then CV and k{READ} show a page that is made from its files. IdaiOS comes with three types. One is for notes, one for Git repositories, as the next section tells, and one for what you have deleted, as "Getting Back What You Deleted" in this chapter tells. Name the type when you make the directory: x{} i{directory types} i{types!of directories} i{notes!a directory of} i{CRD command!-TYPE}
+A directory can also be of a **type**, and then CV and k{READ} show a page that is made from its files. IdaiOS comes with three such types. One is for notes, one for Git repositories, as the next section tells, and one for what you have deleted, as "Getting Back What You Deleted" in this chapter tells. Name the type when you make the directory: x{} i{directory types} i{types!of directories} i{notes!a directory of} i{CRD command!-TYPE}
 
 ```
 $ «crd ~/notes -type notes»
@@ -108,9 +108,29 @@ Command: «cv ~/notes»
 
 The page lists the notes, the newest first, each by its first line, and a click opens one. Give CV again after you have changed something, and the page is made anew. The notes are files like any others. OPD shows them, and names the type of each directory under Type, with a small picture in front. A type can also have words for some of the files, and then they are under Mark. CRD has written the word `notes` in a file `index.type` there, and you can write it yourself to make a directory of notes out of one that you have. i{index.type file} Chapter 8 tells how to make a type of your own.
 
+### Files That Show What Is in Them {.ext}
+
+A file can be of a type too. Its name tells which. One that ends in `.csv`, as spreadsheets and banks write them, is a **table**, and CV and k{READ} show its rows and columns: x{} i{types!of files} i{tables, files with} i{CSV files}
+
+```
+Command: «cv accounts.csv»
+```
+
+To see or change its text, use k{EDIT}. The file stays as it is.
+
+If the name doesn't tell, or tells it wrong, OBTY sets the type. With only a name it says which type a file is of. i{OBTY command}
+
+```
+$ «obty accounts.txt table»
+$ «obty accounts.txt»
+"accounts.txt" object type is table.
+```
+
+The type `uasc` shows the text, `markdown` shows a file formatted, whatever its name is, and `nil` takes away what you have set. IdaiOS keeps it as a line in the file `index.type` of the directory. CPF, MVF and CHN take the type along, and RBAK brings it back with the file. Linux's own `cp` and `mv` don't. LD with -ST lists the types, and OPD shows them under Type. i{index.type file} `help obty` has the rest.
+
 ### Git Repositories {.ext}
 
-A directory that Git keeps the versions of is known by the `.git` in it, and you have nothing to set up. CV shows its branch, what has changed since the last commit, every branch, and the graph of commits, with the names of the branches where they stand and yours in bold. A click on a changed file opens it: x{} i{Git repositories} i{directories!Git repositories}
+A directory that Git keeps the versions of is known by the `.git` in it, and you have nothing to set up. CV shows its branch, what has changed since the last commit, every branch, and the graph of commits, with the names of the branches where they stand and yours in bold. A click on a changed file shows its differences, the lines that are gone in red and the new ones in green. A click on the number of a commit shows its message and what it changed: x{} i{Git repositories} i{directories!Git repositories}
 
 ```
 Command: «cv ~/counter»
@@ -169,7 +189,7 @@ $ «cpf todo.txt/-1 todo.txt -r»
 
 The first shows the version before this one. The second shows what has changed since yesterday. The third lists the versions, and the last puts an older one back. A date such as `/2026-12-30` and `/original` work as well, and so does CV on the DM line. In a Git repository, the commits are the versions. i{Git!versions of a file}
 
-An older version can only be read. Every version stays for 30 days, and after that the last one of each day. Programs that aren't part of IdaiOS don't tell it when they save. `help versions` has the rest.
+An older version can only be read, and CV shows it by the type that the file has. Every version stays for 30 days, and after that the last one of each day. Programs that aren't part of IdaiOS don't tell it when they save. `help versions` has the rest.
 
 The DM also looks before it writes. If somebody has changed the same file since you opened it, from this node or another, it tells you and asks what to do.
 
@@ -451,6 +471,7 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * Markdown, AsciiDoc and HTML files shown formatted, following their links with a click or RETURN, and drawings in them that take on the color of the pad, and PAPER for white paper.
 * Web pages in windows with their style sheets, a directory's index page shown for it, addresses with `file:`, links that lead to them, BROWSE, and BACK and FORWARD, the commands behind BACKSPACE and SHIFT/BACKSPACE there. The web came after Aegis.
 * Directory types: -TYPE for CRD, `index.type`, the types `notes`, `git` and `deleted`, their pictures in the menu of links, pages that a script makes from the files in a directory, and words that another puts beside their names in OPD. Aegis's types were for files, and each had a program, not a script or an icon.
+* Types of files with a page: the type `table`, types that a file's name tells, and `index.type` for those that OBTY sets. OBTY is Aegis's, and there the type was part of the file and said which program could read it.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Keeping what DLF, DLT and DLL delete and what CPF, CPT and MVF replace, bringing it back with RBAK, and -NKEEP. In Aegis, what you deleted was gone, and RBAK read only tapes.

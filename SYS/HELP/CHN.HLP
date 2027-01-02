@@ -8,6 +8,8 @@ CHN renames an object without moving it. The new name is a leaf name, or
 a derived name built from the old one. Use MVF to move something to
 another directory.
 
+[ext] A type that OBTY has set stays with the file.
+
 Options
   -L  [ext] List each change.
 
@@ -22,5 +24,6 @@ Examples
 Extensions to Aegis
   -L. In Aegis the option that lists the changes was -S.
   The older versions of a file go along (HELP VERSIONS).
+  Changing the name in index.type too. In Aegis the type was part of the file.
 
-See also: MVF, CPF, VERSIONS
+See also: MVF, CPF, OBTY, VERSIONS

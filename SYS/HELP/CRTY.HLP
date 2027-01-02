@@ -1,26 +1,35 @@
 CRTY (CREATE_TYPE)                                          IdaiOS help
 
-Make a new type of directory.
+Make a new type of directory or file.
 
-  CRTY type_name [-L]
+  CRTY type_name [-FILES] [-L]
 
 [ext] The type is a directory in ~/user_data/types with three files that
 you change with CE: type says what it is, icon is its picture, and show is
 the script that writes the page. HELP TYPES tells what goes in them. The
 type works as it is made: its page lists the files with links to them.
 
+  -FILES  [ext] Make a type for files. There is a file named files too, with
+      the names that are of this type. It begins with ?*. and the type's name,
+      and the page shows how the file begins.
   -L  List the files.
+
+The words that LD has for files, such as uasc, pdf and dir, can't be names of
+types.
 
 Examples
   $ crty photos
   Command: ce ~/user_data/types/photos/show
   $ crd ~/pictures/crete -type photos
   Command: cv ~/pictures/crete
+  $ crty bill -files
+  Command: cv water.bill
 
 Extensions to Aegis
-  A type is for directories, and has a script and an icon. In Aegis it was
+  A type has a script and an icon, and can be for directories. In Aegis it was
   for files, and had a number and a program that read and wrote them.
+  -FILES.
   -N, for another node, is left out: your types are in your home, which is
   the same on every node. So are -U and -B, for the number and the program.
 
-See also: TYPES, CRD, DLTY, INTY, LTY
+See also: TYPES, CRD, DLTY, INTY, LTY, OBTY

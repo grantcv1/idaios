@@ -21,6 +21,7 @@ import pygame
 from .. import borrow, screens, wsl
 from ..aegis import archives, names, regex
 from ..aegis.complete import SHELL, spell
+from ..aegis.filetypes import FORMATS, TEXT
 from ..aegis.shell import OPD_PROMPTS, PROMPTS
 from ..mail import MailError, post
 from ..net import mount
@@ -32,6 +33,7 @@ from .mailwin import MailWindow
 from .picturewin import PictureWindow
 from .script import Command, Point, ScriptError
 from .session import ShellSession
+from .typed import TypeWindow
 from .web import is_address
 from .window import OWN_ENV, DMError, EditWindow, ShellWindow, View
 
@@ -1239,9 +1241,12 @@ class Commands:
         region: pygame.Rect | None = None,
         anchor: str = '',
         run: bool = False,
+        form: str | None = None,
     ) -> None:
         """In a window of the kind that shows it.  ``formatted`` is for Markdown, AsciiDoc
-        and HTML, and ``anchor`` a place in one.  ``run`` is to run the programs in a page."""
+        and HTML, and for files of a type, and ``anchor`` a place in one.  ``run`` is to run
+        the programs in a page.  ``form`` is the built-in type that was set for the file, ''
+        if it goes by the file itself, and None if that isn't known yet."""
         names.reach(path)
         path = _unpacked(path, readonly, formatted)
         if readonly and os.path.isdir(path):
@@ -1262,42 +1267,37 @@ class Commands:
                 raise DMError(f'"{name}" - is a link to a web page.  READ (CV) shows it')
             self.open_web(address, region, again=formatted, run=run)
             return
-        kind = kind_of(path)
-        if formatted and not kind and not format_of(path) and format_of(names.real(path)):
+        if (
+            form is None
+            and formatted
+            and readonly
+            and os.path.isfile(path)
+            and self.show_typed_file(name, path, region, anchor, run)
+        ):
+            return
+        kind = None if form else kind_of(path)
+        by_name = formatted and not form and not kind
+        if by_name and not format_of(path) and format_of(names.real(path)):
             path = names.real(path)  # a link named without the ending, which says how to show it
         if kind == 'svg' and not readonly:
             kind = None  # it is text: people write and change these by hand
         if kind and not readonly:
             what = 'a PDF' if kind == 'pdf' else 'a picture'
             raise DMError(f'"{name}" - is {what}.  READ (CV) shows it')
-        formatted = formatted and not kind and format_of(path) is not None and os.path.isfile(path)
+        form = FORMATS.get(form, TEXT) if form else ''
+        formatted = formatted and not kind and form != TEXT and os.path.isfile(path)
+        formatted = formatted and bool(form or format_of(path))
         # an SVG file can be open as a drawing and as text, and a .md file in two ways too
         shape = PictureWindow if kind else FormattedWindow if formatted else None
-        place = names.real(path)
-        for w in self.windows:
-            if (
-                isinstance(w, EditWindow)
-                and w.pad.path
-                and (isinstance(w, shape) if shape else not isinstance(w, SHOWN))
-                and names.real(w.pad.path) == place
-            ):
-                self.open_window(w)
-                if not readonly and w.pad.readonly and not archives.holds(path):
-                    w.pad.readonly = False
-                again = isinstance(w, SHOWN) and w.read_again()
-                if isinstance(w, FormattedWindow) and w.run != run:
-                    w.show_run(run)
-                    again = True
-                if anchor and formatted and not again:
-                    w.go_anchor(anchor)
-                self.dm_output = '' if again else 'This file was already open.'
-                return
+        if win := self._window_on(path, shape):
+            self._open_again(win, path, readonly, anchor if formatted else '', run, form)
+            return
         if kind:
             self.open_picture(path, kind, name, region)
             return
         if readonly and (nowhere := names.leads_nowhere(path)):
             raise DMError(f'"{name}" - {nowhere}')
-        problem = self.open_formatted(path, region, anchor, run) if formatted else ''
+        problem = self.open_formatted(path, region, anchor, run, form) if formatted else ''
         if formatted and not problem:
             self.dm_output = ''
             return
@@ -1311,6 +1311,34 @@ class Commands:
             note = why
         self.add_window(EditWindow(pad), region)
         self.dm_output = note
+
+    def _window_on(self, path: str, shape: type | None) -> EditWindow | None:
+        """The one that shows this file in that way; None is for its text."""
+        place = names.real(path)
+        for w in self.windows:
+            if (
+                isinstance(w, EditWindow)
+                and not isinstance(w, TypeWindow)
+                and w.pad.path
+                and (isinstance(w, shape) if shape else not isinstance(w, SHOWN))
+                and names.real(w.pad.path) == place
+            ):
+                return w
+        return None
+
+    def _open_again(
+        self, w: EditWindow, path: str, readonly: bool, anchor: str, run: bool, form: str
+    ) -> None:
+        self.open_window(w)
+        if not readonly and w.pad.readonly and not archives.holds(path):
+            w.pad.readonly = False
+        again = isinstance(w, SHOWN) and w.read_again()
+        if isinstance(w, FormattedWindow) and (w.run, w.form) != (run, form):
+            w.show_run(run, form)
+            again = True
+        if anchor and not again:
+            w.go_anchor(anchor)
+        self.dm_output = '' if again else 'This file was already open.'
 
     def open_directory(self, path: str, region: pygame.Rect | None) -> None:
         """A shell there, with the directory on top.  It is told so by commands, for the

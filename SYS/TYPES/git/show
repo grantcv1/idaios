@@ -1,8 +1,9 @@
 #!/usr/bin/env -S python3 -B
 """The page of a Git repository: what has changed, its branches, and the graph of commits.
 
-It is given the directory's name, and writes index.html where it is started.  It changes
-nothing in the repository."""
+It is given the directory's name, and writes index.html where it is started.  Links in the
+page lead to further ones, which are asked for by a second word (see differences.py).  It
+changes nothing in the repository."""
 
 import os
 import sys
@@ -10,7 +11,9 @@ import time
 from html import escape
 from urllib.parse import quote
 
+import differences
 import repo
+from differences import clean, link, plain
 
 MOST_CHANGES = 200
 MOST_BRANCHES = 60
@@ -19,14 +22,6 @@ FURTHER = 300  # if yours is an old branch: as far down as this, for its last co
 BELOW = 3  # commits under that one
 SUBJECT, LEAST, NAME = 58, 14, 16  # columns, at most: with the branches there, beside them
 LINES = str.maketrans({'*': '●', '|': '│', '/': '╱', '\\': '╲', '_': '─'})
-
-
-def clean(text):
-    return ''.join(c if c.isprintable() else '?' for c in text)
-
-
-def plain(text):
-    return escape(clean(text))
 
 
 def times(n, what):
@@ -60,7 +55,9 @@ def changed(top, found):
     for name, word in sorted(found.items())[:MOST_CHANGES]:
         path = os.path.join(top, name)
         shown = plain(name)
-        if os.path.lexists(path):
+        if word in ('changed', 'deleted'):
+            shown = link(f'file {name}', shown)
+        elif os.path.lexists(path):  # all of it is new, or has both sides of a conflict
             shown = f'<a href="{quote(os.fsencode(path))}">{shown}</a>'
         yield f'<li>{word} {shown}</li>'
     yield '</ul>'
@@ -111,8 +108,9 @@ def branches(top):
     for here, name, where, day, commit, subject in shown:
         name = escape(name.ljust(wide[0]))
         name = f'<b>{name}</b>' if here else name
-        rest = f'{where.ljust(wide[1])}  {day}  {commit}  {cut(subject, LEAST * 2).rstrip()}'
-        lines.append(f'{name}  {escape(rest)}')
+        rest = f'{where.ljust(wide[1])}  {day}'
+        subject = escape(cut(subject, LEAST * 2).rstrip())
+        lines.append(f'{name}  {escape(rest)}  {link(f"commit {commit}", commit)}  {subject}')
     yield '<pre>' + '\n'.join(lines) + '</pre>'
     if len(rows) > len(shown):
         yield f'<p>There are {len(rows) - len(shown)} more. <code>git branch -a</code> has all.</p>'
@@ -206,25 +204,32 @@ def row(drawn, about, name):
     day = time.strftime('%Y/%m/%d', time.localtime(int(when)))
     subject = cut(clean(subject), max(LEAST, SUBJECT - used))
     who = cut(clean(who), name)
-    return f'{drawn}{labels}{escape(subject)}  {escape(who)}  {day}  {commit}'
+    return f'{drawn}{labels}{escape(subject)}  {escape(who)}  {day}  {link(f"commit {commit}", commit)}'
 
 
 def cut(text, columns):
     return text.ljust(columns) if len(text) <= columns else text[: columns - 3] + '...'
 
 
-def main(top):
+def main(top, words):
+    if words:
+        write(differences.page(top, words))
+        return
     found, about = repo.changes(top, branch=True)
     lines = [f'<h1>{plain(os.path.basename(top) or top)}</h1>', branch(about)]
     lines += changed(top, found)
     lines += branches(top)
     if about.get('branch.oid') != '(initial)':
         lines += graph(top)
+    write(lines)
+
+
+def write(lines):
     with open('index.html', 'w', encoding='utf-8', errors='replace') as page:
         print('<!DOCTYPE html>', '<meta charset="utf-8">', *lines, sep='\n', file=page)
 
 
 try:
-    main(repo.top_of(sys.argv))
+    main(repo.top_of(sys.argv), ''.join(sys.argv[2:]))
 except repo.Trouble as trouble:
     repo.give_up(trouble)

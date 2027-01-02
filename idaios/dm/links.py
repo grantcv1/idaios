@@ -131,6 +131,8 @@ class Links:
             title = tree.attrs.get('title', '') if tree else ''
             return win.pad.title, name_from(title) or name_for(win.pad.title)
         path = None
+        if isinstance(win, TypeWindow) and win.words:
+            raise DMError('This page goes with the one that led to it.')
         if isinstance(win, EditWindow) and win.folder and not isinstance(win, TypeWindow):
             raise DMError('This file goes with the page that it was made for.')
         if isinstance(win, EditWindow) and not (win.pad.new_file or win.pad.mail):

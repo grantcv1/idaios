@@ -161,6 +161,11 @@ def is_version(path: str) -> bool:
     return bool(about and about.versions)
 
 
+def itself(path: str) -> str:
+    """The file that this is an older version of.  Anything else stays as it is."""
+    return os.path.dirname(outer(path)) if is_version(path) else path
+
+
 def outer(path: str) -> str:
     """The path by way of the archive, ``/home/grant/parts.zip/lib``, for a file in ours."""
     while at := _split(path):

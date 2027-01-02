@@ -80,4 +80,6 @@
 0.91 A type of directory can have words for the names in it, which OPD shows under Mark, and a type that goes by hidden names gives way to one that goes by the files (HELP TYPES)
 0.92 A Git repository shows itself: CV has its branch, what has changed and the latest commits, and OPD marks the changed files; DLTY turns off a type that comes with IdaiOS, and INTY turns it on (HELP GIT, TYPES)
 0.93 The page of a Git repository lists all its branches and draws the graph of commits (HELP GIT)
+0.94 In the page of a Git repository, a click on a changed file shows its differences, and one on a commit what it changed; the page of any type can lead to further ones (HELP GIT, TYPES)
+0.95 Files have types too: CV shows a CSV file as a table, and any file by a script of yours; OBTY sets a type, and CRTY -FILES makes one (HELP TYPES, OBTY)
 0.96 Older versions of a file by name, such as notes.txt/-1, /yesterday and /original: SAVE keeps them, and in a Git repository they are the commits (HELP VERSIONS)

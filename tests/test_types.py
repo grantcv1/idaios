@@ -72,8 +72,9 @@ def test_a_mark_comes_before_the_files_and_only_names_a_type(kits, tmp_path):
     assert of('parts') == of('one.a_prox') == of() == []
     assert of('one.a_pro', mark=' kit \n') == ['kit']
     assert of('one.a_pro', mark='') == ['a']
-    for stranger in ('none', '../types/kit', str(tmp_path / 'user_data/types/kit'), 'kit a'):
+    for stranger in ('none', '../types/kit', str(tmp_path / 'user_data/types/kit')):
         assert of('one.a_pro', mark=stranger) == []
+    assert of('one.a_pro', mark='kit a\n') == ['a']  # which is about a file in it, named a
 
 
 def test_a_type_of_your_own_comes_before_the_one_of_that_name(kits, tmp_path):
@@ -104,6 +105,36 @@ def test_cv_shows_the_page_that_the_script_writes(start, kits):
     assert d.wait(lambda: d.lines[0] == 'Kit two') and d.dm.cur is win
     d.type('x')
     assert 'made from the files' in d.dm.dm_output
+
+
+def test_a_page_leads_to_further_pages_of_the_directory(start, kits):
+    links = '<a href="?part%20a%23b">part</a> <a href="?bad">bad</a>'
+    kits('kit', show=f"#!/bin/sh\n[ \"$2\" = bad ] && {{ echo no such part; exit 1; }}\n"
+         f"echo \"<p>$# $2 $(cat \"$1/name\")</p>\" '{links}' >index.html\n")  # fmt: skip
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    main = reading(d)
+    assert d.lines[0] == '1 one'
+    find(d, 'part')
+    d.key(pygame.K_RETURN)
+    page = reading(d)
+    assert page is not main and d.lines[0] == '2 part a#b one'
+    assert page.title() == f'{kits.dir}  (kit: part a#b)'
+    d.cmd('link more')
+    assert 'goes with the one' in d.dm.dm_output
+    d.cmd('wsave')
+    assert '1 not' in d.dm.dm_output
+    d.cmd('(0,0)dr;(400,300)cc')
+    copy = reading(d)
+    assert copy is not page and d.lines[0] == '2 part a#b one'
+    d.dm.remove_window(copy)
+    d.dm.go_view(main.active)
+    find(d, 'bad')
+    d.key(pygame.K_RETURN)
+    assert d.dm.dm_output == 'Type kit failed: no such part.' and d.dm.cur is main
+    (kits.dir / 'name').write_text('two')
+    d.cmd(f'cv {kits.dir}')
+    assert d.wait(lambda: main.pad.lines[0] == '1 two') and page.pad.lines[0].endswith('one')
 
 
 @pytest.mark.parametrize('here', [False, True])
@@ -542,6 +573,7 @@ def test_a_shell_of_an_older_version_still_shows_its_tree():
 def test_the_types_that_come_with_it_have_whole_icons():
     for kind in dirtypes.types_in('/nowhere').values():
         assert [len(row) for row in kind.icon] == [24] * 18, kind.name
-        assert len(kind.small) == 10, kind.name  # fits a line on the uConsole
-        assert len({len(row) for row in kind.small}) == 1, kind.name
+        if not kind.files:  # lists of names have a picture for directories only
+            assert len(kind.small) == 10, kind.name  # fits a line on the uConsole
+            assert len({len(row) for row in kind.small}) == 1, kind.name
         assert kind.about and os.access(kind.script, os.R_OK)

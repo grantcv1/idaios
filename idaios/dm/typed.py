@@ -1,9 +1,12 @@
-"""The page that a directory's type makes of it, in a window.
+"""The page that the type of a directory or a file makes of it, in a window.
 
-An extension.  CV on a directory that is of some type (see ``aegis/dirtypes.py``) runs the
-type's script in an empty directory, with the name of the one it is about.  The script
+An extension.  CV on a directory or a file that is of some type (see ``aegis/dirtypes.py``)
+runs the type's script in an empty directory, with the name of the one it is about.  The script
 writes ``index.md``, or another of the pages that a directory can have, and that is shown
 as any page is.  It is gone with the window, and written anew by the next CV.
+
+A link in it to ``?`` and some words leads to a further page of the same directory: the
+script runs again, with these words as well.
 """
 
 from __future__ import annotations
@@ -29,9 +32,9 @@ PATIENCE = 10  # seconds for a script; the files are better than a longer wait
 class Script:
     """A type's script at work, with whatever it starts."""
 
-    def __init__(self, path: str, about: str, folder: str, said) -> None:
+    def __init__(self, path: str, about: list[str], folder: str, said) -> None:
         try:
-            command = [*program_of(path), path, about]
+            command = [*program_of(path), path, *about]
         except ValueError:
             raise DocumentError('has a first line that names no program') from None
         try:
@@ -63,8 +66,9 @@ class MadePage(Formatted):
         kind: DirectoryType,
         wake: Callable[[], object],
         screen: Screen | None = None,
+        words: str = '',
     ) -> None:
-        self.kind = kind
+        self.kind, self.words = kind, words
         self.folder = tempfile.TemporaryDirectory(prefix='idaios-type-', ignore_cleanup_errors=True)
         super().__init__(path, wake, screen)
 
@@ -82,7 +86,8 @@ class MadePage(Formatted):
 
     def _write(self) -> None:
         with tempfile.TemporaryFile() as said:
-            script = Script(self.kind.script, self.path, self.folder.name, said)
+            about = [self.path, self.words] if self.words else [self.path]
+            script = Script(self.kind.script, about, self.folder.name, said)
             self._running.add(script)
             if self._closed:  # while it was being started
                 script.kill()
@@ -106,24 +111,28 @@ def _last_line(said) -> str:
 class TypeWindow(FormattedWindow):
     """The pad goes by the directory's name, since the page has none that would last."""
 
-    fixed = 'This page is made from the files in the directory.  OPD shows them.'
-
     def __init__(
         self,
         path: str,
         kind: DirectoryType,
         wake: Callable[[], object],
         screen: Screen | None = None,
+        words: str = '',
     ) -> None:
-        self.kind = kind
+        self.kind, self.words = kind, words  # these are for a further page
         super().__init__(path, wake, screen=screen)
+        self.fixed = (
+            'This page is made from the files in the directory.  OPD shows them.'
+            if os.path.isdir(path)
+            else 'This page is made from the file.  EDIT (F10) opens its text.'
+        )
 
     @property
     def page(self) -> str:
         return self.doc.path
 
     def read(self) -> None:
-        self.doc = MadePage(self.pad.path, self.kind, self.wake, self.screen)
+        self.doc = MadePage(self.pad.path, self.kind, self.wake, self.screen, self.words)
         self.folder = self.doc.folder
 
     def read_again(self) -> bool:
@@ -137,11 +146,15 @@ class TypeWindow(FormattedWindow):
         """What to say when there is no page, and so the files are shown."""
         return f'Type {self.kind.name} {self.doc.problem}.'
 
+    def says(self, problem: str) -> str:
+        return self.why_not()
+
     def title(self) -> str:
-        return f'{self.name()}  ({self.kind.name})'
+        about = f': {self.words}' if self.words else ''
+        return f'{self.name()}  ({self.kind.name}{about})'
 
     def icon_label(self) -> str:
-        return os.path.basename(names.to_aegis(self.pad.path)) or 'READ'
+        return self.words or os.path.basename(names.to_aegis(self.pad.path)) or 'READ'
 
 
 def draw_type_icon(s: pygame.Surface, area: pygame.Rect, ink: tuple, icon: tuple) -> None:

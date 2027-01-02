@@ -560,8 +560,8 @@ Command: kd F1 ke
 
 ## Path: A directory that shows itself
 
-> **Extension.** This whole path is ours. Aegis had types for files, but not directories that
-> make a page of themselves.
+> **Extension.** This whole path is ours. Aegis had types for files, with a program for each, but
+> no directories or files that make a page of themselves.
 
 Make a directory for notes, and write two:
 
@@ -587,8 +587,20 @@ $ ld notes
 ```
 
 What you have deleted is such a directory too, and `cv ~/user_data/deleted` shows it. So is a Git
-repository: CV shows its branch, its changes, its branches and the graph of its commits. A link to one has
+repository: CV shows its branch, its changes, its branches and the graph of its commits. Click a changed
+file or a commit there to see what changed in it. A link to one has
 its picture in the menu of the mountain: a page for notes, a wastebasket for what you deleted.
+
+A single file can do the same. Press F10, name the file `sums.csv`, type these lines and press F11:
+
+```
+what,sum
+tea,3.20
+bread,2.75
+```
+
+`cv sums.csv` shows a table, and `ce sums.csv` the three lines. The name told its type.
+If a file is called something else, say what it is: `obty sums.txt table`.
 
 `help types` tells how to make a type of your own, for photos or recipes or a design.
 

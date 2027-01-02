@@ -17,6 +17,7 @@ from collections.abc import Callable, Iterator
 from ..net import mount, peers
 from . import archives, names
 from .dirtypes import Registry
+from .filetypes import Look
 from .marks import Marks
 from .node import catalogue, local_node
 
@@ -66,7 +67,8 @@ class Tree:
         self.sent = ''
         self._far: dict[str, list[tuple[str, str]]] = {}  # what other nodes' directories had
         self._far_stats: dict[str, os.stat_result] = {}
-        self._types: dict[tuple, str] = {}
+        self._types: dict[tuple, str] = {}  # what a look into files has found
+        self._look = Look({}, self._types)
         self._kinds = Registry()  # of directories
         self._marks = Marks(self._kinds)
         self._looked = 0.0
@@ -128,6 +130,9 @@ class Tree:
         """What to draw: depth, kind, name, full name, type, length, date, node, selected,
         for a link the type of the directory that it leads to, and the word beside it."""
         self._marks.look()
+        if len(self._types) > 2 * MOST:
+            self._types.clear()
+        self._look = Look(self._kinds.types, self._types)
         return [
             row
             for row, _ in zip(self._walk(self.top, name_of(self.top), '', 0, name_of), range(MOST))
@@ -162,7 +167,7 @@ class Tree:
                     pass  # the name alone will do
             elif not stat.S_ISDIR(st.st_mode):
                 kind, length = 'file', str(st.st_size)
-                what = self._type(path, st, bool(node))
+                what = self._look.word(path, st, bool(node))
                 if archive := archives.kind(name):  # which opens as a directory does
                     kind, what = 'dir', archive
             elif not node:  # looking into it there could mean waiting
@@ -190,19 +195,6 @@ class Tree:
         except (OSError, mount.NotYet):
             pass  # gone, or its node is quiet: then what it said last will do
         return self._far_stats.get(path)
-
-    def _type(self, path: str, st: os.stat_result, away: bool) -> str:
-        """LD's word for it.  That takes a look in the file, so not over the network."""
-        from .commands.files import _sys_type
-
-        if away:
-            return 'file'
-        key = (path, st.st_mtime_ns, st.st_size)
-        if key not in self._types:
-            if len(self._types) > 2 * MOST:
-                self._types.clear()
-            self._types[key] = _sys_type(path, st)
-        return self._types[key]
 
     # -------------------------------------------------------------- telling the DM
     def note(self, shell, changed: bool = True) -> str:

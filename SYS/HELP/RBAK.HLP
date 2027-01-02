@@ -14,6 +14,7 @@ What you deleted or replaced [ext]
   What DLF, DLT and DLL delete is kept for 30 days, and so is what CPF, CPT,
   MVF, CPL and CRL replace with -R, what SYHDIR deletes or replaces, and what
   RBAK -R replaces. You need no backup for it.
+  A type that OBTY had set for a file comes back too.
     $ dlf notes/plan             deleted by mistake
     $ rbak notes/plan            and back
     $ cpt review /share -r       copied over the files of other people

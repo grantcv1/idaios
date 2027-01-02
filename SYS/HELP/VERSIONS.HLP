@@ -36,7 +36,8 @@ Where versions come from
 
 An older version can only be read
   Nothing can be written to one, and CE opens it read-only. CPF copies it,
-  and the copy is an ordinary file.
+  and the copy is an ordinary file. Its type is the one the file has now, so
+  CV shows both in the same way (HELP TYPES).
 
 Names that change
   The versions go along when MVF or CHN gives a file or its directory
@@ -62,4 +63,4 @@ Extensions to Aegis
   that end in /-1, /yesterday and /original as examples. SAVE making
   versions, the other names, and Git underneath are ours.
 
-See also: CE, CV, CPF, CMF, LD, RBAK, GIT
+See also: CE, CV, CPF, CMF, LD, RBAK, GIT, TYPES
