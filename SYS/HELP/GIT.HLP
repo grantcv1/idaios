@@ -1,6 +1,6 @@
 GIT                                                     Aegis extension
 
-A Git repository shows itself: its branch, its changes, its latest commits.
+A Git repository shows itself: its changes, its branches, its commits.
 
   Command: cv ~/counter
   $ opd ~/counter
@@ -12,7 +12,14 @@ CV and READ (F9) show its page:
   The branch, and how many commits there are to push and to pull. This is
   as of the last git fetch. The page doesn't ask the server.
   What has changed since the last commit. A click opens the file.
-  The latest 20 commits.
+  Every branch, the one with the newest commit first, and where you are. Each
+  says how it stands to the one on the server: how many commits there are to
+  push or pull, or that it is only here or only on the server.
+  The graph of commits, of all branches, the newest at the top. Each dot is
+  one, and the lines lead down to those it was made from. A name in brackets
+  is a branch or a tag that stands there. Yours is in bold, and origin/ is
+  in front of those on the server, as of the last git fetch. There are 30
+  commits, or more if yours is further down.
 CV again brings the page up to date.
 
 OPD shows the files, and under Mark what there is to say about them:
@@ -24,7 +31,8 @@ the tree. Files that Git ignores have none.
 
 To commit, pull, push or rebase, type Git's own commands at the prompt.
   OPD> git commit -m 'Count down too' rtl/counter.v
-The marks follow when the command has ended.
+The marks follow when the command has ended. After a rebase, CV shows your
+commits on top of the others.
 
 It only looks
   Nothing is written, committed or fetched. Programs that the settings of a

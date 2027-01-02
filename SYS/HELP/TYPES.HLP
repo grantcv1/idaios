@@ -36,8 +36,8 @@ The types
             first lines
   deleted   for ~/user_data/deleted, which has it by itself: what you deleted
             or replaced, and RBAK can bring back (HELP RBAK)
-  git       for a Git repository, which is one by its .git: the branch, what
-            has changed and the latest commits (HELP GIT)
+  git       for a Git repository, which is one by its .git: what has
+            changed, the branches and the graph of commits (HELP GIT)
 
   crty photos               make a type, with files to change
   inty kicad kicad.zip      install one that somebody else has made
