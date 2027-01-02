@@ -12,8 +12,9 @@ ld and HELP LD are the same. A command's full name works too, as in help
 list_directory.
 
 If there is no IdaiOS page, HELP shows the Linux manual page instead, as
-plain text, so help docker or help tar work too. man itself also works in a
-shell pad and prints straight into the transcript.
+plain text, so help docker or help tar work too. [ext] man itself opens in
+the same window, and so does what other programs show with it, such as git
+help switch. In a pipe or with > the page is plain output: man tar >tar.txt
 
 In a shell pad the page opens in the help window, and the cursor goes to
 it. EXIT (F11) closes it and goes back to the shell; the next HELP uses the
@@ -43,8 +44,9 @@ Examples
   $ help ld | fpat date
 
 Extensions to Aegis
-  The Linux manual pages, your own pages in ~/user_data/help, HELP
-  TOPICS, -SEARCH, the tutorial, several topics at once, and one help window used over
-  again. HELP COMMANDS is not in the 1987 manuals but was there by 1990.
+  The Linux manual pages, man in the help window, your own pages in
+  ~/user_data/help, HELP TOPICS, -SEARCH, the tutorial, several topics at
+  once, and one help window used over again. HELP COMMANDS is not in the
+  1987 manuals but was there by 1990.
 
 See also: COMMANDS, DM_COMMANDS, TOPICS, EXTENSIONS, TUTORIAL

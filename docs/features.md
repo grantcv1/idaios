@@ -36,7 +36,7 @@ else than they did in Aegis.
 * **HELP**: `help ld` shows `/SYS/HELP/LD.HLP`. All the pages were written
   fresh for IdaiOS. Add your own `NAME.HLP` to `/SYS/HELP` or
   `~/user_data/help` (extension). With no page, HELP shows the Linux man page
-  as plain text (extension; `help docker`), and `man` itself prints straight into the pad.
+  as plain text (extension; `help docker`), and `man` itself opens in the help window too, unless it is in a pipe or goes to a file (extension).
   `install.sh` puts man pages back on minimized Ubuntu Server images.
 * **The IdaiOS screen** (`dm`): windows over a black desktop, with
   the DM strip along the bottom (the IdaiOS symbol (extension), `Command:`, bells, DM output), in the X11

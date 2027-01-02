@@ -281,6 +281,7 @@ def test_cv_shows_the_page_of_an_older_version(start, kind, sh, tmp_path, monkey
     d = start()
     for name in 'water.bill', 'set':
         d.cmd(f'cv {tmp_path}/{name}/-1')
+        assert d.wait(lambda: not d.dm.held)  # Git may take its time to get it
         assert isinstance(reading(d), TypeWindow) and d.lines[0] == 'Bill 12'
         d.cmd(f'cv {tmp_path}/{name}')
         assert isinstance(reading(d), TypeWindow) and d.lines[0] == 'Bill 13'

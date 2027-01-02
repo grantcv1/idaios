@@ -217,6 +217,7 @@ def main(top, words):
         if settled:
             lines += ['<ul>', steps.new_branch(), steps.rename(top, about), '</ul>']
         lines += graph(top)
+    lines.append('<p><a href="help:git">Help</a></p>')
     write(lines)
 
 

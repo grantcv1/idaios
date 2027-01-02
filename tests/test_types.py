@@ -140,6 +140,7 @@ def test_a_page_leads_to_further_pages_of_the_directory(start, kits):
 
 def test_a_page_writes_a_command_and_keeps_up_with_it(start, kits):
     links = '<a href="sh:args%20%23two%20%3Ename">go</a> <a href="sh:args%0Adlf%20name">bad</a>'
+    links += ' <a href="help:types">about</a> <a href="help:nothing">none</a>'
     kits('kit', show=f'#!/bin/sh\necho "<p>$(cat "$1/name")</p>" \'{links}\' >index.html\n')
     d = start()
     d.cmd(f'cv {kits.dir}')
@@ -147,6 +148,14 @@ def test_a_page_writes_a_command_and_keeps_up_with_it(start, kits):
     find(d, 'bad')
     d.key(pygame.K_RETURN)
     assert 'cannot be typed' in d.dm.dm_output and d.dm.cur is main
+    find(d, 'none')
+    d.key(pygame.K_RETURN)
+    assert 'No help for "nothing"' in d.dm.dm_output
+    find(d, 'about')
+    d.key(pygame.K_RETURN)
+    assert d.dm.cur.title() == '/sys/help/types.hlp' and d.lines[0].startswith('TYPES')
+    d.cmd('wc')
+    d.dm.go_view(main.active)
     find(d, 'go')
     d.key(pygame.K_RETURN)
     shell = d.dm.cur

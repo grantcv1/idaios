@@ -13,6 +13,7 @@ import io
 import json
 import os
 import select
+import shlex
 import signal
 import subprocess
 import sys
@@ -91,8 +92,11 @@ PAD_ENV = {
     'TERM': 'dumb',
     'PAGER': 'cat',
     'GIT_PAGER': 'cat',
-    # man prints straight into the pad: no pager, no colour codes.
-    'MANPAGER': 'cat',
+    # man's page opens in the help window, which is as wide as this: no colour codes.
+    'MANPAGER': shlex.join(
+        ['env', f'PYTHONPATH={DN_HOME}', sys.executable, '-m', 'idaios.aegis.manpager']
+    ),
+    'MANWIDTH': '80',
     'GROFF_NO_SGR': '1',
 }
 

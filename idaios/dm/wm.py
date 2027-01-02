@@ -665,6 +665,11 @@ class WindowManager:
         with open(path, encoding='utf-8', errors='replace') as f:
             text = f.read()
         os.unlink(path)
+        self.show_help_page(text, title)
+
+    def show_help_page(self, text: str, title: str) -> None:
+        from ..aegis.commands import help as pages
+
         pad = Pad(
             'edit',
             text.rstrip('\n').split('\n'),

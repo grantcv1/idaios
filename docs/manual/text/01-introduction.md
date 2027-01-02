@@ -239,7 +239,7 @@ These are good places to start:
 | `help topics` x{} | Every page there is |
 | `help -search rename files` x{} | The pages that say something about renaming files |
 
-HELP also knows Linux programs. If there is no IdaiOS page, it shows the Linux manual page: try `help tar`. x{}
+HELP also knows Linux programs. If there is no IdaiOS page, it shows the Linux manual page: try `help tar`. `man tar` opens in the same window. x{}
 
 ## Stopping a Program
 
