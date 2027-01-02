@@ -12,6 +12,7 @@ from html import escape
 from urllib.parse import quote
 
 import differences
+import rebase
 import repo
 import steps
 from differences import clean, link, plain
@@ -208,10 +209,13 @@ def main(top, words):
         write(differences.page(top, words))
         return
     found, about = repo.changes(top, branch=True)
-    lines = [*unusual(about), *changed(top, found)]
-    lines += steps.listed(top, about, found)
+    under_way = steps.under_way(top)
+    if under_way == 'rebase':
+        lines = [*rebase.heading(top), *changed(top, found), *rebase.listed(top, about, found)]
+    else:
+        lines = [*unusual(about), *changed(top, found), *steps.listed(top, about, found)]
     # Git goes nowhere in the middle of a rebase, or with both sides in a file
-    settled = not steps.under_way(top) and 'conflict' not in found.values()
+    settled = not under_way and 'conflict' not in found.values()
     lines += branches(top, settled)
     if about.get('branch.oid') != '(initial)':
         if settled:

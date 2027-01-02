@@ -157,7 +157,17 @@ OPD> «git switch -c "overflow"»
 OPD> «git branch -m "overflow-flag"»
 ```
 
-When the command has ended, the page and the marks follow by themselves. After a rebase, the page has the push that puts your commits in the place of your old ones, and that refuses if somebody else has pushed in the meantime. It never has it for `main`. i{rebase, in Git}
+When the command has ended, the page and the marks follow by themselves.
+
+When `main` has commits that your branch doesn't have, and you have committed your changes, Next has the rebase that puts your commits on top of them: x{} i{Git repositories!rebase} i{rebase, in Git} i{conflicts, in Git}
+
+```
+OPD> «git rebase origin/main»
+```
+
+If both have changed the same lines, Git stops, and the page names the files to sort out. Open each with a click and press k{EDIT}. Leave in it what is right, without the lines that begin with `<<<<<<<`, `=======` and `>>>>>>>`, and press k{SAVE}. When you have done the last one, the command that goes on with the rebase is under Next. The one that gives it up, `git rebase --abort`, is there all the time.
+
+Afterwards, the page has the push that puts your commits in the place of your old ones on the server, and that refuses if somebody else has pushed in the meantime. It never has it for `main`.
 
 ### Addresses of Files {.ext}
 
