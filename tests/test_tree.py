@@ -1,4 +1,4 @@
-"""The directory on top of a shell's window: OPD, CLD, SEL, UNSEL, and the mouse in it.
+"""The directory on top of a shell's window: OPD, SEL, and the mouse in it.
 
 What the mouse does has to be in the transcript as commands, and running those again has
 to end the same way."""
@@ -90,7 +90,7 @@ def test_opd_shows_the_directory_and_opens_others_in_it(dm):
     assert dm.wait(lambda: 'c.txt' in names(dm))
     assert 'a.txt' in names(dm)  # box had to be opened on the way
     dm.prompt()
-    dm.type('cld box\n')
+    dm.type('opd box -off\n')
     assert dm.wait(lambda: 'c.txt' not in names(dm))
     dm.prompt()
     dm.type('opd -off\n')
@@ -105,7 +105,7 @@ def test_a_click_is_a_command_in_the_transcript(dm):
     click(dm, "it's here")
     assert said(dm, 'sel ~/"it\'s here"') and chosen(dm) == ["it's here"]
     click(dm, 'box', dx=-8)
-    assert said(dm, 'cld ~/box') and 'a.txt' not in names(dm)
+    assert said(dm, 'opd ~/box -off') and 'a.txt' not in names(dm)
 
 
 def test_two_quick_clicks_open_a_name(dm):
@@ -146,7 +146,7 @@ def test_shift_adds_to_the_selection_and_takes_from_it(dm, monkeypatch):
     click(dm, "it's here")
     assert said(dm, 'sel "it\'s here" -add') and chosen(dm) == ["it's here", 'z.txt']
     click(dm, 'z.txt')
-    assert said(dm, 'unsel z.txt') and chosen(dm) == ["it's here"]
+    assert said(dm, 'sel z.txt -off') and chosen(dm) == ["it's here"]
 
 
 def test_a_drag_beside_the_names_selects_all_of_them(dm):
@@ -222,7 +222,7 @@ def test_the_arrows_steer_on_an_empty_line(dm):
     dm.key(pygame.K_RIGHT)
     assert said(dm, 'wd box')
     dm.key(pygame.K_LEFT)
-    assert said(dm, 'cld ~/box')
+    assert said(dm, 'opd ~/box -off')
     before = tree.here
     dm.type('ld')
     dm.key(pygame.K_DOWN)
@@ -454,10 +454,10 @@ def framed(key):
     return press
 
 
-def typed(verb):
+def typed(verb, after=''):
     def enter(d, name):
         row = next(r for r in d.dm.cur.tree.rows if r.name == name)
-        d.type(f"{verb} '{row.full}'\n")
+        d.type(f"{verb} '{row.full}'{after}\n")
 
     return enter
 
@@ -469,8 +469,8 @@ def typed(verb):
         (twice, twice),
         (framed(pygame.K_RETURN), framed(pygame.K_RETURN)),
         (framed(pygame.K_RIGHT), framed(pygame.K_LEFT)),
-        (typed('wd'), typed('cld')),
-        (typed('opd'), typed('cld')),
+        (typed('wd'), typed('opd', ' -off')),
+        (typed('opd'), typed('opd', ' -off')),
     ],
     ids=['box', 'two clicks', 'Return', 'arrows', 'wd', 'opd'],
 )

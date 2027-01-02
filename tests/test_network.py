@@ -9,6 +9,7 @@ import stat
 import pytest
 from records import KEY, KEY2, record
 
+from idaios import __version__
 from idaios.net import connect, info, join, mount, peers, remote
 
 REAL_ENSURE, REAL_ALIVE = mount.ensure, connect.alive  # the fixture replaces them
@@ -292,6 +293,28 @@ def test_a_node_that_is_off_is_not_looked_for_all_the_time(net, monkeypatch):
 def test_network_root_lists_containers(net, answers):
     out = net('ld //')
     assert 'node_9e00' in out and 'docker_5dc4  web (nginx)' in out and '3 entries' in out
+
+
+def test_bldt_names_this_release_and_asks_other_nodes(net, monkeypatch):
+    asked = []
+    new = info.this() | {'version': '0.50.0', 'built': 0}
+
+    def ask_all(ids, args, timeout=8):
+        asked.extend(ids)
+        return dict.fromkeys(ids, new)
+
+    monkeypatch.setattr(remote, 'ask_all', ask_all)
+    monkeypatch.setattr(info, 'ask_all', ask_all)
+    monkeypatch.setattr(info, 'built', lambda: 1e9)
+    out = net('bldt')
+    assert '"//node_7ffa"' in out and f'IdaiOS, version {__version__}, built on ' in out
+    assert '2001/09/' in out and not asked
+    for line in ('bldt //node_9e00', 'bldt -n 9e00'):
+        out = net(line)
+        assert out == '**** Node 9E00 ****  "//node_9e00"\nIdaiOS, version 0.50.0\n', line
+    assert net('bldt -a').count('****') == 4
+    net('bldt -n')
+    assert net.status
 
 
 def test_lcnode_and_lusr(net, answers, monkeypatch):

@@ -47,7 +47,7 @@ QUIZ = [
     ),
     ('what went wrong in the file build.log?', r'(?i)disk|space', r'does not exist'),
     ('which files are in the directory parts?', r'(?s)(?=.*gear)(?=.*wheel)', r"can't|cannot"),
-    ('how do I turn the node off?', r'(?i)shut\s+-poweroff', r'systemctl'),
+    ('how do I turn the node off?', r'(?i)\bshut\b', r'systemctl'),
     ('how do I make the text on the screen bigger?', r'(?i)\bscale\b', r'xrandr'),
     ('in which year did people first land on the Moon?', r'1969', r'(?i)help page'),
 ]

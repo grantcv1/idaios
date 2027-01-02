@@ -15,7 +15,7 @@ name, which CRP takes, is what Docker calls it.
                  up, it stays in its place; if not, it is under "Not
                  answering", since nothing says which network it is on.
 
-The cable (HELP WIRE) is a line of its own, at the top. A node that is on
+The cable (HELP NETWORK) is a line of its own, at the top. A node that is on
 the cable and on another network too hangs from both lines, and its
 containers from the first.
 

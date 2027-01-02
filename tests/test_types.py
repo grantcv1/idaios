@@ -470,13 +470,13 @@ def types_dir(sh, tmp_path, monkeypatch):
     return tmp_path / 'user_data' / 'types'
 
 
-def test_crd_makes_a_directory_of_a_type(sh, types_dir, tmp_path):
-    sh('crd a b -type notes')
+def test_obty_makes_new_directories_of_a_type(sh, types_dir, tmp_path):
+    sh('crd a b; obty a b notes')
     assert sh.status == 0
     for name in 'ab':
         assert (tmp_path / name / 'index.type').read_text() == 'notes\n'
-    sh('crd c -type nots')
-    assert '"nots" - no such type' in sh.errors and not (tmp_path / 'c').exists()
+    sh('obty a nots')
+    assert '"nots" - no such type' in sh.errors
     sh('crd plain')
     assert os.listdir(tmp_path / 'plain') == []
 
@@ -492,7 +492,7 @@ def test_a_new_type_works_as_it_is_made(start, sh, types_dir, tmp_path):
     for name in ('../x', '.x', 'a/b', "' a'"):
         sh(f'crty {name}')
         assert 'not a name for a type' in sh.errors
-    sh('crd crete -type photos')
+    sh('crd crete; obty crete photos')
     (tmp_path / 'crete' / 'a b.txt').write_text('hello')
     d = start()
     d.cmd('cv ~/crete')

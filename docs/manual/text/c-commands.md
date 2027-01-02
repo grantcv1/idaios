@@ -11,7 +11,6 @@ This appendix lists the commands that you need most, by what they are for. `help
 | ACL | ACCESS_CONTROL_LIST | Shows who may use a file |
 | CATF | CATENATE_FILE | Shows files, or joins them |
 | CHN | CHANGE_NAME | Changes a name |
-| CLD x{} | CLOSE_DIRECTORY | Closes a directory in the tree of OPD |
 | CMF | COMPARE_FILE | Shows how files differ |
 | CMT | COMPARE_TREE | Compares directories |
 | COMPRESS x{} | | Packs files and directories in a zip or tar file |
@@ -32,10 +31,9 @@ This appendix lists the commands that you need most, by what they are for. `help
 | MVF | MOVE_FILE | Moves files |
 | ND | NAMING_DIRECTORY | Shows or changes what `~` means |
 | OBTY x{} | OBJECT_TYPE | Shows or sets the type of a file or directory |
-| OPD x{} | OPEN_DIRECTORY | Shows a directory at the top of the window, as a tree |
-| SEL x{} | SELECT_NAME | Selects names in the tree |
+| OPD x{} | OPEN_DIRECTORY | Shows a directory at the top of the window, as a tree, and opens and closes directories in it |
+| SEL x{} | SELECT_NAME | Selects names in the tree, or lets go of them |
 | UNCOMPRESS x{} | | Unpacks a zip or tar file |
-| UNSEL x{} | UNSELECT_NAME | Lets go of selected names |
 | WD | WORKING_DIRECTORY | Shows or changes the working directory |
 
 !table(sumtext | Text)
@@ -64,7 +62,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | CPSCR | COPY_SCREEN | Copies the screen to a file, as a picture, and to the paste buffer |
 | CRP | CREATE_PROCESS | Opens a shell, or runs a command, on another node |
 | CTNODE | CATALOG_NODE | Adds a node |
-| LCNODE | LIST_CONNECTED_NODES | Lists the nodes that answer |
+| LCNODE | LIST_CONNECTED_NODES | Lists the nodes that answer, and which are reached by cable x{} |
 | LUSR | LIST_USER | Lists who is logged in |
 | MAIL | | Writes mail, and reads what has come; -MENU opens the mail window |
 | NETMAP x{} | NETWORK_MAP | Draws a map of the network |
@@ -80,6 +78,7 @@ This appendix lists the commands that you need most, by what they are for. `help
 | Command | Full name | What it does |
 |---|---|---|
 | ASK x{} | | Asks a language model, Claude or one on your own node |
+| BLDT | BUILD_TIME | Shows the version of IdaiOS, on any node |
 | BLUETOOTH x{} | | Connects a Bluetooth device |
 | BORROW x{} | BORROW_SCREEN | Runs a desktop program |
 | CASEMODE x{} | | Chooses whether wildcards ignore case |
@@ -100,10 +99,8 @@ This appendix lists the commands that you need most, by what they are for. `help
 | STCODE | STATUS_CODE | Says what an Apollo status code means |
 | TZ | TIMEZONE | Shows or sets the time zone |
 | ULKOB | UNLOCK_OBJECT | Unlocks a file |
-| VERSION x{} | | Shows the version of IdaiOS |
 | WIFI x{} | | Joins a Wi-Fi network |
-| WIN x{} | | Starts a Windows program, or copies files to Windows |
-| WIRE x{} | | Shows which nodes are reached by cable, and turns the messages about who leaves it on or off |
+| WIN x{} | | Starts a Windows program |
 | XDMC | EXECUTE_DM_COMMAND | Gives a command to the DM |
 
 !table(sumscript | Scripts)
@@ -146,7 +143,7 @@ i{commands!lists of}
 | `wge`, `wme` | Grow, and move |
 | `wdf` *n* | Sets one of the five standard places |
 | `links` x{} | Shows the window with your links, or puts it away |
-| `link` [*name*] [*address*] x{} | Makes a link there, to what is in this window or to a web address |
+| `link` [*name*] x{} | Makes a link there, to what is in this window |
 | `wsave` [*pathname*] x{} | Keeps the windows there are for the next log-in, or in a file of their own |
 | `ap`, `aa` | Turn off the bells: go to the window, or stay |
 | `/text/`, `\text\` | Search forward, backward |
@@ -167,5 +164,8 @@ i{commands!lists of}
 | `inv`, `bgc` [`-on`] [`-off`] | After `mono`: windows white on black; the desktop grey |
 | `paper` [`-on`] [`-off`] x{} | Documents and web pages on white paper, or on the color of the pad |
 | `lo` | Logs off |
-| `shut` | Leaves IdaiOS |
-| `aside` x{}, `calc` x{}, `clock` x{}, `font` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |
+| `ex` | Leaves IdaiOS for Linux |
+| `shut` | Turns the node off |
+| `ds`, `dc` | Suspend the program in this window, and continue it |
+| `fl` *font* | Changes the font |
+| `aside` x{}, `calc` x{}, `clock` x{}, `saver` x{}, `scale` x{}, `status` x{} | See Chapters 4 and 7 |

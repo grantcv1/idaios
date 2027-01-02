@@ -91,6 +91,19 @@ def test_link_is_also_linuxs(pad, files, tmp_path):
     assert 'DM' not in pad.errors
 
 
+def test_ex_is_also_a_linux_editor(pad, tmp_path, monkeypatch):
+    from idaios.aegis import dmnames
+
+    program = tmp_path / 'ex'
+    program.write_text('#!/bin/sh\necho editor\n')
+    program.chmod(program.stat().st_mode | stat.S_IXUSR)
+    pad(f'csr {tmp_path}')
+    monkeypatch.setattr(dmnames, '_LINUX', (str(tmp_path),))
+    for line in ('ex', 'ex -f'):
+        assert pad(line) == '' and 'is a DM command' in pad.errors
+    assert pad('ex notes') == 'editor\n'
+
+
 def test_without_a_dm_and_on_another_node(sh):
     sh('lo')
     assert 'there is no DM here.  Ctrl+D ends this shell' in sh.errors

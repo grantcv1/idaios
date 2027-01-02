@@ -123,6 +123,11 @@ The page only looks
   counts as a change. With the commands that you run yourself it is another
   matter: Git then goes by all the settings, and runs the hooks.
 
+Files to leave out
+  The first SAVE of a file leaves the old one beside it, with .bak after its
+  name. To have Git take no notice of those, type this in the repository once:
+    args "*.bak" >>.gitignore
+
 When you see something else
   A repository with its own index.html or index.md shows that page. A type
   that goes by the files you see, or a file index.type, goes first too. The

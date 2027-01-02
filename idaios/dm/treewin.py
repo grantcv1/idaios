@@ -2,7 +2,7 @@
 
 The shell keeps it (``aegis/tree.py``) and sends the rows; this draws them.  As in Mentor
 Graphics' tools, whatever the mouse does becomes a command that is typed for you, so that
-the transcript tells the whole story and can be run again.  Looking around (SEL, OPD, CLD,
+the transcript tells the whole story and can be run again.  Looking around (SEL, OPD,
 XDMC CV) runs at once.  A command that changes files waits at the prompt for Return.
 
 The boxes are NETMAP's: a plain one can be opened, a filled one is open.
@@ -34,13 +34,13 @@ TO_NAME = 18  # dots from the left of a directory's box to its name
 WORD = LONGEST + 2  # columns
 STARTS_DRAG = 4  # dots that a hand moves without meaning to
 #: Commands that take the selected names when they are given none, and run at once.
-ABOUT_NAMES = {'SEL', 'OPD', 'CLD', 'CATF'}
+ABOUT_NAMES = {'SEL', 'OPD', 'CATF'}
 #: These change files.  Return first writes the names out; the next one does it.
 DELETES = {'DLF', 'DLT', 'DLL'}
 ABOUT = 16  # letters for the type and the length of a file
 
 #: What clicks type.  They may come faster than the shell gets through them.
-LOOKING = {'wd', 'sel', 'unsel', 'opd', 'cld', 'xdmc cv', 'xdmc ce', 'xdmc cpo', 'xdmc cmdf'}
+LOOKING = {'wd', 'sel', 'opd', 'xdmc cv', 'xdmc ce', 'xdmc cpo', 'xdmc cmdf'}
 MOVES = {'MVF', 'CPF', 'CPT', 'CHN', 'CPL'}
 
 
@@ -180,8 +180,9 @@ class TreePane:
         row = self.rows[i]
         if row.kind == 'file' or row.to:  # a link to a page, which a type's directory has
             return self.show(self.verb(row), [row])
-        verb = 'cld' if row.kind == 'open' and row.full == self.wd else 'wd'
-        return f'{verb} {self.word(row)}'
+        if row.kind == 'open' and row.full == self.wd:
+            return f'opd {self.word(row)} -off'
+        return f'wd {self.word(row)}'
 
     def verb(self, row: Row) -> str:
         """What a file is opened with.  An action link runs what it leads to."""
@@ -478,7 +479,7 @@ class TreeMouse:
         self.go_view(win.inp)
         if i is None:
             if button == 1 and tree.selected and not line:
-                self.tree_enter(win, 'unsel')
+                self.tree_enter(win, 'sel -off')
             return True
         row = tree.rows[i]
         if button == 3:
@@ -488,8 +489,10 @@ class TreeMouse:
         left = tree.name_x(row, area, self.font.w)
         shift = bool(pygame.key.get_mods() & pygame.KMOD_SHIFT)
         if left - TO_NAME - 2 <= x < left - 5 and row.kind != 'file':
-            verb = 'cld' if row.kind == 'open' else 'opd' if shift else 'wd'
-            self.tree_enter(win, f'{verb} {tree.word(row)}')
+            if row.kind == 'open':
+                self.tree_enter(win, f'opd {tree.word(row)} -off')
+            else:
+                self.tree_enter(win, f'{"opd" if shift else "wd"} {tree.word(row)}')
             return True
         on_name = left - 3 <= x < left + len(row.name) * self.font.w + 3
         self.tree_press = Press(win, row.full, (x, y), on_name, shift)
@@ -561,8 +564,7 @@ class TreeMouse:
             gap = '' if not before or before.endswith((' ', '(')) else ' '
             self.insert_text(gap + tree.word(row))
         elif add:
-            verb = f'unsel {tree.word(row)}' if row.selected else f'sel {tree.word(row)} -add'
-            self.tree_enter(win, verb)
+            self.tree_enter(win, f'sel {tree.word(row)} {"-off" if row.selected else "-add"}')
         elif tree.clicked == row.full or (row.selected and len(tree.selected) == 1):
             self.tree_enter(win, tree.open_or_read(i))
         else:
@@ -645,7 +647,7 @@ class TreeMouse:
         elif name == 'LC' and row.kind != 'file':
             self.tree_enter(win, f'wd {tree.word(row)}')
         elif name == 'LA' and row.kind == 'open':
-            self.tree_enter(win, f'cld {tree.word(row)}')
+            self.tree_enter(win, f'opd {tree.word(row)} -off')
         elif name == 'LA' and row.depth:
             depth = row.depth
             tree.go(next(k for k in range(tree.here, -1, -1) if tree.rows[k].depth < depth))

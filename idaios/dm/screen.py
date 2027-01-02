@@ -24,7 +24,7 @@ from contextlib import contextmanager
 import pygame
 import pygame.freetype
 
-from .. import DN_HOME, __version__, alarm, borrow
+from .. import DN_HOME, __version__, alarm, borrow, wsl
 from ..aegis.node import local_node
 from ..mail.watch import Watch
 from ..net.away import Watch as Away
@@ -216,7 +216,7 @@ class DisplayManager(
         self.lending = False  # a program has asked for the display
         self.away = False  # it has it: there is nothing to draw on
         self.timeout = dark.ScreenTimeout(self)
-        self.exit_action: str | None = None  # None, 'shut', 'desktop' or 'poweroff'
+        self.exit_action: str | None = None  # None, 'exit', 'desktop' or 'poweroff'
         self.quit_asked = False
         self.startup = list(startup or [])
         # the cursor's flash starts here, with the cursor showing
@@ -917,7 +917,7 @@ class DisplayManager(
             self.quit_asked = True
             self.dm_output = 'Some pads are not saved.  Close again to lose the changes.'
         else:
-            self.exit_action = 'shut'
+            self.exit_action = 'exit'
 
     # ------------------------------------------------------------------ keyboard
     @property
@@ -1152,7 +1152,7 @@ class DisplayManager(
         self.dm_view.hist_pos = len(history)
 
     def stay_if_leaving(self) -> None:
-        """SHUT and ASIDE from the DM line: the screen is drawn once more before
+        """EX, SHUT and ASIDE from the DM line: the screen is drawn once more before
         it goes, and the cursor must not be seen to jump back to a window."""
         if self.exit_action or self.going_aside:
             self.focus = 'dm'
@@ -1161,7 +1161,7 @@ class DisplayManager(
 def run(
     dm: DisplayManager, screenshot: str | None = None, screenshot_after: float = 1.5
 ) -> str | None:
-    """The main loop.  Returns the exit action ('shut', 'desktop', 'poweroff')."""
+    """The main loop.  Returns the exit action ('exit', 'desktop', 'poweroff')."""
     listen()
     started = time.monotonic()
     dm.status.start()
@@ -1218,7 +1218,7 @@ def loop(
             dm.draw()
             present(dm)
             pygame.image.save(pygame.display.get_surface(), screenshot)
-            dm.exit_action = 'shut'
+            dm.exit_action = 'exit'
 
 
 FRONT = '/sys/class/tty/tty0/active'  # the console in front, "tty1"
@@ -1361,6 +1361,11 @@ def present(dm: DisplayManager) -> None:
 
 
 def power_off() -> None:
+    if wsl.here():
+        try:
+            wsl.shut_down()
+        except (KeyError, wsl.WindowsError):
+            pass  # Windows can't be asked, so Linux has to do it
     subprocess.run(['systemctl', 'poweroff'], check=False)
 
 

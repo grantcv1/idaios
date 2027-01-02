@@ -23,8 +23,8 @@ HELP DM_COMMANDS lists every DM command.
 
 A web browser: type firefox in a shell (HELP BORROW). Ctrl+E comes back.
 
-Leaving: LO logs off, SHUT goes back to Linux, ASIDE goes to the
-machine's Linux desktop, SHUT -POWEROFF turns the node off. They refuse
+Leaving: LO logs off, EX goes back to Linux, ASIDE goes to the
+machine's Linux desktop, SHUT turns the node off. They refuse
 while a program runs or a pad isn't saved, unless you add -F. If IdaiOS
 is stopped some other way, such as with Ctrl+C in the terminal it was
 started from, it asks nothing: programs end, and unsaved pads are kept
@@ -34,7 +34,7 @@ A mouse that connects later, such as a Bluetooth one, is picked up without
 restarting.
 
 Text size: SCALE + and SCALE - go one size up or down. SCALE 1, 2 or 3
-draws every pixel that many times over, so the font stays sharp. FONT
+draws every pixel that many times over, so the font stays sharp. FL
 7x13 or 6x10 picks the font. AUTO goes back to the default for the
 screen: on a small, dense screen such as the uConsole's that is SCALE 2
 with 6x10, about 100 columns by 27 lines; on an ordinary monitor, SCALE
@@ -50,9 +50,9 @@ upside down, start dm with --rotate 270 or set IDAIOS_ROTATE=270.
 Two screens: when a monitor is plugged in (HDMI on the uConsole), dm
 uses it, upright and at full size, and the built-in panel stays as it
 was. --display panel, --display external or --display N (or
-IDAIOS_DISPLAY) chooses. SCALE and FONT are remembered for each screen
+IDAIOS_DISPLAY) chooses. SCALE and FL are remembered for each screen
 separately. dm looks for a monitor when it starts, so after plugging
-one in, SHUT and type dm.
+one in, EX and type dm.
 
 Resolution: a monitor is switched to its own best size, up to 1920x1200.
 --mode 1280x720 (or IDAIOS_MODE) chooses another size it offers, and
@@ -63,13 +63,13 @@ NVIDIA graphics, such as a Jetson's: if the screen shows only squashed
 strips, SDL, the library that draws it, is too old (before 2.32). Run
 install/install.sh, which fetches a newer one. To get out of such a
 screen, CRP to the node from another one and type pkill -f bin/dm. Or
-log in without seeing it: your name, your password, then shut, with
-Return after each. SHUT does nothing before you log in.
+log in without seeing it: your name, your password, then ex, with
+Return after each. EX does nothing before you log in.
 
 Extensions to Aegis
-  Starting the DM by typing dm, and all its options. ASIDE, SCALE, FONT,
-  BORROW and SHUT -POWEROFF; the symbol and its menu; one DM for a panel and a
+  Starting the DM by typing dm, and all its options. ASIDE, SCALE and
+  BORROW; the symbol and its menu; one DM for a panel and a
   monitor; pads rescued after a crash.
 
 See also: DM_COMMANDS, DM_KEYS, DM_WINDOWS, DM_EDIT, ASIDE, BORROW, CE, CV,
-          FONT, LINKS, LO, SCALE, SHUT, VERSION
+          BLDT, EX, FL, LINKS, LO, SCALE, SHUT

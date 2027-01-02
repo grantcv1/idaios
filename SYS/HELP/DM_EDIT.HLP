@@ -21,7 +21,6 @@ Files
 Windows (there is more in HELP DM_WINDOWS)
   CP           a new shell            TN        next window
   TLW          the window before      TI        to the input line
-  TOW          [ext] to the transcript, where the cursor was last
 
 Points: put one before a command to say where, or use it alone to go there
   120          line 120               $         the last line
@@ -121,7 +120,7 @@ Extensions to Aegis
   REDO: UNDO could go back, but nothing went forward again.
   Copying to and from other programs, and XD -HERE, which keeps what it
   deletes in IdaiOS. On the Apollo every program was in the DM's own windows.
-  TOW, and RECALL, which is behind Ctrl+Up, Ctrl+Down and Ctrl+G. The Aegis
+  RECALL, which is behind Ctrl+Up, Ctrl+Down and Ctrl+G. The Aegis
   shell kept no list of earlier lines. AGAIN (F8), which was on the keyboard,
   copied one from the transcript. The 1987 manuals have no more than that, but
   John Yates, who worked at Apollo, remembers that most people had a key for

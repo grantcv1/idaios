@@ -4,6 +4,7 @@ import os
 import shlex
 import subprocess
 import time
+from pathlib import Path
 
 import pygame
 import pytest
@@ -557,7 +558,7 @@ def test_scale_and_font_keep_the_arrangement(uc, tmp_path):
     uc.key(pygame.K_END)
     uc.key(pygame.K_RETURN)
     uc.ctrl('i')
-    for line in ('scale 1', 'font 7x13', 'font 6x10', 'scale 2'):
+    for line in ('scale 1', 'fl 7x13', 'fl 6x10', 'scale 2'):
         uc.cmd(line)
         assert all(dm.win.contains(w.rect) for w in dm.windows) and dm.win.contains(dm.box(b)), line
         assert dm.windows[0].rect == dm.stock_rects()[0]
@@ -675,7 +676,7 @@ def test_scale_and_font_from_the_shell(uc):
         ('scale -', lambda dm: dm.scale == 2),
         ('scale +', lambda dm: dm.scale == 3),
         ('SCALE auto', lambda dm: dm.scale == 2),
-        ('font 7x13', lambda dm: dm.font_name == '7x13'),
+        ('fl 7x13', lambda dm: dm.font_name == '7x13'),
     ):
         uc.type(f'xdmc {line}\n')
         assert uc.wait(lambda: seen(uc.dm)), (line, uc.dm.dm_output)
@@ -851,3 +852,20 @@ def test_what_the_first_window_says(d):
     assert (
         dm.transcript.lines[at].index('node id') + 7 == dm.transcript.lines[at + 1].index('4e0') + 3
     )
+
+
+def test_ds_suspends_what_runs_in_the_window_and_dc_continues_it(d, tmp_path):
+    said = tmp_path / 'pid'
+
+    def state():
+        return (
+            Path(f'/proc/{said.read_text().strip()}/stat').read_text().rpartition(')')[2].split()[0]
+        )
+
+    assert d.prompt()
+    d.type(f"/bin/sh -c 'echo $$ >{said}; exec sleep 60'\n")
+    assert d.wait(lambda: said.exists() and said.read_text().strip())
+    d.cmd('ds')
+    assert d.wait(lambda: state() == 'T') and 'DC continues it' in d.dm.dm_output
+    d.cmd('dc')
+    assert d.wait(lambda: state() == 'S') and d.dm.dm_output == ''

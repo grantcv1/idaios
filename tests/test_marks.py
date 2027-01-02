@@ -71,7 +71,7 @@ def test_the_directory_itself_has_a_word_while_it_is_open(d, kit):
     assert not words(d)
     d.type('opd kit\n')
     assert d.wait(lambda: words(d).get('kit') == 'much-too')
-    d.type('cld kit\n')
+    d.type('opd kit -off\n')
     assert d.wait(lambda: not words(d))
 
 

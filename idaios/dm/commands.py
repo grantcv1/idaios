@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import sys
 from collections.abc import Callable
 
@@ -1030,12 +1031,6 @@ class Commands:
             if self.focus == 'desk':
                 self.show(self.cur)
 
-    def cmd_tow(self, cmd: Command) -> None:
-        """IdaiOS's own: from the input pad to where the cursor was in the transcript."""
-        if not isinstance(self.cur, ShellWindow) or self.cur.icon:
-            raise DMError('this window has no transcript')
-        self.go_view(self.cur.out)
-
     def cmd_tdm(self, cmd: Command) -> None:
         if self.focus == 'dm':
             self.leave_dm_line()
@@ -1121,6 +1116,21 @@ class Commands:
         win = self.shell()
         if win.session:
             win.session.interrupt()
+
+    def cmd_ds(self, cmd: Command) -> None:
+        self._signal(signal.SIGSTOP, 'Suspended.  DC continues it.')
+
+    def cmd_dc(self, cmd: Command) -> None:
+        self._signal(signal.SIGCONT, '')
+
+    def _signal(self, number: int, said: str) -> None:
+        win = self.shell()
+        if win.session:
+            try:
+                win.session.send_signal(number)
+            except PermissionError:
+                raise DMError('That program runs as another user.') from None
+            self.dm_output = said
 
     def cmd_graphics(self, cmd: Command) -> None:
         """GRAPHICS [-ON|-OFF]: put away what a program draws above the transcript, or
@@ -1816,16 +1826,23 @@ class Commands:
 
     cmd_logout = cmd_lo
 
+    def cmd_ex(self, cmd: Command) -> None:
+        """Out of the DM.  Aegis's went to the Boot Shell, ours to the Linux prompt."""
+        self._may_leave('EX', cmd, 'leaves')
+        self.exit_action = 'exit'
+
     def cmd_shut(self, cmd: Command) -> None:
-        self._may_leave('SHUT', cmd, 'leaves')
-        if '-POWEROFF' in cmd.options:
-            raise confirmed(
-                'Power off this node? (y/n) ',
-                lambda: setattr(self, 'exit_action', 'poweroff'),
-                'Not powered off.',
-                'poweroff',
-            )
-        self.exit_action = 'shut'
+        """The system down.  Aegis's left the node at a prompt of its boot PROM.  Below
+        Linux there is none, so the node goes off, which is why we ask."""
+        self._may_leave('SHUT', cmd, 'shuts down')
+        raise confirmed(
+            'Shut down Linux? Windows stays on. (y/n) '
+            if wsl.here()
+            else 'Turn this node off? (y/n) ',
+            lambda: setattr(self, 'exit_action', 'poweroff'),
+            'Still on.  EX leaves for Linux.',
+            'poweroff',
+        )
 
     def cmd_aside(self, cmd: Command) -> None:
         """IdaiOS's own: close IdaiOS and bring up the machine's Linux desktop.
@@ -1840,8 +1857,6 @@ class Commands:
             raise DMError("switching to a desktop isn't set up here.  See HELP ASIDE")
         self._may_leave('ASIDE', cmd, 'leaves')
         self.exit_action = 'desktop'
-
-    cmd_desktop = cmd_aside  # its first name
 
     def cmd_borrow(self, cmd: Command) -> None:
         """Lend the display to the program that is waiting for it (the shell's
@@ -2095,12 +2110,12 @@ class Commands:
             )
             self.dm_output = f'Size {before} of {most} (SCALE {how}).'
 
-    def cmd_font(self, cmd: Command) -> None:
-        """FONT [7x13|6x10|AUTO]: change the font now and remember it."""
+    def cmd_fl(self, cmd: Command) -> None:
+        """FL [7x13|6x10|AUTO]: change the font now and remember it."""
         val = cmd.args[0].lower() if cmd.args else ''
         if val:
             if val not in ('7x13', '6x10', 'auto'):
-                raise DMError('say FONT 7x13, 6x10 or AUTO')
+                raise DMError('say FL 7x13, 6x10 or AUTO')
             self.set_scale(self.scale, font_name=val)
             settings.save(self.screen_name, font=val)
         self.dm_output = f'Font {self.font_name}, {self.cols} columns x {self.rows} lines{" (kept)" if val else ""}.'

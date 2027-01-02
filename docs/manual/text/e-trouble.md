@@ -21,13 +21,13 @@ i{problems} i{troubleshooting}
 | Your letters replace the ones that were there | Press k{INS} (SHIFT/F5). |
 | A new window has a strange shape | A mark was left over. Close the window, press CTRL/X, and open it again. |
 | k{ABORT} saved the file (uConsole) | Press Shift *before* Fn. CTRL/N is k{ABORT} without either. |
-| LO or SHUT refuses | Save your files and stop your programs, or add `-f`. |
+| LO, EX or SHUT refuses | Save your files and stop your programs, or add `-f`. |
 
 ## A Screen You Can't Read
 
 NVIDIA graphics keep a picture in small tiles, and the display has to be told so. The library that draws the screen, SDL, does that from version 2.32. Ubuntu 24.04 has an older one. With it, the tiles are shown as if they were rows, and all you see is squashed strips. The installer fetches a newer SDL on a computer with NVIDIA graphics.
 
-First get out of the screen. SHUT does nothing until you have logged in, so the easiest way is from another node:
+First get out of the screen. EX does nothing until you have logged in, so the easiest way is from another node:
 
 ```
 $ «crp -on 32d8»
@@ -40,7 +40,7 @@ If you have only the computer's own keyboard, type without seeing it:
 
 1. Press CTRL/U and then k{RETURN}, and wait five seconds. That clears what was typed before.
 2. Type your name and press k{RETURN}. Type your password and press k{RETURN}. Wait five seconds.
-3. Type `shut` and press k{RETURN}.
+3. Type `ex` and press k{RETURN}.
 
 At the Linux prompt, run the installer again, and start IdaiOS:
 
@@ -87,7 +87,7 @@ $ «dm»
 | PRF sees no printer | Is it on and awake? Is it on the same network as the node, and not on a guest network? `prf -list_printers` shows what every node sees. |
 | PRF queued the file, but nothing comes out | `prf -read` shows what the printer says. The file waits until the printer is ready. |
 | PRF says that a node can't print yet | Run the installer on that node again, as Appendix A explains. |
-| WIRE says that a node on the switch is reached by Wi-Fi | Is the light at its socket on? Try another cable. If the light is on, run the installer on that node again. |
+| LCNODE says that a node on the switch is reached by Wi-Fi | Is the light at its socket on? Try another cable. If the light is on, run the installer on that node again. |
 | The nodes don't answer each other and one has a firewall | On that node, in Linux: `sudo ufw allow ssh` and `sudo ufw allow 5353/udp`. |
 
 ## With Wi-Fi and Bluetooth

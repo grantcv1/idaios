@@ -51,7 +51,7 @@ Instead of writing the places down, you can arrange the windows as you like them
 Command: «wsave»
 ```
 
-They open again when you log in, in the same places: files at the line you were on, web pages from their address, and shells in the directory they were in. What was running in a shell does not come back. To keep the windows and leave at once, type `wsave; shut`.
+They open again when you log in, in the same places: files at the line you were on, web pages from their address, and shells in the directory they were in. What was running in a shell does not come back. To keep the windows and leave at once, type `wsave; ex`.
 
 WSAVE writes DM commands to `~/user_data/windows_dm`, which you can read and edit: i{windows_dm file}
 
@@ -182,7 +182,7 @@ ld ^1/?*.jpg -c | edstr 's/?*/![](<&>)/' >index.md
 
 The name of the directory and that of the type are in the title bar, so the page doesn't repeat them.
 
-Now `crd ~/crete -type photos` makes a directory that opens as such a page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files.
+Now `crd ~/crete; obty ~/crete photos` makes a directory that opens as such a page. The script works in an empty directory that goes away with the window, so it leaves nothing among your files.
 
 For a type of file, add -FILES. This one is for files whose names end in `.bill`, and its page shows how the file begins: i{types!of files} i{CRTY command!-FILES}
 
@@ -236,7 +236,7 @@ $ «edfont ~/user_data/types/photos/icon»
 
 ## Choosing How It Looks
 
-SCALE and FONT x{} set the size of the text, and STATUS x{} the indicators, as Chapter 4 explained. The system remembers all three, and the minutes that you gave SAVER x{} and SCRTO.
+SCALE x{} and FL set the size of the text, and STATUS x{} the indicators, as Chapter 4 explained. The system remembers all three, and the minutes that you gave SAVER x{} and SCRTO.
 
 The DM command MONO turns the whole screen black and white, and back. That lasts until you log off. To have it every time, put `mono -on` in `~/user_data/startup_dm`. i{MONO command} i{black and white}
 
@@ -284,6 +284,6 @@ You can also type it on the DM line. x{} The shells that are already open keep w
 * In EDFONT, the commands in the transcript for what the mouse does, SAVE, CUT, PASTE, your own icons over the standard ones, BDF as the format, and the icons of directory types. The rest follows the manual of 1988, because the one of 1987 doesn't describe the menus.
 * CTRL/E for the transcript alone, and k{RETURN} to bring the rest back.
 * KEYCARD, and SHIFT/F6 for it.
-* SCALE, FONT, STATUS, SAVER and PAPER, and that SCRTO's setting is remembered.
+* SCALE, STATUS, SAVER and PAPER, and that SCRTO's setting is remembered.
 
 The `sh/login` file is not in the 1987 manuals. It came with SR10, in 1988.

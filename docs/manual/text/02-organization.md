@@ -174,13 +174,13 @@ Command: «cv apollo»
 
 Press CTRL/D, and a window shows the directory `~/user_data/links`. Open a name in it with two quick clicks, or with the arrow keys and RETURN. CTRL/D again puts the window away. i{LINKS command} i{shortcuts} i{bookmarks} i{CTRL/D}
 
-The same links are in a menu. Click the symbol of IdaiOS, a mountain, at the left end of the bottom line, and the menu in f{links} rises from it. Click a name to open it. A name with an arrow is a directory, and has a menu of its own beside it. ESC, or another click on the symbol, puts the menu away. `Documentation` has the tutorial, this manual, the keys and the help pages. i{LINKS command!menu} i{menu of links} i{symbol of IdaiOS}
+The same links are in a menu. Click the symbol of IdaiOS, a mountain, at the left end of the bottom line, and the menu in f{links} rises from it. Click a name to open it. A name with an arrow is a directory, and has a menu of its own beside it. ESC, or another click on the symbol, puts the menu away. `Documentation` has the tutorial, this manual, the keys, what is new, and the help pages. i{LINKS command!menu} i{menu of links} i{symbol of IdaiOS}
 
 !fig(links | The Menu of Links | f_links.png | 3.4in)
 
 To add the page, the file or the directory that you are looking at, press k{CMD} and type LINK. The DM line suggests a name, a page's title for instance. Change it if you like, and press RETURN. i{LINK command}
 
-For a web address, type both: `link boeing https://www.boeing.com`.
+For a web address that you aren't looking at, use CRL: `crl ~/user_data/links/boeing https://www.boeing.com`.
 
 Most links show something, and an *action link* does something. x{} A link to a script in `~/com` runs it, and a link to windows that WSAVE kept in a file opens them (see Chapter 8). They have a triangle in front. The tutorial is one. Only links do this: the script or the file itself is shown, like any other. To run the script `~/com/morning` from the menu: i{action links} i{links!that do something}
 

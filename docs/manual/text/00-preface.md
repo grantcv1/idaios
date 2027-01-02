@@ -78,4 +78,4 @@ In the examples, your name is `grant` and your node is `//node_7ffa`. The other 
 
 ## Problems and Suggestions
 
-If a command doesn't do what its help page says, or this manual is wrong, open an issue on GitHub: `https://github.com/grantcv1/idaios/issues`. The project's own address is `https://idaios.org`. Say which version you have. The command `VERSION` x{} tells you.
+If a command doesn't do what its help page says, or this manual is wrong, open an issue on GitHub: `https://github.com/grantcv1/idaios/issues`. The project's own address is `https://idaios.org`. Say which version you have. The command `BLDT` tells you.

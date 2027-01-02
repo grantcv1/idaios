@@ -89,8 +89,6 @@ Going to another window
       The DM line. Key: CMD.
   TI
       The input line, of this window or the next that has one. Key: Esc.
-  TOW
-      [ext] The transcript, where the cursor was last.
 
 Moving the cursor
   AU
@@ -208,6 +206,11 @@ Shells
       in the mail window, it closes the window (an extension to Aegis).
   DQ
       Stop the program. Key: Ctrl+Q.
+  DS
+      Suspend what runs in this window, such as a program that takes up the
+      whole node. What you type there waits, Ctrl+Q too.
+  DC
+      Continue what DS has suspended.
   WH [-ON | -OFF]
       Hold the output, and your lines with it. Key: HOLD.
   WA [-ON | -OFF]
@@ -263,17 +266,21 @@ Keys, files of commands and the rest
       Draw the screen again. Key: Ctrl+F.
   LO [-F]
       Log off. -F even if a program runs or a pad isn't saved.
-  SHUT [-F] [-POWEROFF]
-      Leave IdaiOS for Linux. [ext] -POWEROFF turns the node off.
+  EX [-F]
+      Leave IdaiOS for Linux. Type dm there to come back. [ext] -F even if a
+      program runs or a pad isn't saved.
+  SHUT [-F]
+      Turn the node off, after asking. -F even if a program runs or a pad
+      isn't saved.
   SCALE [n | + | - | AUTO]
       [ext] The size of the text.
-  FONT [7x13 | 6x10 | AUTO]
-      [ext] The font.
+  FL [7x13 | 6x10 | AUTO]
+      The font. [ext] AUTO picks it by the size of the screen.
   LINKS [-MENU]
       [ext] The window with your links in it, or away with it (HELP LINKS).
       Key: Ctrl+D. -MENU shows the links as a menu, and so does a click on
       the IdaiOS symbol. Action links run a script or open windows.
-  LINK [name] [address] [-R]
+  LINK [name] [-R]
       [ext] Make a link to the page, file or directory in this window. It goes
       in ~/user_data/links (HELP LINKS).
   CALC
@@ -293,17 +300,17 @@ Keys, files of commands and the rest
       options say which held keys bring it up, after how many seconds, and
       whether the numeric keypad is on it. Key: Shift+F6.
   ASIDE [-F]
-      [ext] Go to the machine's Linux desktop, or to Windows. Also DESKTOP.
+      [ext] Go to the machine's Linux desktop, or to Windows.
   BORROW
       [ext] Lend the screen to a program. The shell's BORROW does this.
 
 Extensions to Aegis
-  REDO, COMPLETE, TOW, RECALL, SCALE, FONT, CALC, CLOCK, STATUS, SAVER,
+  REDO, COMPLETE, RECALL, SCALE, CALC, CLOCK, STATUS, SAVER,
   LINKS, LINK, KEYCARD, PAPER, WSAVE, ASIDE, BORROW, BACK, FORWARD, BROWSE,
   GRAPHICS, ICON -R, ZOOM, TURN, XD -HERE, CP -WD and CPO -WD, other
   programs' text in XC, XD and XP, XI's PNG files, other programs pasting
   them, and XI of a part of the screen (Aegis's wrote a GMF file, also without
-  -F), SHUT -POWEROFF, and what CPO says of a program that failed.
+  -F), EX -F, FL AUTO, and what CPO says of a program that failed.
   Messages that go by themselves.
   ENV on the DM line: in Aegis it could only show a variable there, and set one
   in a start-up file.
@@ -311,7 +318,6 @@ Extensions to Aegis
 HELP, CPSCR, MAIL and the like are shell commands, as in Aegis: type them at
 the $ prompt, or on the DM line with CP or CPO in front.
 
-Not here from the 1987 DM: commands for font files, color maps and process
-priorities.
+Not here from the 1987 DM: commands for color maps and process priorities.
 
 See also: DM, DM_EDIT, DM_KEYS, DM_WINDOWS, XDMC

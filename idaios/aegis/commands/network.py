@@ -1,4 +1,4 @@
-"""The Domain network: CRP, LCNODE, CTNODE, UCTNODE, CHHDIR, LUSR."""
+"""The Domain network: CRP, LCNODE, BLDT, CTNODE, UCTNODE, CHHDIR, LUSR."""
 
 from __future__ import annotations
 
@@ -7,8 +7,10 @@ import re
 import signal
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 
-from ...net import connect, info, join, peers, remote, wire
+from ... import wsl
+from ...net import connect, doors, info, join, peers, remote, wire
 from ...net.peers import NetError
 from .. import names
 from ..node import Node, find_node, local_node, normalise_id
@@ -303,11 +305,24 @@ def sh_path(sh, name: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# LCNODE, LUSR
+# LCNODE, BLDT, LUSR
 
 
 def _clock(t: float) -> str:
     return time.strftime('%Y/%m/%d %H:%M', time.localtime(t))
+
+
+def _by_cable(ids: list[str]) -> set[str]:
+    """Those of these nodes that answer on the cable."""
+    cable = wsl.here() or (bool(wire.ports()) and wire.has_address(local_node().id))
+
+    def answers(node_id: str) -> bool:
+        # One that called this node has an address of Windows's choosing
+        door = doors.is_open(node_id)
+        return door == 'wire' if door else cable and wire.ask(node_id) is not None
+
+    with ThreadPoolExecutor(len(ids) or 1) as pool:
+        return {n for n, yes in zip(ids, pool.map(answers, ids)) if yes}
 
 
 @command('LCNODE', 'LIST_CONNECTED_NODES', 'list the nodes that answer on the network')
@@ -334,20 +349,23 @@ def cmd_lcnode(ctx: Ctx) -> int:
         except NetError as exc:
             ctx.err(str(exc))
             return ERROR
-        address, cable = connect.own_address(), wire.ports() and wire.has_address(me.id)
+        address, ports = connect.own_address(), wire.ports()
+        cable = ports and wire.has_address(me.id)
         if address or not cable:
             out(f'Its address here is {address}.\n' if address else 'It is not on a network.\n')
         if cable:
             out(f'Its address on the cable is {wire.address(me.id)}.\n')
+        elif ports and not wsl.here():
+            out('It has a cable in, but no address there.  To set that up, run install.sh again.\n')
         return OK
     seen: dict = {}
+    cabled: set[str] = set()
     if not p.has('BRIEF', 'B', 'COUNT', 'C'):
-        from concurrent.futures import ThreadPoolExecutor
-
-        with ThreadPoolExecutor(1) as pool:  # look for strangers meanwhile
+        with ThreadPoolExecutor(2) as pool:  # look for strangers meanwhile
             looking = pool.submit(connect.browse)
+            asking = pool.submit(_by_cable, sorted(peers.load()['nodes']))
             found = info.survey()
-            seen = looking.result()
+            seen, cabled = looking.result(), asking.result()
     else:
         found = info.survey()
     up = {nid: i for nid, i in found.items() if isinstance(i, dict)}
@@ -360,12 +378,14 @@ def cmd_lcnode(ctx: Ctx) -> int:
             out((f'{nid:>8}  ' if p.has('ID') else '') + f'//node_{nid}\n')
         return OK
     out(
-        f'{"Node ID":>8}  {"Started":<16}  {"Time there":<16}  {"Entry directory":<16}  Machine\n\n'
+        f'{"Node ID":>8}  {"Started":<16}  {"Time there":<16}  {"Entry directory":<16}  '
+        f'{"Reached by":<15}  Machine\n\n'
     )
     for nid, i in up.items():
+        way = '' if nid == me.id else 'cable' if nid in cabled else 'Wi-Fi or router'
         out(
             f'{nid.upper():>8}  {_clock(i["boot"]):<16}  {_clock(i["now"]):<16}  {"//node_" + nid:<16}  '
-            f'{i["model"]}{"  (this node)" if nid == me.id else ""}'.rstrip()
+            f'{way:<15}  {i["model"]}{"  (this node)" if nid == me.id else ""}'.rstrip()
             + '\n'
         )
     out(f'\n{len(up)} node{"s" if len(up) != 1 else ""} responded.\n')
@@ -388,6 +408,39 @@ def cmd_lcnode(ctx: Ctx) -> int:
             f'\n//node_{nid} is on this network but not in the catalogue.  CTNODE node_{nid} adds it.\n'
         )
     return OK
+
+
+@command('BLDT', 'BUILD_TIME', 'show which version of IdaiOS a node has, and when it was made')
+def cmd_bldt(ctx: Ctx) -> int:
+    usage = 'BLDT [//node] [-N node ...] [-A]'
+    # -N takes all the nodes after it, which is the same as leaving it out
+    p = parse(ctx, {'-N': 'flag', '-A': 'flag'}, usage)
+    if (p.has('N') and not p.rest) or (p.has('A') and p.rest):
+        raise ShellError(f'Usage: {usage}')
+    me = local_node()
+    if p.has('A'):
+        found = info.survey()
+    else:
+        ids = list(dict.fromkeys(node_named(str(a)).id for a in p.rest)) or [me.id]
+        others = [n for n in ids if n != me.id]
+        answers = remote.ask_all(others, ['--net-info']) if others else {}
+        found = {n: info.this() if n == me.id else answers[n] for n in ids}
+    st = OK
+    for nid, i in found.items():
+        if isinstance(i, NetError):
+            ctx.err(str(i))
+            st = WARNING
+            continue
+        made = i.get('built')  # not said by a node before 0.102
+        when = (
+            time.strftime(', built on %A, %Y/%m/%d %H:%M (%Z)', time.localtime(made))
+            if made
+            else ''
+        )
+        ctx.stdout.write(
+            f'**** Node {nid.upper()} ****  "//node_{nid}"\nIdaiOS, version {i["version"]}{when}\n'
+        )
+    return st
 
 
 @command('LUSR', 'LIST_USER', 'list who is logged in on each node')

@@ -552,21 +552,14 @@ def cmd_flen(ctx: Ctx) -> int:
 
 @command('CRD', 'CREATE_DIRECTORY', 'make new directories')
 def cmd_crd(ctx: Ctx) -> int:
-    p = parse(ctx, {'-TYPE': 'value'}, 'CRD pathname ... [-TYPE type_name]')
+    p = parse(ctx, {}, 'CRD pathname ...')
     if not p.rest:
         raise ShellError('needs a directory name')
-    kind, st = p.get('TYPE'), OK
-    if kind is not None:
-        home, off = names.home_to_use()
-        if kind not in dirtypes.types_in(home):
-            raise ShellError(f'"{kind}" - no such type{off and f": {off}"}.  LTY lists them')
+    st = OK
     for a in p.rest:
         path = ctx.target(a)
         try:
             os.mkdir(path)
-            if kind is not None:
-                with open(os.path.join(path, dirtypes.MARK), 'w', encoding='utf-8') as f:
-                    f.write(f'{kind}\n')
         except FileExistsError:
             ctx.err(f'"{a}" - name already exists')
             st = ERROR

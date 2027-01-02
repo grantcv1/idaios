@@ -123,7 +123,7 @@ want more. You can also [read them here](docs/tutorial.md).
    extension: the Apollo had keys of its own for them.)*
 6. Click the mountain to the left of `Command:` for a menu with the manual, the help pages and
    your own links. *(Extension.)*
-7. To leave, press **F1** and type `lo` to log off, or `shut` for the Linux prompt.
+7. To leave, press **F1** and type `lo` to log off, or `ex` for the Linux prompt.
    There, `dm` brings IdaiOS back.
 
 Hold **Ctrl** down by itself to see the function keys along the bottom of the screen *(extension)*.

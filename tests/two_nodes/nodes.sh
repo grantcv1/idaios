@@ -6,7 +6,7 @@
 #   nodes.sh up 7ffa 9e00      start them
 #   nodes.sh run 7ffa COMMAND  run a command there as the user grant
 #   nodes.sh cut|mend 9e00     unplug a node's network cable, and put it back
-#   nodes.sh cable 7ffa 9e00   join them by a switch without a router as well (HELP WIRE)
+#   nodes.sh cable 7ffa 9e00   join them by a switch without a router as well (HELP NETWORK)
 #   nodes.sh out|in 9e00       pull that cable out of a node, and put it back
 #   nodes.sh down              stop them all
 set -euo pipefail

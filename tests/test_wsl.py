@@ -8,6 +8,7 @@ import threading
 import time
 
 import pytest
+from driver import make
 
 from idaios import wsl
 from idaios.dm import clipboard
@@ -257,25 +258,6 @@ def test_a_started_program_is_kept_in_front(windows, tmp_path, args):
     assert max(map(len, windows().splitlines())) < 32_000  # the most Windows takes on one line
 
 
-def test_win_copy_puts_pictures_where_windows_programs_look(tmp_path, monkeypatch, windows):
-    pictures = tmp_path / 'Pictures'
-    (tmp_path / 'bin' / 'powershell.exe').write_text('#!/bin/sh\necho "C:\\Users\\me\\Pictures"\n')
-    (tmp_path / 'bin' / 'wslpath').write_text(f'#!/bin/sh\necho "{pictures}"\n')
-    a = tmp_path / 'a.png'
-    a.write_text('first')
-    names = wsl.copy_to_pictures([str(a)])
-    assert names == ['C:\\Users\\me\\Pictures\\IdaiOS\\a.png']
-    assert (pictures / 'IdaiOS' / 'a.png').read_text() == 'first'
-    assert '/select,C:' in windows('/select')
-    wsl.copy_to_pictures([str(a)])  # the same again: nothing new
-    a.write_text('second')
-    wsl.copy_to_pictures([str(a)])  # another picture by that name: the old one stays
-    assert {f.name: f.read_text() for f in (pictures / 'IdaiOS').iterdir()} == {
-        'a.png': 'first',
-        'a_2.png': 'second',
-    }
-
-
 def test_a_picture_goes_to_the_clipboard_of_windows(tmp_path, windows):
     said = []
     board = object.__new__(clipboard.Shared)  # without a window for SDL
@@ -309,3 +291,20 @@ def test_a_picture_that_was_followed_by_a_copy_does_not_go_there(tmp_path, windo
         board.forget()
     time.sleep(0.2)
     assert 'powershell' not in windows() and not said
+
+
+def test_shut_ends_the_linux_in_windows_and_says_that_windows_stays_on(
+    tmp_path, monkeypatch, windows
+):
+    from idaios.dm import screen
+
+    said = []
+    monkeypatch.setenv('WSL_DISTRO_NAME', 'Ubuntu')
+    monkeypatch.setattr(wsl, 'here', lambda: True)
+    monkeypatch.setattr(wsl, '_run', said.append)
+    monkeypatch.setattr(screen.subprocess, 'run', lambda argv, **kw: said.append(argv))
+    d = make(tmp_path, monkeypatch)
+    d.cmd('shut')
+    assert 'Windows stays on' in d.dm.dm_prompt and d.dm.exit_action is None
+    screen.power_off()
+    assert said[0][1:] == ['--terminate', 'Ubuntu']

@@ -344,7 +344,6 @@ def test_every_dm_command_is_explained(sh):
     have = {n[4:].upper() for n in dir(DisplayManager) if n.startswith('cmd_')} - {
         'POSITION',
         'LOGOUT',
-        'DESKTOP',
     } | {'='}
     have -= {'MAIL', 'HELP', 'CPSCR'}  # only the shell's commands give these, never a person
     entries = pages.dm_entries()

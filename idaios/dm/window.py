@@ -621,7 +621,7 @@ class ShellWindow(Window):
             out.top = min(max(0, line - above), out.last_top)
             out.follow = out.top >= out.last_top
         out.go(line, len(out.pad.line(line)) - len(self.inp.history[n]))
-        self.new_output = False  # TOW goes to it
+        self.new_output = False
         return True
 
     def close(self) -> None:

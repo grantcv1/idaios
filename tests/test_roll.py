@@ -6,7 +6,6 @@ import pytest
 from driver import make
 from records import record
 
-from idaios.dm import settings
 from idaios.net import doors, peers, roll, wire
 
 
@@ -208,21 +207,6 @@ def test_the_doors_that_are_open(net, tmp_path, monkeypatch):
     ends['wire'].close()  # an ended call leaves its door behind
     assert doors.waiting() == []
     ends['other'].close()
-
-
-# ------------------------------------------------------------------ WIRE -MSG, and the screen
-def test_wire_msg(lan, net):
-    lan.after(20)
-    net('wire -msg off')
-    assert not settings.cable_messages() and 'does not say' in net('wire')
-    asked = len(lan.asked)
-    lan.there -= {'32d8'}
-    assert lan.after(60) == [] and len(lan.asked) == asked
-    net('wire -msg on')
-    assert lan.after(60) == [] and 'does not say' not in net('wire')
-    for wrong in ('wire -msg', 'wire -msg maybe', 'wire on'):
-        net(wrong)
-        assert net.status
 
 
 def test_the_dm_says_it_but_not_over_a_question(lan, tmp_path, monkeypatch):

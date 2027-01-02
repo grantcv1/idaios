@@ -17,10 +17,10 @@ screen. How far it goes depends on the screen: the uConsole's own panel
 has sizes 1 to 3 and starts at 2. Asking for more than fits gives the
 largest that does.
 
-FONT 7x13 is a smaller step up from FONT 6x10 at the same size.
+FL 7x13 is a smaller step up from FL 6x10 at the same size.
 
 Extensions to Aegis
   All of it. Aegis had no way to change the size of the text but another
   font.
 
-See also: FONT, DM
+See also: FL, DM

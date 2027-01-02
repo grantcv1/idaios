@@ -43,8 +43,8 @@ def test_legend_shows_network_name(dm):
 
 def test_xdmc_reaches_the_dm(dm):
     assert wait_for(dm, lambda: dm.transcript.partial_text == '$ ')
-    type_line(dm, 'xdmc shut')
-    assert wait_for(dm, lambda: dm.exit_action == 'shut')
+    type_line(dm, 'xdmc ex')
+    assert wait_for(dm, lambda: dm.exit_action == 'exit')
 
 
 def test_lo_returns_to_login(dm):
@@ -62,11 +62,11 @@ def test_login_refuses_other_users(dm):
 
 
 def test_poweroff_asks_first(dm):
-    dm.execute('shut -poweroff')
+    dm.execute('shut')
     assert dm.confirm == 'poweroff' and dm.exit_action is None
     dm.dm_line_entered('n')
     assert dm.exit_action is None
-    dm.execute('shut -poweroff')
+    dm.execute('shut')
     dm.dm_line_entered('y')
     assert dm.exit_action == 'poweroff'
 
@@ -157,7 +157,7 @@ def test_scale_doubles_pixels_and_sticks(tmp_path, monkeypatch):
         d.execute('scale 1')
         assert d.scale == 1 and d.screen.get_size() == (1280, 720)
         assert settings.load('window')['scale'] == '1'
-        d.execute('font 7x13')
+        d.execute('fl 7x13')
         assert d.font_name == '7x13' and settings.load('window') == {'scale': '1', 'font': '7x13'}
         d.execute('scale')
         assert d.dm_output == 'Size 1 of 3 (SCALE + is bigger).'
@@ -285,7 +285,7 @@ def test_dm_switches_the_monitor_on_the_console(tmp_path, monkeypatch, refuses):
     monkeypatch.setattr(
         dm_screen,
         'run',
-        lambda dm, *a: seen.append((dm.out_size, dm.scale, dm.font_name, dm.screen_name)) or 'shut',
+        lambda dm, *a: seen.append((dm.out_size, dm.scale, dm.font_name, dm.screen_name)) or 'exit',
     )
     from idaios.dm import settings
 

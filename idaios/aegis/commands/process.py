@@ -1,4 +1,4 @@
-"""Process and clock commands: PST, SIGP, VERSION, SCRTO, DATE."""
+"""Process and clock commands: PST, SIGP, SCRTO, DATE."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ import re
 import signal
 import time
 
-from ... import DN_HOME, __version__
 from ...dm import settings
 from ..node import local_node
 from ..opts import parse
@@ -115,13 +114,11 @@ def cmd_pst(ctx: Ctx) -> int:
     return OK
 
 
-#: -S asks a process to end; one that is paused must run again to hear it.
+#: -S asks a process to end; one that DS has suspended must run again to hear it.
 _SIGNALS = {
     'Q': (signal.SIGINT,),
     'S': (signal.SIGTERM, signal.SIGCONT),
     'B': (signal.SIGKILL,),
-    'PAUSE': (signal.SIGSTOP,),
-    'C': (signal.SIGCONT,),
 }
 _LONG = {'QUIT': 'Q', 'STOP': 'S', 'BLAST': 'B'}
 
@@ -129,7 +126,7 @@ _LONG = {'QUIT': 'Q', 'STOP': 'S', 'BLAST': 'B'}
 @command('SIGP', 'SIGNAL_PROCESS', 'send a quit, stop or blast to a process')
 def cmd_sigp(ctx: Ctx) -> int:
     spec = {'-N': 'value'} | {f'-{k}': 'flag' for k in (*_SIGNALS, *_LONG)}
-    p = parse(ctx, spec, 'SIGP process ... [-Q | -S | -B | -PAUSE | -C] [-N node]')
+    p = parse(ctx, spec, 'SIGP process ... [-Q | -S | -B] [-N node]')
     st = _elsewhere(ctx, p)
     if st is not None:
         return st
@@ -166,21 +163,6 @@ def cmd_sigp(ctx: Ctx) -> int:
                 ctx.err(f'"{a}" - not allowed to signal that process')
                 st = ERROR
     return st
-
-
-@command('VERSION', 'VERSION', 'show which version of IdaiOS this is')
-def cmd_version(ctx: Ctx) -> int:
-    parse(ctx, {}, 'VERSION')
-    title = ''
-    try:
-        for line in (DN_HOME / 'VERSIONS').read_text().splitlines():
-            number, _, rest = line.partition(' ')
-            if __version__.startswith(number + '.'):
-                title = '  ' + rest.strip()
-    except OSError:
-        pass
-    ctx.stdout.write(f'IdaiOS {__version__}{title}\n')
-    return OK
 
 
 @command('SCRTO', 'SCREEN_TIMEOUT', 'show or set when the screen is turned off')

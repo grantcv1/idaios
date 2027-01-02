@@ -99,14 +99,15 @@ $ «opd ~/site»
 
 ### Directories That Show What Is in Them {.ext}
 
-A directory can also be of a **type**, and then CV and k{READ} show a page that is made from its files. IdaiOS comes with three such types. One is for notes, one for Git repositories, as the next section tells, and one for what you have deleted, as "Getting Back What You Deleted" in this chapter tells. Name the type when you make the directory: x{} i{directory types} i{types!of directories} i{notes!a directory of} i{CRD command!-TYPE}
+A directory can also be of a **type**, and then CV and k{READ} show a page that is made from its files. IdaiOS comes with three such types. One is for notes, one for Git repositories, as the next section tells, and one for what you have deleted, as "Getting Back What You Deleted" in this chapter tells. Make the directory, and give it the type with OBTY: x{} i{directory types} i{types!of directories} i{notes!a directory of} i{OBTY command}
 
 ```
-$ «crd ~/notes -type notes»
+$ «crd ~/notes»
+$ «obty ~/notes notes»
 Command: «cv ~/notes»
 ```
 
-The page lists the notes, the newest first, each by its first line, and a click opens one. The page follows by itself when you save a note, or when a command has ended. The notes are files like any others. OPD shows them, and names the type of each directory under Type, with a small picture in front. A type can also have words for some of the files, and then they are under Mark. CRD has written the word `notes` in a file `index.type` there, and you can write it yourself to make a directory of notes out of one that you have. i{index.type file} Chapter 8 tells how to make a type of your own.
+The page lists the notes, the newest first, each by its first line, and a click opens one. The page follows by itself when you save a note, or when a command has ended. The notes are files like any others. OPD shows them, and names the type of each directory under Type, with a small picture in front. A type can also have words for some of the files, and then they are under Mark. OBTY has written the word `notes` in a file `index.type` there, and you can write it yourself to make a directory of notes out of one that you have. i{index.type file} Chapter 8 tells how to make a type of your own.
 
 ### Files That Show What Is in Them {.ext}
 
@@ -401,7 +402,7 @@ You can type commands as before, or use the mouse. What you do with the mouse be
 | | |
 |---|---|
 | Click a name | Selects it, with SEL. With SHIFT, it is added to the ones selected before. i{SEL command} |
-| Click a box | Goes to the directory with WD, which opens it, or closes it with CLD. With SHIFT it is OPD: the directory opens, and you stay where you are. i{CLD command} |
+| Click a box | Goes to the directory with WD, which opens it, or closes it with OPD and -OFF. With SHIFT it is OPD: the directory opens, and you stay where you are. |
 | Click a selected name | Goes to the directory, or reads the file with XDMC CV. A link to a directory of some type shows its page. |
 | Click with the right button | Reads the file, or opens the directory, in a new window. |
 | Drag a name to a directory | Types an MVF command. To another node, it is a CPF or CPT. |
@@ -489,14 +490,14 @@ On a PC, the C: drive of Windows is `/windows` from the start. x{}
 * Pictures, SVG drawings and PDF files in windows, with ZOOM and TURN, and copying text from them. The DM showed only text.
 * Markdown, AsciiDoc and HTML files shown formatted, following their links with a click or RETURN, and drawings in them that take on the color of the pad, and PAPER for white paper.
 * Web pages in windows with their style sheets, a directory's index page shown for it, addresses with `file:`, links that lead to them, BROWSE, and BACK and FORWARD, the commands behind BACKSPACE and SHIFT/BACKSPACE there. The web came after Aegis.
-* Directory types: -TYPE for CRD, `index.type`, the types `notes`, `git` and `deleted`, their pictures in the menu of links, pages that a script makes from the files in a directory, and words that another puts beside their names in OPD. Aegis's types were for files, and each had a program, not a script or an icon.
+* Directory types: OBTY for directories, `index.type`, the types `notes`, `git` and `deleted`, their pictures in the menu of links, pages that a script makes from the files in a directory, and words that another puts beside their names in OPD. Aegis's types were for files, and each had a program, not a script or an icon.
 * Types of files with a page: the type `table`, types that a file's name tells, and `index.type` for those that OBTY sets. OBTY is Aegis's, and there the type was part of the file and said which program could read it.
 * SHIFT/F9 taking the whole name when the cursor is in the middle of it. In Aegis, SHIFT/k{READ} took the name from the cursor on.
 * k{REDO}, and the REDO command behind it. Aegis had only k{UNDO}.
 * Keeping what DLF, DLT and DLL delete and what CPF, CPT and MVF replace, bringing it back with RBAK, and -NKEEP. In Aegis, what you deleted was gone, and RBAK read only tapes.
-* OPD with its prompt `OPD>` and QUIT there, CLD, SEL and UNSEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
+* OPD with its prompt `OPD>` and QUIT there, SEL, CTRL/E, the tree of names, and the mouse in it. In Aegis you looked after files with the shell's commands alone. A list like this, and clicks that became commands in a transcript, were in Mentor Graphics' programs on the Apollo.
 * Versions of a file that SAVE keeps, or that are the commits of a Git repository, and names for them such as `todo.txt/-1`. Aegis by itself kept none. DSEE, which Apollo sold apart, did, and it had longer names for them too.
-* Zip and tar files that open like directories, COMPRESS and UNCOMPRESS. Aegis had no archives of these kinds. The two names are from the Unix environment of Domain/OS, where `compress` packed one file and replaced it.
+* Zip and tar files that open like directories, COMPRESS and UNCOMPRESS. Aegis had no archives of these kinds: its ARCF kept text files together, in a format of its own. The two names are from the Unix environment of Domain/OS, where `compress` packed one file and replaced it.
 * Copying and pasting between pads and other programs. On the Apollo, every program was in the DM's own windows.
 * CTRL/W to delete a word, and dragging the mouse to mark text.
 * Rights that come from Linux permissions.

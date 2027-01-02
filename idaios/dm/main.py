@@ -4,7 +4,7 @@ On a Linux console with no desktop (the normal case on a node), IdaiOS draws
 straight to the display through SDL's kmsdrm driver and takes the whole
 screen, and so it does in WSL, on a Windows PC.  In another desktop session it
 opens a window instead, for development.
-Quitting (SHUT) returns to the shell ``dm`` was started from.
+Quitting (EX) returns to the shell ``dm`` was started from.
 """
 
 from __future__ import annotations
@@ -193,7 +193,7 @@ def _go_on(signum, frame) -> None:
     os.write(
         2,
         b'\ndm: IdaiOS is still running; Ctrl+Z does not pause it.\n'
-        b'    To leave, type SHUT in it, or press Ctrl+C here.\n',
+        b'    To leave, type EX in it, or press Ctrl+C here.\n',
     )
 
 
@@ -358,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
         for sig in STOPS:  # a second Ctrl+C must not cut this short
             signal.signal(sig, signal.SIG_IGN)
         kept = dm.rescue()
-        if isinstance(exc, SystemExit):  # we were told to stop: end the shells as SHUT does
+        if isinstance(exc, SystemExit):  # we were told to stop: end the shells as EX does
             dm.end_session()
         pygame.quit()
         for path in kept:

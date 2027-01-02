@@ -17,7 +17,6 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from .. import wsl
-from ..dm import settings
 from . import doors, peers, wire
 
 EVERY = 10.0  # seconds between looks
@@ -67,7 +66,7 @@ class Roll:
         """Ask round, if it is time.  Returns the seconds until the next look."""
         late, self.looked = time.time() - self.looked, time.time()
         nodes = list(peers.load()['nodes'])
-        if not nodes or not settings.cable_messages():
+        if not nodes:
             self.forget()
             return EVERY
         if late > SLEPT:

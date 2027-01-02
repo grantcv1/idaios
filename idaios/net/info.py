@@ -8,7 +8,7 @@ import subprocess
 import time
 from dataclasses import dataclass
 
-from .. import __version__
+from .. import DN_HOME, __version__
 from . import connect, peers
 from .peers import NetError
 from .remote import ask_all
@@ -61,6 +61,12 @@ def containers() -> tuple[str, list[dict]]:
     return 'ok', [{'id': r[0], 'name': r[1], 'image': r[2]} for r in rows if len(r) == 3]
 
 
+def built() -> float | None:
+    """When this IdaiOS was made: nothing is compiled, so the time of its last commit."""
+    code, out, _ = _run('git', '-C', str(DN_HOME), 'log', '-1', '--format=%ct')
+    return float(out) if code == 0 and out.strip().isdigit() else None
+
+
 def this() -> dict:
     """This node's answer to ``aegis --net-info``."""
     from ..aegis.node import local_node
@@ -77,6 +83,7 @@ def this() -> dict:
         'host': me.host,
         'model': me.model,
         'version': __version__,
+        'built': built(),
         'boot': boot,
         'now': time.time(),
         'users': _users(),

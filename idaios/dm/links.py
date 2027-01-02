@@ -101,17 +101,14 @@ class Links:
         self.dm_output = said
 
     def cmd_link(self, cmd: Command) -> None:
-        """LINK [name] [address] [-R]: a link among yours to that web address, or to the page,
-        file or directory in this window."""
+        """LINK [name] [-R]: a link among yours to the page, file or directory in this
+        window."""
         if cmd.options not in ([], ['-R']):
-            raise DMError('say LINK, LINK and a name, or both and a web address; -R replaces')
-        words = list(cmd.args)
-        if words and (target := names.web_address(words[-1])):
-            words.pop()
-            title = name_for(target)
-        else:
-            target, title = self._to_link()
-        name = ' '.join(words)
+            raise DMError('say LINK, or LINK and a name; -R replaces')
+        if any(names.web_address(a) for a in cmd.args):
+            raise DMError(f'For an address, at the $ prompt: crl {FOLDER}/name address')
+        target, title = self._to_link()
+        name = ' '.join(cmd.args)
         if name:
             self._make_link(name, target, bool(cmd.options))
             return
@@ -147,10 +144,7 @@ class Links:
             elif not win.links:
                 path = win.session.cwd()
         if not path:
-            raise DMError(
-                'LINK is for a web page, a file or a directory: go to its window first, '
-                'or say LINK name address'
-            )
+            raise DMError('LINK is for a web page, a file or a directory: go to its window first')
         # by way of /user, the link still leads there when the home moves to another node
         name = os.path.basename(path.rstrip('/')) or 'root'
         return names.web_link(path) or names.through_user(path) or path, name

@@ -58,7 +58,8 @@ Archives from strangers
   out. So are links that lead elsewhere, and devices. LD and CPT say how many.
 
 Extensions to Aegis
-  All of it. Aegis had no zip or tar files. Apollo's Unix environments had tar,
+  All of it. Aegis had no zip or tar files. Its archives, which ARCF made, held
+  only text files. Apollo's Unix environments had tar,
   a program that wrote a whole archive out into the working directory.
 
 See also: COMPRESS, UNCOMPRESS, CPF, CPT, LD, OPD, WBAK

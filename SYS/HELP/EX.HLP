@@ -1,0 +1,24 @@
+EX (EXIT)                                                   IdaiOS help
+
+Leave the Display Manager for the Linux prompt.
+
+  EX [-F]
+
+A DM command: type it on the DM line (press CMD, F1). EX closes every pad
+and returns you to the Linux shell IdaiOS was started from. The node stays
+on. Type dm to come back.
+
+It refuses while a program is running or a pad isn't saved.
+
+  -F   [ext] Leave anyway. Changes that you haven't saved are lost.
+
+LO logs you off and stays in IdaiOS. SHUT turns the node off. The shell's
+command EXIT, which leaves a loop in a script, is another one.
+
+Extensions to Aegis
+  -F, and the Linux prompt. In Aegis, EX went to the Boot Shell, and GO there
+  started the Display Manager again.
+  Linux has a program called ex, an old editor. ex with the name of a file
+  starts that at the $ prompt.
+
+See also: LO, SHUT, DM

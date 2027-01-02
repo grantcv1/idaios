@@ -2,7 +2,7 @@
 
 This half belongs to the shell, on whichever node that is.  It hands the DM a list of rows
 in a note (``tree``), and ``dm/treewin.py`` draws them.  Nothing changes here but by a
-command (OPD, CLD, SEL, UNSEL, WD), so that the transcript tells all of it, and can be run
+command (OPD, SEL, WD), so that the transcript tells all of it, and can be run
 again as a script.
 """
 

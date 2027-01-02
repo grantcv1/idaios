@@ -2,14 +2,13 @@
 
 An extension to Aegis.  Windows programs are found in the Start menu, through
 PowerShell, which takes a second or two, so the list is kept in a file.
-Nothing here changes anything in Windows, except that WIN -COPY puts files in the
-Pictures folder there, and CPSCR a picture on the clipboard.
+Nothing here changes anything in Windows, except that CPSCR puts a
+picture on the clipboard.
 """
 
 from __future__ import annotations
 
 import base64
-import filecmp
 import json
 import os
 import re
@@ -86,6 +85,12 @@ def _run(argv: list[str], timeout: int = 30) -> str:
         said = r.stderr.decode(errors='replace').strip().splitlines()
         raise WindowsError(said[0] if said else 'Windows could not do that')
     return r.stdout.decode(errors='replace')
+
+
+def shut_down() -> None:
+    """End this Ubuntu, and the DM with it.  Windows stays on.  Inside WSL nobody sits at
+    the console as far as Linux knows, so its own poweroff may ask for a password."""
+    _run([_program('wsl.exe', 'System32/wsl.exe'), '--terminate', os.environ['WSL_DISTRO_NAME']])
 
 
 def _powershell(script: str) -> list[str]:
@@ -236,35 +241,6 @@ def start(name: str, app_id: str, args: list[str], cwd: str) -> None:
     _keep_in_front(name)
 
 
-def copy_to_pictures(paths: list[str]) -> list[str]:
-    """Copy files into a folder of ours among the pictures in Windows, and show the
-    last one there.  Returns their names in Windows."""
-    said = powershell("[Environment]::GetFolderPath('MyPictures')").strip()
-    if not said:
-        raise WindowsError('Windows did not say where its Pictures folder is')
-    folder = Path(_run(['wslpath', '-u', said]).strip()) / 'IdaiOS'
-    done = []
-    try:
-        folder.mkdir(parents=True, exist_ok=True)
-        for path in paths:
-            to = _free_name(folder, Path(path))
-            if not to.exists():
-                shutil.copyfile(path, to)
-            done.append(f'{said}\\IdaiOS\\{to.name}')
-    except OSError as exc:
-        raise WindowsError(f'"{exc.filename}" - {exc.strerror.lower()}') from None
-    subprocess.Popen(
-        [_program('explorer.exe', 'explorer.exe'), f'/select,{done[-1]}'],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        cwd=WINDOWS if WINDOWS.is_dir() else None,
-        start_new_session=True,
-    )
-    _keep_in_front('Pictures')
-    return done
-
-
 def picture_file(png: bytes) -> Path:
     """A picture for :func:`copy_picture`, in a file that only its owner can read."""
     folder = seen_file().parent
@@ -292,16 +268,6 @@ def copy_picture(file: Path) -> None:
         'if (Test-Path -LiteralPath $file) '
         '{ [Windows.Forms.Clipboard]::SetDataObject($data, $true, 10, 100) }'
     )
-
-
-def _free_name(folder: Path, path: Path) -> Path:
-    """Where the file goes: over nothing else, and not a second time."""
-    n = 1
-    to = folder / path.name
-    while to.exists() and not filecmp.cmp(path, to, shallow=False):
-        n += 1
-        to = folder / f'{path.stem}_{n}{path.suffix}'
-    return to
 
 
 def seen_file() -> Path:

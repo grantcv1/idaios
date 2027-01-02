@@ -24,11 +24,9 @@ Commands that are all ours
   BROWSE       read a web page after its JavaScript has run
   CALC         a pocket calculator in a window
   CASEMODE     have file names ignore case
-  CLD          close a directory in the tree that OPD shows
   CLOCK        a clock in a small window
   COMPRESS     pack files and directories in a zip or tar file
   EXTENSIONS   this page
-  FONT         pick the font for all text
   GIT          a Git repository that shows its branch, changes and commits
   KEYCARD      the key card on the screen: when it shows, and the keypad on it
   KEYPAD       a numeric keypad as the Apollo's left-hand keys
@@ -49,13 +47,10 @@ Commands that are all ours
   TYPES        directories and files that show what is in them, by a script and
                an icon
   UNCOMPRESS   unpack a zip or tar file
-  UNSEL        let go of the names that SEL selected
-  VERSION      show the version; idaios-update moves to another
   VERSIONS     older versions of a file by name, such as notes/yesterday
   WEB          web pages in windows, with their style sheets and links
   WIFI         join a Wi-Fi network, picked from a list
   WIN          start a Windows program, where IdaiOS runs in Windows
-  WIRE         show which nodes are reached by cable; say who leaves it
   WSAVE        keep the windows there are, for log-in or under a name
 
 In every command
@@ -74,11 +69,14 @@ The same name, but Aegis did something else
   LVOLFS       -A adds memory file systems; Aegis: the whole network
   OBTY         a type with a script, for files and directories, in index.type;
                Aegis: the program that reads the file, kept with it
-  SHUT         returns to Linux; Aegis: shut the node down. -POWEROFF
+  EX           goes to the Linux prompt; Aegis: to the Boot Shell. -F
+  SHUT         turns the node off, after asking; Aegis: left it on, at a
+               prompt of its boot PROM
   ULKOB        -F ends the process that has the lock, after asking
 
 Additions to Aegis commands
   ACL          rights come from Linux permissions
+  BLDT         idaios-update, which moves to another version
   CHHDIR       a link in /user on every node
   CE           SAVE keeps each version of a file
   CHN          -L; takes the type in index.type and older versions along
@@ -87,7 +85,6 @@ Additions to Aegis commands
                and older versions; the type in index.type
   CPSCR        PNG files, the name IdaiOS in them, a name of its own, -R; keys;
                pasting the picture in other programs
-  CRD          -TYPE
   CRL          A web address, which the link then leads to; -NKEEP
   CRP          Docker containers; //node without -ON
   CSR          /SYS/COM and the Linux PATH in the default list
@@ -107,10 +104,12 @@ Additions to Aegis commands
   EDSTR        /pat/ is every line with pat; several W to one file
   EQS          -I
   EXPORT       name=value; names keep their case
+  FL           one of two fonts, for the whole screen; AUTO; kept
   HELP         Linux manual pages, man in the help window, your own pages,
                TOPICS, -SEARCH
   ICONS        the two sizes, BDF as the format, and your own over ours
-  LCNODE       containers, silent nodes, nodes not added yet; the cable in -ME
+  LCNODE       cable or Wi-Fi, containers, silent nodes, nodes not added yet;
+               the code and addresses in -ME
   LD           types other than uasc, dir and link; -DTC; containers in
                LD //; archives; versions of a file
   LLKOB        the process that holds each lock
@@ -126,7 +125,7 @@ Additions to Aegis commands
   SCRTO        30 minutes, not 15, and kept; the waking key is lost; password
   SEND_ALARM   needs no alarm server; -USER reaches every screen of a user
   SET          the prompt OPD> while OPD shows a directory
-  SIGP         -PAUSE, -C, process numbers
+  SIGP         process numbers
   STCODE       -LINUX
   TZ           changes this shell, not the node
   UCTNODE      takes the node out on every node
@@ -137,7 +136,7 @@ Additions to Aegis commands
 The shell, the DM and the network
   DM           the dm program and its options, two screens, rescued pads
   DM_COMMANDS  the DM commands that are ours
-  DM_EDIT      finishing names with Tab, REDO, TOW, RECALL, copying to and from
+  DM_EDIT      finishing names with Tab, REDO, RECALL, copying to and from
                other programs
   DM_KEYS      F1 to F12 as DM keys, the key card, other keys and mouse moves,
                back and forward in web pages

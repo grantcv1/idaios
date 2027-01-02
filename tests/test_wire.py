@@ -1,13 +1,14 @@
-"""The cable, without one: addresses, which way is taken, and what WIRE says.
+"""The cable, without one: addresses, which way is taken, and what LCNODE says.
 (tests/two_nodes/nodes.sh has cables to pull.)"""
 
 import os
+import re
 import signal
 import subprocess
 
 import pytest
 
-from idaios.net import connect, join, mount, peers, remote, wire
+from idaios.net import connect, info, join, mount, peers, remote, wire
 
 ROUTES = """Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT
 wlan0\t00000000\t0100A8C0\t0003\t0\t0\t600\t00000000\t0\t0\t0
@@ -162,22 +163,26 @@ def test_a_busy_cable_is_not_given_up(cable, monkeypatch):
     assert wire.wanted('9e00', 'files') and not wire.wanted('9e00', 'commands')
 
 
-# ------------------------------------------------------------------ WIRE
-def test_wire(cable, net):
+# ------------------------------------------------------------------ LCNODE
+def test_lcnode_says_who_is_on_the_cable(cable, net, monkeypatch):
+    about = info.this()
+    monkeypatch.setattr(
+        info, 'survey', lambda: {n: about | {'id': n} for n in ('7ffa', '9e00', '32d8')}
+    )
+    monkeypatch.setattr(connect, 'browse', dict)
     peers.merge([peers.load()['nodes']['9e00'] | {'id': '32d8'}])
-    out = net('wire')
-    assert '//node_7ffa, 169.254.127.250 on the cable (eth0, 1000 Mb/s)' in out
-    rows = {line.split()[0]: line for line in out.splitlines() if line.startswith('  //')}
-    assert '  cable  ' in rows['//node_9e00'] and '0.4 ms' in rows['//node_9e00']
-    assert 'Wi-Fi or router' in rows['//node_32d8'] and '169.254.50.216' in rows['//node_32d8']
 
+    def ways():
+        rows = {ln.split()[0].lower(): ln for ln in net('lcnode').splitlines() if '//node_' in ln}
+        assert 'cable' not in rows['7ffa'] and 'Wi-Fi' not in rows['7ffa']
+        return [re.split('  +', rows[n].strip())[4] for n in ('9e00', '32d8')]
 
-def test_wire_without_a_cable(cable, net):
+    assert ways() == ['cable', 'Wi-Fi or router']
     cable.plug(False)
-    out = net('wire')
-    assert 'It has no cable in' in out and 'Wi-Fi or router' in out and cable.asked == []
+    cable.asked.clear()
+    assert ways() == ['Wi-Fi or router'] * 2 and cable.asked == []
 
 
-def test_wire_before_the_installer_ran(cable, net, monkeypatch):
+def test_lcnode_before_the_installer_ran(cable, net, monkeypatch):
     monkeypatch.setattr(wire, 'has_address', lambda nid: False)
-    assert 'run install/install.sh again' in net('wire')
+    assert 'run install.sh again' in net('lcnode -me')

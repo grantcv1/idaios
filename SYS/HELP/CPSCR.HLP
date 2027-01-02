@@ -55,8 +55,10 @@ Only a part of it
 Taking pictures to Windows
   ~/user_data/screens is in your home, which is the same from every node. So
   a picture of the uConsole's screen is there on every other node at once.
-  Where IdaiOS runs in Windows, WIN -COPY puts the newest one in the Pictures folder of
-  Windows and shows it there (HELP WIN).
+  Where IdaiOS runs in Windows, CPF copies one to the disk of Windows, which is
+  /windows here (HELP MTVOL). With tom for your name in Windows:
+
+  $ cpf ~/user_data/screens/desk.png /windows/Users/tom/Pictures/=
 
 [ext] If the node for the file takes a while to answer, you can go on. The
 picture is of the screen as it was when CPSCR started, a moment after the key.
@@ -71,4 +73,4 @@ Extensions to Aegis
   not waiting for a node. Aegis's -APPEND and -GPR belong to its kinds of
   file and are not here.
 
-See also: CPO, DM_EDIT, MONO, PRF, WIN, XI
+See also: CPO, DM_EDIT, MONO, PRF, MTVOL, XI

@@ -5,7 +5,6 @@ A window with the links you use most: pages, files and directories.
   [region] LINKS         show the window, or put it away. Key: Ctrl+D
   LINKS -MENU            the same links in a menu. Click the IdaiOS symbol
   LINK [name] [-R]       make a link to what is in this window
-  LINK name address      make one to a web address
 
 DM commands: type them on the DM line (press CMD, F1). At the $ prompt put
 XDMC in front (HELP XDMC).
@@ -26,10 +25,11 @@ The menu
   name that begins with it, and Esc puts the menu away. So does a click on
   the symbol, or anywhere else. The last line, Open links, opens the window.
 
-  Documentation, under the line, has the tutorial, the manual, the keys and
-  the help pages of IdaiOS. It comes from /SYS/LINKS on the node you are on,
-  so it is there without a network, whatever you do with your links. A
-  directory of your own named Documentation among them takes its place.
+  Documentation, under the line, has the tutorial, the manual, the keys, what
+  is new, and all the help pages of IdaiOS. It comes from /SYS/LINKS on the
+  node you are on, so it is there without a network, whatever you do with your
+  links. A directory of your own named Documentation among them takes its
+  place.
 
   What you pick is a CV command, as if you had typed it on the DM line, and
   Ctrl+Up there brings it back. An action link is a CPO or a CMDF. For a
@@ -51,10 +51,9 @@ Making a link
   The second one puts it in a directory among your links, made if need be.
   -R replaces a link that is there.
 
-  With a web address after the name, it doesn't matter where you are:
+  For a web address that you aren't looking at, make the link with CRL:
 
-    Command: link boeing https://www.boeing.com
-    $ xdmc link boeing https://www.boeing.com
+    $ crl ~/user_data/links/boeing https://www.boeing.com
 
 Links to directories
   A link to a directory that shows itself as a page, such as your notes or
