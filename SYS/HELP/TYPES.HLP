@@ -75,6 +75,16 @@ Making a type
   A script in another language begins with #! and its program, for example
   #!/usr/bin/env python3. /SYS/TYPES/notes/show is one of those.
 
+Further pages
+  A link to ? and some words leads to another page of the same directory. A
+  click runs the script again with these words as ^2, and the page has a
+  window of its own. In a link, a blank is %20.
+
+    <a href="?year%202026">2026</a>
+
+  /SYS/TYPES/git/show makes the differences in a file that way. The words
+  come from the page, so let the script check them.
+
 Words beside names in OPD
   A type can have a word for some of the names in its directory, such as
   paid in a directory of bills. OPD shows it under Mark. The script marks

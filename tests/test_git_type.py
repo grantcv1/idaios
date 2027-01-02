@@ -8,8 +8,9 @@ import subprocess
 import sys
 
 import driver
+import pygame
 import pytest
-from test_formatted import reading
+from test_formatted import find, reading
 from test_marks import words
 
 from idaios import SYS_DIR
@@ -44,9 +45,9 @@ def git(repo, *args):
     return done.stdout
 
 
-def run(script, repo, where, **env):
+def run(script, repo, where, *words, **env):
     return subprocess.run(
-        [sys.executable, '-B', TYPE / script, repo],
+        [sys.executable, '-B', TYPE / script, repo, *words],
         cwd=where,
         env={**os.environ, **env},
         capture_output=True,
@@ -81,11 +82,19 @@ def test_files_in_conflict(repo, tmp_path):
 
 def test_a_repository_runs_nothing_of_its_own(repo, tmp_path):
     """Its settings name programs, and each would leave a file behind."""
-    (repo / '.gitattributes').write_text('a filter=evil\nsame filter=worse\n')
+    (repo / '.gitattributes').write_text('a filter=evil diff=evil\nsame filter=worse\n')
     ran = tmp_path / 'ran'
     ran.mkdir()
     (repo / '.git/more').write_text(f'[filter "worse"]\n\tclean = touch {ran}/included; cat\n')
-    for name in ('core.fsmonitor', 'filter.evil.clean', 'filter.evil.process', 'gpg.program'):
+    for name in (
+        'core.fsmonitor',
+        'diff.evil.command',
+        'diff.evil.textconv',
+        'diff.external',
+        'filter.evil.clean',
+        'filter.evil.process',
+        'gpg.program',
+    ):
         git(repo, 'config', name, f'touch {ran}/{name}; cat')
     git(repo, 'config', 'filter.evil.required', 'true')
     git(repo, 'config', 'log.showSignature', 'true')
@@ -96,6 +105,8 @@ def test_a_repository_runs_nothing_of_its_own(repo, tmp_path):
     index = (repo / '.git/index').read_bytes()
     assert marks(repo, tmp_path)['a'] == 'changed'
     assert run('show', repo, tmp_path).returncode == 0
+    for page in ('file a', 'file same', 'commit ' + git(repo, 'rev-parse', 'HEAD').strip()):
+        assert run('show', repo, tmp_path, page).returncode == 0
     assert os.listdir(ran) == [] and (repo / '.git/index').read_bytes() == index
 
 
@@ -219,3 +230,127 @@ def test_it_is_known_by_its_git_and_can_be_turned_off(sh, repo, tmp_path):
     assert kinds() == []
     sh('inty git')
     assert kinds() == ['git']
+
+
+# ------------------------------------------------------------------ what changed
+def page_of(repo, where, words):
+    done = run('show', repo, where, words)
+    assert done.returncode == 0, done.stderr
+    return (where / 'index.html').read_text()
+
+
+def rows(page):
+    """The listings, without what fills up the colors."""
+    found = re.findall('<pre>(.*?)</pre>', page, re.S)
+    text = html.unescape(re.sub('<[^>]+>', '', ''.join(found)))
+    return [line.rstrip() for line in text.splitlines() if line.strip()]
+
+
+def test_the_differences_in_a_file(repo, tmp_path):
+    long = [f'line {i}' for i in range(1, 41)]
+    (repo / 'rtl/c d.v').write_text('\n'.join(long) + '\n')
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Long')
+    long[19:20] = ['-- a/x', '<b>\tx\r']  # as if it were a heading of Git's
+    (repo / 'rtl/c d.v').write_bytes('\n'.join(long).encode())  # and no newline at the end
+    git(repo, 'config', 'diff.noprefix', 'true')
+    git(repo, 'config', 'color.ui', 'always')
+    page = page_of(repo, tmp_path, 'file rtl/c d.v')
+    shown = rows(page)
+    assert shown[0] == '... line 9' and shown[1] == '10 10    line 10'  # ten lines around it
+    at = shown.index('20     - line 20')
+    assert shown[at + 1 : at + 4] == ['   20  + -- a/x', '   21  + <b>     x^M', '21 22    line 21']
+    assert shown[-3:] == [
+        '40     - line 40',
+        '   41  + line 40',
+        '(no newline at the end)',
+    ]
+    assert f'href="{repo}/rtl/c%20d.v"' in page
+    git(repo, 'add', '.')
+    assert rows(page_of(repo, tmp_path, 'file rtl/c d.v')) == shown
+    git(repo, 'commit', '-qm', 'Done')
+    assert 'They are the same' in page_of(repo, tmp_path, 'file rtl/c d.v')
+
+
+def test_what_a_commit_changed(repo, tmp_path):
+    (repo / 'same').write_text('unlike the others\n')  # or Git chooses which was renamed
+    git(repo, 'commit', '-q', '--amend', '--no-edit', 'same')
+    first = git(repo, 'rev-parse', '--short', 'HEAD').strip()
+    page = page_of(repo, tmp_path, f'commit {first}')
+    assert 'First *one* &lt;b&gt;' in page and 'It is the first' in page and '+ 1' in page
+    (repo / 'pic').write_bytes(b'\0\1')
+    (repo / 'paper').write_bytes(b'%PDF\n' + b'\1\2\3\n' * 9)
+    (repo / 'same').rename(repo / 'other')
+    (repo / 'other').chmod(0o755)
+    git(repo, 'rm', '-q', '--cached', 'same')
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Second\n\nAnd <why>')
+    git(repo, 'branch', 'try')
+    page = page_of(repo, tmp_path, 'commit ' + git(repo, 'rev-parse', '--short', 'HEAD').strip())
+    assert 'And &lt;why&gt;' in page and f'href="?commit%20{first}"' in page
+    assert 'here: main, try.' in page
+    listed = [re.sub('<[^>]+>', '', li) for li in re.findall('<li>(.*)</li>', page)]
+    assert sorted(listed) == [
+        'changed a',
+        'changed rtl/c d.v',
+        'deleted gone',
+        'new new',
+        'new paper',
+        'new pic',
+        'renamed other, was same',
+    ]
+    for link in re.findall('href="#([^"]+)"', page):
+        assert f'id="{link}"' in page
+    assert page.count('#file-') == len(listed) and page.count('Not text') == 2
+
+
+def test_a_merge_is_what_it_brought(repo, tmp_path):
+    git(repo, 'commit', '-qam', 'On main')
+    git(repo, 'checkout', '-q', '-b', 'side', 'HEAD~')
+    (repo / 'c').write_text('side\n')
+    git(repo, 'add', 'c')
+    git(repo, 'commit', '-qm', 'On side')
+    git(repo, 'checkout', '-q', 'main')
+    git(repo, 'merge', '-q', 'side', '-m', 'Together')
+    page = page_of(repo, tmp_path, 'commit ' + git(repo, 'rev-parse', 'HEAD').strip())
+    assert 'It brings' in page and re.findall('<li>new <[^>]+>(.*?)<', page) == ['c']
+
+
+def test_a_large_commit_is_cut_and_still_names_its_files(repo, tmp_path):
+    for name in ('b1', 'b2'):
+        (repo / name).write_text('x' * 400 + '\n' + 'y\n' * 3000)
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Large')
+    page = page_of(repo, tmp_path, 'commit ' + git(repo, 'rev-parse', 'HEAD').strip())
+    assert page.count('There is more of this file') == 2 and 'id="file-5"' in page
+    assert max(map(len, rows(page))) < 320 and len(rows(page)) < 1100
+
+
+@pytest.mark.parametrize('words', ['file nope', 'commit --all', 'commit ffffffff', 'else', 'file '])
+def test_words_that_lead_nowhere(repo, tmp_path, words):
+    done = run('show', repo, tmp_path, words)
+    assert (done.returncode and done.stderr) or 'They are the same' in (
+        tmp_path / 'index.html'
+    ).read_text()
+
+
+def test_a_click_opens_the_differences_and_a_commit(start, repo):
+    d = start()
+    d.cmd(f'cv {repo}')
+    main = reading(d)
+    find(d, 'rtl/c d.v')
+    d.key(pygame.K_RETURN)
+    page = reading(d)
+    assert page is not main and page.title().endswith('(git: file rtl/c d.v)')
+    find(d, '+ two')
+    (repo / 'rtl/c d.v').write_text('three\n')
+    d.dm.go_view(main.active)
+    d.key(pygame.K_RETURN)
+    assert d.wait(lambda: any('+ three' in line for line in page.pad.lines)) and d.dm.cur is page
+    find(d, 'the file as it is now')
+    d.key(pygame.K_RETURN)
+    assert d.lines == ['three']
+    d.dm.go_view(main.active)
+    find(d, git(repo, 'rev-parse', '--short', 'HEAD').strip())
+    d.key(pygame.K_RETURN)
+    assert reading(d).pad.lines[0].startswith('First *one*')

@@ -106,6 +106,36 @@ def test_cv_shows_the_page_that_the_script_writes(start, kits):
     assert 'made from the files' in d.dm.dm_output
 
 
+def test_a_page_leads_to_further_pages_of_the_directory(start, kits):
+    links = '<a href="?part%20a%23b">part</a> <a href="?bad">bad</a>'
+    kits('kit', show=f"#!/bin/sh\n[ \"$2\" = bad ] && {{ echo no such part; exit 1; }}\n"
+         f"echo \"<p>$# $2 $(cat \"$1/name\")</p>\" '{links}' >index.html\n")  # fmt: skip
+    d = start()
+    d.cmd(f'cv {kits.dir}')
+    main = reading(d)
+    assert d.lines[0] == '1 one'
+    find(d, 'part')
+    d.key(pygame.K_RETURN)
+    page = reading(d)
+    assert page is not main and d.lines[0] == '2 part a#b one'
+    assert page.title() == f'{kits.dir}  (kit: part a#b)'
+    d.cmd('link more')
+    assert 'goes with the one' in d.dm.dm_output
+    d.cmd('wsave')
+    assert '1 not' in d.dm.dm_output
+    d.cmd('(0,0)dr;(400,300)cc')
+    copy = reading(d)
+    assert copy is not page and d.lines[0] == '2 part a#b one'
+    d.dm.remove_window(copy)
+    d.dm.go_view(main.active)
+    find(d, 'bad')
+    d.key(pygame.K_RETURN)
+    assert d.dm.dm_output == 'Type kit failed: no such part.' and d.dm.cur is main
+    (kits.dir / 'name').write_text('two')
+    d.cmd(f'cv {kits.dir}')
+    assert d.wait(lambda: main.pad.lines[0] == '1 two') and page.pad.lines[0].endswith('one')
+
+
 @pytest.mark.parametrize('here', [False, True])
 def test_the_page_goes_with_the_last_window_that_needs_it(start, kits, here):
     kits('kit', show=PAGE + 'echo "all about it" >more.txt\n')
