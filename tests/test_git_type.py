@@ -375,6 +375,7 @@ def hub(repo, tmp_path):
     git(repo, 'commit', '-qm', 'Second')
     git(repo, 'checkout', '-q', '-b', 'mine')
     git(tmp_path, 'clone', '-q', '--bare', 'counter', 'hub.git')
+    git(tmp_path / 'hub.git', 'symbolic-ref', 'HEAD', 'refs/heads/main')  # or it is "mine"
     git(repo, 'remote', 'add', 'origin', str(tmp_path / 'hub.git'))
     for name in ('main', 'mine'):
         git(repo, 'push', '-q', '-u', 'origin', name)
@@ -452,6 +453,7 @@ def test_after_a_rebase_the_push_replaces_only_your_own(repo, hub, tmp_path):
     with pytest.raises(subprocess.CalledProcessError):  # the page is behind, and Git isn't
         git(repo, *command.split()[1:])
     git(repo, 'fetch', '-q')
+    git(repo, 'remote', 'set-head', 'origin', '-a')
     assert command not in server_steps(repo, tmp_path)
     with pytest.raises(subprocess.CalledProcessError):  # also if you know of it
         git(repo, *command.split()[1:])
@@ -464,11 +466,18 @@ def test_after_a_rebase_the_push_replaces_only_your_own(repo, hub, tmp_path):
     assert 'Best' in git(tmp_path / 'hub.git', 'log', '-1', '--format=%s', 'mine')
 
 
-def test_no_command_replaces_what_is_on_main(repo, hub, tmp_path):
+def test_no_command_replaces_what_is_on_main_or_what_the_server_has_as_its_own(repo, hub, tmp_path):
     git(repo, 'checkout', '-q', 'main')
     git(repo, 'commit', '-q', '--amend', '-m', 'Other')
     assert server_steps(repo, tmp_path) == {}
     assert 'Others may have them from main' in (tmp_path / 'index.html').read_text()
+    git(repo, 'checkout', '-q', 'mine')
+    git(repo, 'commit', '-q', '--amend', '-m', 'Mine')
+    assert len(server_steps(repo, tmp_path)) == 1
+    # Git's fetch does this by itself from 2.48 on
+    git(repo, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/mine')
+    assert server_steps(repo, tmp_path) == {}
+    assert 'Others may have them from mine' in (tmp_path / 'index.html').read_text()
 
 
 def test_in_the_middle_of_a_rebase_there_are_no_commands(repo, tmp_path):
