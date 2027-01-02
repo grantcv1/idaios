@@ -68,7 +68,7 @@ def _put(ctx: Ctx, home: str, name: str, source: str, replace: bool) -> str:
     """Copy a type into the home, all of it or nothing."""
     place = dirtypes.places(home)[0]
     path = os.path.join(place, name)
-    if os.path.lexists(path) and not replace:
+    if os.path.lexists(path) and not replace and not dirtypes.is_off(home, name):
         raise ShellError(f'"{name}" - type already exists')
     os.makedirs(place, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.new-', dir=place) as folder:
@@ -77,7 +77,7 @@ def _put(ctx: Ctx, home: str, name: str, source: str, replace: bool) -> str:
         if os.path.lexists(path):
             os.rename(path, old)
         os.rename(new, path)
-        if os.path.islink(old):
+        if os.path.islink(old) or os.path.isfile(old):
             os.unlink(old)
     return path
 
@@ -102,6 +102,32 @@ def cmd_crty(ctx: Ctx) -> int:
     return OK
 
 
+def _turn_on(ctx: Ctx, name: str) -> int:
+    home = _home()
+    own, installed = (os.path.join(place, name) for place in dirtypes.places(home))
+    if not os.path.isdir(installed):
+        raise ShellError(f'"{name}" - does not come with IdaiOS, so say where it is')
+    if dirtypes.is_off(home, name):
+        os.unlink(own)
+        ctx.stdout.write(f'Type "{name}" is on again.\n')
+    elif os.path.lexists(own):
+        raise ShellError(f'"{name}" - you have your own.  DLTY deletes it, and ours is used then')
+    else:
+        ctx.stdout.write(f'Type "{name}" is on already.\n')
+    return OK
+
+
+def _turn_off(ctx: Ctx, home: str, name: str) -> int:
+    own = os.path.join(dirtypes.places(home)[0], name)
+    os.makedirs(os.path.dirname(own), exist_ok=True)
+    with open(own, 'w', encoding='utf-8') as f:
+        f.write(f'{dirtypes.OFF}\n')
+    ctx.stdout.write(
+        f'Type "{name}" comes with IdaiOS, and is off now.  INTY {name} turns it on.\n'
+    )
+    return OK
+
+
 def _source_of(ctx: Ctx, name: str, path: str, shown: str) -> str:
     """Where a type of that name is: among others there, in a home, or the directory itself."""
     for found in (
@@ -116,8 +142,10 @@ def _source_of(ctx: Ctx, name: str, path: str, shown: str) -> str:
 
 @command('INTY', 'INSTALL_TYPE', 'install a type of directory that somebody has made')
 def cmd_inty(ctx: Ctx) -> int:
-    usage = 'INTY type_name source [-R] [-L]'
+    usage = 'INTY type_name [source] [-R] [-L]'
     p = parse(ctx, {'-R': 'flag', '-L': 'flag'}, usage)
+    if len(p.rest) == 1:
+        return _turn_on(ctx, _name_in(ctx, p.rest, usage))
     name = _name_in(ctx, p.rest, usage, more=1)
     shown = str(p.rest[1])
     source, home = ctx.path(p.rest[1]), _home()
@@ -159,7 +187,10 @@ def cmd_lty(ctx: Ctx) -> int:
             ctx.stdout.write(f'\nTypes in {shown}\n\n')
         for t in here:
             ctx.stdout.write(f'  {t.name:<{wide}}{t.about}'.rstrip() + '\n')
-    ctx.stdout.write('\n' if types else 'There are no types.\n')
+    off = [n for n in sorted(os.listdir(installed)) if dirtypes.is_off(home, n)]
+    if off:
+        ctx.stdout.write(f'\nTurned off: {", ".join(off)}.  INTY and the name turns one on.\n')
+    ctx.stdout.write('\n' if types or off else 'There are no types.\n')
     return OK
 
 
@@ -170,9 +201,11 @@ def cmd_dlty(ctx: Ctx) -> int:
     name = _name_in(ctx, p.rest, usage)
     home = _home()
     own, installed = (os.path.join(place, name) for place in dirtypes.places(home))
+    if dirtypes.is_off(home, name):
+        raise ShellError(f'"{name}" - is off already')
     if not os.path.lexists(own):
         if os.path.isdir(installed):
-            raise ShellError(f'"{name}" - comes with IdaiOS, so it stays')
+            return _turn_off(ctx, home, name)
         raise ShellError(f'"{name}" - no such type.  LTY lists them')
     if os.path.islink(own):
         os.unlink(own)
@@ -180,4 +213,6 @@ def cmd_dlty(ctx: Ctx) -> int:
         shutil.rmtree(own)
     if p.has('L'):
         ctx.stdout.write(f'"{name}" deleted.\n')
+    if os.path.isdir(installed):
+        ctx.stdout.write(f'The type "{name}" that comes with IdaiOS is used now.\n')
     return OK

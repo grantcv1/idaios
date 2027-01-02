@@ -1,0 +1,53 @@
+GIT                                                     Aegis extension
+
+A Git repository shows itself: its branch, its changes, its latest commits.
+
+  Command: cv ~/counter
+  $ opd ~/counter
+
+Any directory that holds .git is of the type git (HELP TYPES). There is
+nothing to set up. Clone a repository, and it is one.
+
+CV and READ (F9) show its page:
+  The branch, and how many commits there are to push and to pull. This is
+  as of the last git fetch. The page doesn't ask the server.
+  What has changed since the last commit. A click opens the file.
+  The latest 20 commits.
+CV again brings the page up to date.
+
+OPD shows the files, and under Mark what there is to say about them:
+  changed   not as in the last commit, or a directory with such a file in it
+  new       not in the last commit
+  conflict  a merge or rebase has left it for you to sort out
+The marks are there while the repository, or a directory in it, is open in
+the tree. Files that Git ignores have none.
+
+To commit, pull, push or rebase, type Git's own commands at the prompt.
+  OPD> git commit -m 'Count down too' rtl/counter.v
+The marks follow when the command has ended.
+
+It only looks
+  Nothing is written, committed or fetched. Programs that the settings of a
+  repository ask Git to run are not run, so you can look at one from a
+  stranger. If these settings have a filter for some files, such files may
+  be called changed when they are not. In a submodule, only another commit
+  counts as a change.
+
+When you see something else
+  A repository with its own index.html or index.md shows that page. A type
+  that goes by the files you see, or a file index.type, goes first too. The
+  marks are there all the same.
+  If Git isn't installed, or the repository belongs to another user, CV
+  shows the files and says so.
+
+To do without it
+  dlty git        turns the type off, and updates of IdaiOS leave it off
+  inty git        turns it on again
+
+Linux's own page about the program is man git.
+
+Extensions to Aegis
+  All of it. On the Apollo, DSEE kept the versions of files. It was a
+  separate product, and worked in another way.
+
+See also: TYPES, OPD, CV, DLTY, INTY

@@ -29,6 +29,7 @@ Commands that are all ours
   COMPRESS     pack files and directories in a zip or tar file
   EXTENSIONS   this page
   FONT         pick the font for all text
+  GIT          a Git repository that shows its branch, changes and commits
   KEYCARD      the key card on the screen: when it shows, and the keypad on it
   KEYPAD       a numeric keypad as the Apollo's left-hand keys
   LINKS        a window or a menu with links to pages, files and directories,
@@ -64,8 +65,9 @@ The same name, but Aegis did something else
                copies out of zip and tar files
   CRTY         types are for directories, with a script and an icon; Aegis:
                for files, with a program
-  DLTY         types of directories; Aegis: of files
-  INTY         types of directories, also from a zip file; Aegis: of files
+  DLTY         types of directories, and turning off ours; Aegis: of files
+  INTY         types of directories, also from a zip file, and turning ours
+               on; Aegis: of files
   LTY          types of directories; Aegis: of files
   LVOLFS       -A adds memory file systems; Aegis: the whole network
   SHUT         returns to Linux; Aegis: shut the node down. -POWEROFF

@@ -449,13 +449,31 @@ def test_types_are_listed_with_what_they_are_and_deleted(sh, types_dir, tmp_path
         and 'notes' not in listed.partition('/SYS/TYPES')[2]
     )
     assert listed.count('newest first') == 1
-    assert sh('dlty notes -l') == '"notes" deleted.\n'
+    assert sh('dlty notes -l').startswith('"notes" deleted.\n')
     listed = sh('lty')
     assert listed.index('kit ') < listed.index('/SYS/TYPES') < listed.index('notes  ')
-    sh('dlty notes')
-    assert 'comes with IdaiOS' in sh.errors and (SYS_DIR / 'TYPES/notes/show').exists()
     sh('dlty nets')
     assert 'no such type' in sh.errors
+
+
+def test_a_type_that_comes_along_is_turned_off_and_on(sh, types_dir, tmp_path):
+    def there():
+        return 'notes' in dirtypes.types_in(str(tmp_path))
+
+    assert 'is off now' in sh('dlty notes') and not there()
+    assert (SYS_DIR / 'TYPES/notes/show').exists()  # an update would bring it back
+    assert 'Turned off: notes.' in sh('lty')
+    sh('dlty notes')
+    assert 'off already' in sh.errors
+    assert 'on again' in sh('inty notes') and there() and os.listdir(types_dir) == []
+    assert 'on already' in sh('inty notes')
+    sh('dlty notes; inty notes /SYS/TYPES')  # one of your own is never off
+    assert (types_dir / 'notes' / 'show').exists() and there()
+    sh('inty notes')
+    assert 'you have your own' in sh.errors
+    assert 'that comes with IdaiOS is used now' in sh('dlty notes') and there()
+    sh('inty nets')
+    assert 'say where it is' in sh.errors
 
 
 # ------------------------------------------------------------------ what was deleted

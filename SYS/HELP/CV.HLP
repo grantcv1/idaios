@@ -17,7 +17,8 @@ lists, tables and pictures instead of the marks for them (HELP MARKDOWN).
 [ext] A directory opens in a window of its own, as a tree with a shell
 under it (HELP OPD). If it has a file index.html, index.htm, index.md or
 index.adoc, you see that page instead, the first one of these there is.
-[ext] A directory of notes, or of another type, shows its page (HELP TYPES).
+[ext] A directory of notes, a Git repository, or one of another type shows
+its page (HELP TYPES, HELP GIT).
 OPD shows the files then, and so does the right button.
 [ext] A zip or tar file opens as a directory does, and a file in it can be
 named: cv parts.zip/readme (HELP ARCHIVES).

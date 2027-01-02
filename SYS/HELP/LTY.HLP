@@ -6,7 +6,8 @@ List the types of directories, with what each one is.
 
 [ext] Your own types come first, from ~/user_data/types, and then those of
 /SYS/TYPES. If you have one of the same name as one there, only yours is
-listed, since only that is used.
+listed, since only that is used. Those that DLTY has turned off are named at
+the end.
 
 Example
   $ lty

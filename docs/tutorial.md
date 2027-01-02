@@ -586,7 +586,8 @@ know about files works on them:
 $ ld notes
 ```
 
-What you have deleted is such a directory too, and `cv ~/user_data/deleted` shows it. A link to one has
+What you have deleted is such a directory too, and `cv ~/user_data/deleted` shows it. So is a Git
+repository: CV shows its branch, its changes and its latest commits. A link to one has
 its picture in the menu of the mountain: a page for notes, a wastebasket for what you deleted.
 
 `help types` tells how to make a type of your own, for photos or recipes or a design.

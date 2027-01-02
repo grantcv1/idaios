@@ -81,11 +81,15 @@ Everything is a pad, and the same keys work in all of them:
 
 * **Directory types** (extension): a directory can show what is in it. Make one with
   `crd ~/notes -type notes`, and READ and `cv` show the directory as a page with its notes, the newest first, each by its
-  first line. What you deleted is another one (see below). A type is a small directory with an icon and a script in `~/user_data/types`, or in `/SYS/TYPES` for those that
+  first line. What you deleted is another one (see below), and so is a Git repository. A type is a small directory with an icon and a script in `~/user_data/types`, or in `/SYS/TYPES` for those that
   come with IdaiOS, so you can add your own: `crty` makes one, `inty` installs one that somebody else made, `lty` lists them and
-  `dlty` deletes one. These were Aegis's commands for the types of files. A link to such a
+  `dlty` deletes one, or turns off one that comes with IdaiOS. These were Aegis's commands for the types of files. A link to such a
   directory has its picture in the menu of links and in the window of links, and opens the page. The files stay plain files, and `opd` shows them.
   A type can also have a script `marks` that finds a word for some of the names, which `opd` shows beside them. `HELP TYPES` has the rest.
+
+* **Git repositories** (extension): `cv` on a directory that holds `.git` shows its branch, what has changed since
+  the last commit and the latest commits. In `opd` the files are marked `changed`, `new` or `conflict`. It only looks: to
+  commit or rebase you type Git's own commands. `dlty git` turns it off. `HELP GIT` has the rest.
 
 * **Mark, copy, cut, paste, undo**, with named paste buffers, files (`-F`)
   and rectangles (`-R`). REDO (Shift+F7, extension) brings back what UNDO took away.

@@ -45,7 +45,7 @@ XI is Aegis's, but its PNG files, pasting them in other programs, and copying a 
 | SHUT | Returns to Linux. -POWEROFF turns the node off. | Shut the node down |
 | CPT -R | Copies over the target and leaves its other files alone | Deleted the target first. -MS did what -R does here. |
 | CPT -DU | Copies only files that are newer | Not in CPT. In CPF, -DU meant something else. |
-| CRTY, INTY, LTY, DLTY | For types of directories, each with a script and an icon | For types of files, each with a program |
+| CRTY, INTY, LTY, DLTY | For types of directories, each with a script and an icon. `notes`, `git` and `deleted` come with IdaiOS, and DLTY turns them off. | For types of files, each with a program |
 | LVOLFS -A | Adds the file systems in memory | Reported on the whole network |
 | LD -DTC | When the attributes last changed | When the file was created |
 | CHN, CPF, MVF -L | Lists what is done | CHN used -S; CPF and MVF used -LF |

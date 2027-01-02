@@ -1,0 +1,28 @@
+#!/usr/bin/env -S python3 -B
+"""Words for the names in OPD's tree: changed, new and conflict since the last commit.
+
+Each line is a word and a name; see idaios/aegis/marks.py."""
+
+import os
+import sys
+
+import repo
+
+top = repo.top_of(sys.argv)
+try:
+    found, _ = repo.changes(top)
+except repo.Trouble as trouble:
+    repo.give_up(trouble)
+marks = {}
+for name, word in found.items():
+    if '\n' in name:
+        continue  # a name to a line
+    if word != 'deleted':
+        marks[name] = word
+    above = os.path.dirname(name.rstrip('/'))
+    while above:
+        marks.setdefault(above, 'changed')
+        above = os.path.dirname(above)
+if found:
+    marks['.'] = 'changed'
+sys.stdout.buffer.write(b''.join(os.fsencode(f'{word} {name}\n') for name, word in marks.items()))
