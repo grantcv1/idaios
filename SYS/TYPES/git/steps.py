@@ -2,7 +2,8 @@
 the command at a prompt.  Nothing here runs one.
 
 There is no command where Git would need one that takes thought, such as in the middle of a
-rebase, or to replace commits on a branch that others work on too."""
+merge, or to replace commits on a branch that others work on too.  For the middle of a rebase
+see rebase.py."""
 
 import os
 import re
@@ -18,6 +19,7 @@ PLAIN = re.compile(r'[A-Za-z0-9_./][A-Za-z0-9_./+,=-]*')
 SPECIAL = re.compile(r'[\'"@^`*?\[\]\\]|^[-:+]')
 UNDER_WAY = (
     ('rebase-merge', 'rebase'),
+    ('rebase-apply/applying', 'git am'),
     ('rebase-apply', 'rebase'),
     ('MERGE_HEAD', 'merge'),
     ('CHERRY_PICK_HEAD', 'cherry-pick'),
@@ -61,7 +63,9 @@ def listed(top, about, found):
     if what := under_way(top):
         yield f'<p>A {what} is under way. <code>git status</code> says how to go on.</p>'
         return
-    steps = [*to_commit(top, about, found), *with_server(top, about)]
+    fetch, *others = list(with_server(top, about)) or ['']
+    steps = [*to_commit(top, about, found), fetch, *on_trunk(top, about, found), *others]
+    steps = [step for step in steps if step]
     if steps:
         yield '<h2>Next</h2>'
         yield '<ul>'
@@ -187,6 +191,49 @@ def with_server(top, about):
             f'puts your {yours} in place of {theirs} on the server, which you have changed '
             f'since, as by a rebase. If somebody else has pushed, it refuses',
         )
+
+
+def on_trunk(top, about, found):
+    """The rebase that puts your branch on top of what main has by now."""
+    branch, trunk = about.get('branch.head', ''), trunk_of(top, about)
+    if not typed(trunk) or branch == '(detached)' or about.get('branch.oid') == '(initial)':
+        return
+    if branch == trunk.rpartition('/')[2] or about['staged'] or set(found.values()) - {'new'}:
+        return  # Git makes none before you have committed
+    upstream = about.get('branch.upstream', '')
+    behind = not about.get('branch.ab', '-0').endswith('-0')
+    if behind and upstream != trunk and not rewritten(top, branch, upstream):
+        return  # first the commits that the server has of this branch
+    both = repo.asked(top, 'rev-list', '--left-right', '--count', f'{trunk}...HEAD', '--')
+    theirs, yours = (int(n) for n in both.split())
+    if not theirs or not yours:
+        return
+    if int(repo.asked(top, 'rev-list', '--count', '--merges', f'{trunk}..HEAD', '--')):
+        return  # it would take merges apart, and ask again for what was sorted out in them
+    does = f'puts your {times(yours, "commit")} on top of {times(theirs, "commit")} that '
+    yield step(f'git rebase {typed(trunk)}', f"{does}{escape(trunk)} has and you don't")
+
+
+def trunk_of(top, about):
+    """The branch that others start from: the server's, or main here if that is further."""
+    remotes = repo.asked(top, 'remote').split('\n')[:-1]
+    upstream = about.get('branch.upstream', '')
+    server = next((r for r in remotes if upstream.startswith(f'{r}/')), '')
+    server = server or ('origin' if 'origin' in remotes else ''.join(remotes[:1]))
+    for name in (server and head_of(top, server), 'main', 'master'):
+        here, there = f'refs/heads/{name}', f'refs/remotes/{server}/{name}'
+        if name and server and exists(top, there):
+            ahead = exists(top, here) and not exists(top, f'{here}..{there}')
+            return name if ahead and exists(top, f'{there}..{here}') else f'{server}/{name}'
+        if name and exists(top, here):
+            return name
+    return ''
+
+
+def exists(top, what):
+    """Is there such a commit, or any in such a range?"""
+    status, out, _ = repo.git(top, 'rev-list', '-1', what, '--')
+    return not status and bool(out)
 
 
 def rewritten(top, branch, upstream):

@@ -103,17 +103,43 @@ same way. Your files are then as they are on that branch.
   page has no rename for main, master or the server's own branch when they
   are on the server.
 
-After a rebase
-  The server still has your commits as they were. Then the page has
+To rebase
+When main has commits that your branch doesn't have, Next has the command that
+puts yours on top of them. It is there once you have committed your changes.
+
+  git rebase origin/main         on main as the server had it at the last
+                                 git fetch. Without a server, or when main
+                                 here has gone further, it is git rebase main.
+
+  First comes the pull if the server has commits of your own branch that you
+  don't have. A branch with merges in it gets no rebase, since that would take
+  them apart.
+
+  When main has changed the same lines as you, Git stops at that commit, and
+  the page says which one and how many there are. Next has what to do:
+    Open each file in conflict by a click, and leave in it what is right.
+    Between <<<<<<< and ======= is how main has it, and from there to >>>>>>>
+    how your commit has it. SAVE it without these three lines.
+    When no file has both sides any more, the command that goes on is there:
+      git add -u; git -c core.editor=true rebase --continue
+    Without the part with the editor, Git would want one for the message of
+    the commit, which it has already.
+    For a file that isn't text, or that one side has deleted, there is a
+    command for each of the two ways.
+  Git may stop again at the next commit. To go back to how it was before you
+  began, at any time:
+    git rebase --abort
+
+  Afterwards the server still has your commits as they were. Then the page has
     git push --force-with-lease --force-if-includes origin carry
   which puts yours in their place, and refuses if somebody else has pushed
   commits that you don't have. The page never has this command for main,
   master, or the branch that the server calls its own, since others work
   from those. It can't keep you from typing it.
 
-  While a rebase or a merge is under way, or files are in conflict, there are
-  no commands, and git status says how to go on. The names of the branches
-  lead nowhere then.
+  While a merge is under way, or files are in conflict without a rebase, there
+  are no commands, and git status says how to go on. Then, and during a
+  rebase, the names of the branches lead nowhere.
 
 The page only looks
   Nothing is written, committed or fetched. Programs that the settings of a
