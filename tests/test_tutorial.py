@@ -91,6 +91,7 @@ def test_its_links_lead_somewhere(d):
 def answer(d, line):
     """What the shell says to a line from a lesson."""
     shown = d.dm.transcript
+    assert d.prompt(), line  # what was written before may still be on its way
     before = len(shown.lines)
     d.type(line + '\n')
     assert d.wait(lambda: len(shown.lines) > before) and d.prompt(), line
