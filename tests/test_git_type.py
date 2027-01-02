@@ -1,13 +1,15 @@
 """The type "git", which comes with IdaiOS: the page of a repository, and its marks."""
 
+import html
 import os
+import re
 import shutil
 import subprocess
 import sys
 
 import driver
 import pytest
-from test_formatted import needs_cmark, reading
+from test_formatted import reading
 from test_marks import words
 
 from idaios import SYS_DIR
@@ -97,6 +99,80 @@ def test_a_repository_runs_nothing_of_its_own(repo, tmp_path):
     assert os.listdir(ran) == [] and (repo / '.git/index').read_bytes() == index
 
 
+def commits(repo, where):
+    """The lines of the graph, without their marks."""
+    assert run('show', repo, where).returncode == 0
+    page = (where / 'index.html').read_text()
+    return unmarked(page.partition('Commits')[2])
+
+
+def unmarked(page):
+    return html.unescape(re.sub('<[^>]+>', '', page.partition('<pre>')[2])).splitlines()
+
+
+def test_the_graph_has_all_branches_and_where_you_are(repo, tmp_path):
+    git(repo, 'commit', '-qam', 'On main')
+    git(repo, 'tag', 'v1')
+    git(repo, 'checkout', '-q', '-b', 'carry', 'HEAD~')
+    (repo / 'c').write_text('')
+    git(repo, 'add', 'c')
+    git(repo, 'commit', '-qm', 'On carry')
+    drawn = commits(repo, tmp_path)
+    assert [line[0] for line in drawn] == ['●', '│', '│', '●']
+    assert '[carry] On carry' in drawn[0] and '[v1]' in drawn[1] and '[main]' in drawn[1]
+    assert 'On main' in drawn[1] and drawn[2].strip() == '│╱'
+    assert '<b>[carry]</b>' in (tmp_path / 'index.html').read_text()
+    at = {line.index('Ann') for line in drawn if 'Ann' in line}
+    assert len(at) == 1  # the names are below each other
+    git(repo, 'merge', '-q', 'main', '-m', 'Together')
+    assert '[carry] Together' in commits(repo, tmp_path)[0]
+    git(repo, 'checkout', '-q', '--detach', 'HEAD~')
+    assert any('[you are here]' in line for line in commits(repo, tmp_path))
+
+
+def test_every_branch_is_listed_here_and_on_the_server(repo, tmp_path, monkeypatch):
+    git(tmp_path, 'clone', '-q', '--bare', 'counter', 'hub.git')
+    git(repo, 'remote', 'add', 'origin', str(tmp_path / 'hub.git'))
+    for name in ('theirs', 'old'):
+        git(repo, 'push', '-q', 'origin', f'main:{name}')
+    git(repo, 'push', '-q', '-u', 'origin', 'main')
+    git(repo, 'branch', '-q', 'mine')
+    git(repo, 'checkout', '-q', '-b', 'old', '--track', 'origin/old')
+    monkeypatch.setenv('GIT_COMMITTER_DATE', '2040-01-01T12:00:00')  # the newest
+    git(repo, 'commit', '-qam', 'More')
+    assert run('show', repo, tmp_path).returncode == 0
+    page = (tmp_path / 'index.html').read_text()
+    listed = unmarked(page.partition('Branches')[2].partition('</pre>')[0])
+    said = {line.split()[0]: line[15:].partition('  ')[0] for line in listed}
+    assert said == {
+        'old': '1 to push, you are here',
+        'main': 'as on the server',
+        'mine': 'only here',
+        'origin/theirs': 'only on the server',
+    }
+    assert listed[0].startswith('old') and listed[0].endswith('More') and '<b>old' in page
+
+
+def test_an_old_branch_is_still_in_the_graph(repo, tmp_path):
+    git(repo, 'branch', 'old')
+    lines = 'commit refs/heads/main\ncommitter Ann <a@example.com> {} +0000\ndata 1\nx\n'
+    start = int(git(repo, 'log', '-1', '--format=%ct'))
+
+    def more(n):
+        said = ''.join(lines.format(start + i) for i in range(1, n))
+        first = lines.format(start) + 'from refs/heads/main^0\n'
+        feed = ['git', '-C', repo, 'fast-import', '--quiet', '--force']
+        subprocess.run(feed, input=first + said, text=True, check=True)
+
+    more(60)
+    assert len(commits(repo, tmp_path)) == 30
+    git(repo, 'symbolic-ref', 'HEAD', 'refs/heads/old')
+    assert '[old]' in commits(repo, tmp_path)[-1]
+    more(400)
+    assert '[old]' in commits(repo, tmp_path)[0]
+    assert 'many newer ones' in (tmp_path / 'index.html').read_text()
+
+
 def test_what_git_can_not_read_is_said(repo, tmp_path):
     (repo / 'rtl/.git').mkdir()  # not a repository, though it is in one
     done = run('show', repo / 'rtl', tmp_path)
@@ -106,7 +182,6 @@ def test_what_git_can_not_read_is_said(repo, tmp_path):
     assert run('marks', repo, tmp_path, PATH='/nowhere').stdout == ''
 
 
-@needs_cmark
 def test_cv_shows_the_page_and_opd_the_marks(repo, tmp_path, monkeypatch):
     d = driver.make(tmp_path, monkeypatch)
     d.prompt()
@@ -114,7 +189,7 @@ def test_cv_shows_the_page_and_opd_the_marks(repo, tmp_path, monkeypatch):
     win = reading(d)
     text = '\n'.join(d.lines)
     assert isinstance(win, TypeWindow) and d.lines[0] == 'counter' and 'On branch main.' in text
-    for line in ('deleted gone', 'changed rtl/c d.v', 'new new', 'First *one* <b> (Ann, '):
+    for line in ('deleted gone', 'changed rtl/c d.v', 'new new', '●  [main] First *one* <b>  '):
         assert line in text
     d.cmd('wc')
     d.type('opd counter\n')

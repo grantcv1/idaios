@@ -1,25 +1,32 @@
 #!/usr/bin/env -S python3 -B
-"""The page of a Git repository: its branch, what has changed, and the latest commits.
+"""The page of a Git repository: what has changed, its branches, and the graph of commits.
 
-It is given the directory's name, and writes index.md where it is started.  It changes
+It is given the directory's name, and writes index.html where it is started.  It changes
 nothing in the repository."""
 
 import os
-import re
 import sys
 import time
+from html import escape
 from urllib.parse import quote
 
 import repo
 
 MOST_CHANGES = 200
-COMMITS = 20
+MOST_BRANCHES = 60
+COMMITS = 30  # of all branches, the newest first
+FURTHER = 300  # if yours is an old branch: as far down as this, for its last commit
+BELOW = 3  # commits under that one
+SUBJECT, LEAST, NAME = 58, 14, 16  # columns, at most: with the branches there, beside them
+LINES = str.maketrans({'*': '●', '|': '│', '/': '╱', '\\': '╲', '_': '─'})
+
+
+def clean(text):
+    return ''.join(c if c.isprintable() else '?' for c in text)
 
 
 def plain(text):
-    """Every sign that means something in Markdown stands for itself."""
-    text = ''.join(c if c.isprintable() else '?' for c in text)
-    return re.sub(r'([\\`*_{}\[\]()<>#+.!|~&$^:-])', r'\\\1', text)
+    return escape(clean(text))
 
 
 def times(n, what):
@@ -32,7 +39,7 @@ def branch(about):
     if name == '(detached)':
         said = f'On no branch, at commit {commit[:7]}.'
     else:
-        said = f'On branch **{plain(name)}**'
+        said = f'On branch <b>{plain(name)}</b>'
         said += ', with no commits yet.' if commit == '(initial)' else '.'
     upstream = about.get('branch.upstream')
     if upstream and 'branch.ab' in about:
@@ -41,51 +48,180 @@ def branch(about):
         news += [f'{times(behind, "commit")} to pull'] * bool(behind)
         said += f' Against {plain(upstream)}, as Git last saw it: '
         said += f'{" and ".join(news) or "the same"}.'
-    return said
+    return f'<p>{said}</p>'
 
 
 def changed(top, found):
-    yield '\n## Changed since the last commit\n'
+    yield '<h2>Changed since the last commit</h2>'
     if not found:
-        yield 'Nothing.'
+        yield '<p>Nothing.</p>'
+        return
+    yield '<ul>'
     for name, word in sorted(found.items())[:MOST_CHANGES]:
-        there = os.path.lexists(os.path.join(top, name))
-        address = quote(os.fsencode(os.path.join(top, name)))
-        yield f'* {word}  ' + (f'[{plain(name)}]({address})' if there else plain(name))
+        path = os.path.join(top, name)
+        shown = plain(name)
+        if os.path.lexists(path):
+            shown = f'<a href="{quote(os.fsencode(path))}">{shown}</a>'
+        yield f'<li>{word} {shown}</li>'
+    yield '</ul>'
     if len(found) > MOST_CHANGES:
-        yield f'\nThere are {len(found) - MOST_CHANGES} more. `git status` lists them all.'
+        more = len(found) - MOST_CHANGES
+        yield f'<p>There are {more} more. <code>git status</code> lists them all.</p>'
 
 
-def commits(top):
-    yield '\n## The latest commits'
-    form = '%ct%x00%h%x00%an%x00%s'
+def branches(top):
+    """All of them, the one with the newest commit first.  A branch and the one of its name
+    on the server are in one line."""
+    fields = (
+        'refname',
+        'symref',
+        'HEAD',
+        'upstream',
+        'upstream:track,nobracket',
+        'committerdate:unix',
+        'objectname:short',
+        'subject',
+    )
+    form = '%00'.join(f'%({field})' for field in fields)
+    said = repo.asked(
+        top,
+        'for-each-ref',
+        '--sort=-committerdate',
+        f'--format={form}',
+        'refs/heads',
+        'refs/remotes',
+    )
+    found = [line.split('\0', len(fields) - 1) for line in said.split('\n')[:-1]]
+    together = {up for ref, _, _, up, *_ in found if up and same_name(ref, up)}
+    rows = []
+    for ref, leads_to, here, up, track, when, commit, subject in found:
+        if leads_to or ref in together:
+            continue  # origin/HEAD is a second name for another
+        day = time.strftime('%Y/%m/%d', time.localtime(int(when or 0)))
+        where = on_server(ref, up, track) + (', you are here' if here == '*' else '')
+        rows.append((here == '*', clean(short(ref)), where, day, commit, clean(subject)))
+    yield '<h2>Branches</h2>'
+    if not rows:
+        yield '<p>None.</p>'
+        return
+    shown = rows[:MOST_BRANCHES]
+    shown += [r for r in rows[MOST_BRANCHES:] if r[0]]  # yours, however old
+    wide = [max(len(r[i]) for r in shown) for i in (1, 2)]
+    lines = []
+    for here, name, where, day, commit, subject in shown:
+        name = escape(name.ljust(wide[0]))
+        name = f'<b>{name}</b>' if here else name
+        rest = f'{where.ljust(wide[1])}  {day}  {commit}  {cut(subject, LEAST * 2).rstrip()}'
+        lines.append(f'{name}  {escape(rest)}')
+    yield '<pre>' + '\n'.join(lines) + '</pre>'
+    if len(rows) > len(shown):
+        yield f'<p>There are {len(rows) - len(shown)} more. <code>git branch -a</code> has all.</p>'
+
+
+def short(ref):
+    return ref.removeprefix('refs/heads/').removeprefix('refs/remotes/')
+
+
+def same_name(ref, up):
+    return up.startswith('refs/remotes/') and short(up).partition('/')[2] == short(ref)
+
+
+def on_server(ref, up, track):
+    """How a branch stands to the server's, as of the last fetch."""
+    if ref.startswith('refs/remotes/'):
+        return 'only on the server'
+    if not up:
+        return 'only here'
+    if track == 'gone':
+        return 'gone from the server'
+    said = ' and '.join(
+        f'{n} to {"push" if word == "ahead" else "pull"}'
+        for word, n in (part.split(' ') for part in track.split(', ') if part)
+    )
+    said = said or 'as on the server'
+    return said if same_name(ref, up) else f'{said} ({short(up)})'
+
+
+def history(top, *which):
+    """Git's own drawing, line by line, each with what there is to say about its commit."""
     log = repo.asked(
         top,
         'log',
-        f'-{COMMITS}',
-        f'--format={form}',
+        '--graph',
+        '--date-order',
+        f'-{FURTHER}',
+        '--format=%x00%D%x00%ct%x00%h%x00%an%x00%s',
         '--encoding=UTF-8',
+        '--decorate=short',
         '--no-show-signature',
         '--no-color',
         '--no-patch',
-        'HEAD',
+        *which,
     )
-    day = ''
-    for line in log.splitlines():
-        when, commit, who, subject = line.split('\0', 3)
-        at = time.localtime(int(when))
-        if day != (day := time.strftime('%Y/%m/%d, %A', at)):
-            yield f'\n### {day}\n'
-        yield f'* {time.strftime("%H:%M", at)}  {plain(subject)}  ({plain(who)}, {commit})'
+    for line in log.split('\n')[:-1]:
+        drawn, *about = line.split('\0', 5)
+        yield drawn.rstrip().translate(LINES), about
+
+
+def is_here(about):
+    return bool(about) and about[0].split(', ')[0].split(' -> ')[0] == 'HEAD'
+
+
+def part_of(lines):
+    """The newest commits, and on to the one you are at.  None if that is too far down."""
+    commits = [i for i, (_, about) in enumerate(lines) if about]
+    here = next((n for n, i in enumerate(commits) if is_here(lines[i][1])), None)
+    if here is None:
+        return None
+    end = max(COMMITS, here + 1 + BELOW)
+    return lines[: commits[end]] if end < len(commits) else lines
+
+
+def graph(top):
+    yield '<h2>Commits</h2>'
+    lines = part_of(list(history(top, '--branches', '--remotes', 'HEAD')))
+    if lines is None:
+        yield '<p>Only those of this branch, since other branches have many newer ones.</p>'
+        lines = part_of(list(history(top, 'HEAD')))
+    wide = max(len(drawn) for drawn, _ in lines) + 2
+    name = min(NAME, max(len(about[3]) for _, about in lines if about))
+    rows = [row(drawn.ljust(wide), about, name) for drawn, about in lines]
+    yield '<pre>' + '\n'.join(rows) + '</pre>'
+
+
+def row(drawn, about, name):
+    if not about:
+        return drawn.rstrip()
+    refs, when, commit, who, subject = about
+    labels, used = '', 0
+    for label in refs.split(', ') if refs else []:
+        here = label.startswith('HEAD')
+        label = label.removeprefix('HEAD -> ').removeprefix('tag: ')
+        if label.endswith('/HEAD'):
+            continue  # a second name for another label there
+        label = 'you are here' if label == 'HEAD' else label
+        text = f'[{clean(label)}]'
+        labels += f'<b>{escape(text)}</b> ' if here else f'{escape(text)} '
+        used += len(text) + 1
+    day = time.strftime('%Y/%m/%d', time.localtime(int(when)))
+    subject = cut(clean(subject), max(LEAST, SUBJECT - used))
+    who = cut(clean(who), name)
+    return f'{drawn}{labels}{escape(subject)}  {escape(who)}  {day}  {commit}'
+
+
+def cut(text, columns):
+    return text.ljust(columns) if len(text) <= columns else text[: columns - 3] + '...'
 
 
 def main(top):
     found, about = repo.changes(top, branch=True)
-    lines = [f'# {plain(os.path.basename(top) or top)}\n', branch(about), *changed(top, found)]
+    lines = [f'<h1>{plain(os.path.basename(top) or top)}</h1>', branch(about)]
+    lines += changed(top, found)
+    lines += branches(top)
     if about.get('branch.oid') != '(initial)':
-        lines += commits(top)
-    with open('index.md', 'w', encoding='utf-8', errors='replace') as page:
-        print(*lines, sep='\n', file=page)
+        lines += graph(top)
+    with open('index.html', 'w', encoding='utf-8', errors='replace') as page:
+        print('<!DOCTYPE html>', '<meta charset="utf-8">', *lines, sep='\n', file=page)
 
 
 try:
